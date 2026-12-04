@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error -- a plain script module without types
 import { segmentSpells } from '../scripts/catalogue/parse-spells.mjs';
+// @ts-expect-error -- a plain script module without types
+import { monsterWindows, pageAt } from '../scripts/catalogue/extract-monsters.mjs';
+// @ts-expect-error -- a plain script module without types
+import { averageHp, problems, proficiency } from '../scripts/catalogue/check-monsters.mjs';
 
 // Invented entries in the books' layouts, with the OCR noise of scanned pages.
 const english = [
@@ -82,5 +86,132 @@ describe('segmentSpells', () => {
       range: 'contatto',
       duration: 'concentrazione, fino a 1 minuto',
     });
+  });
+});
+
+describe('monsterWindows (2024)', () => {
+  // Invented blocks; each window starts a little before its initiative line.
+  const lines = (...rows: string[]) => rows.join('\n');
+
+  it('finds the strict pattern mid-line', () => {
+    const text = lines('Gloom Imp', 'Small Fiend', 'AC 13 Initiative +2 (12)');
+    expect(monsterWindows(text, '2024')).toHaveLength(1);
+  });
+
+  it('finds OCR-garbled initiative lines at a line start', () => {
+    for (const row of [
+      'lnitiative +5 (15)',
+      '  1nitiative +a (la)',
+      'Initiative+3',
+      '|nitiative –1 (9)',
+    ]) {
+      expect(monsterWindows(lines('Bog Wisp', 'AC 12', row, 'HP 7 (2d6)'), '2024')).toHaveLength(1);
+    }
+  });
+
+  it('counts a line that both patterns find once', () => {
+    expect(monsterWindows(lines('Ash Hound', 'Initiative +4 (14)'), '2024')).toHaveLength(1);
+  });
+
+  it('skips prose about initiative', () => {
+    const text = lines(
+      'Initiative modifier. A creature adds it.',
+      'Initiative entry gives the score.',
+      'roll Initiative to begin.',
+    );
+    expect(monsterWindows(text, '2024')).toHaveLength(0);
+    expect(monsterWindows(lines('Initiative entry', 'Initiative +1 (11)'), '2024')).toHaveLength(1);
+  });
+});
+
+describe('pageAt', () => {
+  it('counts the form feeds before an index', () => {
+    expect(pageAt('a\fb\fc', 4)).toBe(3);
+    expect(pageAt('a\fb\fc', 0)).toBe(1);
+  });
+});
+
+describe('averageHp', () => {
+  it('averages hit dice and adds the modifier', () => {
+    expect(averageHp('10d8 + 20')).toBe(65);
+    expect(averageHp('2d6')).toBe(7);
+    expect(averageHp('3d6 − 3')).toBe(7);
+    expect(averageHp('garbled')).toBeNull();
+  });
+});
+
+describe('proficiency', () => {
+  it('follows the challenge rating', () => {
+    expect(proficiency('1/4')).toBe(2);
+    expect(proficiency('0')).toBe(2);
+    expect(proficiency('4')).toBe(2);
+    expect(proficiency('5')).toBe(3);
+    expect(proficiency('13')).toBe(5);
+    expect(proficiency('30')).toBe(9);
+  });
+});
+
+describe('problems: consistency', () => {
+  const yaml = (hp: number) =>
+    [
+      'name: Gloom Imp',
+      'ac: 13',
+      `hp: ${hp}`,
+      'cr: "2"',
+      'stats: [8, 16, 12, 10, 10, 8]',
+      'actions:',
+      '  - name: Claw',
+      '    desc: A scratch.',
+    ].join('\n');
+  const entry = (over: Record<string, unknown> = {}) => ({
+    id: 'mm25-m1',
+    name: 'Gloom Imp',
+    nameDe: 'Düsterwicht',
+    size: 'Small',
+    type: 'fiend',
+    ac: 13,
+    hp: 65,
+    hitDice: '10d8 + 20',
+    stats: [8, 16, 12, 10, 10, 8],
+    cr: '2',
+    initiative: 5,
+    legendary: false,
+    spellcaster: false,
+    summary: {
+      en: 'A small invented fiend that scratches at travellers.',
+      de: 'Ein kleiner erfundener Unhold, der Reisende kratzt.',
+    },
+    yaml: yaml(Number(over.hp ?? 65)),
+    ...over,
+  });
+  const has = (e: object, start: string) =>
+    problems(e, '').some((p: string) => p.startsWith(start));
+
+  it('accepts a consistent block', () => {
+    expect(problems(entry(), '')).toEqual([]);
+  });
+
+  it('reports hit points that are not the hit dice average', () => {
+    expect(has(entry({ hp: 66 }), 'hp ≠ hit dice average')).toBe(true);
+  });
+
+  it('reports an initiative that is not Dex plus 0, 1 or 2 times the proficiency bonus', () => {
+    expect(has(entry({ initiative: 9 }), 'initiative not Dex + 0/1/2 × PB')).toBe(true);
+    for (const initiative of [3, 5, 7]) expect(problems(entry({ initiative }), '')).toEqual([]);
+  });
+
+  it('requires an integer initiative on a 2024 Monster Manual entry only', () => {
+    expect(problems(entry({ initiative: undefined }), '')).toContain('initiative');
+    expect(problems(entry({ initiative: '+5' }), '')).toContain('initiative');
+    expect(problems(entry({ id: 'fraif-m1', initiative: undefined }), '')).toEqual([]);
+  });
+
+  it('runs the initiative check on any entry that carries one', () => {
+    expect(has(entry({ id: 'fraif-m1', initiative: 9 }), 'initiative not')).toBe(true);
+  });
+
+  it('drops both consistency problems for a number printed so', () => {
+    const e = entry({ hp: 66, initiative: 9, note: 'HP and initiative printed so (page 42)' });
+    expect(problems(e, '')).toEqual([]);
   });
 });

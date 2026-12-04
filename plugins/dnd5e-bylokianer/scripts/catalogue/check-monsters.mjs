@@ -1,6 +1,8 @@
 // Checks cleaned monster batches: the facts' shapes, the stat block YAML (parses, agrees with the
-// facts), and the summaries (length, no run of eight words shared with the raw window). Prints one
-// line per problem and per note. Holds no book text itself.
+// facts), the numbers against each other (hit points against the hit dice average, initiative
+// against Dex and the proficiency bonus) and the summaries (length, no run of eight words shared with
+// the raw window). Prints one line per problem and per note, with the window's PDF page when the
+// batch has it. Holds no book text itself.
 //   node check-monsters.mjs <workDir> [book…]
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -31,6 +33,23 @@ function copied(summary, source) {
 	return null;
 }
 
+/** The average of hit dice like `10d8 + 20` (rounded down), or null if they do not read so. */
+export function averageHp(hitDice) {
+	const m = /^\s*(\d+)\s*d\s*(\d+)\s*(?:([+−–-])\s*(\d+))?\s*$/.exec(hitDice);
+	if (m === null) return null;
+	const bonus = m[4] === undefined ? 0 : Number(m[4]) * (m[3] === '+' ? 1 : -1);
+	return Math.floor((Number(m[1]) * (Number(m[2]) + 1)) / 2) + bonus;
+}
+
+/** The proficiency bonus of a challenge rating: +2 up to CR 4, one more every four CR. */
+export function proficiency(cr) {
+	const n = Number(cr);
+	return Number.isInteger(n) && n >= 5 ? 2 + Math.floor((n - 1) / 4) : 2;
+}
+
+/** The books whose cleaned entries must carry the printed initiative modifier. */
+const WITH_INITIATIVE = ['mm25'];
+
 /** The problems of one cleaned entry, given its raw window. */
 export function problems(e, window) {
 	if (e.note === 'not a monster' || typeof e.srd === 'string') return [];
@@ -55,6 +74,21 @@ export function problems(e, window) {
 	);
 	need(summoned ? e.cr === '—' || CR.test(String(e.cr)) : CR.test(String(e.cr)), `cr ${e.cr}`);
 	need(typeof e.legendary === 'boolean' && typeof e.spellcaster === 'boolean', 'flags');
+	const book = String(e.id).replace(/-m\d+$/, '');
+	if (WITH_INITIATIVE.includes(book)) need(Number.isInteger(e.initiative), 'initiative');
+	// The numbers checked against each other; a book that really prints a disagreeing number gets
+	// the note `printed so (page N)`.
+	if (!/printed so/i.test(e.note ?? '')) {
+		const average = typeof e.hitDice === 'string' ? averageHp(e.hitDice) : null;
+		if (!summoned && average !== null && e.hp !== average)
+			out.push(`hp ≠ hit dice average (${average})`);
+		if (Number.isInteger(e.initiative) && Array.isArray(e.stats) && CR.test(String(e.cr))) {
+			const dex = Math.floor((e.stats[1] - 10) / 2);
+			const pb = proficiency(String(e.cr));
+			if (![0, 1, 2].some((k) => e.initiative === dex + k * pb))
+				out.push(`initiative not Dex + 0/1/2 × PB (${dex}, PB ${pb})`);
+		}
+	}
 	for (const lang of ['en', 'de']) {
 		const s = e.summary?.[lang];
 		need(typeof s === 'string' && s.length > 20 && s.length <= 300, `summary.${lang} length`);
@@ -109,6 +143,8 @@ if (workDir !== undefined) {
 	for (const f of files) {
 		const raw = JSON.parse(readFileSync(join(workDir, 'batches', f), 'utf8'));
 		const windows = new Map(raw.map((r) => [r.id, r.text]));
+		// The PDF page beside every line, so a reviewer opens the right image.
+		const pages = new Map(raw.map((r) => [r.id, r.page === undefined ? '' : ` p.${r.page}`]));
 		const entries = JSON.parse(readFileSync(join(norm, f), 'utf8'));
 		if (entries.length !== raw.length)
 			console.log(`${f}: ${entries.length} entries for ${raw.length} windows`);
@@ -116,9 +152,9 @@ if (workDir !== undefined) {
 			count++;
 			const found = problems(e, windows.get(e.id) ?? '');
 			if (found.length > 0) bad++;
-			for (const p of found) console.log(`${e.id} ${e.name ?? ''}: ${p}`);
-			if (e.note && e.note !== 'not a monster')
-				console.log(`${e.id} ${e.name ?? ''}: note — ${e.note}`);
+			const head = `${e.id}${pages.get(e.id) ?? ''} ${e.name ?? ''}`;
+			for (const p of found) console.log(`${head}: ${p}`);
+			if (e.note && e.note !== 'not a monster') console.log(`${head}: note — ${e.note}`);
 		}
 	}
 	console.log(`${count} entries checked, ${bad} with problems`);
