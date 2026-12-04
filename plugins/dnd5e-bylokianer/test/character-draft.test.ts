@@ -129,6 +129,24 @@ describe('draftProblems, a value kept across a background change', () => {
   });
 });
 
+describe('draftProblems, a prepared spell outside the spellbook', () => {
+  it('reports a prepared pick whose book spell was taken out', () => {
+    const d = emptyDraft();
+    d.name = 'Brin Holt';
+    d.species = 'human';
+    d.background = 'sage';
+    d.class = 'wizard';
+    fill(d);
+    const prepared = 'wizard-spellcasting/spells';
+    const book = ['sleep', 'shield', 'identify', 'bless', 'fog-cloud', 'detect-magic'];
+    d.choices['wizard-spellcasting/spellbook'] = book;
+    d.choices[prepared] = book.slice(0, 4);
+    expect(draftProblems(d, rules)).not.toContain(`choice:${prepared}`);
+    d.choices['wizard-spellcasting/spellbook'] = book.slice(1);
+    expect(draftProblems(d, rules)).toContain(`choice:${prepared}`);
+  });
+});
+
 describe('draftProblems', () => {
   const abilitiesOf = (d: CharacterDraft) => draftProblems(d, rules).includes('abilities');
   it('checks the point buy', () => {
@@ -168,6 +186,21 @@ describe('draftProblems', () => {
     const d = humanFighter();
     d.choices['soldier-ability-scores/abilities'] = ['dex', 'dex', 'dex'];
     expect(draftProblems(d, rules)).toContain('choice:soldier-ability-scores/abilities');
+  });
+
+  it('lets a new rogue take Expertise in two of its own skills', () => {
+    const d = emptyDraft();
+    d.name = 'Brin Holt';
+    d.species = 'human';
+    d.background = 'sage';
+    d.class = 'rogue';
+    d.method = 'standard';
+    d.abilities = { str: 8, dex: 15, con: 14, int: 12, wis: 13, cha: 10 };
+    fill(d);
+    d.choices['human-skillful/skill'] = ['survival'];
+    d.choices['rogue-core/skills'] = ['stealth', 'deception', 'acrobatics', 'perception'];
+    d.choices['rogue-expertise/expertise'] = ['stealth', 'deception'];
+    expect(draftProblems(d, rules)).toEqual([]);
   });
 
   it('reports a short choice', () => {

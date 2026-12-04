@@ -796,7 +796,8 @@
 						"from": {
 							"spells": "bard",
 							"level": "cantrip"
-						}
+						},
+						"replace": "level"
 					},
 					{
 						"id": "spells",
@@ -814,7 +815,8 @@
 						"from": {
 							"spells": "bard",
 							"level": "leveled"
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -1234,7 +1236,8 @@
 						"from": {
 							"spells": "cleric",
 							"level": "cantrip"
-						}
+						},
+						"replace": "level"
 					},
 					{
 						"id": "spells",
@@ -1747,7 +1750,8 @@
 						"from": {
 							"spells": "druid",
 							"level": "cantrip"
-						}
+						},
+						"replace": "level"
 					},
 					{
 						"id": "spells",
@@ -2287,7 +2291,8 @@
 						"gives": "feat",
 						"from": {
 							"feats": "fighting-style"
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -2730,8 +2735,10 @@
 		"subclassLevel": 3,
 		"multiclass": {
 			"requires": {
-				"str": 13
+				"str": 13,
+				"dex": 13
 			},
+			"anyOf": true,
 			"grants": [
 				{
 					"kind": "proficiency",
@@ -3570,7 +3577,8 @@
 											"from": {
 												"spells": "cleric",
 												"level": "cantrip"
-											}
+											},
+											"replace": "level"
 										}
 									]
 								}
@@ -4197,7 +4205,8 @@
 											"from": {
 												"spells": "druid",
 												"level": "cantrip"
-											}
+											},
+											"replace": "level"
 										}
 									]
 								}
@@ -5324,7 +5333,8 @@
 						"from": {
 							"spells": "sorcerer",
 							"level": "cantrip"
-						}
+						},
+						"replace": "level"
 					},
 					{
 						"id": "spells",
@@ -5342,7 +5352,8 @@
 						"from": {
 							"spells": "sorcerer",
 							"level": "leveled"
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -5567,7 +5578,8 @@
 									"choices": []
 								}
 							]
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6377,7 +6389,8 @@
 									}
 								}
 							]
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6423,7 +6436,8 @@
 						"from": {
 							"spells": "warlock",
 							"level": "cantrip"
-						}
+						},
+						"replace": "level"
 					},
 					{
 						"id": "spells",
@@ -6441,7 +6455,8 @@
 						"from": {
 							"spells": "warlock",
 							"level": "leveled"
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6613,7 +6628,8 @@
 						"from": {
 							"spells": "warlock",
 							"level": 6
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6668,7 +6684,8 @@
 						"from": {
 							"spells": "warlock",
 							"level": 7
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6696,7 +6713,8 @@
 						"from": {
 							"spells": "warlock",
 							"level": 8
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6751,7 +6769,8 @@
 						"from": {
 							"spells": "warlock",
 							"level": 9
-						}
+						},
+						"replace": "level"
 					}
 				]
 			},
@@ -6913,6 +6932,24 @@
 						}
 					},
 					{
+						"id": "spellbook",
+						"name": {
+							"en": "Spellbook",
+							"de": "Zauberbuch"
+						},
+						"count": {
+							"byLevel": [
+								6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38,
+								40, 42, 44
+							]
+						},
+						"gives": "spellbook",
+						"from": {
+							"spells": "wizard",
+							"level": "leveled"
+						}
+					},
+					{
 						"id": "spells",
 						"name": {
 							"en": "Spells",
@@ -6926,8 +6963,7 @@
 						},
 						"gives": "spell",
 						"from": {
-							"spells": "wizard",
-							"level": "leveled"
+							"book": "wizard-spellcasting/spellbook"
 						}
 					}
 				]

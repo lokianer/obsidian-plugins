@@ -5,12 +5,12 @@ import {
   ABILITIES,
   type Ability,
   type Character,
-  type ChoiceSlot,
   levelOptions,
   type Rules,
 } from '@obsidian-plugins/rules';
 
 import { isPlainSafe } from '../yaml/scalar';
+import { settle, slotBroken, unqualified } from './level-up';
 import { computedKeys } from './note';
 
 export type AbilityMethod = 'standard' | 'point-buy' | 'rolled' | 'typed';
@@ -93,41 +93,18 @@ function build(
   };
 }
 
-/** A choice can open another (a feat's own); a handful of passes reaches every depth there is. */
-const MAX_PASSES = 8;
-
-const sameKeys = (a: Record<string, unknown>, b: Record<string, unknown>) => {
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every((k) => k in b);
-};
-
-function pick(draft: CharacterDraft, slots: ChoiceSlot[]): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const s of slots) {
-    const ids = draft.choices[s.key];
-    if (ids !== undefined) out[s.key] = [...ids];
-  }
-  return out;
-}
-
 /**
  * The character the draft describes. A choice of a slot that no longer exists (an elf's choice
  * after the species became human) is dropped; a slot that only appears after another choice (a
- * feat's own) is found by building again until the kept keys stop changing (at most `MAX_PASSES` times).
+ * feat's own) is found by building again (`settle`).
  */
 export function toCharacter(draft: CharacterDraft, rules: Rules): Character {
-  let creation: Record<string, string[]> = {};
-  let first: Record<string, string[]> = {};
-  for (let pass = 0; pass < MAX_PASSES; pass++) {
-    const c = build(draft, creation, first);
-    const nextCreation = pick(draft, levelOptions(c, rules, null));
-    const nextFirst = pick(draft, levelOptions(c, rules, 1));
-    const stable = sameKeys(nextCreation, creation) && sameKeys(nextFirst, first);
-    creation = nextCreation;
-    first = nextFirst;
-    if (stable) break;
-  }
-  return build(draft, creation, first);
+  return settle(
+    [draft.choices, draft.choices],
+    [null, 1],
+    ([creation, first]) => build(draft, creation!, first!),
+    rules,
+  );
 }
 
 // ── problems ─────────────────────────────────────────────────────────────────────────────────
@@ -155,18 +132,11 @@ function abilitiesBroken(d: CharacterDraft): boolean {
 /**
  * The values a slot holds that the character also has from elsewhere (a background that grants the
  * same skill, a non-repeatable feat twice), or that it does not qualify for: those the slot would not
- * offer if it were empty. Spells and ability points are not checked.
+ * offer if that value were not chosen. Spells and ability points are not checked.
  */
 export function heldElsewhere(draft: CharacterDraft, rules: Rules, key: string): string[] {
-  const { [key]: own, ...rest } = draft.choices;
-  if (own === undefined || own.length === 0) return [];
-  const c = toCharacter({ ...draft, choices: rest }, rules);
-  const slot = [...levelOptions(c, rules, null), ...levelOptions(c, rules, 1)].find(
-    (s) => s.key === key,
-  );
-  if (slot === undefined || slot.spells !== undefined || slot.choice.gives === 'ability') return [];
-  const offered = new Set(slot.options.map((o) => o.id));
-  return own.filter((id) => !offered.has(id));
+  const c = toCharacter(draft, rules);
+  return unqualified(c, rules, key in c.choices ? null : 1, key);
 }
 
 /** Stable codes: `name`, `species`, `background`, `class`, `abilities`, `choice:<key>`. */
@@ -179,16 +149,7 @@ export function draftProblems(draft: CharacterDraft, rules: Rules): string[] {
   if (abilitiesBroken(draft)) problems.push('abilities');
   const c = toCharacter(draft, rules);
   for (const slot of [...levelOptions(c, rules, null), ...levelOptions(c, rules, 1)]) {
-    const tooMany =
-      slot.each !== undefined &&
-      slot.chosen.some((id) => slot.chosen.filter((x) => x === id).length > slot.each!);
-    if (
-      slot.chosen.length < slot.wanted ||
-      tooMany ||
-      heldElsewhere(draft, rules, slot.key).length > 0
-    ) {
-      problems.push(`choice:${slot.key}`);
-    }
+    if (slotBroken(c, rules, slot)) problems.push(`choice:${slot.key}`);
   }
   return problems;
 }

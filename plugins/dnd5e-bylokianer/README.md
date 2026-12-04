@@ -183,7 +183,10 @@ names): a click opens the spellbook on that spell.
 
 **The catalogue** adds the spells beyond the SRD of the Player's Handbook (2014), Xanathar's Guide
 to Everything, Tasha's Cauldron of Everything (2014 rules), the Player's Handbook (2024) and
-Forgotten Realms: Heroes of Faerûn (2024): 569
+Forgotten Realms: Heroes of Faerûn (2024), and the 2014 books Elemental Evil Player's Companion,
+Sword Coast Adventurer's Guide, Guildmasters' Guide to Ravnica, Acquisitions Incorporated, Explorer's
+Guide to Wildemount and Fizban's Treasury of Dragons (a reprint keeps one entry under the newest
+book): 599
 entries with their facts (level, school, casting time, range, components, duration, classes,
 damage, save), an English and a German name, and a short summary in the plugin's own words in both
 languages. The book's own text is not in the plugin. A 2014 and a 2024 version of the same spell
@@ -353,7 +356,10 @@ include, so bring them from your own books this way.
 
 **The catalogue** adds the monsters beyond the SRD of the Monster Manual (2014), the Dungeon
 Master's Guide (2014), Tasha's Cauldron of Everything, Monsters of the Multiverse (2014 rules) and
-Adventures in Faerûn (2024): 429 entries with their facts (size, type, AC, hit points, speeds,
+Adventures in Faerûn (2024), and the 2014 books Volo's Guide to Monsters, Guildmasters' Guide to
+Ravnica, Acquisitions Incorporated, Explorer's Guide to Wildemount, Fizban's Treasury of Dragons and
+Bigby Presents: Glory of Giants (vehicles are left out; a reprint keeps one entry under the newest
+book): 715 entries with their facts (size, type, AC, hit points, speeds,
 the six abilities, challenge rating, legendary, spellcaster), an English and a German name, and a
 short summary in the plugin's own words in both languages. A catalogue card shows the stat block
 the facts allow — header, abilities and challenge — with the summary; the traits and actions come
@@ -578,11 +584,23 @@ Spells come from the plugin's SRD spell list filtered by class and level. Choice
 with the level (Eldritch Invocations, Metamagic, spells) are stored per level as what that level adds.
 Only the 2024 rules in the dialog for now; the starting equipment is shown as text.
 
+**Level up, Choose again, Remove.** On the sheet's Levels tab (and with the command **Level up
+character**) **Level up** opens a dialog for the next level: the class (the character's own or any
+class it qualifies for, a multiclass needs the class's ability scores before the level), hit points
+(average, roll or typed), what the level grants, every open choice with all allowed options, and
+"What changes" (hit points, Armor Class, slots, new features) before **Save level**. **Choose again**
+on a level opens the same dialog on that level's choices; a later level that rested on a changed
+choice is warned about, not blocked. **Remove** takes the last level off after asking. Where the 2024
+rules allow it (fighting style, Eldritch Invocations, known spells, cantrips ...) the dialog offers
+**Replace one (optional)**; the swap is stored as `replace: { <choice>: [old, new] }` in that level's
+entry. A wizard keeps a spellbook (six spells at level 1, two more per wizard level) and prepares
+from it; the Spells tab groups spells by class. A note changed while the dialog was open is not
+overwritten.
+
 The engine lives in the shared package `packages/rules`: armour class from armour, shield and
 unarmoured formulas; multiclass spell slots (2024 rounds half casters up, 2014 down) and pact
-slots apart; resources with their die and rest. Not yet: levelling up in a dialog,
-spending hit points, slots and resources, swapping prepared spells, the books' subclasses and
-feats (phases C3–C7). Spells are chosen in the dialog and the rules' content has German names.
+slots apart; resources with their die and rest. Not yet: spending hit points, slots and resources (swapping a prepared spell after a long rest comes with C4), the books'
+subclasses and feats (phases C4–C7). Spells are chosen in the dialog and the rules' content has German names.
 
 - **Show faction warnings** — every note the plugin could not read cleanly, with a **Fix** button
   that opens the note's card on the broken entry.
@@ -600,6 +618,7 @@ feats (phases C3–C7). Spells are chosen in the dialog and the rules' content h
 - **Open dice** — the Dice tab.
 - **New character** — the dialog that builds a level-1 character note.
 - **Open character sheet** — the sheet of the active character note.
+- **Level up character** — the Level up dialog for the active built character.
 
 No default hotkeys are set; assign your own under Settings → Hotkeys (for example Ctrl/Cmd+Shift+F
 for Edit faction data).

@@ -37,7 +37,13 @@ export interface Increment {
   values: string[];
   /** The entry's choices, where an option chosen here keeps its own. */
   choices: Record<string, string[]>;
+  /** What the entry swaps for the choice, as written: `[old, new]`. */
+  replaced?: [string, string];
 }
+
+/** A replacement as the note may write it: two ids; an empty one is not a replacement. */
+export const isPair = (v: unknown): v is [string, string] =>
+  Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'string' && x !== '');
 
 /**
  * A choice whose count grows with the class level is stored per level as the increment: the
@@ -60,9 +66,134 @@ export function growingValues(
     if (entry.class !== owner) return;
     classLevel++;
     if (classLevel < feature.level) return;
-    result.push({ classLevel, at: i + 1, values: entry.choices[id] ?? [], choices: entry.choices });
+    const swap = entry.replace?.[id];
+    result.push({
+      classLevel,
+      at: i + 1,
+      values: entry.choices[id] ?? [],
+      choices: entry.choices,
+      ...(isPair(swap) ? { replaced: swap } : {}),
+    });
   });
   return result;
+}
+
+/** A value a choice holds and the level entry it was taken in (null for creation). */
+export interface Held {
+  value: string;
+  entry: { at: number | null; choices: Record<string, string[]> };
+}
+
+/** What a choice holds after one level entry of its class. */
+export interface HeldStep {
+  classLevel: number;
+  at: number | null;
+  held: Held[];
+}
+
+/**
+ * What a choice holds after each level entry of its owning class, replacements applied: at each
+ * entry first `old` leaves and `new` comes, then the entry's own values join. A replacement is
+ * valid when the choice has `replace: 'level'`, the entry is of the owning class and above the
+ * level the choice was made (growing choices: the feature's level), `old` is held before the
+ * entry and `new` is neither held nor chosen in the entry; an invalid one changes nothing.
+ * `at` is the character level of the entry a non-growing choice is stored in, null for creation.
+ * `applied` lists the character levels of the valid replacements.
+ */
+export function heldSteps(
+  character: Character,
+  owner: string | null,
+  feature: Feature,
+  choice: Choice,
+  at: number | null,
+): { steps: HeldStep[]; applied: number[] } {
+  const id = key(feature, choice.id);
+  const growing = growingValues(character, owner, feature, choice);
+  const held: Held[] = [];
+  const steps: HeldStep[] = [];
+  const applied: number[] = [];
+  const swapIn = (entry: Held['entry'], swap: unknown) => {
+    if (choice.replace !== 'level' || !isPair(swap)) return;
+    const [from, to] = swap;
+    if (!held.some((h) => h.value === from) || held.some((h) => h.value === to)) return;
+    if (entry.choices[id]?.includes(to)) return;
+    held[held.findIndex((h) => h.value === from)] = { value: to, entry };
+    applied.push(entry.at!);
+  };
+  /** A growing choice holds each value once; a fixed one keeps what its entry lists (an ability once per point). */
+  const join = (entry: Held['entry'], values: string[]) => {
+    for (const value of values) {
+      if (growing === null || !held.some((h) => h.value === value)) held.push({ value, entry });
+    }
+  };
+
+  if (growing !== null) {
+    for (const g of growing) {
+      const entry = { at: g.at, choices: g.choices };
+      if (g.classLevel > feature.level) swapIn(entry, g.replaced);
+      join(entry, g.values);
+      steps.push({ classLevel: g.classLevel, at: g.at, held: held.slice() });
+    }
+    return { steps, applied };
+  }
+
+  const own = at === null ? character.choices : character.levels[at - 1]?.choices;
+  const base = { at, choices: own ?? {} };
+  join(base, own?.[id] ?? []);
+  if (owner === null || at === null) {
+    return { steps: [{ classLevel: 0, at, held }], applied };
+  }
+  const baseLevel = character.levels.slice(0, at).filter((e) => e.class === owner).length;
+  steps.push({ classLevel: baseLevel, at, held: held.slice() });
+  let classLevel = 0;
+  character.levels.forEach((entry, i) => {
+    if (entry.class !== owner) return;
+    classLevel++;
+    if (classLevel <= baseLevel) return;
+    swapIn({ at: i + 1, choices: entry.choices }, entry.replace?.[id]);
+    steps.push({ classLevel, at: i + 1, held: held.slice() });
+  });
+  return { steps, applied };
+}
+
+/**
+ * The values a choice holds after the last level entry, replacements applied: the single place
+ * that turns the per-level increments and the replacements into the held set. `at` is the
+ * character level of the entry a non-growing choice is stored in, null for creation; growing
+ * choices ignore it.
+ */
+export function heldValues(
+  character: Character,
+  owner: string | null,
+  feature: Feature,
+  choice: Choice,
+  at: number | null,
+): string[] {
+  const { steps } = heldSteps(character, owner, feature, choice, at);
+  return (steps[steps.length - 1]?.held ?? []).map((h) => h.value);
+}
+
+/**
+ * The spells a class's spellbook choice (`book`, `<feature id>/<choice id>`) holds after the level
+ * entry `at`, replacements applied; empty if the class has no such choice.
+ */
+export function bookValues(
+  character: Character,
+  placed: readonly Placed[],
+  owner: string,
+  book: string,
+  at: number,
+): string[] {
+  for (const p of placed) {
+    if (p.owner !== owner) continue;
+    for (const choice of p.feature.choices) {
+      if (key(p.feature, choice.id) !== book) continue;
+      const { steps } = heldSteps(character, owner, p.feature, choice, p.at);
+      const step = steps.filter((s) => s.at !== null && s.at <= at).pop();
+      return (step?.held ?? []).map((h) => h.value);
+    }
+  }
+  return [];
 }
 
 export function collect(character: Character, rules: Rules): Collected {
@@ -77,14 +208,10 @@ export function collect(character: Character, rules: Rules): Collected {
     placed.push(p);
     for (const choice of p.feature.choices) {
       const from = choice.from;
-      const growing = growingValues(character, p.owner, p.feature, choice);
-      const held =
-        growing
-          ?.flatMap((g) => g.values.map((value) => ({ value, from: g })))
-          .filter((h, i, all) => all.findIndex((o) => o.value === h.value) === i) ??
-        (p.choices[key(p.feature, choice.id)] ?? []).map((value) => ({ value, from: null }));
-      for (const { value, from: entry } of held) {
-        const q: Placed = entry === null ? p : { ...p, choices: entry.choices, at: entry.at };
+      const { steps } = heldSteps(character, p.owner, p.feature, choice, p.at);
+      const held = steps[steps.length - 1]?.held ?? [];
+      for (const { value, entry } of held) {
+        const q: Placed = { ...p, choices: entry.choices, at: entry.at };
         if (choice.gives === 'feat') {
           const feat = rules.feat(value);
           if (feat === undefined) miss(value);

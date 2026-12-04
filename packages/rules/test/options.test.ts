@@ -93,6 +93,41 @@ describe('levelOptions', () => {
       options: [],
     });
     expect(spells).toMatchObject({ wanted: 4, spells: { list: 'wizard', maxLevel: 1 } });
+    expect(find(slots, 'wizard-spellcasting/spellbook')).toMatchObject({
+      wanted: 6,
+      spells: { list: 'wizard', maxLevel: 1 },
+    });
+  });
+
+  it('does not offer a wizard again what an earlier level prepared', () => {
+    const BOOK = 'wizard-spellcasting/spellbook';
+    const PREP = 'wizard-spellcasting/spells';
+    const wizard = hero('human', 'soldier', [
+      { class: 'wizard', choices: { [BOOK]: ['a1', 'a2'], [PREP]: ['a1'] } },
+      { class: 'wizard', choices: { [BOOK]: ['b1'], [PREP]: ['b1'] } },
+      { class: 'wizard' },
+    ]);
+    const slot = find(levelOptions(wizard, rules, 3), PREP);
+    expect(slot?.spells?.taken.sort()).toEqual(['a1', 'b1']);
+    expect(find(levelOptions(wizard, rules, 3), BOOK)?.spells?.taken).toEqual(
+      expect.arrayContaining(['a1', 'a2', 'b1']),
+    );
+    expect(find(levelOptions(wizard, rules, 2), PREP)?.spells?.taken).toEqual(['a1']);
+  });
+
+  it('limits the prepared spells to the spellbook as of the entry', () => {
+    const BOOK = 'wizard-spellcasting/spellbook';
+    const six = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const wizard = hero('human', 'soldier', [
+      { class: 'wizard', choices: { [BOOK]: six } },
+      { class: 'wizard', choices: { [BOOK]: ['b1', 'b2'] } },
+    ]);
+    const at = (n: number) =>
+      find(levelOptions(wizard, rules, n), 'wizard-spellcasting/spells')?.spells?.from;
+    expect(at(1)).toEqual(six);
+    expect(at(2)).toEqual([...six, 'b1', 'b2']);
+    expect(find(levelOptions(wizard, rules, 1), BOOK)?.spells?.from).toBeUndefined();
+    expect(find(levelOptions(wizard, rules, 2), BOOK)?.spells?.taken).toEqual(six);
   });
 
   it('asks a warlock at level 5 for two more invocations, without the chosen ones', () => {
@@ -110,7 +145,7 @@ describe('levelOptions', () => {
     expect(ids(slot)).not.toContain(inv('pact-of-the-tome'));
     expect(ids(slot)).not.toContain(inv('devils-sight'));
     expect(ids(slot)).toContain(inv('ascendant-step'));
-    expect(find(levelOptions(c, rules, 3), INV)).toBeUndefined();
+    expect(find(levelOptions(c, rules, 3), INV)?.wanted).toBe(0);
   });
 
   describe('invocation prerequisites', () => {
@@ -142,7 +177,7 @@ describe('levelOptions', () => {
       expect(withTome).toContain(inv('agonizing-blast'));
     });
 
-    it('does not count an invocation taken in the same entry', () => {
+    it('counts an invocation taken in the same entry', () => {
       const c = hero('human', 'soldier', [
         { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
         { class: 'warlock' },
@@ -155,8 +190,208 @@ describe('levelOptions', () => {
       ]);
       const offered = ids(find(levelOptions(c, rules, 5), INV));
       expect(offered).toContain(inv('thirsting-blade'));
-      expect(offered).not.toContain(inv('investment-of-the-chain-master'));
+      expect(offered).toContain(inv('investment-of-the-chain-master'));
     });
+
+    it('offers Thirsting Blade when the entry itself holds Pact of the Blade', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-chain')] } },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        {
+          class: 'warlock',
+          choices: { [INV]: [inv('pact-of-the-blade'), inv('armor-of-shadows')] },
+        },
+      ]);
+      expect(ids(find(levelOptions(c, rules, 5), INV))).toContain(inv('thirsting-blade'));
+      const without = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-chain')] } },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows')] } },
+      ]);
+      expect(ids(find(levelOptions(without, rules, 5), INV))).not.toContain(inv('thirsting-blade'));
+    });
+
+    it('lists what is held before a later entry as the replaceable values', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        { class: 'warlock', choices: { [INV]: [inv('agonizing-blast'), inv('fiendish-vigor')] } },
+      ]);
+      expect(find(levelOptions(c, rules, 1), INV)?.replace).toBeUndefined();
+      const five = find(levelOptions(c, rules, 5), INV);
+      expect(five?.wanted).toBe(2);
+      expect(five?.replace).toEqual({
+        held: [inv('pact-of-the-blade'), inv('armor-of-shadows'), inv('devils-sight')],
+        chosen: null,
+      });
+      // Level 4 adds no invocation but may still swap one.
+      const four = find(levelOptions(c, rules, 4), INV);
+      expect(four).toMatchObject({ wanted: 0, chosen: [] });
+      expect(four?.replace?.held).toHaveLength(3);
+      expect(ids(four)).not.toContain(inv('armor-of-shadows'));
+    });
+
+    it('shows the swap an entry holds and the held values after earlier swaps', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+        { class: 'warlock' },
+        { class: 'warlock' },
+      ]);
+      c.levels[3]!.replace = { [INV]: [inv('devils-sight'), inv('fiendish-vigor')] };
+      c.levels.push({ class: 'warlock', hp: 'average', choices: {} });
+      expect(find(levelOptions(c, rules, 4), INV)?.replace?.chosen).toEqual([
+        inv('devils-sight'),
+        inv('fiendish-vigor'),
+      ]);
+      expect(find(levelOptions(c, rules, 4), INV)?.options.map((o) => o.id)).toContain(
+        inv('fiendish-vigor'),
+      );
+      expect(find(levelOptions(c, rules, 5), INV)?.replace?.held).toEqual([
+        inv('pact-of-the-blade'),
+        inv('armor-of-shadows'),
+        inv('fiendish-vigor'),
+      ]);
+    });
+
+    it('keeps only the new value of a swap among the options, not the old', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+        { class: 'warlock' },
+      ]);
+      c.levels[2]!.replace = { [INV]: [inv('devils-sight'), inv('fiendish-vigor')] };
+      const offered = ids(find(levelOptions(c, rules, 3), INV));
+      expect(offered).toContain(inv('fiendish-vigor'));
+      expect(offered).not.toContain(inv('devils-sight'));
+    });
+
+    it('does not offer to replace an invocation another held invocation requires', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        {
+          class: 'warlock',
+          choices: { [INV]: [inv('thirsting-blade'), inv('fiendish-vigor')] },
+        },
+        { class: 'warlock' },
+      ]);
+      const six = find(levelOptions(c, rules, 6), INV)?.replace?.held;
+      expect(six).toContain(inv('thirsting-blade'));
+      expect(six).toContain(inv('armor-of-shadows'));
+      expect(six).not.toContain(inv('pact-of-the-blade'));
+      // Level 5 takes Thirsting Blade itself, so it may not give up its ground either.
+      expect(find(levelOptions(c, rules, 5), INV)?.replace?.held).not.toContain(
+        inv('pact-of-the-blade'),
+      );
+      // A swap the note already holds stays shown, so it can be taken back.
+      c.levels[5]!.replace = { [INV]: [inv('pact-of-the-blade'), inv('devils-sight')] };
+      expect(find(levelOptions(c, rules, 6), INV)?.replace?.held).toContain(
+        inv('pact-of-the-blade'),
+      );
+    });
+
+    it('offers a fighter the swap of the fighting style at a later level', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'fighter', choices: { 'fighter-fighting-style/fighting-style': ['archery'] } },
+        { class: 'fighter' },
+      ]);
+      const two = find(levelOptions(c, rules, 2), 'fighter-fighting-style/fighting-style');
+      expect(two).toMatchObject({ wanted: 0, replace: { held: ['archery'], chosen: null } });
+      expect(ids(two)).not.toContain('archery');
+      expect(ids(two)).toContain('defense');
+    });
+  });
+
+  it('offers a skill again that only a later expertise holds', () => {
+    // Wren without Deception at level 1: level 2's expertise in it does not make it held.
+    const c = hero('human', 'criminal', [
+      { class: 'bard', choices: { 'bard-core/skills': ['performance', 'persuasion'] } },
+      { class: 'bard', choices: { 'bard-expertise/expertise': ['persuasion', 'deception'] } },
+    ]);
+    expect(ids(find(levelOptions(c, rules, 1), 'bard-core/skills'))).toContain('deception');
+    expect(ids(find(levelOptions(c, rules, 2), 'bard-expertise/expertise'))).not.toContain(
+      'deception',
+    );
+  });
+
+  it('asks for no more options than are possible', () => {
+    // A fighter/wizard with none of the Scholar skills: wizard 2 has nothing to choose there.
+    const fighterWizard = (skills: string[]) =>
+      hero('human', 'soldier', [
+        { class: 'fighter', choices: { 'fighter-core/skills': skills } },
+        { class: 'fighter' },
+        { class: 'wizard' },
+        { class: 'wizard' },
+      ]);
+    const SCHOLAR = 'wizard-scholar/expertise';
+    expect(find(levelOptions(fighterWizard(['perception', 'survival']), rules, 4), SCHOLAR)).toBe(
+      undefined,
+    );
+    const history = find(levelOptions(fighterWizard(['history', 'survival']), rules, 4), SCHOLAR);
+    expect(history).toMatchObject({ wanted: 1 });
+    expect(ids(history)).toEqual(['history']);
+  });
+
+  it('compares a feat level requirement with the level of the entry', () => {
+    const data = structuredClone(SRD_52);
+    data.feats.find((f) => f.id === 'grappler')!.requires = { level: 6 };
+    const custom = loadRules([data]);
+    const c = hero(
+      'human',
+      'soldier',
+      Array.from({ length: 8 }, () => ({ class: 'fighter' })),
+    );
+    expect(ids(find(levelOptions(c, custom, 4), 'fighter-asi-4/feat'))).not.toContain('grappler');
+    expect(ids(find(levelOptions(c, custom, 8), 'fighter-asi-8/feat'))).toContain('grappler');
+    expect(ids(find(levelOptions(c, rules, 4), 'fighter-asi-4/feat'))).toContain('grappler');
+  });
+
+  it('lists the spells held elsewhere as taken, without the slot own', () => {
+    const SP = 'bard-spellcasting/spells';
+    const c = hero('human', 'soldier', [
+      { class: 'bard', choices: { [SP]: ['a', 'b', 'c', 'd'] } },
+      { class: 'bard', choices: { [SP]: ['e'] } },
+      { class: 'bard', choices: { [SP]: ['f'] } },
+    ]);
+    const three = find(levelOptions(c, rules, 3), SP);
+    expect(three?.chosen).toEqual(['f']);
+    expect(three?.spells?.taken.slice().sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(find(levelOptions(c, rules, 1), SP)?.spells?.taken).toEqual(['e', 'f']);
+  });
+
+  it('treats the swap of the entry itself as its own: new is not taken, old is', () => {
+    const SP = 'bard-spellcasting/spells';
+    const c = hero('human', 'soldier', [
+      { class: 'bard', choices: { [SP]: ['a', 'b', 'c', 'd'] } },
+      { class: 'bard', choices: { [SP]: ['e'] } },
+      { class: 'bard', choices: { [SP]: ['f'] } },
+    ]);
+    c.levels[2]!.replace = { [SP]: ['a', 'z'] };
+    const taken = find(levelOptions(c, rules, 3), SP)?.spells?.taken ?? [];
+    expect(taken).toContain('a');
+    expect(taken).not.toContain('z');
+  });
+
+  it('counts a replaced spell as taken in its place', () => {
+    const SP = 'bard-spellcasting/spells';
+    const c = hero('human', 'soldier', [
+      { class: 'bard', choices: { [SP]: ['a', 'b', 'c', 'd'] } },
+      { class: 'bard', choices: { [SP]: ['e'] } },
+      { class: 'bard' },
+    ]);
+    c.levels[2]!.replace = { [SP]: ['a', 'z'] };
+    const taken = find(levelOptions(c, rules, 2), SP)?.spells?.taken ?? [];
+    expect(taken).toContain('z');
+    expect(taken).not.toContain('a');
   });
 
   it('offers a feat only when its requirements are met and it is not held', () => {

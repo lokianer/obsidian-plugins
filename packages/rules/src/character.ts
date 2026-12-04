@@ -10,6 +10,11 @@ export interface LevelEntry {
   hp: 'max' | 'average' | number;
   /** By `<feature id>/<choice id>`: the chosen ids (an ability once per point). */
   choices: Record<string, string[]>;
+  /**
+   * Values swapped at this level: by `<feature id>/<choice id>`, `[old, new]`, at most one per
+   * choice. Allowed for the choices marked `replace: 'level'` of the entry's own class.
+   */
+  replace?: Record<string, [string, string]>;
 }
 
 export interface Character {
@@ -56,6 +61,8 @@ export interface Spellcasting {
   list: string;
   /** The cantrip and spell ids chosen for this class, in order. */
   known: string[];
+  /** The spells in the class's spellbook (a wizard's); empty for a class without one. */
+  book: string[];
 }
 
 export interface Resource {

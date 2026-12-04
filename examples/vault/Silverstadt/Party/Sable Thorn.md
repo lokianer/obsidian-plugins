@@ -41,6 +41,9 @@ levels:
       warlock-eldritch-invocations/invocations:
         [warlock-invocation-armor-of-shadows, warlock-invocation-fiendish-vigor]
       warlock-pact-magic/spells: [counterspell]
+    replace:
+      warlock-eldritch-invocations/invocations:
+        [warlock-invocation-devils-sight, warlock-invocation-eldritch-mind]
 inventory:
   - { item: leather, equipped: true }
   - { item: dagger, equipped: true }
@@ -64,6 +67,7 @@ tags:
 
 A built warlock 5, made with the character builder and levelled with increments: the Eldritch
 Invocations are stored per level as what each level adds (1, 2, none, none, 2), the spells per level
-the same way. Open the sheet with **Open character sheet**.
+the same way. At level 5 she gave up Devil's Sight for Eldritch Mind (`replace:` on that level's entry,
+`[old, new]`). Open the sheet with **Open character sheet**.
 
 Sable read her way into a bargain in the Silverstadt archive and has been paying it off in favours ever since.

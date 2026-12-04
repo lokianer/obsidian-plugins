@@ -20,6 +20,7 @@ describe('buildGraph', () => {
     expect(kinds).toContainEqual(['ghost', 'The Salt Kings']);
     const party = graph.nodes.find((n) => n.id === PARTY);
     expect(party?.kind === 'frame' && party.rows.map((r) => r.name)).toEqual([
+      'Corin Vale',
       'Dagny',
       'Ilex',
       'Orrin Quill',

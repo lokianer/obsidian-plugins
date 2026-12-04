@@ -80,6 +80,11 @@ export type OptionSource =
   /** Spells of a class list: its cantrips, its leveled spells, or spells of exactly one level. */
   | { spells: string; level: 'cantrip' | 'leveled' | number }
   /**
+   * The spells in a spellbook: the key (`<feature id>/<choice id>`) of a `spellbook` choice of the
+   * same class. Only what the book holds as of the entry may be chosen.
+   */
+  | { book: string }
+  /**
    * Plain ids: tools, languages, armour or weapon kinds. A tool category id stands for every tool of
    * it; an empty list for a language choice means any standard language.
    */
@@ -101,9 +106,15 @@ export interface Choice {
     | 'feat'
     | 'subclass'
     | 'spell'
+    | 'spellbook'
     | 'mastery'
     | 'option';
   from: OptionSource;
+  /**
+   * `level` when the class lets the character replace one value of this choice whenever it gains a
+   * level in that class. Choices changed on a rest are not marked.
+   */
+  replace?: 'level';
 }
 
 export interface Feature {
@@ -134,7 +145,13 @@ export interface ClassDef {
   features: Feature[];
   subclassLevel: number;
   /** What a later class level grants instead of the core proficiencies, and asks for. */
-  multiclass: { requires: Partial<Record<Ability, number>>; grants: Grant[]; choices?: Choice[] };
+  multiclass: {
+    requires: Partial<Record<Ability, number>>;
+    /** One listed ability reaching its number is enough (the fighter: Strength or Dexterity). */
+    anyOf?: boolean;
+    grants: Grant[];
+    choices?: Choice[];
+  };
 }
 
 export interface SubclassDef {

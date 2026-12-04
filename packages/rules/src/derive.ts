@@ -3,10 +3,11 @@
 
 import { type Ability, ABILITIES, modifier, proficiencyBonus } from './basics';
 import type { Character, Sheet, SheetFeature, Value } from './character';
-import { collect, growingValues, type Placed } from './collect';
+import { bookValues, collect, growingValues, type Held, heldSteps, type Placed } from './collect';
 import { armorClass, attacks, worn } from './combat';
 import type { Rules } from './data';
-import type { Amount, Grant } from './model';
+import type { Amount, Choice, Grant } from './model';
+import { multiclassBlockers } from './multiclass';
 import { resources, spellcasting } from './spellcasting';
 
 const sum = (sources: Value['sources']): Value => ({
@@ -75,14 +76,38 @@ export function derive(character: Character, rules: Rules): Sheet {
   const grants: { grant: Grant; p: Placed }[] = [];
   const missing: string[] = [];
   const known = new Map<string, string[]>();
+  const book = new Map<string, string[]>();
+  /** `<character level>|<key>` of every replacement that was applied. */
+  const replaced = new Set<string>();
   const add = (list: string[], ids: readonly string[]) => {
     for (const id of ids) if (!list.includes(id)) list.push(id);
   };
+  /** A choice's code at an entry: `level <n>: <key>`, or the bare key for creation. */
+  const codeAt = (at: number | null, k: string) => (at === null ? k : `level ${at}: ${k}`);
+  /** Reports a choice at an entry, once. */
+  const report = (at: number | null, k: string) => {
+    const code = codeAt(at, k);
+    if (!missing.includes(code)) missing.push(code);
+  };
+  /** The owner class's level (any class for null) after the entry at `at`; null: the character level. */
+  const levelAt = (owner: string | null, at: number | null) =>
+    character.levels.slice(0, at ?? level).filter((e) => owner === null || e.class === owner)
+      .length;
+  /** Where each skill, tool and language comes from: the code of a choice, or null for a grant. */
+  const proficient = new Map<string, (string | null)[]>();
+  const from = (what: string, id: string, code: string | null) => {
+    const k = `${what}|${id}`;
+    proficient.set(k, [...(proficient.get(k) ?? []), code]);
+  };
+  /** Expertise choices, checked once every proficiency is known. */
+  const expertiseChoices: { p: Placed; choice: Choice; listed: string[] | null; held: Held[] }[] =
+    [];
 
   for (const p of placed) {
     for (const grant of p.feature.grants) {
       grants.push({ grant, p });
       if (grant.kind === 'proficiency') {
+        for (const id of grant.ids) from(grant.what, id, null);
         if (grant.what === 'save') for (const id of grant.ids) saves.add(id);
         else if (grant.what === 'skill') for (const id of grant.ids) skills.add(id);
         else add(lists[grant.what], grant.ids);
@@ -98,25 +123,38 @@ export function derive(character: Character, rules: Rules): Sheet {
     }
     for (const choice of p.feature.choices) {
       const growing = growingValues(character, p.owner, p.feature, choice);
-      let values: string[];
-      if (growing === null) {
-        values = p.choices[key(p, choice.id)] ?? [];
-        if (values.length < amount(choice.count, p.owner)) {
-          missing.push(p.at === null ? key(p, choice.id) : `level ${p.at}: ${key(p, choice.id)}`);
-        }
+      const { steps, applied } = heldSteps(character, p.owner, p.feature, choice, p.at);
+      for (const at of applied) replaced.add(`${at}|${key(p, choice.id)}`);
+      const last = steps[steps.length - 1]?.held ?? [];
+      const values = last.map((h) => h.value);
+      const source = choice.from;
+      if (choice.gives === 'expertise' && 'skills' in source && growing === null) {
+        // Checked after the loop, against every proficiency.
+        const listed = Array.isArray(source.skills) ? source.skills : null;
+        expertiseChoices.push({ p, choice, listed, held: last });
+      } else if (growing === null) {
+        if (values.length < amount(choice.count, p.owner)) report(p.at, key(p, choice.id));
       } else {
-        // The values held up to each class level must reach that level's count.
-        const held = new Set<string>();
+        // The values held after each class level must reach that level's count.
         const byLevel = (choice.count as { byLevel: number[] }).byLevel;
-        for (let k = p.feature.level; k <= classLevel(p.owner); k++) {
-          for (const v of growing.find((g) => g.classLevel === k)?.values ?? []) held.add(v);
-          if (held.size < (byLevel[k - 1] ?? 0)) {
-            const at = growing.find((g) => g.classLevel === k)?.at;
-            missing.push(`level ${at}: ${key(p, choice.id)}`);
-            break;
-          }
-        }
-        values = [...new Set(growing.flatMap((g) => g.values))];
+        const short = steps.find((s) => s.held.length < (byLevel[s.classLevel - 1] ?? 0));
+        if (short !== undefined) report(short.at, key(p, choice.id));
+      }
+      if (choice.gives === 'skill' || choice.gives === 'tool' || choice.gives === 'language') {
+        for (const h of last) from(choice.gives, h.value, codeAt(h.entry.at, key(p, choice.id)));
+      }
+      if (choice.gives === 'option' && 'options' in source) {
+        // Each option held after an entry needs its class level where it was taken, and the option
+        // it rests on held after that entry.
+        const options = source.options;
+        const grounded = (h: Held, held: Held[]) => {
+          const need = options.find((o) => o.id === h.value)?.requires;
+          if (need === undefined) return true;
+          if (need.level !== undefined && levelAt(p.owner, h.entry.at) < need.level) return false;
+          return need.option === undefined || held.some((x) => x.value === need.option);
+        };
+        const lost = steps.find((s) => s.held.some((h) => !grounded(h, s.held)));
+        if (lost !== undefined) report(lost.at, key(p, choice.id));
       }
       if (choice.gives === 'skill') for (const v of values) skills.add(v);
       else if (choice.gives === 'expertise') for (const v of values) expertise.add(v);
@@ -125,9 +163,53 @@ export function derive(character: Character, rules: Rules): Sheet {
       else if (choice.gives === 'mastery') add(masteries, values);
       else if (choice.gives === 'spell' && p.owner !== null) {
         known.set(p.owner, [...(known.get(p.owner) ?? []), ...values]);
+      } else if (choice.gives === 'spellbook' && p.owner !== null) {
+        book.set(p.owner, [...(book.get(p.owner) ?? []), ...values]);
+      }
+      if ('book' in source && p.owner !== null) {
+        // What is held after each entry must be in the book as of that entry.
+        const owner = p.owner;
+        const bad = steps.find((s) => {
+          const inBook = bookValues(character, placed, owner, source.book, s.at ?? 0);
+          return s.held.some((h) => !inBook.includes(h.value));
+        });
+        if (bad !== undefined) report(bad.at ?? 1, key(p, choice.id));
       }
     }
   }
+
+  // Expertise needs proficiency; no more is asked than there are proficient skills for it.
+  for (const { p, choice, listed, held } of expertiseChoices) {
+    const values = held.map((h) => h.value);
+    const allowed = (id: string) => skills.has(id) && (listed === null || listed.includes(id));
+    const open = (listed ?? rules.data.skills.map((s) => s.id)).filter(
+      (id) => allowed(id) && (values.includes(id) || !expertise.has(id)),
+    );
+    const wanted = Math.min(amount(choice.count, p.owner), open.length);
+    if (values.length < wanted || !values.every(allowed)) report(p.at, key(p, choice.id));
+  }
+
+  // A skill, tool or language chosen that the character also has from elsewhere.
+  for (const codes of proficient.values()) {
+    if (codes.length < 2) continue;
+    for (const code of codes) if (code !== null && !missing.includes(code)) missing.push(code);
+  }
+
+  // A replacement that no choice applied: not allowed there, not held, or no such choice.
+  character.levels.forEach((entry, i) => {
+    for (const id of Object.keys(entry.replace ?? {})) {
+      if (!replaced.has(`${i + 1}|${id}`)) missing.push(`level ${i + 1}: replace ${id}`);
+    }
+  });
+
+  // A class first taken after level 1 needs the prerequisites the character had just before.
+  character.levels.forEach((entry, i) => {
+    if (i === 0 || character.levels.slice(0, i).some((l) => l.class === entry.class)) return;
+    const before = { ...character, levels: character.levels.slice(0, i) };
+    if (multiclassBlockers(before, rules, entry.class).length > 0) {
+      missing.push(`level ${i + 1}: multiclass ${entry.class}`);
+    }
+  });
 
   const abilities = Object.fromEntries(
     ABILITIES.map((a) => [a, { score: score[a], modifier: mod[a] }]),
@@ -142,7 +224,7 @@ export function derive(character: Character, rules: Rules): Sheet {
   ) as Sheet['saves'];
   const skillValues: Sheet['skills'] = {};
   for (const skill of rules.data.skills) {
-    const rank = expertise.has(skill.id) ? 2 : skills.has(skill.id) ? 1 : half ? 0.5 : 0;
+    const rank = skills.has(skill.id) ? (expertise.has(skill.id) ? 2 : 1) : half ? 0.5 : 0;
     const sources: Value['sources'] = [{ label: skill.ability, value: mod[skill.ability] }];
     if (rank === 2) sources.push({ label: 'expertise', value: 2 * proficiency });
     if (rank === 1) sources.push({ label: 'proficiency', value: proficiency });
@@ -194,7 +276,18 @@ export function derive(character: Character, rules: Rules): Sheet {
     }
   }
 
-  const context = { character, rules, mod, proficiency, amount, classLevel, grants, lists, known };
+  const context = {
+    character,
+    rules,
+    mod,
+    proficiency,
+    amount,
+    classLevel,
+    grants,
+    lists,
+    known,
+    book,
+  };
   const casting = spellcasting(context, classes);
   return {
     level,
@@ -251,4 +344,6 @@ export interface Context {
   lists: Sheet['proficiencies'];
   /** The spell ids chosen, by class. */
   known: Map<string, string[]>;
+  /** The spellbook spells, by class. */
+  book: Map<string, string[]>;
 }

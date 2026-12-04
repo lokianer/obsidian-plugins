@@ -27,10 +27,27 @@ function readChoices(v: unknown): Record<string, string[]> {
   return out;
 }
 
+/**
+ * `{ key: [old, new] }`. A malformed value is kept as the pair `['', '']`, which the rules report
+ * as an invalid replacement instead of the note silently losing it; a `replace` that is not an
+ * object is ignored.
+ */
+function readReplace(v: unknown): LevelEntry['replace'] {
+  if (!isRecord(v)) return undefined;
+  const out: Record<string, [string, string]> = {};
+  for (const [key, value] of Object.entries(v)) {
+    const ok =
+      Array.isArray(value) && value.length === 2 && value.every((x) => typeof x === 'string');
+    out[key] = ok ? [value[0] as string, value[1] as string] : ['', ''];
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 function readLevel(v: unknown): LevelEntry | null {
   if (!isRecord(v) || typeof v.class !== 'string') return null;
   const hp = v.hp === 'max' || (typeof v.hp === 'number' && v.hp > 0) ? v.hp : ('average' as const);
-  return { class: v.class, hp, choices: readChoices(v.choices) };
+  const replace = readReplace(v.replace);
+  return { class: v.class, hp, choices: readChoices(v.choices), ...(replace ? { replace } : {}) };
 }
 
 export function readCharacter(fm: Record<string, unknown> | undefined): Character | null {

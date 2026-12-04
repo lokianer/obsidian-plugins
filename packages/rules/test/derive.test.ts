@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import fixture from '../data/fixture/fixture.json';
 import { type Character, derive, loadRules, type RulesData, SRD_52 } from '../src/index';
+import { heldValues } from '../src/collect';
 
 const rules = loadRules([fixture as RulesData]);
 
@@ -105,7 +106,14 @@ describe('growing choices stored per level as the increment', () => {
   const srd = loadRules([SRD_52]);
   const INV = 'warlock-eldritch-invocations/invocations';
   const inv = (n: number) =>
-    ['agonizing-blast', 'armor-of-shadows', 'ascendant-step', 'devils-sight', 'devouring-blade']
+    // None needs a level or another invocation, so any of them may come at level 1.
+    [
+      'armor-of-shadows',
+      'eldritch-mind',
+      'pact-of-the-blade',
+      'pact-of-the-chain',
+      'pact-of-the-tome',
+    ]
       .slice(0, n)
       .map((o) => `warlock-invocation-${o}`);
   const hero = (cls: string, count: number, choices: Record<string, string[]>[]): Character => ({
@@ -185,5 +193,256 @@ describe('the languages of a new character', () => {
     expect(missing(wren([]))).toEqual(['origin-languages/languages']);
     expect(missing(wren(['elvish']))).toEqual(['origin-languages/languages']);
     expect(missing(wren(['elvish', 'halfling']))).toEqual([]);
+  });
+});
+
+describe('replacing a choice on level-up', () => {
+  const srd = loadRules([SRD_52]);
+  const INV = 'warlock-eldritch-invocations/invocations';
+  const CANTRIPS = 'warlock-pact-magic/cantrips';
+  const FIGHTING = 'fighter-fighting-style/fighting-style';
+  const inv = (...ids: string[]) => ids.map((o) => `warlock-invocation-${o}`);
+  const perLevel: Record<string, string[]>[] = [
+    {
+      [INV]: inv('pact-of-the-chain', 'armor-of-shadows'),
+      [CANTRIPS]: ['eldritch-blast', 'chill-touch'],
+    },
+    { [INV]: inv('agonizing-blast') },
+    {},
+    {},
+    { [INV]: inv('eldritch-mind', 'one-with-shadows'), [CANTRIPS]: ['mind-sliver'] },
+  ];
+  const warlock = (replace: Record<string, [string, string]> | undefined): Character => {
+    const c: Character = {
+      rules: '2024',
+      species: 'human',
+      background: 'soldier',
+      abilities: { str: 10, dex: 16, con: 12, int: 10, wis: 14, cha: 14 },
+      choices: {},
+      levels: perLevel.map((choices, i) => ({
+        class: 'warlock',
+        hp: i === 0 ? ('max' as const) : ('average' as const),
+        choices,
+      })),
+      inventory: [],
+      bonuses: [],
+    };
+    if (replace !== undefined) c.levels[4]!.replace = replace;
+    return c;
+  };
+  const ids = (c: Character) =>
+    derive(c, srd)
+      .features.filter((f) => f.id.startsWith('warlock-invocation-'))
+      .map((f) => f.id);
+  const replaced = (c: Character) => derive(c, srd).missing.filter((m) => m.includes('replace'));
+  const swap: Record<string, [string, string]> = {
+    [INV]: ['warlock-invocation-armor-of-shadows', 'warlock-invocation-devils-sight'],
+  };
+
+  it('places the new invocation instead of the old one', () => {
+    const c = warlock(swap);
+    expect(ids(c)).toContain('warlock-invocation-devils-sight');
+    expect(ids(c)).not.toContain('warlock-invocation-armor-of-shadows');
+    expect(replaced(c)).toEqual([]);
+    expect(derive(c, srd).missing.filter((m) => m.includes('invocations'))).toEqual([]);
+    expect(ids(c)).toHaveLength(5);
+  });
+
+  it('reports a value not held and keeps the values', () => {
+    const c = warlock({
+      [INV]: ['warlock-invocation-pact-of-the-tome', 'warlock-invocation-devils-sight'],
+    });
+    expect(replaced(c)).toEqual([`level 5: replace ${INV}`]);
+    expect(ids(c)).toContain('warlock-invocation-armor-of-shadows');
+    expect(ids(c)).not.toContain('warlock-invocation-devils-sight');
+  });
+
+  it('reports a new value that is held already', () => {
+    const c = warlock({
+      [INV]: ['warlock-invocation-armor-of-shadows', 'warlock-invocation-one-with-shadows'],
+    });
+    expect(replaced(c)).toEqual([`level 5: replace ${INV}`]);
+    expect(ids(c)).toContain('warlock-invocation-armor-of-shadows');
+  });
+
+  it('reports a replacement with an empty value and keeps the old one', () => {
+    for (const pair of [
+      ['chill-touch', ''],
+      ['', 'vicious-mockery'],
+    ] as [string, string][]) {
+      const c = warlock({ [CANTRIPS]: pair });
+      expect(replaced(c)).toEqual([`level 5: replace ${CANTRIPS}`]);
+      expect(derive(c, srd).spellcasting[0]?.known).toContain('chill-touch');
+      expect(derive(c, srd).spellcasting[0]?.known).not.toContain('');
+    }
+  });
+
+  it('ignores a replacement on a choice that does not allow one', () => {
+    const c = warlock({ 'origin-skills/skills': ['insight', 'arcana'] });
+    expect(replaced(c)).toEqual([`level 5: replace origin-skills/skills`]);
+    expect(derive(c, srd).skills.arcana?.rank).toBe(0);
+  });
+
+  it('lets a replaced cantrip leave the known spells', () => {
+    const c = warlock({ [CANTRIPS]: ['chill-touch', 'vicious-mockery'] });
+    expect(replaced(c)).toEqual([]);
+    const known = derive(c, srd).spellcasting[0]?.known ?? [];
+    expect(known).toContain('vicious-mockery');
+    expect(known).not.toContain('chill-touch');
+    expect(known).toContain('eldritch-blast');
+  });
+
+  const fighter = (replace: Record<string, [string, string]> | undefined): Character => ({
+    ...warlock(undefined),
+    levels: [
+      { class: 'fighter', hp: 'max', choices: { [FIGHTING]: ['archery'] } },
+      { class: 'fighter', hp: 'average', choices: {}, ...(replace ? { replace } : {}) },
+    ],
+  });
+  const style = (c: Character) =>
+    derive(c, srd)
+      .features.map((f) => f.id)
+      .filter((id) => ['archery', 'defense'].includes(id));
+
+  it('replaces a fixed-count choice at a later level of its class, feat features included', () => {
+    expect(style(fighter(undefined))).toEqual(['archery']);
+    const c = fighter({ [FIGHTING]: ['archery', 'defense'] });
+    expect(style(c)).toEqual(['defense']);
+    expect(replaced(c)).toEqual([]);
+  });
+
+  it('does not allow it at the level the choice was made', () => {
+    const c = fighter(undefined);
+    c.levels[0]!.replace = { [FIGHTING]: ['archery', 'defense'] };
+    expect(replaced(c)).toEqual([`level 1: replace ${FIGHTING}`]);
+    expect(style(c)).toEqual(['archery']);
+  });
+
+  it('does not allow it in an entry of another class', () => {
+    const c = fighter(undefined);
+    c.levels.push({
+      class: 'warlock',
+      hp: 'average',
+      choices: {},
+      replace: { [FIGHTING]: ['archery', 'defense'] },
+    });
+    expect(replaced(c)).toEqual([`level 3: replace ${FIGHTING}`]);
+  });
+});
+
+describe('heldValues', () => {
+  const srd = loadRules([SRD_52]);
+  it('is what a growing choice holds after the last entry, replacements applied', () => {
+    const c: Character = {
+      rules: '2024',
+      species: 'human',
+      background: 'soldier',
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      choices: {},
+      levels: [
+        {
+          class: 'sorcerer',
+          hp: 'max',
+          choices: { 'sorcerer-spellcasting/cantrips': ['a', 'b', 'c', 'd'] },
+        },
+        {
+          class: 'sorcerer',
+          hp: 'average',
+          choices: {},
+          replace: { 'sorcerer-spellcasting/cantrips': ['b', 'e'] },
+        },
+      ],
+      inventory: [],
+      bonuses: [],
+    };
+    const feature = srd.class('sorcerer')!.features.find((f) => f.id === 'sorcerer-spellcasting')!;
+    const choice = feature.choices.find((x) => x.id === 'cantrips')!;
+    expect(heldValues(c, 'sorcerer', feature, choice, 1)).toEqual(['a', 'e', 'c', 'd']);
+  });
+});
+
+describe('derive, choices that lost their ground', () => {
+  const srd = loadRules([SRD_52]);
+  const INV = 'warlock-eldritch-invocations/invocations';
+  const inv = (n: string) => `warlock-invocation-${n}`;
+  const hero = (
+    background: string,
+    levels: { class: string; choices?: Record<string, string[]> }[],
+  ): Character => ({
+    rules: '2024',
+    species: 'human',
+    background,
+    abilities: { str: 15, dex: 14, con: 13, int: 13, wis: 10, cha: 13 },
+    choices: {},
+    levels: levels.map((l, i) => ({
+      class: l.class,
+      hp: i === 0 ? 'max' : 'average',
+      choices: l.choices ?? {},
+    })),
+    inventory: [],
+    bonuses: [],
+  });
+  /** Pact of the Blade at level 1, Thirsting Blade at level 5, six levels. */
+  const blade = (first = 'pact-of-the-blade') =>
+    hero('soldier', [
+      { class: 'warlock', choices: { [INV]: [inv(first)] } },
+      { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+      { class: 'warlock' },
+      { class: 'warlock' },
+      { class: 'warlock', choices: { [INV]: [inv('thirsting-blade'), inv('fiendish-vigor')] } },
+      { class: 'warlock' },
+    ]);
+
+  it('reports an invocation whose prerequisite was replaced, and keeps it', () => {
+    expect(derive(blade(), srd).missing.filter((m) => m.endsWith(INV))).toEqual([]);
+    const c = blade();
+    c.levels[5]!.replace = { [INV]: [inv('pact-of-the-blade'), inv('eldritch-mind')] };
+    const sheet = derive(c, srd);
+    expect(sheet.missing).toContain(`level 6: ${INV}`);
+    expect(sheet.missing).not.toContain(`level 6: replace ${INV}`);
+    expect(sheet.features.map((f) => f.id)).toContain(inv('thirsting-blade'));
+  });
+
+  it('reports an invocation whose prerequisite was never held', () => {
+    expect(derive(blade('pact-of-the-tome'), srd).missing).toContain(`level 5: ${INV}`);
+  });
+
+  it('reports an invocation taken below its level', () => {
+    const c = blade();
+    c.levels[1]!.choices[INV] = [inv('armor-of-shadows'), inv('thirsting-blade')];
+    c.levels[4]!.choices[INV] = [inv('devils-sight'), inv('fiendish-vigor')];
+    expect(derive(c, srd).missing).toContain(`level 2: ${INV}`);
+  });
+
+  it('counts expertise only on a proficient skill', () => {
+    const c = hero('criminal', [
+      { class: 'bard', choices: { 'bard-core/skills': ['performance', 'persuasion', 'history'] } },
+      { class: 'bard', choices: { 'bard-expertise/expertise': ['persuasion', 'deception'] } },
+    ]);
+    const sheet = derive(c, srd);
+    expect(sheet.skills.persuasion?.rank).toBe(2);
+    expect(sheet.skills.deception?.rank).not.toBe(2);
+    expect(sheet.missing).toContain('level 2: bard-expertise/expertise');
+  });
+
+  it('does not ask for more expertise than there are skills for it', () => {
+    const fighterWizard = (skills: string[]) =>
+      hero('soldier', [
+        { class: 'fighter', choices: { 'fighter-core/skills': skills } },
+        { class: 'fighter' },
+        { class: 'wizard' },
+        { class: 'wizard' },
+      ]);
+    const SCHOLAR = 'level 4: wizard-scholar/expertise';
+    expect(derive(fighterWizard(['perception', 'survival']), srd).missing).not.toContain(SCHOLAR);
+    expect(derive(fighterWizard(['history', 'survival']), srd).missing).toContain(SCHOLAR);
+  });
+
+  it('reports a skill picked that the background already grants', () => {
+    const fighter = (skills: string[]) =>
+      hero('soldier', [{ class: 'fighter', choices: { 'fighter-core/skills': skills } }]);
+    const CODE = 'level 1: fighter-core/skills';
+    expect(derive(fighter(['athletics', 'perception']), srd).missing).toContain(CODE);
+    expect(derive(fighter(['history', 'perception']), srd).missing).not.toContain(CODE);
   });
 });

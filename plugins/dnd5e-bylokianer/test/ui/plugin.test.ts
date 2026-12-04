@@ -50,6 +50,7 @@ it('registers every module of the plugin', async () => {
         "add-statblock",
         "open-character-sheet",
         "new-character",
+        "level-up",
       ],
       "editorExtensions": 1,
       "postProcessors": 2,

@@ -74,6 +74,26 @@ const keys = (fm: Record<string, unknown>) => {
 };
 
 describe('the character note', () => {
+  it('reads replacements as pairs and keeps a malformed one as an invalid pair', () => {
+    const level = (replace: unknown) =>
+      readCharacter({ levels: [{ class: 'warlock', hp: 'max', replace }] })!.levels[0]!;
+    expect(level({ 'a/b': ['x', 'y'] }).replace).toEqual({ 'a/b': ['x', 'y'] });
+    expect(level({ 'a/b': 'x' }).replace).toEqual({ 'a/b': ['', ''] });
+    expect(level({ 'a/b': ['x', 3] }).replace).toEqual({ 'a/b': ['', ''] });
+    expect(level({ 'a/b': ['x', 'y', 'z'] }).replace).toEqual({ 'a/b': ['', ''] });
+    expect(level('nonsense').replace).toBeUndefined();
+  });
+
+  it('reports a malformed replacement in the sheet instead of dropping it', () => {
+    const c = readCharacter({
+      levels: [
+        { class: 'warlock', hp: 'max' },
+        { class: 'warlock', hp: 'average', replace: { 'warlock-pact-magic/cantrips': 'x' } },
+      ],
+    })!;
+    expect(derive(c, rules).missing).toContain('level 2: replace warlock-pact-magic/cantrips');
+  });
+
   it('computes the keys the other modules read', () => {
     expect(keys(wren())).toEqual({
       class: 'bard',
@@ -145,6 +165,30 @@ describe('the character note', () => {
     expect(character?.levels).toHaveLength(5);
     expect(derive(character!, rules)).toMatchObject({ missing: [], unknown: [] });
     expect(differs(fm, keys(fm))).toBe(false);
+  });
+
+  it('finds Corin Vale (fighter 2 / wizard 1, a replaced style, a spellbook) complete and up to date', () => {
+    const fm = loadExampleVault().find((n) => n.path.endsWith('Party/Corin Vale.md'))?.frontmatter;
+    if (fm === undefined) throw new Error('no Corin Vale in the example vault');
+    const character = readCharacter(fm);
+    expect(character?.levels.map((l) => l.class)).toEqual(['fighter', 'fighter', 'wizard']);
+    expect(character?.levels[1]?.replace).toEqual({
+      'fighter-fighting-style/fighting-style': ['defense', 'great-weapon-fighting'],
+    });
+    const sheet = derive(character!, rules);
+    expect(sheet).toMatchObject({ missing: [], unknown: [] });
+    expect(sheet.spellcasting[0]?.book).toHaveLength(6);
+    expect(differs(fm, keys(fm))).toBe(false);
+  });
+
+  it("keeps Sable Thorn's swapped invocation in her level 5 entry", () => {
+    const fm = loadExampleVault().find((n) => n.path.endsWith('Party/Sable Thorn.md'))?.frontmatter;
+    expect(readCharacter(fm)?.levels[4]?.replace).toEqual({
+      'warlock-eldritch-invocations/invocations': [
+        'warlock-invocation-devils-sight',
+        'warlock-invocation-eldritch-mind',
+      ],
+    });
   });
 
   it('never writes numbers it could not compute', () => {

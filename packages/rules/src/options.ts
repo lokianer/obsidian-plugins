@@ -4,7 +4,15 @@
 
 import { ABILITIES, type Ability } from './basics';
 import type { Character } from './character';
-import { collect, growingValues, type Placed } from './collect';
+import {
+  bookValues,
+  collect,
+  growingValues,
+  heldSteps,
+  heldValues,
+  isPair,
+  type Placed,
+} from './collect';
 import type { Rules } from './data';
 import { derive, resolveAmount } from './derive';
 import type { Amount, Choice, OptionSource, Text } from './model';
@@ -17,14 +25,28 @@ export interface ChoiceSlot {
   at: number | null;
   feature: { id: string; name: Text };
   choice: Choice;
-  /** How many this level adds: count(k) − count(k−1) for growing choices. */
+  /**
+   * How many this level adds: count(k) − count(k−1) for growing choices, at most as many as there
+   * are options (a slot with none to offer is left out). 0 with `replace` set is a
+   * slot that only offers the swap of one held value (the entry adds nothing new for the choice);
+   * every other slot has `wanted` above 0, and level 1 and creation never have `replace`.
+   */
   wanted: number;
   /** What the entry holds for it now. */
   chosen: string[];
   /** Every allowed value with its name; empty for spells (the plugin lists them). */
   options: { id: string; name: Text }[];
-  /** For spell choices: the class list and the highest level, 0 for cantrips. */
-  spells?: { list: string; maxLevel: number };
+  /**
+   * For choices with `replace: 'level'` at an entry that may replace: the values held before the
+   * entry (earlier replacements applied) and the entry's current swap `[old, new]`, null if none.
+   */
+  replace?: { held: string[]; chosen: [string, string] | null };
+  /**
+   * For spell choices: the class list, the highest level (0 for cantrips) and the ids of that list
+   * the character holds elsewhere, replacements applied, which the dialog hides; the slot's own
+   * `chosen` are not in `taken`.
+   */
+  spells?: { list: string; maxLevel: number; taken: string[]; from?: string[] };
   /** For ability points: the most points one ability may take. */
   each?: number;
 }
@@ -46,9 +68,9 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
   const level = character.levels.length;
   const feats = new Set(placed.map((p) => p.from));
   const options = new Set(placed.map((p) => p.feature.id));
-  /** The options taken in an earlier entry (or at creation) than `at`: what a prerequisite may rest on. */
+  /** The options taken at creation, in an earlier entry than `at` or in `at` itself: what a prerequisite may rest on. */
   const earlier = new Set(
-    placed.filter((p) => at !== null && (p.at === null || p.at < at)).map((p) => p.feature.id),
+    placed.filter((p) => at !== null && (p.at === null || p.at <= at)).map((p) => p.feature.id),
   );
 
   const mod = Object.fromEntries(ABILITIES.map((a) => [a, sheet.abilities[a].modifier])) as Record<
@@ -70,15 +92,36 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
     for (const choice of p.feature.choices) {
       const key = `${p.feature.id}/${choice.id}`;
       const growing = growingValues(character, p.owner, p.feature, choice);
+      const steps =
+        choice.replace === 'level' && at !== null
+          ? heldSteps(character, p.owner, p.feature, choice, p.at).steps
+          : [];
+      const heldBefore = (i: number) => (steps[i - 1]?.held ?? []).map((h) => h.value);
       let wanted: number;
       let chosen: string[];
+      let replace: ChoiceSlot['replace'];
       if (growing === null) {
-        if (p.at !== at) continue;
-        wanted = amount(choice.count, p.owner);
-        chosen = p.choices[key] ?? [];
+        if (p.at === at) {
+          wanted = amount(choice.count, p.owner);
+          chosen = p.choices[key] ?? [];
+        } else {
+          // A later entry of the owning class, which may swap a value but adds none.
+          const i = steps.findIndex((s) => s.at === at);
+          if (i < 1) continue;
+          const swap = character.levels[at! - 1]?.replace?.[key];
+          wanted = 0;
+          chosen = [];
+          const pair = isPair(swap) ? swap : null;
+          replace = { held: replaceable(choice, heldBefore(i), [], pair), chosen: pair };
+        }
       } else {
-        const entry = growing.find((g) => g.at === at);
-        if (entry === undefined) continue;
+        const i = growing.findIndex((g) => g.at === at);
+        if (i < 0) continue;
+        const entry = growing[i]!;
+        if (steps.length > 0 && entry.classLevel > p.feature.level) {
+          const pair = entry.replaced ?? null;
+          replace = { held: replaceable(choice, heldBefore(i), entry.values, pair), chosen: pair };
+        }
         const byLevel = (choice.count as { byLevel: number[] }).byLevel;
         const now = byLevel[entry.classLevel - 1] ?? 0;
         const before =
@@ -86,7 +129,7 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
         wanted = now - before;
         chosen = entry.values;
       }
-      if (wanted <= 0) continue;
+      if (wanted <= 0 && replace === undefined) continue;
       const slot: ChoiceSlot = {
         key,
         at,
@@ -95,22 +138,74 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
         wanted,
         chosen,
         options: [],
+        ...(replace === undefined ? {} : { replace }),
       };
       const from = choice.from;
       if ('abilities' in from && from.each !== undefined) slot.each = from.each;
       if ('spells' in from) {
         const maxLevel = spellLevel(from.level, p);
-        slot.spells = { list: from.spells, maxLevel };
+        slot.spells = {
+          list: from.spells,
+          maxLevel,
+          taken: taken(from.spells, chosen, replace?.chosen ?? null),
+        };
+      } else if ('book' in from) {
+        // Prepared from a spellbook: its spells as of the entry, within the class's slot levels.
+        slot.spells = {
+          list: bookList(from.book, p.owner),
+          maxLevel: spellLevel('leveled', p),
+          taken: heldValues(character, p.owner, p.feature, choice, p.at).filter(
+            (id) => !chosen.includes(id),
+          ),
+          from: bookValues(character, placed, p.owner ?? '', from.book, at ?? level),
+        };
       } else {
         const qualified = (id: string) => meets(from, id, p.owner);
+        const swapped: string[] = replace?.chosen ? [replace.chosen[1]] : [];
         slot.options = offered(choice).filter(
-          (o) => chosen.includes(o.id) || (!has(choice, o.id) && qualified(o.id)),
+          (o) =>
+            chosen.includes(o.id) ||
+            swapped.includes(o.id) ||
+            (!has(choice, o.id) && !replace?.held.includes(o.id) && qualified(o.id)),
         );
+        // No more is asked than can be chosen: a Scholar without a skill for it asks nothing.
+        if (!('abilities' in from)) slot.wanted = Math.min(slot.wanted, slot.options.length);
+        if (slot.wanted === 0 && replace === undefined) continue;
       }
       slots.push(slot);
     }
   }
   return slots;
+
+  /** The ids of a spell list held in any slot of the character, replacements applied, minus `own`. */
+  function taken(list: string, own: string[], swap: [string, string] | null): string[] {
+    const all = new Set<string>();
+    for (const p of placed) {
+      for (const choice of p.feature.choices) {
+        if (!('spells' in choice.from) || choice.from.spells !== list) continue;
+        for (const id of heldValues(character, p.owner, p.feature, choice, p.at)) all.add(id);
+      }
+    }
+    // The entry's own swap: its new value is its own, the value it gives up is not offered again.
+    if (swap !== null) {
+      all.delete(swap[1]);
+      all.add(swap[0]);
+    }
+    return [...all].filter((id) => !own.includes(id));
+  }
+
+  /** The spell list of a class's spellbook choice. */
+  function bookList(book: string, owner: string | null): string {
+    for (const p of placed) {
+      if (p.owner !== owner) continue;
+      for (const choice of p.feature.choices) {
+        if (`${p.feature.id}/${choice.id}` === book && 'spells' in choice.from) {
+          return choice.from.spells;
+        }
+      }
+    }
+    return '';
+  }
 
   /** The highest spell level of a spell choice: a number, or the class's table. */
   function spellLevel(kind: 'cantrip' | 'leveled' | number, p: Placed): number {
@@ -137,6 +232,24 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
       if (upTo < need.level) return false;
     }
     return need.option === undefined || earlier.has(need.option);
+  }
+
+  /**
+   * The held values an entry may give up: not one another held or chosen option rests on (Pact of
+   * the Blade under Thirsting Blade), unless the entry's own swap already gives it up.
+   */
+  function replaceable(
+    choice: Choice,
+    held: string[],
+    own: string[],
+    swap: [string, string] | null,
+  ): string[] {
+    const from = choice.from;
+    if (!('options' in from)) return held;
+    const ground = new Set(
+      [...held, ...own].map((id) => from.options.find((o) => o.id === id)?.requires?.option),
+    );
+    return held.filter((id) => !ground.has(id) || swap?.[0] === id);
   }
 
   /** Whether the character already has this value from somewhere. */
@@ -192,7 +305,7 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
       .filter((f) => f.category === category)
       .filter((f) => {
         const need = f.requires;
-        if (need?.level !== undefined && level < need.level) return false;
+        if (need?.level !== undefined && (at ?? level) < need.level) return false;
         for (const a of ABILITIES) {
           const min = need?.ability?.[a];
           if (min !== undefined && score(a) < min) return false;

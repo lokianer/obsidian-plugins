@@ -164,6 +164,33 @@
   min-width: 5em;
 }
 
+/* Level up above the rows; Choose again (and Remove on the last row) at each row's end. */
+.dnd5e-cs-level-up {
+  margin-bottom: var(--size-4-2);
+  font-size: 16px;
+}
+
+.dnd5e-cs-level-tools {
+  display: flex;
+  gap: var(--size-4-2);
+  margin-left: auto;
+}
+
+.dnd5e-cs-level-tools button {
+  font-size: 16px;
+}
+
+/* The Spells tab: one group per spellcasting class, a wizard's spellbook apart in it. */
+.dnd5e-cs-spell-group {
+  margin-top: var(--size-4-4);
+}
+
+.dnd5e-cs-spell-class {
+  margin-bottom: var(--size-4-2);
+  font-size: var(--h3-size);
+  font-weight: var(--font-bold);
+}
+
 .dnd5e-cs-tabs {
   margin-bottom: var(--size-4-2);
 }

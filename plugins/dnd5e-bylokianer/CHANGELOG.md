@@ -8,6 +8,36 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Level up** (character builder, phase C3): the Levels tab of the character sheet (and the command
+  **Level up character**) gains **Level up**, **Choose again** and **Remove**. The dialog offers the
+  class (a multiclass needs the class's ability scores, checked on the scores before the level),
+  hit points (average, roll or typed), what the level grants, every open choice, **Replace one
+  (optional)** where the rules allow a swap (fighting style, invocations, known spells, cantrips and
+  so on, stored as `replace: { <choice>: [old, new] }` per level entry), and "What changes" before
+  saving. Choosing a level again warns about later levels that rested on it (`later:<n>`) without
+  blocking; a note changed meanwhile is not overwritten. The Spells tab groups by class.
+- **The wizard's spellbook** (rules): `<class>-spellcasting/spellbook` holds six spells at level 1
+  and two more per wizard level; prepared spells come from the book as it stood at that level. Spell
+  choices hide spells the character already holds elsewhere. The example vault gains Corin Vale
+  (fighter 2 / wizard 1, a replaced fighting style, a spellbook of six); Sable Thorn swaps an
+  invocation at level 5.
+
+### Changed
+
+- **Wizard notes need a spellbook.** A built wizard note written before C3 has no
+  `wizard-spellcasting/spellbook`; the sheet now reports it as missing. Add the six (plus two per
+  further level) spells with **Choose again** on the wizard's levels.
+
+- **More 2014 books** (catalogues, phase K4): the Spellbook gains 30 spells (Guildmasters' Guide to
+  Ravnica 2, Acquisitions Incorporated 7, Explorer's Guide to Wildemount 16, Fizban's Treasury of
+  Dragons 7, counting Chaos Bolt and Shape Water as moved from Xanathar's; the Elemental Evil, Sword
+  Coast and Volo's spells are reprints under Xanathar's, Tasha's and Wildemount), 599 in all. The
+  Monster Manual gains 277 monsters (Volo's 6, Ravnica 78, Acquisitions
+  Incorporated 20, Wildemount 29, Fizban's 73, Glory of Giants 71), 706 in all; 117 Volo's monsters
+  are reprints under Monsters of the Multiverse, nine of them renamed there (Abjurer to Abjurer
+  Wizard, Thorny to Thorny Vegepygmy, …) and merged under the new name. Spells list their older books in `reprints`, like
+  monsters. Vehicles are not included.
+
 - **Character sheet** (character builder, phase C1): a character note with `levels` is a built
   character — its choices level by level, computed from the SRD 5.2.1 rules (12 classes and their
   subclasses, 9 species, 4 backgrounds, 17 feats, armour and weapons) by the new shared package
