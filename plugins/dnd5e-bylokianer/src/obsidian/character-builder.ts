@@ -485,7 +485,12 @@ export class CharacterBuilderModal extends Modal {
     });
     search.value = this.queries.get(slot.key) ?? '';
     const pills = block.createDiv({ cls: ['dnd5e-builder-flags', 'dnd5e-cb-pills', 'is-spells'] });
-    const options = this.spellOptions(slot);
+    const offered = this.spellOptions(slot);
+    // A pick the spellbook no longer holds stays listed (chosen) so it can be taken out.
+    const stale = this.deps.spells.filter(
+      (s) => slot.chosen.includes(s.index) && !offered.some((o) => o.index === s.index),
+    );
+    const options = slot.spells?.from === undefined ? offered : [...stale, ...offered];
     const draw = () => {
       pills.empty();
       const query = search.value.trim().toLowerCase();

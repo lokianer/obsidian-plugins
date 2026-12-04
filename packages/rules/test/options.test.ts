@@ -99,6 +99,22 @@ describe('levelOptions', () => {
     });
   });
 
+  it('does not offer a wizard again what an earlier level prepared', () => {
+    const BOOK = 'wizard-spellcasting/spellbook';
+    const PREP = 'wizard-spellcasting/spells';
+    const wizard = hero('human', 'soldier', [
+      { class: 'wizard', choices: { [BOOK]: ['a1', 'a2'], [PREP]: ['a1'] } },
+      { class: 'wizard', choices: { [BOOK]: ['b1'], [PREP]: ['b1'] } },
+      { class: 'wizard' },
+    ]);
+    const slot = find(levelOptions(wizard, rules, 3), PREP);
+    expect(slot?.spells?.taken.sort()).toEqual(['a1', 'b1']);
+    expect(find(levelOptions(wizard, rules, 3), BOOK)?.spells?.taken).toEqual(
+      expect.arrayContaining(['a1', 'a2', 'b1']),
+    );
+    expect(find(levelOptions(wizard, rules, 2), PREP)?.spells?.taken).toEqual(['a1']);
+  });
+
   it('limits the prepared spells to the spellbook as of the entry', () => {
     const BOOK = 'wizard-spellcasting/spellbook';
     const six = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];

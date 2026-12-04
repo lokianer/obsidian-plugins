@@ -185,6 +185,8 @@ export function draftProblems(draft: CharacterDraft, rules: Rules): string[] {
     if (
       slot.chosen.length < slot.wanted ||
       tooMany ||
+      (slot.spells?.from !== undefined &&
+        slot.chosen.some((id) => !slot.spells!.from!.includes(id))) ||
       heldElsewhere(draft, rules, slot.key).length > 0
     ) {
       problems.push(`choice:${slot.key}`);

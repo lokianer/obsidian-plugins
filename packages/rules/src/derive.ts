@@ -130,10 +130,10 @@ export function derive(character: Character, rules: Rules): Sheet {
         // What is held after each entry must be in the book as of that entry.
         const owner = p.owner;
         const bad = steps.find((s) => {
-          const book = bookValues(character, placed, owner, source.book, s.at ?? 0);
-          return s.held.some((h) => !book.includes(h.value));
+          const inBook = bookValues(character, placed, owner, source.book, s.at ?? 0);
+          return s.held.some((h) => !inBook.includes(h.value));
         });
-        const code = `level ${bad?.at}: ${key(p, choice.id)}`;
+        const code = `level ${bad?.at ?? 1}: ${key(p, choice.id)}`;
         if (bad !== undefined && !missing.includes(code)) missing.push(code);
       }
     }

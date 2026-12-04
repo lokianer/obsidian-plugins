@@ -151,7 +151,9 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
         slot.spells = {
           list: bookList(from.book, p.owner),
           maxLevel: spellLevel('leveled', p),
-          taken: [],
+          taken: heldValues(character, p.owner, p.feature, choice, p.at).filter(
+            (id) => !chosen.includes(id),
+          ),
           from: bookValues(character, placed, p.owner ?? '', from.book, at ?? level),
         };
       } else {
