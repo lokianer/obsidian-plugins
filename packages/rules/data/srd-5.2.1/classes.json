@@ -2730,8 +2730,10 @@
 		"subclassLevel": 3,
 		"multiclass": {
 			"requires": {
-				"str": 13
+				"str": 13,
+				"dex": 13
 			},
+			"anyOf": true,
 			"grants": [
 				{
 					"kind": "proficiency",

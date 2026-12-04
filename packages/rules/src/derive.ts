@@ -7,6 +7,7 @@ import { collect, growingValues, type Placed } from './collect';
 import { armorClass, attacks, worn } from './combat';
 import type { Rules } from './data';
 import type { Amount, Grant } from './model';
+import { multiclassBlockers } from './multiclass';
 import { resources, spellcasting } from './spellcasting';
 
 const sum = (sources: Value['sources']): Value => ({
@@ -128,6 +129,15 @@ export function derive(character: Character, rules: Rules): Sheet {
       }
     }
   }
+
+  // A class first taken after level 1 needs the prerequisites the character had just before.
+  character.levels.forEach((entry, i) => {
+    if (i === 0 || character.levels.slice(0, i).some((l) => l.class === entry.class)) return;
+    const before = { ...character, levels: character.levels.slice(0, i) };
+    if (multiclassBlockers(before, rules, entry.class).length > 0) {
+      missing.push(`level ${i + 1}: multiclass ${entry.class}`);
+    }
+  });
 
   const abilities = Object.fromEntries(
     ABILITIES.map((a) => [a, { score: score[a], modifier: mod[a] }]),

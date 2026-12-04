@@ -134,7 +134,13 @@ export interface ClassDef {
   features: Feature[];
   subclassLevel: number;
   /** What a later class level grants instead of the core proficiencies, and asks for. */
-  multiclass: { requires: Partial<Record<Ability, number>>; grants: Grant[]; choices?: Choice[] };
+  multiclass: {
+    requires: Partial<Record<Ability, number>>;
+    /** One listed ability reaching its number is enough (the fighter: Strength or Dexterity). */
+    anyOf?: boolean;
+    grants: Grant[];
+    choices?: Choice[];
+  };
 }
 
 export interface SubclassDef {
