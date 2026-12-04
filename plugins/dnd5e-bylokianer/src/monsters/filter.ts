@@ -7,7 +7,22 @@ import { DE_NAMES } from './de';
 import type { Movement, SrdMonster } from './model';
 
 /** The books the Monster Manual's book filter offers. */
-const MONSTER_SOURCES: readonly string[] = ['srd', 'mm14', 'dmg14', 'tce', 'mpmm', 'fraif'];
+const MONSTER_SOURCES: readonly string[] = [
+  'srd',
+  'mm14',
+  'dmg14',
+  'vgm',
+  'mtf',
+  'ggr',
+  'ai',
+  'egw',
+  'tce',
+  'ftd',
+  'mpmm',
+  'bgg',
+  'bmt',
+  'fraif',
+];
 
 /** Challenge ratings in five bands: 0–½, 1–4, 5–10, 11–16, 17 and up. */
 export const BANDS = ['0', '1', '5', '11', '17'] as const;
@@ -66,7 +81,7 @@ function passes(m: SrdMonster, f: MonsterFilters, skip?: keyof MonsterFilters): 
     any('sizes', f.sizes, (s) => m.size === s) &&
     any('moves', f.moves, (v) => m.moves.includes(v)) &&
     any('rules', f.rules, (r) => m.path !== undefined || (m.rules ?? '2014') === r) &&
-    any('sources', f.sources, (b) => source === b) &&
+    any('sources', f.sources, (b) => source === b || (m.reprints ?? []).includes(b as BookKey)) &&
     (!f.legendary || m.legendary) &&
     (!f.spellcaster || m.spellcaster)
   );

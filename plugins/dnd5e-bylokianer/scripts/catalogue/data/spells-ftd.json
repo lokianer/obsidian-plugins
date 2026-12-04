@@ -1,0 +1,156 @@
+[
+	{
+		"index": "ftd/ashardalons-stride",
+		"name": "Ashardalon's Stride",
+		"nameDe": "Ashardalons Schritt",
+		"level": 3,
+		"school": "transmutation",
+		"casting": "1 bonus action",
+		"range": "Self",
+		"components": ["V", "S"],
+		"material": "",
+		"duration": "Up to 1 minute",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["ranger", "sorcerer", "wizard"],
+		"damage": ["fire"],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "Flames burst from your feet: your speed rises by 20 feet and your movement provokes no opportunity attacks. Creatures and loose objects you pass within 5 feet of are scorched for 1d6 fire damage once per turn. Higher slots add speed and damage.",
+			"de": "Flammen schießen aus deinen Füßen: Deine Bewegungsrate steigt um 6 m, und deine Bewegung löst keine Gelegenheitsangriffe aus. Kreaturen und lose Gegenstände, an denen du in 1,5 m Abstand vorbeiziehst, erleiden einmal pro Zug 1W6 Feuerschaden. Höhere Plätze erhöhen Tempo und Schaden."
+		}
+	},
+	{
+		"index": "ftd/draconic-transformation",
+		"name": "Draconic Transformation",
+		"nameDe": "Drakonische Verwandlung",
+		"level": 7,
+		"school": "transmutation",
+		"casting": "1 bonus action",
+		"range": "Self",
+		"components": ["V", "S", "M"],
+		"material": "A statuette of a dragon, worth at least 500 gp.",
+		"duration": "Up to 1 minute",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["druid", "sorcerer", "wizard"],
+		"damage": ["force"],
+		"save": "dex",
+		"attack": null,
+		"summary": {
+			"en": "You take on draconic traits for up to a minute: 30-foot blindsight that also reveals invisible foes, a 60-foot flying speed, and a force breath you can use when casting and again each turn as a bonus action. Targets in the 60-foot cone make a Dexterity save against 6d8.",
+			"de": "Du nimmst bis zu eine Minute lang drachische Züge an: Blindsicht auf 9 m, die auch Unsichtbare enthüllt, eine Fluggeschwindigkeit von 18 m und einen Energieatem, den du beim Wirken und danach als Bonusaktion einsetzt. Ziele im 18-m-Kegel würfeln einen Geschicklichkeitsrettungswurf gegen 6W8."
+		}
+	},
+	{
+		"index": "ftd/fizbans-platinum-shield",
+		"name": "Fizban's Platinum Shield",
+		"nameDe": "Fizbans Platinschild",
+		"level": 6,
+		"school": "abjuration",
+		"casting": "1 bonus action",
+		"range": "60 feet",
+		"components": ["V", "S", "M"],
+		"material": "A platinum-plated dragon scale, worth at least 500 gp.",
+		"duration": "Up to 1 minute",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["sorcerer", "wizard"],
+		"damage": [],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "A shimmering field wraps one creature, granting it half cover, evasion on Dexterity saves, and resistance against the five dragon-breath damage types. On later turns you can use a bonus action to shift the field to someone else nearby.",
+			"de": "Ein silbriges Lichtfeld umgibt eine Kreatur und verleiht ihr halbe Deckung, Resistenz gegen Säure, Kälte, Feuer, Blitz und Gift sowie Entrinnen bei Geschicklichkeitsrettungswürfen. In späteren Zügen kannst du das Feld per Bonusaktion auf eine andere Kreatur in der Nähe verlegen."
+		}
+	},
+	{
+		"index": "ftd/nathairs-mischief",
+		"name": "Nathair's Mischief",
+		"nameDe": "Nathairs Schabernack",
+		"level": 2,
+		"school": "illusion",
+		"casting": "1 action",
+		"range": "60 feet",
+		"components": ["S", "M"],
+		"material": "A piece of crust from an apple pie.",
+		"duration": "Up to 1 minute",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["bard", "sorcerer", "wizard"],
+		"damage": [],
+		"save": "wis",
+		"attack": null,
+		"summary": {
+			"en": "A large cube of whimsical fey magic fills an area, and you roll a d4 each turn for a new silly effect: charming, blinding with sprayed water, giggling that incapacitates, or sticky difficult terrain. Most effects call for a Wisdom or Dexterity save.",
+			"de": "Ein großer Würfel verspielter Feenmagie füllt ein Gebiet, und jede Runde würfelst du einen W4 für einen neuen Unfug: Bezauberung, Blendung durch Blumenwasser, Kichern, das handlungsunfähig macht, oder klebriges schwieriges Gelände. Meist ist ein Weisheits- oder Geschicklichkeitsrettungswurf nötig."
+		}
+	},
+	{
+		"index": "ftd/raulothims-psychic-lance",
+		"name": "Raulothim's Psychic Lance",
+		"nameDe": "Raulothims psychische Lanze",
+		"level": 4,
+		"school": "enchantment",
+		"casting": "1 action",
+		"range": "120 feet",
+		"components": ["V"],
+		"material": "",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["bard", "sorcerer", "warlock", "wizard"],
+		"damage": ["psychic"],
+		"save": "int",
+		"attack": null,
+		"summary": {
+			"en": "A psychic spear leaps from your forehead at a visible creature, or at one you merely name if it lies in range. A failed Intelligence save means 7d6 psychic damage and incapacitation until your next turn; a success halves the damage. Higher slots add 1d6.",
+			"de": "Ein psychischer Speer schießt aus deiner Stirn auf eine sichtbare Kreatur oder auf eine genannte, wenn sie in Reichweite ist. Bei misslungenem Intelligenzrettungswurf folgen 7W6 psychischer Schaden und Handlungsunfähigkeit bis zu deinem nächsten Zug, sonst halber Schaden. Höhere Plätze erhöhen um 1W6."
+		}
+	},
+	{
+		"index": "ftd/rimes-binding-ice",
+		"name": "Rime's Binding Ice",
+		"nameDe": "Rimes bindendes Eis",
+		"level": 2,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "Self (30-foot cone)",
+		"components": ["S", "M"],
+		"material": "A vial of meltwater.",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["sorcerer", "wizard"],
+		"damage": ["cold"],
+		"save": "con",
+		"attack": null,
+		"summary": {
+			"en": "A wave of frost sweeps out in a 30-foot cone. Creatures that fail a Constitution save take 3d8 cold damage and are frozen in place for a minute unless they or an ally chip the ice away; a success halves the damage. Higher slots add 1d8.",
+			"de": "Eine Frostwelle breitet sich in einem 9-m-Kegel aus. Wer den Konstitutionsrettungswurf nicht besteht, erleidet 3W8 Kälteschaden und wird eine Minute von Eis festgehalten (Bewegungsrate 0), außer er oder ein Verbündeter bricht es auf; bei Erfolg die Hälfte. Höhere Plätze erhöhen um 1W8."
+		}
+	},
+	{
+		"index": "ftd/summon-draconic-spirit",
+		"name": "Summon Draconic Spirit",
+		"nameDe": "Drachengeist beschwören",
+		"level": 5,
+		"school": "conjuration",
+		"casting": "1 action",
+		"range": "60 feet",
+		"components": ["V", "S", "M"],
+		"material": "An object with the image of a dragon engraved on it, worth at least 500 gp.",
+		"duration": "Up to 1 hour",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["druid", "sorcerer", "wizard"],
+		"damage": ["piercing"],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "Summons a dragon spirit of a chromatic, gem or metallic family that fights as your ally and acts right after you. It rends and breathes a cone of damage in a type it resists, and its strength scales with the slot used.",
+			"de": "Beschwört einen Drachengeist der chromatischen, Edelstein- oder metallischen Familie, der als Verbündeter direkt nach dir handelt. Er greift mit Klauen an und speit einen Kegel Schaden einer Art, gegen die er resistent ist; seine Stärke wächst mit dem Zauberplatz."
+		}
+	}
+]

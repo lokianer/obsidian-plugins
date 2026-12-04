@@ -3,7 +3,7 @@
 
 import type { SrdMonster } from '../monsters/model';
 import type { SrdSpell } from '../spells/model';
-import type { RulesSetting } from './books';
+import type { BookKey, RulesSetting } from './books';
 
 /** A book's full text for one entry, from a library note. */
 export interface LibrarySection {
@@ -17,9 +17,32 @@ export function withLibrary(
   sections: ReadonlyMap<string, LibrarySection>,
 ): SrdSpell[] {
   return spells.map((spell) => {
-    const section = spell.source === undefined ? undefined : sections.get(spell.index);
-    return section === undefined ? spell : { ...spell, library: section };
+    const found = spell.source === undefined ? undefined : sectionOf(spell, sections);
+    if (found === undefined) return spell;
+    const library = { text: found.section.text, higher: found.section.higher };
+    return {
+      ...spell,
+      library: found.from === undefined ? library : { ...library, from: found.from },
+    };
   });
+}
+
+/**
+ * The section under the entry's own key, else under the key of a book it was reprinted from; `from`
+ * names that older book.
+ */
+function sectionOf(
+  entry: { index: string; reprints?: readonly BookKey[] },
+  sections: ReadonlyMap<string, LibrarySection>,
+): { section: LibrarySection; from?: BookKey } | undefined {
+  const own = sections.get(entry.index);
+  if (own !== undefined) return { section: own };
+  const slug = entry.index.slice(entry.index.indexOf('/') + 1);
+  for (const from of entry.reprints ?? []) {
+    const section = sections.get(`${from}/${slug}`);
+    if (section !== undefined) return { section, from };
+  }
+  return undefined;
 }
 
 /** What `byPreference` ranks by. */
@@ -57,10 +80,11 @@ export function withMonsterLibrary(
 ): SrdMonster[] {
   return monsters.map((m) => {
     if (m.source === undefined) return m;
-    const slug = m.index.slice(m.index.indexOf('/') + 1);
-    const keys = [m.index, ...(m.reprints ?? []).map((b) => `${b}/${slug}`)];
-    const section = keys.map((k) => sections.get(k)).find((x) => x !== undefined);
-    const yaml = section === undefined ? null : statblockOf(section.text);
-    return yaml === null || !parses(yaml) ? m : { ...m, yaml, fromLibrary: true };
+    const found = sectionOf(m, sections);
+    const yaml = found === undefined ? null : statblockOf(found.section.text);
+    if (yaml === null || !parses(yaml)) return m;
+    return found?.from === undefined
+      ? { ...m, yaml, fromLibrary: true }
+      : { ...m, yaml, fromLibrary: true, libraryFrom: found.from };
   });
 }

@@ -34,6 +34,8 @@ export interface SrdMonster {
   reprints?: BookKey[];
   /** A catalogue entry's `yaml` is the full stat block from the GM's library note. */
   fromLibrary?: boolean;
+  /** The older print whose library note gave the full stat block, when not the entry's own book. */
+  libraryFrom?: BookKey;
 }
 
 /** One entry of a stat block in German: its name and its text. */

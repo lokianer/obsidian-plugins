@@ -1,0 +1,90 @@
+[
+	{
+		"index": "scag/booming-blade",
+		"name": "Booming Blade",
+		"nameDe": "Dröhnende Klinge",
+		"level": 0,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "5 feet",
+		"components": ["V", "M"],
+		"material": "A weapon.",
+		"duration": "1 round",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["sorcerer", "warlock", "wizard"],
+		"damage": ["thunder"],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "You make a melee weapon attack as part of casting; on a hit the foe is wrapped in resonant energy. Should it willingly move before your next turn, it suffers 1d8 thunder damage and the effect is over. Both damage amounts rise at higher character levels.",
+			"de": "Du führst beim Wirken einen Nahkampfangriff mit einer Waffe aus; bei einem Treffer umhüllt dröhnende Energie das Ziel. Bewegt es sich freiwillig vor deinem nächsten Zug, erleidet es 1W8 Schallschaden und der Zauber endet. Beide Schadenswerte steigen mit der Stufe."
+		}
+	},
+	{
+		"index": "scag/green-flame-blade",
+		"name": "Green-Flame Blade",
+		"nameDe": "Grünflammenklinge",
+		"level": 0,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "5 feet",
+		"components": ["V", "M"],
+		"material": "A weapon.",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["sorcerer", "warlock", "wizard"],
+		"damage": ["fire"],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "A melee weapon attack made as part of the casting also sends green fire jumping from the target to a second creature next to it. That creature takes fire damage equal to your casting modifier, and at higher levels both targets take more.",
+			"de": "Ein Nahkampfangriff mit einer Waffe als Teil des Zaubers lässt zudem grünes Feuer vom Ziel auf eine zweite Kreatur in der Nähe überspringen. Sie erleidet Feuerschaden in Höhe deines Zauberattributsmodifikators; auf höheren Stufen steigt der Schaden für beide."
+		}
+	},
+	{
+		"index": "scag/lightning-lure",
+		"name": "Lightning Lure",
+		"nameDe": "Blitzköder",
+		"level": 0,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "15 feet",
+		"components": ["V"],
+		"material": "",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["sorcerer", "warlock", "wizard"],
+		"damage": ["lightning"],
+		"save": "str",
+		"attack": null,
+		"summary": {
+			"en": "A whip of lightning grabs a creature you see within 15 feet. On a failed Strength save it is dragged up to 10 feet toward you, and if it ends up within 5 feet it takes 1d8 lightning damage. The damage grows with your level.",
+			"de": "Eine Blitzpeitsche packt eine sichtbare Kreatur innerhalb von 4,5 m. Misslingt ihr ein Stärkerettungswurf, wird sie bis zu 3 m zu dir gezogen und erleidet 1W8 Blitzschaden, falls sie danach höchstens 1,5 m entfernt ist. Der Schaden steigt mit der Stufe."
+		}
+	},
+	{
+		"index": "scag/sword-burst",
+		"name": "Sword Burst",
+		"nameDe": "Schwertböe",
+		"level": 0,
+		"school": "conjuration",
+		"casting": "1 action",
+		"range": "5 feet",
+		"components": ["V"],
+		"material": "",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["sorcerer", "warlock", "wizard"],
+		"damage": ["force"],
+		"save": "dex",
+		"attack": null,
+		"summary": {
+			"en": "A ring of ghostly blades flashes out around you. Every other creature in reach must make a Dexterity save or take 1d6 force damage, with more dice as you level.",
+			"de": "Ein Ring aus Geisterklingen schlägt rund um dich aus. Jede andere Kreatur in Reichweite muss einen Geschicklichkeitsrettungswurf bestehen oder erleidet 1W6 Energieschaden; der Schaden steigt mit der Stufe."
+		}
+	}
+]

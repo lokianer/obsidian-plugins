@@ -91,6 +91,15 @@ describe('catalogue spells', () => {
     expect(ids({ query: 'düster' })).toEqual(['xge/gloom-lantern']);
   });
 
+  it('finds a reprint under every book that printed it', () => {
+    const reprint: SrdSpell = { ...lantern, reprints: ['eepc'] };
+    const ids = (f: Partial<typeof NO_FILTERS>) =>
+      filterSpells([srd, reprint], { ...NO_FILTERS, ...f }, (s) => s.name).map((s) => s.index);
+    expect(ids({ sources: ['eepc'] })).toEqual(['xge/gloom-lantern']);
+    expect(ids({ sources: ['xge'] })).toEqual(['xge/gloom-lantern']);
+    expect(ids({ sources: ['scag'] })).toEqual([]);
+  });
+
   it('reads the rule and book filters back', () => {
     const read = readFilters({ rules: ['2024', 'x'], sources: ['xge', 7] });
     expect(read.rules).toEqual(['2024']);
@@ -206,5 +215,22 @@ describe('catalogue names', () => {
       return srdByDe.has((s.nameDe ?? '').toLowerCase());
     }).map((s) => `${s.index}: ${s.nameDe}`);
     expect(wrong).toEqual([]);
+  });
+
+  it('lists no spell name twice within a rule set, in English or in German', () => {
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const s of CATALOGUE_SPELLS) {
+      for (const [lang, name] of [
+        ['en', s.name],
+        ['de', s.nameDe ?? s.name],
+      ] as const) {
+        const key = `${s.rules}:${lang}:${name.toLowerCase()}`;
+        const other = seen.get(key);
+        if (other !== undefined) clash.push(`${other} / ${s.index}: ${name}`);
+        else seen.set(key, s.index);
+      }
+    }
+    expect(clash).toEqual([]);
   });
 });

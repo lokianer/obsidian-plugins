@@ -88,6 +88,15 @@ describe('catalogue monsters', () => {
     expect(names({ sources: ['fraif'] })).toEqual(['fraif/ember-moth']);
   });
 
+  it('finds a reprint under every book that printed it', () => {
+    const reprint: SrdMonster = { ...gloom, reprints: ['vgm'] };
+    const names = (f: Partial<typeof NO_FILTERS>) =>
+      filterMonsters([srd, reprint], { ...NO_FILTERS, ...f }, (m) => m.name).map((m) => m.index);
+    expect(names({ sources: ['vgm'] })).toEqual(['mm14/gloom-lantern']);
+    expect(names({ sources: ['mm14'] })).toEqual(['mm14/gloom-lantern']);
+    expect(names({ sources: ['ggr'] })).toEqual([]);
+  });
+
   it('reads old filters without rule set or book, and drops unknown values', () => {
     expect(readFilters({ query: 'x' }).rules).toEqual([]);
     const read = readFilters({
@@ -129,6 +138,9 @@ describe('catalogue monsters', () => {
     ]);
     const [r] = withMonsterLibrary([reprint], sections, parses);
     expect(r?.fromLibrary).toBe(true);
+    expect(r?.libraryFrom).toBe('mm14');
+    const own = new Map([...sections].map(([, v]) => ['mpmm/gloom-lantern', v] as const));
+    expect(withMonsterLibrary([reprint], own, parses)[0]?.libraryFrom).toBeUndefined();
   });
 
   it('writes a monster into an encounter by name, by key only when two share the name', () => {
@@ -176,5 +188,22 @@ describe('the monster catalogue', () => {
       return srdByDe.has((m.nameDe ?? '').toLowerCase());
     }).map((m) => `${m.index}: ${m.nameDe}`);
     expect(wrong).toEqual([]);
+  });
+
+  it('lists no name twice within a rule set, in English or in German', () => {
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const m of CATALOGUE_MONSTERS) {
+      for (const [lang, name] of [
+        ['en', m.name],
+        ['de', m.nameDe ?? m.name],
+      ] as const) {
+        const key = `${m.rules}:${lang}:${name.toLowerCase()}`;
+        const other = seen.get(key);
+        if (other !== undefined) clash.push(`${other} / ${m.index}: ${name}`);
+        else seen.set(key, m.index);
+      }
+    }
+    expect(clash).toEqual([]);
   });
 });

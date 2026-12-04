@@ -1,0 +1,24 @@
+[
+	{
+		"index": "vgm/wall-of-water",
+		"name": "Wall of Water",
+		"nameDe": "Wasserwand",
+		"level": 3,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "60 feet",
+		"components": ["V", "S", "M"],
+		"material": "A drop of water.",
+		"duration": "Up to 10 minutes",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["druid", "sorcerer", "wizard"],
+		"damage": [],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "Raises a straight or ring-shaped wall of water that makes the ground difficult terrain. Ranged attacks through it are at a disadvantage, fire damage is halved, and cold magic passing through freezes sections solid.",
+			"de": "Erzeugt eine gerade oder ringförmige Wasserwand, die den Boden zu schwierigem Gelände macht. Fernangriffe hindurch haben Nachteil, Feuerschaden wird halbiert, und durchdringende Kältezauber lassen Abschnitte gefrieren."
+		}
+	}
+]
