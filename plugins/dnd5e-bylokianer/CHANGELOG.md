@@ -8,6 +8,9 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **The book filter follows reprints:** picking a book in the Spellbook or the Monster Manual shows
+  every spell or monster it printed, also those kept under a newer book (Volo's shows its 123
+  monsters, not 6); Elemental Evil and Sword Coast appear in the dropdown.
 - **Level up** (character builder, phase C3): the Levels tab of the character sheet (and the command
   **Level up character**) gains **Level up**, **Choose again** and **Remove**. The dialog offers the
   class (a multiclass needs the class's ability scores, checked on the scores before the level),

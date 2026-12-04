@@ -91,6 +91,15 @@ describe('catalogue spells', () => {
     expect(ids({ query: 'düster' })).toEqual(['xge/gloom-lantern']);
   });
 
+  it('finds a reprint under every book that printed it', () => {
+    const reprint: SrdSpell = { ...lantern, reprints: ['eepc'] };
+    const ids = (f: Partial<typeof NO_FILTERS>) =>
+      filterSpells([srd, reprint], { ...NO_FILTERS, ...f }, (s) => s.name).map((s) => s.index);
+    expect(ids({ sources: ['eepc'] })).toEqual(['xge/gloom-lantern']);
+    expect(ids({ sources: ['xge'] })).toEqual(['xge/gloom-lantern']);
+    expect(ids({ sources: ['scag'] })).toEqual([]);
+  });
+
   it('reads the rule and book filters back', () => {
     const read = readFilters({ rules: ['2024', 'x'], sources: ['xge', 7] });
     expect(read.rules).toEqual(['2024']);

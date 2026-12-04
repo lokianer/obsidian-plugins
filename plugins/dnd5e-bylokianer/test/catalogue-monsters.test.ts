@@ -88,6 +88,15 @@ describe('catalogue monsters', () => {
     expect(names({ sources: ['fraif'] })).toEqual(['fraif/ember-moth']);
   });
 
+  it('finds a reprint under every book that printed it', () => {
+    const reprint: SrdMonster = { ...gloom, reprints: ['vgm'] };
+    const names = (f: Partial<typeof NO_FILTERS>) =>
+      filterMonsters([srd, reprint], { ...NO_FILTERS, ...f }, (m) => m.name).map((m) => m.index);
+    expect(names({ sources: ['vgm'] })).toEqual(['mm14/gloom-lantern']);
+    expect(names({ sources: ['mm14'] })).toEqual(['mm14/gloom-lantern']);
+    expect(names({ sources: ['ggr'] })).toEqual([]);
+  });
+
   it('reads old filters without rule set or book, and drops unknown values', () => {
     expect(readFilters({ query: 'x' }).rules).toEqual([]);
     const read = readFilters({

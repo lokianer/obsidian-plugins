@@ -54,9 +54,6 @@ Everything is committed on `main` and pushed.
 
 ## Open questions for the maintainer
 
-- **Book filter and reprints (K4 review M8):** the filter matches only the book an entry sits under.
-  Picking Volo's shows 6 of its 123 monsters, and Elemental Evil and Sword Coast do not appear at
-  all. Should the filter match `reprints` too?
 - **Library text of an older print (K4 M4):** a card shows the newest book's facts with an older
   book's library text when only that note exists, for example the Catapult range or Alhoon's hit
   points. Should the card say "text from <book>"?
@@ -105,6 +102,8 @@ closed.
   level 5. Home.md rows "Level up", "Multiclassing", "Replacing a choice".
 
 ## Decisions taken this session
+
+- The maintainer decided the book filter matches reprints too (`plugins/dnd5e-bylokianer/DECISIONS.md`, Catalogues K4); built and pushed.
 
 In `plugins/dnd5e-bylokianer/DECISIONS.md`:
 

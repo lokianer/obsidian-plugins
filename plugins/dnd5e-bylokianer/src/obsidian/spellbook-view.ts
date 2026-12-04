@@ -306,7 +306,7 @@ export class SpellbookView extends ItemView {
     ritual.addEventListener('click', () => this.setFilters({ ritual: !this.filters.ritual }));
   }
 
-  /** The rule set pills and the book dropdown (the SRD, then the books the catalogue draws on). */
+  /** The rule set pills and the book dropdown (the SRD, then every book the catalogue draws on, reprints too). */
   private renderSourceFilters(more: HTMLElement): void {
     for (const rules of ['2014', '2024'] as const) {
       const chip = this.chip(more, rules, this.filters.rules.includes(rules));
@@ -314,7 +314,9 @@ export class SpellbookView extends ItemView {
         this.setFilters({ rules: toggle(this.filters.rules, rules) }),
       );
     }
-    const present = new Set(this.deps.catalogue().map((s) => s.source));
+    const present = new Set(
+      this.deps.catalogue().flatMap((s) => [s.source, ...(s.reprints ?? [])]),
+    );
     const books = (Object.keys(BOOKS) as BookKey[]).filter((b) => present.has(b));
     this.select(
       more,

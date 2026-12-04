@@ -81,7 +81,7 @@ function passes(m: SrdMonster, f: MonsterFilters, skip?: keyof MonsterFilters): 
     any('sizes', f.sizes, (s) => m.size === s) &&
     any('moves', f.moves, (v) => m.moves.includes(v)) &&
     any('rules', f.rules, (r) => m.path !== undefined || (m.rules ?? '2014') === r) &&
-    any('sources', f.sources, (b) => source === b) &&
+    any('sources', f.sources, (b) => source === b || (m.reprints ?? []).includes(b as BookKey)) &&
     (!f.legendary || m.legendary) &&
     (!f.spellcaster || m.spellcaster)
   );

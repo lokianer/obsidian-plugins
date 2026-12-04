@@ -67,7 +67,11 @@ function passes(spell: SrdSpell, filters: SpellFilters, skip?: keyof SpellFilter
     any('damage', filters.damage, (d) => spell.damage.includes(d)) &&
     any('saves', filters.saves, (a) => spell.save === a) &&
     any('rules', filters.rules, (r) => spell.path !== undefined || (spell.rules ?? '2014') === r) &&
-    any('sources', filters.sources, (b) => source === b) &&
+    any(
+      'sources',
+      filters.sources,
+      (b) => source === b || (spell.reprints ?? []).includes(b as BookKey),
+    ) &&
     (!filters.ritual || spell.ritual) &&
     (filters.concentration === 'any' || spell.concentration === (filters.concentration === 'only'))
   );
