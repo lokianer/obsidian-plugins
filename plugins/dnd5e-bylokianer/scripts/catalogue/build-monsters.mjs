@@ -10,11 +10,10 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { keepNewest, ORDER, RULES } from './books.mjs';
+
 const here = new URL('.', import.meta.url);
 const dataDir = new URL('data/', here);
-const RULES = { mm14: '2014', dmg14: '2014', tce: '2014', mpmm: '2014', fraif: '2024' };
-/** Newest last: a reprint keeps the entry of the book furthest down. */
-const ORDER = ['mm14', 'dmg14', 'tce', 'mpmm', 'fraif'];
 const FACTS = [
 	'name',
 	'nameDe',
@@ -141,19 +140,14 @@ function minimalYaml(m) {
 
 function toSource() {
 	const books = ORDER.filter((b) => readdirSync(dataDir).includes(`monsters-${b}.json`));
-	const newest = new Map();
-	for (const book of books) {
-		for (const m of JSON.parse(
-			readFileSync(new URL(`monsters-${book}.json`, dataDir), 'utf8'),
-		)) {
-			const key = `${RULES[book]}:${slug(m.name)}`;
-			// A reprint keeps the older books' keys, so their library notes still apply.
-			const older = newest.get(key);
-			const reprints = older === undefined ? [] : [...older.reprints, older.source];
-			newest.set(key, { ...m, rules: RULES[book], source: book, reprints });
-		}
-	}
-	const all = [...newest.values()]
+	const byBook = Object.fromEntries(
+		books.map((b) => [
+			b,
+			JSON.parse(readFileSync(new URL(`monsters-${b}.json`, dataDir), 'utf8')),
+		]),
+	);
+	// A reprint keeps the older books' keys, so their library notes still apply.
+	const all = keepNewest(byBook, (m) => slug(m.name))
 		.map((m) => ({
 			index: m.index,
 			name: m.name,

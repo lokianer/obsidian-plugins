@@ -17,9 +17,19 @@ export function withLibrary(
   sections: ReadonlyMap<string, LibrarySection>,
 ): SrdSpell[] {
   return spells.map((spell) => {
-    const section = spell.source === undefined ? undefined : sections.get(spell.index);
+    const section = spell.source === undefined ? undefined : sectionOf(spell, sections);
     return section === undefined ? spell : { ...spell, library: section };
   });
+}
+
+/** The section under the entry's own key, else under the key of a book it was reprinted from. */
+function sectionOf(
+  entry: { index: string; reprints?: readonly string[] },
+  sections: ReadonlyMap<string, LibrarySection>,
+): LibrarySection | undefined {
+  const slug = entry.index.slice(entry.index.indexOf('/') + 1);
+  const keys = [entry.index, ...(entry.reprints ?? []).map((b) => `${b}/${slug}`)];
+  return keys.map((k) => sections.get(k)).find((x) => x !== undefined);
 }
 
 /** What `byPreference` ranks by. */
@@ -57,9 +67,7 @@ export function withMonsterLibrary(
 ): SrdMonster[] {
   return monsters.map((m) => {
     if (m.source === undefined) return m;
-    const slug = m.index.slice(m.index.indexOf('/') + 1);
-    const keys = [m.index, ...(m.reprints ?? []).map((b) => `${b}/${slug}`)];
-    const section = keys.map((k) => sections.get(k)).find((x) => x !== undefined);
+    const section = sectionOf(m, sections);
     const yaml = section === undefined ? null : statblockOf(section.text);
     return yaml === null || !parses(yaml) ? m : { ...m, yaml, fromLibrary: true };
   });

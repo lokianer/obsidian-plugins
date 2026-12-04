@@ -45,6 +45,8 @@ export interface SrdSpell {
   rules?: Rules;
   /** The book a catalogue entry comes from; absent for the SRD's and own spells. */
   source?: BookKey | 'srd';
+  /** Older books of the same rule set the entry was reprinted from; their library notes apply. */
+  reprints?: BookKey[];
   /** A catalogue entry's German name (the SRD's are in `DE_NAMES`). */
   nameDe?: string;
   /** A catalogue entry's summary in our own words; its `text` is empty. */
