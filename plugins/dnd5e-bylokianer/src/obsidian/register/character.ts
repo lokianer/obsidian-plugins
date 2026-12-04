@@ -10,6 +10,7 @@ import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
+import { playChange } from '../../character/play-note';
 import { roll } from '../../dice/formula';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
@@ -146,6 +147,15 @@ export function registerCharacters(ctx: Context): void {
         render,
         levelUp,
         removeLevel: (path, count) => void removeLevel(path, count),
+        play: (path, change) => {
+          const file = app.vault.getFileByPath(path);
+          if (file === null) return;
+          void app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+            playChange(fm, change);
+          });
+        },
+        // The rest dialogs come with the next slice; until then the buttons do nothing.
+        rest: () => undefined,
       }),
   );
 

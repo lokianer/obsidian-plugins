@@ -69,6 +69,9 @@ import { derive, type LevelEntry, loadRules, SRD_52 } from '@obsidian-plugins/ru
 import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
+import { HitPointsModal } from '../../src/obsidian/hp-modal';
+import { readPlay } from '../../src/character/play-note';
+import type { PlayState } from '@obsidian-plugins/rules';
 import { linkSpells } from '../../src/obsidian/spell-links';
 import { spellFinder } from '../../src/spells/links';
 import type { SrdSpell } from '../../src/spells/model';
@@ -2649,6 +2652,8 @@ describe('character sheet', () => {
     const openNote = vi.fn();
     const levelUp = vi.fn();
     const removeLevel = vi.fn();
+    const play = vi.fn<(path: string, change: (s: PlayState) => PlayState) => void>();
+    const rest = vi.fn();
     const path = `${PARTY_DIR}/${name}.md`;
     const view = new CharacterSheetView({} as WorkspaceLeaf, {
       t: createT(lang),
@@ -2667,11 +2672,19 @@ describe('character sheet', () => {
       render: (md, target) => target.setText(md),
       levelUp,
       removeLevel,
+      play,
+      rest,
     });
     root.appendChild(view.contentEl);
     await view.setState({ path }, { history: false });
     await view.onOpen();
-    return { view, el: view.contentEl, roll, openNote, levelUp, removeLevel };
+    /** The state the last play change gives, applied to the note's own state. */
+    const changed = () => {
+      const change = play.mock.lastCall?.[1];
+      if (change === undefined) throw new Error('no play change');
+      return change(readPlay(fm).state);
+    };
+    return { view, el: view.contentEl, roll, openNote, levelUp, removeLevel, play, rest, changed };
   };
   const tab = (el: HTMLElement, name: string) =>
     [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-tabs .dnd5e-pill')]
@@ -2892,6 +2905,233 @@ describe('character sheet', () => {
     expect(book?.querySelector('.dnd5e-section-head')?.textContent).toBe('Spellbook');
     expect(texts(book!, '.dnd5e-cs-spell')).toContain('Identify');
     expect(texts(groups[0]!, '.dnd5e-cs-spellbook')).toEqual([]);
+  });
+
+  describe('play state', () => {
+    const wren = (edit: (fm: Record<string, unknown>) => void) => {
+      const fm = structuredClone(front('Wren Ashdown'));
+      edit(fm);
+      return fm;
+    };
+    const click = (target: Element | null | undefined) => {
+      if (!target) throw new Error('nothing to click');
+      target.dispatchEvent(new MouseEvent('click'));
+    };
+
+    it('changes hit points in the dialog', async () => {
+      const spy = vi.spyOn(HitPointsModal.prototype, 'open').mockImplementation(() => undefined);
+      const { el, play, changed } = await open('Wren Ashdown');
+      expect(texts(el, '.dnd5e-cs-hp .dnd5e-tile-value')).toEqual(['31 / 39']);
+      click(el.querySelector('.dnd5e-cs-hp .dnd5e-tile'));
+      expect(spy).toHaveBeenCalledTimes(1);
+      const dialog = spy.mock.contexts[0] as HitPointsModal;
+      spy.mockRestore();
+      dialog.onOpen();
+      const input = dialog.contentEl.querySelector<HTMLInputElement>('input')!;
+      input.value = '5';
+      expect(texts(dialog.contentEl, 'button')).toEqual(['Damage', 'Heal', 'Temporary']);
+      click(dialog.contentEl.querySelector('.dnd5e-hp-damage'));
+      expect(play).toHaveBeenCalledTimes(1);
+      expect(changed().hp).toBe(26);
+    });
+
+    it('takes damage on Enter, heals and gives temporary hit points', () => {
+      const calls: [string, number][] = [];
+      const dialog = new HitPointsModal(app, {
+        t,
+        title: 'Wren Ashdown',
+        submit: (kind, amount) => calls.push([kind, amount]),
+      });
+      dialog.onOpen();
+      const input = dialog.contentEl.querySelector<HTMLInputElement>('input')!;
+      input.value = '7';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      click(dialog.contentEl.querySelector('.dnd5e-hp-heal'));
+      click(dialog.contentEl.querySelector('.dnd5e-hp-temp'));
+      input.value = 'x';
+      click(dialog.contentEl.querySelector('.dnd5e-hp-damage'));
+      expect(calls).toEqual([
+        ['damage', 7],
+        ['heal', 7],
+        ['temp', 7],
+      ]);
+    });
+
+    it('spends and restores spell slots with the dots', async () => {
+      const fm = wren((f) => (f.spent = { slots: { 1: 2 } }));
+      const { el, changed } = await open('Wren Ashdown', 'en', fm);
+      tab(el, 'Spells');
+      const dots = [...el.querySelectorAll('.dnd5e-cs-slots')][0]!.querySelectorAll(
+        '.dnd5e-cs-slot',
+      );
+      expect([...dots].map((d) => d.classList.contains('is-spent'))).toEqual([
+        true,
+        true,
+        false,
+        false,
+      ]);
+      click(dots[1]);
+      expect(changed().spent.slots[0]).toBe(1);
+      click(dots[3]);
+      expect(changed().spent.slots[0]).toBe(4);
+    });
+
+    it('shows resources as dots, many uses as left / uses, and the hit point dice', async () => {
+      const fm = wren((f) => (f.spent = { 'bardic-inspiration': 1, hit_dice: { d8: 2 } }));
+      const { el, changed } = await open('Wren Ashdown', 'en', fm);
+      const bardic = [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-resource')].find((r) =>
+        r.textContent?.includes('Bardic Inspiration'),
+      )!;
+      const dots = [...bardic.querySelectorAll('.dnd5e-cs-dot')];
+      expect(dots.map((d) => d.classList.contains('is-spent'))).toEqual([true, false, false]);
+      click(dots[2]);
+      expect(changed().spent.resources['bardic-inspiration']).toBe(3);
+      expect(texts(el, '.dnd5e-cs-hit-dice-pools')).toEqual(['4 / 6 d8']);
+
+      const paladin = {
+        type: 'character',
+        rules: '2024',
+        species: 'human',
+        background: 'soldier',
+        abilities: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 14 },
+        levels: [1, 2, 3].map(() => ({ class: 'paladin', hp: 'average', choices: {} })),
+        spent: { 'lay-on-hands': 4 },
+      };
+      const other = await open('Wren Ashdown', 'en', paladin);
+      const lay = [...other.el.querySelectorAll<HTMLElement>('.dnd5e-cs-resource')].find((r) =>
+        r.textContent?.includes('Lay On Hands'),
+      )!;
+      expect(texts(lay, '.dnd5e-cs-resource-left')).toEqual(['11 / 15']);
+      expect(lay.querySelectorAll('.dnd5e-cs-dot')).toHaveLength(0);
+      click(lay.querySelector('.dnd5e-cs-spend'));
+      expect(other.changed().spent.resources['lay-on-hands']).toBe(5);
+      click(lay.querySelector('.dnd5e-cs-regain'));
+      expect(other.changed().spent.resources['lay-on-hands']).toBe(3);
+    });
+
+    it('shows death saves at 0 hit points, Dead at three failures', async () => {
+      const down = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.hp_current = 0)),
+      );
+      const ticks = down.el.querySelectorAll('.dnd5e-cs-death .dnd5e-cs-tick');
+      expect(ticks).toHaveLength(6);
+      click(ticks[1]);
+      expect(down.changed().deathSaves).toEqual({ success: 2, failure: 0 });
+      click(ticks[3]);
+      expect(down.changed().deathSaves).toEqual({ success: 0, failure: 1 });
+      expect(texts(down.el, '.dnd5e-cs-status')).toEqual([]);
+      expect(
+        [...down.el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')].map((b) => b.disabled),
+      ).toEqual([true, true]);
+
+      const dead = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 0;
+          f.death_saves = { failure: 3 };
+        }),
+      );
+      expect(texts(dead.el, '.dnd5e-cs-status')).toEqual(['Dead']);
+      expect(
+        [...dead.el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')].map((b) => b.disabled),
+      ).toEqual([true, true]);
+
+      const stable = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 0;
+          f.death_saves = { success: 3 };
+        }),
+      );
+      expect(texts(stable.el, '.dnd5e-cs-status')).toEqual(['Stable']);
+    });
+
+    it('rests from the strip', async () => {
+      const { el, rest } = await open('Wren Ashdown');
+      const buttons = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')];
+      expect(buttons.map((b) => [b.textContent, b.disabled])).toEqual([
+        ['Short rest', false],
+        ['Long rest', false],
+      ]);
+      click(buttons[1]);
+      expect(rest).toHaveBeenCalledWith('Silverstadt/Party/Wren Ashdown.md', 'long');
+    });
+
+    it('takes exhaustion off speed and d20 rolls', async () => {
+      const { el, roll, changed } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.exhaustion = 2)),
+      );
+      expect(texts(el, '.dnd5e-cs-tiles .dnd5e-tile-value')[2]).toBe('20 ft.');
+      const dex = el.querySelectorAll<HTMLElement>('.dnd5e-cs-ability-mod')[1];
+      click(dex);
+      expect(roll).toHaveBeenLastCalledWith(
+        expect.objectContaining({ formula: 'd20-1' }),
+        'normal',
+      );
+      expect(texts(el, '.dnd5e-cs-exhaustion-level')).toEqual(['2']);
+      click(el.querySelector('.dnd5e-cs-exhaustion-more'));
+      expect(changed().exhaustion).toBe(3);
+      click(el.querySelector('.dnd5e-cs-exhaustion-less'));
+      expect(changed().exhaustion).toBe(1);
+    });
+
+    it('adds and removes conditions and toggles Heroic Inspiration', async () => {
+      const { el, changed } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.conditions = ['poisoned'])),
+      );
+      expect(texts(el, '.dnd5e-cs-condition-name')).toEqual(['Poisoned']);
+      click(el.querySelector('.dnd5e-cs-condition-remove'));
+      expect(changed().conditions).toEqual([]);
+      const select = el.querySelector<HTMLSelectElement>('.dnd5e-cs-condition-add')!;
+      expect([...select.options].map((o) => o.value)).not.toContain('poisoned');
+      select.value = 'prone';
+      select.dispatchEvent(new Event('change'));
+      expect(changed().conditions).toEqual(['poisoned', 'prone']);
+      const inspiration = el.querySelector<HTMLButtonElement>('.dnd5e-cs-inspiration')!;
+      expect(inspiration.getAttribute('aria-pressed')).toBe('false');
+      click(inspiration);
+      expect(changed().inspiration).toBe(true);
+    });
+
+    it('names keys it cannot read', async () => {
+      const { el } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 'lots';
+          f.spent = 'some';
+        }),
+      );
+      expect(texts(el, '.dnd5e-cs-warning')).toEqual(['Could not read: hp_current, spent']);
+    });
+
+    it('gives a hand-written note the strip without rests', async () => {
+      const { el, changed } = await open('Orrin Quill');
+      expect(el.querySelector('.dnd5e-cs-play')).not.toBeNull();
+      expect(el.querySelectorAll('.dnd5e-cs-rest')).toHaveLength(0);
+      expect(el.querySelector('.dnd5e-cs-inspiration')).not.toBeNull();
+      click(el.querySelector('.dnd5e-cs-exhaustion-more'));
+      expect(changed().exhaustion).toBe(1);
+      const down = await open('Orrin Quill', 'en', { ...front('Orrin Quill'), hp_current: 0 });
+      expect(down.el.querySelectorAll('.dnd5e-cs-death .dnd5e-cs-tick')).toHaveLength(6);
+    });
+
+    it('speaks German', async () => {
+      const { el } = await open('Wren Ashdown', 'de');
+      const strip = el.querySelector('.dnd5e-cs-play')?.textContent ?? '';
+      expect(texts(el, '.dnd5e-cs-rest')).toEqual(['Kurze Rast', 'Lange Rast']);
+      expect(strip).toContain('Erschöpfung');
+      expect(strip).toContain('Heldische Inspiration');
+      expect(texts(el, '.dnd5e-cs-hit-dice')[0]).toContain('Trefferwürfel');
+    });
   });
 });
 

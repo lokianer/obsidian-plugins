@@ -3,11 +3,28 @@
 // Spells, Features, Inventory, Skills, Notes, Levels). Every check, save, attack and damage is a
 // dice button. A built character's numbers come from the rules engine; a hand-written note shows
 // its own values. In a narrow pane the ability column becomes a row of six boxes above the tabs.
+// In play the hit-point tile opens a small dialog, dots spend slots and uses, and a strip under the
+// key tiles holds conditions, exhaustion, Heroic Inspiration and the rests; every change is written
+// into the note and the sheet redraws from it.
 
-import { ABILITIES, local, type Rules, type Sheet, type Text } from '@obsidian-plugins/rules';
+import {
+  ABILITIES,
+  exhaustionPenalty,
+  gainTemp,
+  healVitals,
+  local,
+  type PlayState,
+  type Rules,
+  type Sheet,
+  type Text,
+  takeDamage,
+  vitalsOf,
+  withVitals,
+} from '@obsidian-plugins/rules';
 import { type Component, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 
 import type { SheetData } from '../character/note';
+import { readPlay } from '../character/play-note';
 import {
   abilityCheckName,
   type Check,
@@ -20,6 +37,17 @@ import { d20 } from '../dice/statblock';
 import { en, type StringKey, type T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import type { Bonus } from '../npc/statblock';
+import { type HitPointChange, HitPointsModal } from './hp-modal';
+import {
+  type Change,
+  counter,
+  deathSaves,
+  dots,
+  playStrip,
+  spendPact,
+  spendResource,
+  spendSlots,
+} from './sheet-play';
 import { checkButton, type RollCheck } from './statblock-dice';
 import { pill, sectionHead, tile, tiles } from './ui/blocks';
 
@@ -42,6 +70,10 @@ export interface CharacterSheetDeps {
   levelUp: (path: string, at: number) => void;
   /** Asks, then takes the last of the note's `count` levels out. */
   removeLevel: (path: string, count: number) => void;
+  /** Writes a change of the play state into the note at `path`. */
+  play: (path: string, change: (s: PlayState) => PlayState) => void;
+  /** Opens the Short or Long rest of a built character. */
+  rest: (path: string, kind: 'short' | 'long') => void;
 }
 
 const TABS = ['actions', 'spells', 'features', 'inventory', 'skills', 'notes', 'levels'] as const;
@@ -58,15 +90,25 @@ export function feetText(feet: number, lang: Lang, t: T): string {
 
 // The parts the sheet shares with the character builder's preview.
 
-/** The head: name, a line under it, hit points as a tile. */
-export function sheetHead(el: HTMLElement, t: T, name: string, sub: string, hp: string): void {
+/**
+ * The head: name, a line under it, hit points as a tile (`note` under the value: temporary hit
+ * points). Returns the head and the hit-point tile.
+ */
+export function sheetHead(
+  el: HTMLElement,
+  t: T,
+  name: string,
+  sub: string,
+  hp: string,
+  note: string | null = null,
+): { head: HTMLElement; hp: HTMLElement } {
   const head = el.createDiv({ cls: 'dnd5e-cs-head' });
   const who = head.createDiv({ cls: 'dnd5e-cs-who' });
   who.createDiv({ cls: 'dnd5e-cs-name', text: name });
   who.createDiv({ cls: 'dnd5e-cs-sub', text: sub });
   const box = tiles(head);
   box.addClass('dnd5e-cs-hp');
-  tile(box, hp, t('sheet.hp'));
+  return { head, hp: tile(box, hp, t('sheet.hp'), note).el };
 }
 
 /** The row of key numbers under the head. */
@@ -76,12 +118,16 @@ export function keyTiles(el: HTMLElement, t: T, values: [string, StringKey][]): 
   for (const [value, label] of values) tile(row, value, t(label));
 }
 
-/** A built character's key numbers: AC, initiative, speed, proficiency, passive Perception. */
-export function builtTiles(sheet: Sheet, lang: Lang, t: T): [string, StringKey][] {
+/**
+ * A built character's key numbers: AC, initiative, speed, proficiency, passive Perception; a level
+ * of `exhaustion` takes 2 off initiative (a D20 Test) and 5 feet off speed.
+ */
+export function builtTiles(sheet: Sheet, lang: Lang, t: T, exhaustion = 0): [string, StringKey][] {
+  const penalty = exhaustionPenalty(exhaustion);
   return [
     [String(sheet.ac.total), 'sheet.ac'],
-    [signed(sheet.initiative.total), 'sheet.initiative'],
-    [feetText(sheet.speed, lang, t), 'sheet.speed'],
+    [signed(sheet.initiative.total + penalty.d20), 'sheet.initiative'],
+    [feetText(Math.max(0, sheet.speed + penalty.speed), lang, t), 'sheet.speed'],
     [signed(sheet.proficiency), 'sheet.proficiency'],
     [String(sheet.passive.perception), 'sheet.passive'],
   ];
@@ -125,6 +171,8 @@ export class CharacterSheetView extends ItemView {
   private path: string | null = null;
   private tab: Tab = 'actions';
   private unsubscribe: (() => void) | null = null;
+  /** What exhaustion takes off every d20 roll of the character drawn (0 or less). */
+  private penalty = 0;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -249,6 +297,95 @@ export class CharacterSheetView extends ItemView {
     return checkButton(parent, text, check, this.deps.roll, this.deps.t);
   }
 
+  /** A d20 roll's button: `bonus` less what exhaustion takes off. */
+  private d20Button(
+    parent: HTMLElement,
+    who: string,
+    name: string,
+    english: string,
+    bonus: number,
+  ): HTMLElement {
+    const total = bonus + this.penalty;
+    const button = this.rollButton(
+      parent,
+      signed(total),
+      this.check(who, name, english, d20(total), true),
+    );
+    if (this.penalty < 0) button.addClass('is-lowered');
+    return button;
+  }
+
+  // ---- play ----
+
+  private play(path: string, change: Change): void {
+    this.deps.play(path, change);
+  }
+
+  /**
+   * The play state's parts every sheet shows: hit points in the head (the tile opens the dialog),
+   * the death saves under them, unreadable keys. Returns the state, for the strip and the tabs.
+   */
+  private drawPlay(el: HTMLElement, data: SheetData, sub: string, max: number | null): PlayState {
+    const { t } = this.deps;
+    const { state, problems } = readPlay(data.frontmatter);
+    this.penalty = exhaustionPenalty(state.exhaustion).d20;
+    const change = (c: Change) => this.play(data.path, c);
+    const current = max === null ? 0 : vitalsOf(state, max).hp;
+    const { head, hp } = sheetHead(
+      el,
+      t,
+      data.name,
+      sub,
+      max === null ? '—' : `${current} / ${max}`,
+      state.temp > 0 ? t('sheet.hpTempNote', { n: state.temp }) : null,
+    );
+    if (max !== null) {
+      hp.addClass('dnd5e-cs-hp-edit');
+      hp.setAttr('role', 'button');
+      hp.setAttr('tabindex', '0');
+      hp.setAttr('aria-label', t('sheet.hpEdit'));
+      const open = () => this.hitPoints(data, max);
+      hp.addEventListener('click', open);
+      hp.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        open();
+      });
+      deathSaves(head, t, state, current, change);
+    }
+    if (problems.length > 0) {
+      el.createDiv({
+        cls: 'dnd5e-cs-warning',
+        text: t('sheet.playUnreadable', { what: problems.join(', ') }),
+      });
+    }
+    return state;
+  }
+
+  private hitPoints(data: SheetData, max: number): void {
+    const apply: Record<HitPointChange, (s: PlayState, n: number) => PlayState> = {
+      damage: (s, n) => withVitals(s, takeDamage(vitalsOf(s, max), n)),
+      heal: (s, n) => withVitals(s, healVitals(vitalsOf(s, max), n)),
+      temp: (s, n) => withVitals(s, gainTemp(vitalsOf(s, max), n)),
+    };
+    new HitPointsModal(this.app, {
+      t: this.deps.t,
+      title: `${data.name} · ${this.deps.t('sheet.hp')}`,
+      submit: (kind, amount) => this.play(data.path, (s) => apply[kind](s, amount)),
+    }).open();
+  }
+
+  private strip(el: HTMLElement, data: SheetData, state: PlayState, built: boolean): void {
+    playStrip(
+      el,
+      this.deps.t,
+      state,
+      (n) => this.speed(n),
+      (c) => this.play(data.path, c),
+      built ? (kind) => this.deps.rest(data.path, kind) : null,
+    );
+  }
+
   private damageType(type: string): string {
     const key = `sheet.damage.${type}`;
     return key in en ? this.deps.t(key as StringKey) : type;
@@ -263,20 +400,17 @@ export class CharacterSheetView extends ItemView {
   private drawBuilt(el: HTMLElement, data: SheetData, sheet: Sheet): void {
     const { t } = this.deps;
     const character = data.character!;
-    const fm = data.frontmatter;
     const classes = sheet.classes
       .map((c) => {
         const sub = c.subclass === null ? '' : ` (${this.nameOf(c.subclass)})`;
         return `${this.nameOf(c.id)} ${c.level}${sub}`;
       })
       .join(' / ');
-    const current = typeof fm.hp_current === 'number' ? fm.hp_current : sheet.hp.total;
-    sheetHead(
+    const state = this.drawPlay(
       el,
-      t,
-      data.name,
+      data,
       [this.nameOf(character.species), classes, character.rules].join(' · '),
-      `${current} / ${sheet.hp.total}`,
+      sheet.hp.total,
     );
     if (sheet.missing.length > 0) {
       el.createDiv({
@@ -290,7 +424,8 @@ export class CharacterSheetView extends ItemView {
         text: t('sheet.unknown', { what: sheet.unknown.join(', ') }),
       });
     }
-    keyTiles(el, t, builtTiles(sheet, this.lang(), t));
+    keyTiles(el, t, builtTiles(sheet, this.lang(), t, state.exhaustion));
+    this.strip(el, data, state, true);
     const body = el.createDiv({ cls: 'dnd5e-cs-body' });
     this.side(body.createDiv({ cls: 'dnd5e-cs-side' }), data.name, sheet);
     const main = body.createDiv({ cls: 'dnd5e-cs-main' });
@@ -301,7 +436,7 @@ export class CharacterSheetView extends ItemView {
       for (const p of Array.from(bar.children)) {
         p.toggleClass('is-active', (p as HTMLElement).dataset.tab === this.tab);
       }
-      this.drawTab(content, data, sheet);
+      this.drawTab(content, data, sheet, state);
     };
     for (const tab of TABS) {
       const p = pill(bar, t(`sheet.tab.${tab}`), tab === this.tab);
@@ -319,11 +454,12 @@ export class CharacterSheetView extends ItemView {
     const { t } = this.deps;
     const lang = this.lang();
     abilityColumn(el, t, sheet, (box, i, modifier) => {
-      const name = abilityCheckName(i, lang);
-      this.rollButton(
+      this.d20Button(
         box,
-        signed(modifier),
-        this.check(who, name, abilityCheckName(i, 'en'), d20(modifier), true),
+        who,
+        abilityCheckName(i, lang),
+        abilityCheckName(i, 'en'),
+        modifier,
       ).addClass('dnd5e-cs-ability-mod');
     });
     sectionHead(el, t('sheet.saves'));
@@ -333,13 +469,8 @@ export class CharacterSheetView extends ItemView {
       const row = saves.createDiv({
         cls: save.proficient ? 'dnd5e-cs-save is-proficient' : 'dnd5e-cs-save',
       });
-      const name = saveName(a, lang);
       row.createSpan({ cls: 'dnd5e-cs-save-name', text: this.nameOf(a) });
-      this.rollButton(
-        row,
-        signed(save.total),
-        this.check(who, name, saveName(a, 'en'), d20(save.total), true),
-      );
+      this.d20Button(row, who, saveName(a, lang), saveName(a, 'en'), save.total);
     }
     if (sheet.senses.length > 0) {
       sectionHead(el, t('sheet.senses'));
@@ -351,9 +482,9 @@ export class CharacterSheetView extends ItemView {
     }
   }
 
-  private drawTab(el: HTMLElement, data: SheetData, sheet: Sheet): void {
-    if (this.tab === 'actions') this.actions(el, data.name, sheet);
-    else if (this.tab === 'spells') this.spells(el, sheet);
+  private drawTab(el: HTMLElement, data: SheetData, sheet: Sheet, state: PlayState): void {
+    if (this.tab === 'actions') this.actions(el, data, sheet, state);
+    else if (this.tab === 'spells') this.spells(el, data, sheet, state);
     else if (this.tab === 'features') this.features(el, sheet);
     else if (this.tab === 'inventory') this.inventory(el, data);
     else if (this.tab === 'skills') this.skills(el, data.name, sheet);
@@ -361,19 +492,16 @@ export class CharacterSheetView extends ItemView {
     else this.levels(el, data, sheet);
   }
 
-  private actions(el: HTMLElement, who: string, sheet: Sheet): void {
+  private actions(el: HTMLElement, data: SheetData, sheet: Sheet, state: PlayState): void {
     const { t } = this.deps;
+    const who = data.name;
     if (sheet.attacks.length > 0) {
       sectionHead(el, t('sheet.attacks'));
       for (const attack of sheet.attacks) {
         const row = el.createDiv({ cls: 'dnd5e-cs-attack' });
         const name = local(attack.name, this.lang());
         row.createSpan({ cls: 'dnd5e-cs-attack-name', text: name });
-        this.rollButton(
-          row,
-          signed(attack.toHit.total),
-          this.check(who, name, name, d20(attack.toHit.total), true),
-        );
+        this.d20Button(row, who, name, name, attack.toHit.total);
         const damage = `${name} · ${t('dice.damage')}`;
         this.rollButton(row, attack.damage, {
           ...this.check(who, damage, `${name} damage`, attack.damage, false),
@@ -386,14 +514,29 @@ export class CharacterSheetView extends ItemView {
       sectionHead(el, t('sheet.resources'));
       for (const r of sheet.resources) {
         const row = el.createDiv({ cls: 'dnd5e-cs-resource' });
-        row.createSpan({ cls: 'dnd5e-cs-resource-name', text: local(r.name, this.lang()) });
+        const name = local(r.name, this.lang());
+        row.createSpan({ cls: 'dnd5e-cs-resource-name', text: name });
         const rest = t(r.recharge === 'short' ? 'sheet.rest.short' : 'sheet.rest.long');
         const uses = t('sheet.uses', { n: r.uses, rest });
         row.createSpan({
           cls: 'dnd5e-cs-resource-uses',
           text: r.die === null ? uses : `${uses} · ${r.die}`,
         });
+        const used = Math.min(r.uses, state.spent.resources[r.id] ?? 0);
+        const set = (n: number) => this.play(data.path, spendResource(r.id, n));
+        const box = row.createSpan({ cls: 'dnd5e-cs-uses' });
+        if (r.uses > 10) counter(box, t, r.uses, used, set);
+        else dots(box, t, name, r.uses, used, set);
       }
+    }
+    if (sheet.hitDice.length > 0) {
+      const row = el.createDiv({ cls: 'dnd5e-cs-hit-dice' });
+      row.createSpan({ cls: 'dnd5e-cs-resource-name', text: t('sheet.hitDice') });
+      const pools = sheet.hitDice.map(({ die, count }) => {
+        const left = Math.max(0, count - (state.spent.hitDice[die] ?? 0));
+        return `${left} / ${count} d${die}`;
+      });
+      row.createSpan({ cls: 'dnd5e-cs-hit-dice-pools', text: pools.join(' · ') });
     }
     for (const s of sheet.spellcasting) {
       el.createDiv({
@@ -407,17 +550,25 @@ export class CharacterSheetView extends ItemView {
     }
   }
 
-  private spells(el: HTMLElement, sheet: Sheet): void {
+  private spells(el: HTMLElement, data: SheetData, sheet: Sheet, state: PlayState): void {
     const { t } = this.deps;
     if (sheet.spellcasting.length === 0) {
       el.createDiv({ cls: 'dnd5e-cs-muted', text: t('sheet.noSpells') });
       return;
     }
     if (sheet.slots.length > 0) sectionHead(el, t('sheet.slots'));
-    sheet.slots.forEach((count, i) => this.slotRow(el, t('sheet.slotLevel', { n: i + 1 }), count));
+    sheet.slots.forEach((count, i) => {
+      const label = t('sheet.slotLevel', { n: i + 1 });
+      this.slotRow(el, label, label, count, state.spent.slots[i] ?? 0, (n) =>
+        this.play(data.path, spendSlots(i + 1, n)),
+      );
+    });
     if (sheet.pact !== null) {
-      sectionHead(el, t('sheet.pact', { n: sheet.pact.level }));
-      this.slotRow(el, '', sheet.pact.count);
+      const label = t('sheet.pact', { n: sheet.pact.level });
+      sectionHead(el, label);
+      this.slotRow(el, '', label, sheet.pact.count, state.spent.pact, (n) =>
+        this.play(data.path, spendPact(n)),
+      );
     }
     // One group per spellcasting class: its DC and attack, its spells, a wizard's spellbook apart.
     for (const s of sheet.spellcasting) {
@@ -476,10 +627,18 @@ export class CharacterSheetView extends ItemView {
     }
   }
 
-  private slotRow(el: HTMLElement, label: string, count: number): void {
+  /** A row of slot dots under `label` (none for pact slots, which have their head); `name` for screen readers. */
+  private slotRow(
+    el: HTMLElement,
+    label: string,
+    name: string,
+    count: number,
+    used: number,
+    set: (used: number) => void,
+  ): void {
     const row = el.createDiv({ cls: 'dnd5e-cs-slots' });
     if (label !== '') row.createSpan({ cls: 'dnd5e-cs-slots-label', text: label });
-    for (let i = 0; i < count; i++) row.createSpan({ cls: 'dnd5e-cs-slot' });
+    dots(row, this.deps.t, name, count, Math.min(count, used), set, 'dnd5e-cs-slot');
   }
 
   private features(el: HTMLElement, sheet: Sheet): void {
@@ -545,12 +704,7 @@ export class CharacterSheetView extends ItemView {
         cls: 'dnd5e-cs-skill-ability',
         text: short[ABILITIES.indexOf(s.ability)] ?? s.ability,
       });
-      const english = skillName(s.id.replace(/-/g, '_'), 'en');
-      this.rollButton(
-        row,
-        signed(value.total),
-        this.check(who, name, english, d20(value.total), true),
-      );
+      this.d20Button(row, who, name, skillName(s.id.replace(/-/g, '_'), 'en'), value.total);
     }
   }
 
@@ -615,37 +769,41 @@ export class CharacterSheetView extends ItemView {
     const num = (v: unknown) => (typeof v === 'number' ? v : null);
     const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
     const level = num(fm.level);
-    const hp = num(fm.hp);
-    const current = num(fm.hp_current) ?? hp;
     const sub = str(fm.subclass) === '' ? '' : ` (${str(fm.subclass)})`;
     const origin = [str(fm.race ?? fm.species), `${str(fm.class)} ${level ?? ''}`.trim() + sub];
-    sheetHead(
+    const hp = num(fm.hp);
+    const state = this.drawPlay(
       el,
-      this.deps.t,
-      data.name,
+      data,
       origin.filter((p) => p !== '').join(' · '),
-      hp === null ? '—' : `${current} / ${hp}`,
+      hp === null ? null : Math.max(0, hp),
     );
+    const penalty = exhaustionPenalty(state.exhaustion);
     const initiative = num(fm.initiative);
     const speed = num(fm.speed);
     const passive = num(fm.passive_perception);
     keyTiles(el, this.deps.t, [
       [str(fm.ac) || '—', 'sheet.ac'],
-      [initiative === null ? '—' : signed(initiative), 'sheet.initiative'],
-      [speed === null ? '—' : this.speed(speed), 'sheet.speed'],
+      [initiative === null ? '—' : signed(initiative + penalty.d20), 'sheet.initiative'],
+      [speed === null ? '—' : this.speed(Math.max(0, speed + penalty.speed)), 'sheet.speed'],
       [
         level === null ? '—' : signed(2 + Math.floor((Math.max(1, level) - 1) / 4)),
         'sheet.proficiency',
       ],
       [passive === null ? '—' : String(passive), 'sheet.passive'],
     ]);
+    this.strip(el, data, state, false);
     el.createDiv({ cls: 'dnd5e-cs-hand-written', text: this.deps.t('sheet.handWritten') });
     const { saves, skills } = characterBonuses(fm, null);
     const list = (head: StringKey, bonuses: Bonus[], kind: 'saves' | 'skills') => {
       if (bonuses.length === 0) return;
       sectionHead(el, this.deps.t(head));
       for (const b of bonuses) {
-        const one = { saves: kind === 'saves' ? [b] : [], skills: kind === 'skills' ? [b] : [] };
+        const less = { ...b, bonus: b.bonus + this.penalty };
+        const one = {
+          saves: kind === 'saves' ? [less] : [],
+          skills: kind === 'skills' ? [less] : [],
+        };
         const [check] = checks(data.name, one, this.lang());
         if (check === undefined) continue;
         const row = el.createDiv({ cls: kind === 'saves' ? 'dnd5e-cs-save' : 'dnd5e-cs-skill' });
@@ -653,7 +811,8 @@ export class CharacterSheetView extends ItemView {
           cls: `dnd5e-cs-${kind === 'saves' ? 'save' : 'skill'}-name`,
           text: check.name,
         });
-        this.rollButton(row, signed(b.bonus), check);
+        const button = this.rollButton(row, signed(less.bonus), check);
+        if (this.penalty < 0) button.addClass('is-lowered');
       }
     };
     list('sheet.saves', saves, 'saves');
