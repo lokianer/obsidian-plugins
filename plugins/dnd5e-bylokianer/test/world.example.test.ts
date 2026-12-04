@@ -96,6 +96,7 @@ describe('the example vault — entities and warnings', () => {
         .map((e) => e.name)
         .sort();
     expect(membersOf(PARTY)).toEqual([
+      'Corin Vale',
       'Dagny',
       'Ilex',
       'Orrin Quill',
@@ -106,10 +107,10 @@ describe('the example vault — entities and warnings', () => {
     expect(membersOf(UNAFFILIATED)).toEqual(['Brannoc Ironweld', 'Elder Wren']);
   });
 
-  it('counts 7 factions and 17 characters', () => {
+  it('counts 7 factions and 18 characters', () => {
     const all = [...world.entities.values()];
     expect(all.filter((e) => e.kind === 'faction' && !e.pseudo)).toHaveLength(7);
-    expect(all.filter((e) => e.kind === 'character')).toHaveLength(17);
+    expect(all.filter((e) => e.kind === 'character')).toHaveLength(18);
   });
 
   it('warns only about the Garbled Hymnal and the two broken notes, once per problem', () => {

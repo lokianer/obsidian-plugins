@@ -167,6 +167,30 @@ describe('the character note', () => {
     expect(differs(fm, keys(fm))).toBe(false);
   });
 
+  it('finds Corin Vale (fighter 2 / wizard 1, a replaced style, a spellbook) complete and up to date', () => {
+    const fm = loadExampleVault().find((n) => n.path.endsWith('Party/Corin Vale.md'))?.frontmatter;
+    if (fm === undefined) throw new Error('no Corin Vale in the example vault');
+    const character = readCharacter(fm);
+    expect(character?.levels.map((l) => l.class)).toEqual(['fighter', 'fighter', 'wizard']);
+    expect(character?.levels[1]?.replace).toEqual({
+      'fighter-fighting-style/fighting-style': ['defense', 'great-weapon-fighting'],
+    });
+    const sheet = derive(character!, rules);
+    expect(sheet).toMatchObject({ missing: [], unknown: [] });
+    expect(sheet.spellcasting[0]?.book).toHaveLength(6);
+    expect(differs(fm, keys(fm))).toBe(false);
+  });
+
+  it("keeps Sable Thorn's swapped invocation in her level 5 entry", () => {
+    const fm = loadExampleVault().find((n) => n.path.endsWith('Party/Sable Thorn.md'))?.frontmatter;
+    expect(readCharacter(fm)?.levels[4]?.replace).toEqual({
+      'warlock-eldritch-invocations/invocations': [
+        'warlock-invocation-devils-sight',
+        'warlock-invocation-eldritch-mind',
+      ],
+    });
+  });
+
   it('never writes numbers it could not compute', () => {
     const fm = wren();
     (fm.levels as Record<string, unknown>[]).push({ class: 'blood-hunter', hp: 'average' });

@@ -37,6 +37,7 @@ function bladeSable(): Character {
   const c = character('Sable Thorn');
   c.levels[1]!.choices[INVOCATIONS] = [BLADE, 'warlock-invocation-agonizing-blast'];
   c.levels[4]!.choices[INVOCATIONS] = [THIRSTING, 'warlock-invocation-fiendish-vigor'];
+  delete c.levels[4]!.replace;
   return c;
 }
 
