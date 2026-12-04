@@ -127,12 +127,18 @@ export class LevelUpModal extends Modal {
     return levelOptions(after, this.deps.rules, this.deps.at);
   }
 
-  /** `levelProblems`, and `replace:<key>` for a swap whose new value is not picked yet. */
+  /**
+   * `levelProblems`, and `replace:<key>` for a swap of a drawn slot whose new value is not picked
+   * yet; a half swap of a slot the entry no longer has (another class) is left out, as `withLevel`
+   * leaves out its finished swaps.
+   */
   private problems(): string[] {
     const { character, rules, at } = this.deps;
     const problems = levelProblems(character, this.complete(), at, rules);
+    const drawn = new Set(this.slots(this.after()).map((s) => s.key));
     for (const [key, pair] of Object.entries(this.draft.replace)) {
-      if (pair[1] === '' && !problems.includes(`replace:${key}`)) problems.push(`replace:${key}`);
+      const code = `replace:${key}`;
+      if (pair[1] === '' && drawn.has(key) && !problems.includes(code)) problems.push(code);
     }
     return problems;
   }

@@ -2938,6 +2938,15 @@ describe('level up', () => {
     expect(saved[0]?.replace).toEqual({ [SPELLS]: ['sleep', pick?.dataset.id] });
   });
 
+  it('forgets a half-picked replacement of a slot the new class does not have', () => {
+    const { el, click, slot, tileOf } = dialog('Wren Ashdown', 5, { edit: fourLevels });
+    click(slot(SPELLS)?.querySelector('.dnd5e-lu-replace-old .dnd5e-pill[data-id="sleep"]'));
+    expect(texts(el, '.dnd5e-cb-problems li').join('|')).toContain('replacement');
+    click(tileOf('Rogue'));
+    expect(slot(SPELLS)).toBeNull();
+    expect(texts(el, '.dnd5e-cb-problems li').join('|')).not.toContain('replacement');
+  });
+
   it('takes hit points as the average, a roll or a typed number within the hit die', () => {
     const { el, click, save, slot } = dialog('Wren Ashdown', 5, { edit: fourLevels });
     for (let i = 0; i < 2; i++) {
