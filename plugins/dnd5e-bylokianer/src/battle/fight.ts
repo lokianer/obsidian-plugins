@@ -10,6 +10,7 @@ import {
   type Vitals,
 } from '@obsidian-plugins/rules';
 
+import type { FightValues } from '../character/play-note';
 import type { Side } from './encounter';
 
 /** A combatant before the fight: what the encounter note and the vault say about it. */
@@ -32,6 +33,8 @@ export interface Fighter {
   xp: number | null;
   /** Fighters of one group share one initiative roll. */
   group: string | null;
+  /** A player character's values from its note; without them it starts unhurt. */
+  start?: FightValues;
 }
 
 export interface Condition {
@@ -86,6 +89,16 @@ export const isDown = (c: Combatant): boolean => c.pc && c.hp <= 0;
 /** Dead after three failed death saves. */
 export const isDead = (c: Combatant): boolean => c.pc && c.saves.fail >= 3;
 
+/** Where a combatant starts: its note's values, or unhurt. */
+const starting = (f: Fighter): FightValues =>
+  f.start === undefined
+    ? { hp: f.maxHp, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } }
+    : {
+        ...f.start,
+        conditions: f.start.conditions.map((k) => ({ ...k })),
+        saves: { ...f.start.saves },
+      };
+
 const d20 = (random: () => number) => Math.min(20, Math.floor(random() * 20) + 1);
 
 /** Initiative order: the higher roll first, then the higher Dexterity, then by name. */
@@ -121,16 +134,7 @@ export function setUp(fighters: readonly Fighter[], random: () => number): Fight
       rolls.set(key, roll);
       init = roll;
     }
-    return {
-      ...f,
-      id,
-      init,
-      hp: f.maxHp,
-      temp: 0,
-      conditions: [],
-      concentration: false,
-      saves: { ok: 0, fail: 0 },
-    };
+    return { ...f, id, init, ...starting(f), concentration: false };
   });
   return { round: 0, turn: null, combatants: order(unique(combatants)) };
 }
@@ -199,16 +203,7 @@ export function addFighter(
   const used = new Set(f.combatants.map((c) => c.id));
   const base = id;
   for (let n = 2; used.has(id); n++) id = `${base} (${n})`;
-  const joining: Combatant = {
-    ...fighter,
-    id,
-    init,
-    hp: fighter.maxHp,
-    temp: 0,
-    conditions: [],
-    concentration: false,
-    saves: { ok: 0, fail: 0 },
-  };
+  const joining: Combatant = { ...fighter, id, init, ...starting(fighter), concentration: false };
   // A group member right after its group, anyone else before the first one it outranks.
   const last = f.combatants.findLastIndex((c) => members.includes(c));
   const at = last !== -1 ? last + 1 : f.combatants.findIndex((c) => compare(joining, c) < 0);
@@ -344,4 +339,53 @@ export function removeCondition(f: Fight, id: string, name: string): Fight {
 
 export function setConcentration(f: Fight, id: string, on: boolean): Fight {
   return change(f, id, (c) => ({ ...c, concentration: on }));
+}
+
+/** The condition names, in any order. */
+const names = (list: readonly Condition[]) => list.map((k) => k.name).sort();
+
+/** Whether a combatant holds other values than these: hit points, conditions, death saves. */
+function differs(c: FightValues, v: FightValues): boolean {
+  const a = names(c.conditions);
+  const b = names(v.conditions);
+  return (
+    c.hp !== v.hp ||
+    c.temp !== v.temp ||
+    c.saves.ok !== v.saves.ok ||
+    c.saves.fail !== v.saves.fail ||
+    a.length !== b.length ||
+    a.some((name, i) => name !== b[i])
+  );
+}
+
+/**
+ * The player characters with a note whose values a change touched: the ones to write. A fight
+ * just set up (no `prev`) touched none, and neither did a combatant that just joined.
+ */
+export function playerChanges(prev: Fight | null, next: Fight): Combatant[] {
+  if (prev === null) return [];
+  const before = new Map(prev.combatants.map((c) => [c.id, c]));
+  return next.combatants.filter((c) => {
+    const was = before.get(c.id);
+    return c.pc && c.path !== null && was !== undefined && differs(was, c);
+  });
+}
+
+/**
+ * A note's values taken into the fight by the player characters it belongs to; a condition the
+ * note still lists keeps its rounds. The fight itself when nothing differs.
+ */
+export function adoptPlay(f: Fight, path: string, start: FightValues): Fight {
+  const combatants = f.combatants.map((c) => {
+    if (!(c.pc && c.path === path) || !differs(c, start)) return c;
+    const rounds = new Map(c.conditions.map((k) => [k.name, k.rounds]));
+    return {
+      ...c,
+      hp: start.hp,
+      temp: start.temp,
+      conditions: start.conditions.map(({ name }) => ({ name, rounds: rounds.get(name) ?? null })),
+      saves: { ...start.saves },
+    };
+  });
+  return combatants.every((c, i) => c === f.combatants[i]) ? f : { ...f, combatants };
 }

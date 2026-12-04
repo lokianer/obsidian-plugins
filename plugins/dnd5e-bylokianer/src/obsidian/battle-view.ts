@@ -19,6 +19,7 @@ import { type BattleEvent, battleEvents } from '../battle/log';
 import {
   addCondition,
   addFighter,
+  adoptPlay,
   begin,
   type Combatant,
   CONDITIONS,
@@ -32,6 +33,7 @@ import {
   isDown,
   nextTurn,
   nudge,
+  playerChanges,
   previousTurn,
   removeCombatant,
   removeCondition,
@@ -175,14 +177,36 @@ export class BattleView extends ItemView {
     return this.deps.lang();
   }
 
-  /** A change to the fight: shown at once, written to the note. */
+  /**
+   * A change to the fight: shown at once, written to the encounter note, and the player characters
+   * it touched to their own notes. A fight started after one ended starts from the notes, so
+   * nothing is written for it.
+   */
   private apply(next: Fight, ended = false): void {
     const events = battleEvents(this.fight, next, ended, this.ended);
     if (this.path !== null && events.length > 0) this.deps.log?.(this.path, events);
+    const players = playerChanges(this.ended ? null : this.fight, next);
     this.fight = next;
     this.ended = ended;
     this.render();
     if (this.path !== null) void this.deps.source.save(this.path, next, ended);
+    if (players.length > 0) void this.deps.source.writePlayers(players);
+  }
+
+  /**
+   * A character note changed (on its sheet, by hand): the running fight takes its values in. Only
+   * the encounter note is written, never the character's back.
+   */
+  adopt(path: string): void {
+    const f = this.fight;
+    if (f === null || this.ended || !f.combatants.some((c) => c.pc && c.path === path)) return;
+    const start = this.deps.source.play(path);
+    if (start === null) return;
+    const next = adoptPlay(f, path, start);
+    if (next === f) return;
+    this.fight = next;
+    this.render();
+    if (this.path !== null) void this.deps.source.save(this.path, next, false);
   }
 
   private start(): void {

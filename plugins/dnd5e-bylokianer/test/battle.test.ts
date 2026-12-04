@@ -5,6 +5,7 @@ import { battleEvents, battleLine, isBattleLine } from '../src/battle/log';
 import {
   addCondition,
   addFighter,
+  adoptPlay,
   begin,
   damage,
   deathSave,
@@ -16,6 +17,7 @@ import {
   isDown,
   nextTurn,
   nudge,
+  playerChanges,
   previousTurn,
   removeCombatant,
   removeCondition,
@@ -33,6 +35,7 @@ import {
   withCombat,
   withoutCombat,
 } from '../src/battle/table';
+import { fighterStart, readPlay } from '../src/character/play-note';
 import { loadExampleVault } from './fixture';
 
 const fighter = (name: string, more: Partial<Fighter> = {}): Fighter => ({
@@ -419,5 +422,81 @@ describe('clearing (B4)', () => {
     const last = '# Ambush\n\n## Combat\n\nRound 1\n';
     expect(withoutCombat(last)).toBe('# Ambush\n');
     expect(withoutCombat('# No fight\n')).toBe('# No fight\n');
+  });
+});
+
+describe('the party in the note (C4)', () => {
+  const wrenPath = 'Party/Wren Ashdown.md';
+  const start = (fm: Record<string, unknown>) => fighterStart(readPlay(fm).state, 39);
+  const wren = (more: Partial<Fighter> = {}) =>
+    fighter('Wren Ashdown', { side: 'party', pc: true, maxHp: 39, path: wrenPath, ...more });
+  const fight = () =>
+    begin(
+      setInit(
+        setUp([wren({ start: start({ hp_current: 31 }) }), fighter('Thug')], rolls(8)),
+        'Wren Ashdown',
+        15,
+      ),
+    );
+
+  it('starts a character from the note: hp_current, else full, never above the maximum', () => {
+    expect(byId(fight(), 'Wren Ashdown').hp).toBe(31);
+    expect(byId(setUp([wren()], rolls(1)), 'Wren Ashdown').hp).toBe(39);
+    expect(start({ hp_current: 50 }).hp).toBe(39);
+    const joined = addFighter(
+      setUp([fighter('Thug')], rolls(8)),
+      wren({ start: start({ hp_current: 12, hp_temp: 3, conditions: ['poisoned'] }) }),
+      rolls(1),
+    );
+    expect(byId(joined.fight, 'Wren Ashdown')).toMatchObject({
+      hp: 12,
+      temp: 3,
+      conditions: [{ name: 'poisoned', rounds: null }],
+    });
+  });
+
+  it("keeps a table saved before C4 at the table's values", () => {
+    const text = withCombat('', [
+      '',
+      'Round 1 · Turn: Wren Ashdown',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| --- | --- | --- | --- | --- |',
+      '| 15 | [[Wren Ashdown]] | 20/39 | 12 |  |',
+    ]);
+    const back = restore(readCombat(text)!, setUp([wren({ start: start({}) })], rolls(1)));
+    expect(byId(back, 'Wren Ashdown').hp).toBe(20);
+  });
+
+  it('lists the player characters a change touched; Start touches none', () => {
+    const f = fight();
+    expect(playerChanges(f, damage(f, 'Wren Ashdown', 5).fight).map((c) => c.id)).toEqual([
+      'Wren Ashdown',
+    ]);
+    expect(playerChanges(f, damage(f, 'Thug', 5).fight)).toEqual([]);
+    expect(playerChanges(f, nextTurn(f))).toEqual([]);
+    expect(playerChanges(f, addCondition(f, 'Wren Ashdown', 'prone', 1)).length).toBe(1);
+    expect(playerChanges(null, f)).toEqual([]);
+  });
+
+  it("takes the note's values into the fight, and nothing when they are the same", () => {
+    const f = addCondition(fight(), 'Wren Ashdown', 'poisoned', 2);
+    const same = start({ hp_current: 31, conditions: ['poisoned'] });
+    expect(adoptPlay(f, wrenPath, same)).toBe(f);
+    expect(adoptPlay(f, 'Elsewhere.md', start({ hp_current: 1 }))).toBe(f);
+    const next = adoptPlay(
+      f,
+      wrenPath,
+      start({ hp_current: 20, conditions: ['poisoned', 'prone'] }),
+    );
+    expect(byId(next, 'Wren Ashdown')).toMatchObject({
+      hp: 20,
+      conditions: [
+        { name: 'poisoned', rounds: 2 },
+        { name: 'prone', rounds: null },
+      ],
+    });
+    expect(byId(next, 'Thug')).toBe(byId(f, 'Thug'));
+    expect(playerChanges(f, next).length).toBe(1);
   });
 });

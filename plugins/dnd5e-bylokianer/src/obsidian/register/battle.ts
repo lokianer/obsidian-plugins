@@ -60,6 +60,12 @@ export function registerBattle(
         },
       }),
   );
+  // A character note changed (its sheet, by hand): every running fight takes its values in.
+  plugin.registerEvent(
+    app.metadataCache.on('changed', (file) => {
+      for (const view of views()) view.adopt(file.path);
+    }),
+  );
   const openBattle = () => ctx.revealView(BATTLE_VIEW);
   plugin.addCommand({
     id: 'open-battle-tracker',

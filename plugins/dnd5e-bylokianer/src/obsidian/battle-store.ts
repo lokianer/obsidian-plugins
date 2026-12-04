@@ -6,9 +6,11 @@
 import { parseYaml, type Plugin, TFile } from 'obsidian';
 
 import { addMonsterEntry, type CombatantSpec, readEncounter, type Side } from '../battle/encounter';
-import type { Fight, Fighter } from '../battle/fight';
+import type { Combatant, Fight, Fighter } from '../battle/fight';
 import { combatLines, readCombat, type Table, withCombat, withoutCombat } from '../battle/table';
 import { inCampaign, typeOf } from '../campaign/scope';
+import { combatantPlay, fighterStart, playChange, readPlay } from '../character/play-note';
+import { same } from '../character/note';
 import { PARTY } from '../factions/discover';
 import { monsterName } from '../monsters/meta';
 import type { SrdMonster } from '../monsters/model';
@@ -47,6 +49,10 @@ export interface BattleSource {
    * name), else a note linked from the encounter; null when the name is neither.
    */
   fighter(name: string, encounter: string): Promise<Fighter | null>;
+  /** Writes player characters' hit points, conditions and death saves to their notes. */
+  writePlayers(players: Combatant[]): Promise<void>;
+  /** A character note's values now, for a running fight; null without a note or `hp`. */
+  play(path: string): NonNullable<Fighter['start']> | null;
 }
 
 const num = (v: unknown): number | null => {
@@ -159,6 +165,27 @@ export class BattleStore implements BattleSource {
     return this.fromNote(file, pc ? 'party' : 'enemy');
   }
 
+  async writePlayers(players: Combatant[]): Promise<void> {
+    const { vault, metadataCache, fileManager } = this.plugin.app;
+    for (const c of players) {
+      const file = c.path === null ? null : vault.getFileByPath(c.path);
+      if (file === null) continue;
+      const { state } = readPlay(metadataCache.getFileCache(file)?.frontmatter);
+      if (same(state, combatantPlay(state, c))) continue;
+      await fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+        playChange(fm, (s) => combatantPlay(s, c));
+      });
+    }
+  }
+
+  play(path: string): NonNullable<Fighter['start']> | null {
+    const file = this.plugin.app.vault.getFileByPath(path);
+    const fm =
+      file === null ? undefined : this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
+    const max = num(fm?.hp);
+    return max === null ? null : fighterStart(readPlay(fm).state, Math.max(1, max));
+  }
+
   private monster(name: string): SrdMonster | undefined {
     const key = name.trim().toLowerCase();
     return this.monsters().find(
@@ -207,18 +234,22 @@ export class BattleStore implements BattleSource {
     const block = await this.statblock({ ...plain(file.basename, side), path: file.path });
     const dex = block?.stats?.[1] ?? 10;
     const tags = Array.isArray(fm.tags) ? fm.tags.map(String) : [];
+    const pc = side === 'party' || tags.includes('pc');
+    const maxHp = Math.max(1, num(fm.hp) ?? block?.hp ?? 1);
     return {
       name: file.basename,
       side,
-      pc: side === 'party' || tags.includes('pc'),
+      pc,
       ac: num(fm.ac) ?? block?.ac ?? null,
-      maxHp: Math.max(1, num(fm.hp) ?? block?.hp ?? 1),
+      maxHp,
       initBonus: num(fm.initiative) ?? modifier(dex),
       dex,
       path: file.path,
       monster: null,
       xp: block?.cr == null ? null : experience(block.cr),
       group: null,
+      // A player character starts where its note left it.
+      ...(pc ? { start: fighterStart(readPlay(fm).state, maxHp) } : {}),
     };
   }
 }

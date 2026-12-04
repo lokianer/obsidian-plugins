@@ -54,6 +54,7 @@ import { type Edge, roll as rollDice, type Roll } from '../../src/dice/formula';
 import { rollableTables } from '../../src/dice/tables';
 import type { BattleSource } from '../../src/obsidian/battle-store';
 import type { Fight, Fighter } from '../../src/battle/fight';
+import type { FightValues } from '../../src/character/play-note';
 import { combatLines, readCombat } from '../../src/battle/table';
 import type { BattleEvent } from '../../src/battle/log';
 import { MonsterBuilderModal } from '../../src/obsidian/monster-builder';
@@ -1915,6 +1916,8 @@ describe('battle tab', () => {
   async function open(lang: 'en' | 'de', text = '') {
     let note = text;
     const saves: Fight[] = [];
+    const written: string[][] = [];
+    const notes = new Map<string, FightValues>();
     const source: BattleSource = {
       encounters: () => Promise.resolve([{ path: 'Ambush.md', title: 'Ambush' }]),
       load: () => Promise.resolve({ fighters, table: readCombat(note) }),
@@ -1934,6 +1937,11 @@ describe('battle tab', () => {
             : null,
         ),
       fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
+      writePlayers: (players) => {
+        written.push(players.map((c) => c.id));
+        return Promise.resolve();
+      },
+      play: (path) => notes.get(path) ?? null,
     };
     const logged: BattleEvent[] = [];
     const rolledChecks: string[] = [];
@@ -1997,6 +2005,8 @@ describe('battle tab', () => {
       type,
       submit,
       view,
+      written,
+      notes,
     };
   }
 
@@ -2165,6 +2175,41 @@ describe('battle tab', () => {
     await click('.dnd5e-battle-condition', 'Grappled by the kraken (3)');
     expect(el.querySelector('.dnd5e-battle-condition.is-active')).toBeNull();
     expect(note()).toMatch(/\| \[\[Dagny\]\] \| 71\/71 \| 15 \| +\|/);
+  });
+
+  it("writes a party member's change to its note and takes the note's change in", async () => {
+    const { el, click, type, view, saves, written, notes } = await open('en');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    await click('.dnd5e-battle-start');
+    expect(written).toEqual([]);
+    row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+    type('.dnd5e-battle-amount', '7');
+    await click('.dnd5e-battle-damage');
+    expect(written).toEqual([['Dagny']]);
+    row('Thug 1')?.dispatchEvent(new MouseEvent('click'));
+    type('.dnd5e-battle-amount', '5');
+    await click('.dnd5e-battle-damage');
+    expect(written).toEqual([['Dagny']]);
+
+    const saved = saves.length;
+    // The note says what the fight says: nothing to take in.
+    notes.set('Dagny.md', { hp: 64, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } });
+    view.adopt('Dagny.md');
+    expect(saves.length).toBe(saved);
+    // The sheet healed Dagny and laid her prone.
+    notes.set('Dagny.md', {
+      hp: 70,
+      temp: 0,
+      conditions: [{ name: 'prone', rounds: null }],
+      saves: { ok: 0, fail: 0 },
+    });
+    view.adopt('Dagny.md');
+    expect(saves.length).toBe(saved + 1);
+    const dagny = saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny');
+    expect(dagny).toMatchObject({ hp: 70, conditions: [{ name: 'prone', rounds: null }] });
+    expect(row('Dagny')?.querySelector('.dnd5e-battle-meta span')?.textContent).toBe('HP 70/71');
+    expect(written).toEqual([['Dagny']]);
   });
 
   it('reads a running fight back and tracks a downed character in German', async () => {
