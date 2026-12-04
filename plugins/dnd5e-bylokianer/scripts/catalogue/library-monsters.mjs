@@ -7,22 +7,16 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TITLES = {
-	mm14: ['Monster Manual (2014)', '2014'],
-	dmg14: ["Dungeon Master's Guide (2014)", '2014'],
-	tce: ["Tasha's Cauldron of Everything", '2014'],
-	mpmm: ['Mordenkainen Presents - Monsters of the Multiverse', '2014'],
-	fraif: ['Forgotten Realms - Adventures in Faerûn', '2024'],
-};
+import { BOOKS } from '../../src/catalogue/books.ts';
 
 const [workDir, outDir, book] = process.argv.slice(2);
 const repo = fileURLToPath(new URL('../../../..', import.meta.url));
 const inRepo = (dir) => resolve(dir).toLowerCase().startsWith(repo.toLowerCase());
-if (!workDir || !outDir || !book || !(book in TITLES) || inRepo(outDir)) {
+if (!workDir || !outDir || !book || !(book in BOOKS) || inRepo(outDir)) {
 	console.error('usage: library-monsters.mjs <workDir> <outDir outside the repository> <book>');
 	process.exit(1);
 }
-const [title, rules] = TITLES[book];
+const { en: title, rules } = BOOKS[book];
 const norm = join(workDir, 'norm');
 const entries = readdirSync(norm)
 	.filter((f) => f.startsWith(`${book}-m-`) && /-m-\d+\.json$/.test(f))
@@ -47,6 +41,9 @@ Stat blocks from the GM's own copy of the book, for the dnd5e-byLokianer Monster
 do not share or publish.
 
 ${sections.join('\n')}`;
-const file = join(outDir, `${title.replace(/[\\/:*?"<>|]/g, '-')} - Monsters.md`);
+const file = join(
+	outDir,
+	`${title.replace(': ', ' - ').replace(/[\\/:*?"<>|]/g, '-')} - Monsters.md`,
+);
 writeFileSync(file, note);
 console.log(`${file}: ${sections.length} monsters`);
