@@ -955,6 +955,40 @@ Spec `docs/superpowers/specs/2026-11-20-catalogues-design.md`, plan
   batches with `check-monsters.mjs` (facts, YAML agreeing with the facts, the eight-word copy
   check). The cleaners were told never to estimate a number: a missing part is left out and noted.
 
+## 2026-12-04 · Catalogues K4: ten more 2014 books
+
+Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
+
+- **What ships:** spells of the Elemental Evil Player's Companion (eepc), Sword Coast Adventurer's
+  Guide (scag), Guildmasters' Guide to Ravnica (ggr), Acquisitions Incorporated (ai), Explorer's
+  Guide to Wildemount (egw) and Fizban's Treasury of Dragons (ftd); monsters of Volo's (vgm), ggr,
+  ai, egw, ftd and Bigby Presents: Glory of Giants (bgg). Catalogue: 599 spells, 715 monsters.
+  Own entries: spells ggr 2, ai 7, egw 16, ftd 7; monsters vgm 15, ggr 78, ai 20, egw 29, ftd 73,
+  bgg 71.
+- **Publication order and newest wins:** the 2014 books are ordered by publication (phb14, dmg14,
+  mm14, eepc, scag, vgm, xge, mtf, ggr, ai, egw, tce, ftd, mpmm, bgg, bmt); a reprint keeps one entry
+  under the newest book and lists the older ones in `reprints`. So the 43 EEPC spells sit under
+  Xanathar's, the 108 Volo's monsters under Monsters of the Multiverse (with changed stats, such as
+  Alhoon HP 120 to 150), and Chaos Bolt, printed in Xanathar's and Ravnica, under Ravnica.
+- **Spells carry `reprints` like monsters**, so an older book's library note still applies.
+- **Glory of Giants has no text layer** and was read from page images, as Heroes of Faerûn (K3).
+- **Uncertain blocks were checked against page images:** Ravnica names, Volo's values (estimated or
+  derived ones corrected, blocks hidden inside other windows added) and Fizban's and Wildemount's
+  interleaved blocks.
+- **Vehicles left out:** Acquisitions Incorporated's ten and Wildemount's Stahlmaster have no
+  challenge rating or hit dice and are not creatures.
+- **Encode Thoughts' class list is a guess** (bard, sorcerer, warlock, wizard): the book prints none
+  (a guild spell) and the check needs classes. A class filter may show or hide it wrongly.
+- **Dunamancy spells are listed for the wizard:** the book makes them available to the wizard
+  subclasses (other classes with the DM's consent).
+- **Acquisitions Incorporated's Royalty component** stays a line of text; the facts have no letter
+  for it.
+- **German book titles** of eepc, scag, ggr, ai and egw stay English: no official German title is
+  certain.
+- **The Book of Many Things copy has no bestiary or spells** (142 pages), so nothing was taken from
+  it. Mordenkainen's Tome of Foes is not supplied yet.
+- Left out: the books' subclasses, species, backgrounds and feats (character builder C6/C7).
+
 ## 2026-11-20 · Character builder C1: the engine and the sheet
 
 - **Approach 1, rules as data plus a pure engine** (the maintainer's choice): every class,

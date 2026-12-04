@@ -8,6 +8,14 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **More 2014 books** (catalogues, phase K4): the Spellbook gains 32 spells (Guildmasters' Guide to
+  Ravnica 2, Acquisitions Incorporated 7, Explorer's Guide to Wildemount 16, Fizban's Treasury of
+  Dragons 7; the Elemental Evil, Sword Coast and Volo's spells are reprints under Xanathar's and
+  Tasha's), 599 in all. The Monster Manual gains 286 monsters (Volo's 15, Ravnica 78, Acquisitions
+  Incorporated 20, Wildemount 29, Fizban's 73, Glory of Giants 71), 715 in all; 108 Volo's monsters
+  are reprints under Monsters of the Multiverse. Spells list their older books in `reprints`, like
+  monsters. Vehicles are not included.
+
 - **Character sheet** (character builder, phase C1): a character note with `levels` is a built
   character — its choices level by level, computed from the SRD 5.2.1 rules (12 classes and their
   subclasses, 9 species, 4 backgrounds, 17 feats, armour and weapons) by the new shared package

@@ -171,7 +171,9 @@ the maintainer's own PDFs. Spec `docs/superpowers/specs/2026-11-20-catalogues-de
 names (EN/DE) and summaries in our own words in the plugin; full texts only in the GM's private
 library notes (`type: library`), made outside the repository. Books so far: PHB 2014, DMG 2014, MM
 2014, Xanathar's, Tasha's, Monsters of the Multiverse, PHB 2024 (Italian), Heroes of Faerûn
-(image-only), Adventures in Faerûn.
+(image-only), Adventures in Faerûn, and (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
+Ravnica, Acquisitions Incorporated, Wildemount, Fizban's, Glory of Giants (image-only); The Book of
+Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes are still missing.
 
 - [ ] **K1 — spells** (built 2026-11-20, awaiting the check): 550 entries (phb14 43, xge 95, tce 21,
       phb24 391), rule set and book filters, library notes, Rule set setting. Plan
@@ -181,6 +183,10 @@ library notes (`type: library`), made outside the repository. Books so far: PHB 
       the encounter builder and Add to combat. Plan `2026-11-20-catalogue-k2-monsters.md`.
 - [ ] **K3 — Heroes of Faerûn** (built 2026-11-20, awaiting the check): 19 spells read from page
       images (the PDF has no text layer); 569 catalogue spells in all.
+- [ ] **K4 — ten more 2014 books** (built 2026-12-04, awaiting the check): 32 spells (ggr 2, ai 7,
+      egw 16, ftd 7) and 286 monsters (vgm 15, ggr 78, ai 20, egw 29, ftd 73, bgg 71); 599 spells and
+      715 monsters in all; newest-wins reprints, `reprints` on spells. Plan
+      `2026-12-04-catalogue-k4-more-books.md`.
 - [ ] Subclasses with the character builder (C6).
 
 ### Character builder

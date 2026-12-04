@@ -183,7 +183,10 @@ names): a click opens the spellbook on that spell.
 
 **The catalogue** adds the spells beyond the SRD of the Player's Handbook (2014), Xanathar's Guide
 to Everything, Tasha's Cauldron of Everything (2014 rules), the Player's Handbook (2024) and
-Forgotten Realms: Heroes of Faerûn (2024): 569
+Forgotten Realms: Heroes of Faerûn (2024), and the 2014 books Elemental Evil Player's Companion,
+Sword Coast Adventurer's Guide, Guildmasters' Guide to Ravnica, Acquisitions Incorporated, Explorer's
+Guide to Wildemount and Fizban's Treasury of Dragons (a reprint keeps one entry under the newest
+book): 599
 entries with their facts (level, school, casting time, range, components, duration, classes,
 damage, save), an English and a German name, and a short summary in the plugin's own words in both
 languages. The book's own text is not in the plugin. A 2014 and a 2024 version of the same spell
@@ -353,7 +356,10 @@ include, so bring them from your own books this way.
 
 **The catalogue** adds the monsters beyond the SRD of the Monster Manual (2014), the Dungeon
 Master's Guide (2014), Tasha's Cauldron of Everything, Monsters of the Multiverse (2014 rules) and
-Adventures in Faerûn (2024): 429 entries with their facts (size, type, AC, hit points, speeds,
+Adventures in Faerûn (2024), and the 2014 books Volo's Guide to Monsters, Guildmasters' Guide to
+Ravnica, Acquisitions Incorporated, Explorer's Guide to Wildemount, Fizban's Treasury of Dragons and
+Bigby Presents: Glory of Giants (vehicles are left out; a reprint keeps one entry under the newest
+book): 715 entries with their facts (size, type, AC, hit points, speeds,
 the six abilities, challenge rating, legendary, spellcaster), an English and a German name, and a
 short summary in the plugin's own words in both languages. A catalogue card shows the stat block
 the facts allow — header, abilities and challenge — with the summary; the traits and actions come

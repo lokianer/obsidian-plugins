@@ -1,6 +1,6 @@
 # Catalogue K4 — More 2014 Books — Implementation Plan
 
-**Status:** planned 2026-12-04, awaiting the maintainer's review.
+**Status:** built 2026-12-04, awaiting the maintainer's check.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
