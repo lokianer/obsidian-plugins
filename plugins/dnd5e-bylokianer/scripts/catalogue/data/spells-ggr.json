@@ -1,0 +1,46 @@
+[
+	{
+		"index": "ggr/chaos-bolt",
+		"name": "Chaos Bolt",
+		"nameDe": "Chaosblitz",
+		"level": 1,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "120 feet",
+		"components": ["V", "S"],
+		"material": "",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["sorcerer"],
+		"damage": ["acid", "cold", "fire", "force", "lightning", "poison", "psychic", "thunder"],
+		"save": null,
+		"attack": "ranged",
+		"summary": {
+			"en": "A ranged spell attack for 2d8 plus 1d6, where one of the d8 results picks the damage type from a table. When both d8s show the same number, the energy jumps to another creature nearby and attacks again, but never hits the same creature twice.",
+			"de": "Ein Fernkampf-Zauberangriff für 2W8 plus 1W6; eines der W8-Ergebnisse bestimmt die Schadensart laut Tabelle. Zeigen beide W8 dieselbe Zahl, springt die Energie auf eine andere Kreatur in der Nähe über und greift erneut an, trifft aber nie dieselbe Kreatur zweimal."
+		}
+	},
+	{
+		"index": "ggr/encode-thoughts",
+		"name": "Encode Thoughts",
+		"nameDe": "Gedanken kodieren",
+		"level": 0,
+		"school": "enchantment",
+		"casting": "1 action",
+		"range": "Self",
+		"components": ["S"],
+		"material": "",
+		"duration": "8 hours",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["bard", "sorcerer", "warlock", "wizard"],
+		"damage": [],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "You pull a thought, idea or message out of your head and give it solid form as a ribbon of light that lasts a long time. Casting the spell again while holding a strand lets you read what it stores, and mind-reading magic lets you spin other creatures' thoughts into strands.",
+			"de": "Du löst einen Gedanken, eine Idee oder eine Nachricht aus deinem Kopf und gibst ihr als leuchtendes Band feste Form, das lange bestehen bleibt. Wirkst du den Zauber erneut mit einem Strang in der Hand, liest du dessen Inhalt; mit Gedankenlesen kannst du auch fremde Gedanken in Stränge verwandeln."
+		}
+	}
+]

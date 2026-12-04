@@ -1,0 +1,156 @@
+[
+	{
+		"index": "ai/distort-value",
+		"name": "Distort Value",
+		"nameDe": "Wert verzerren",
+		"level": 1,
+		"school": "illusion",
+		"casting": "1 minute",
+		"range": "Touch",
+		"components": ["V"],
+		"material": "",
+		"duration": "8 hours",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["bard", "sorcerer", "warlock", "wizard"],
+		"damage": [],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "Makes a small object look twice as valuable, or half as valuable, through illusory polish or damage. A creature can see through it with a good Investigation check against your save DC. Larger slots allow bigger objects.",
+			"de": "Lässt einen kleinen Gegenstand durch Illusionen doppelt oder nur halb so wertvoll erscheinen. Ein Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG enthüllt den wahren Wert. Höhere Plätze erlauben größere Gegenstände."
+		}
+	},
+	{
+		"index": "ai/fast-friends",
+		"name": "Fast Friends",
+		"nameDe": "Schnelle Freunde",
+		"level": 3,
+		"school": "enchantment",
+		"casting": "1 action",
+		"range": "30 feet",
+		"components": ["V"],
+		"material": "",
+		"duration": "Up to 1 hour",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["bard", "cleric", "wizard"],
+		"damage": [],
+		"save": "wis",
+		"attack": null,
+		"summary": {
+			"en": "A humanoid that hears and understands you must pass a Wisdom save or becomes charmed and willingly carries out tasks you set. Harmful or out-of-character orders allow another save, and the creature knows afterwards. Higher slots add targets.",
+			"de": "Ein Humanoider, der dich hört und versteht, muss einen Weisheitsrettungswurf bestehen oder wird bezaubert und erfüllt freundlich deine Aufträge. Schädliche oder untypische Aufträge erlauben einen neuen Rettungswurf; danach weiß das Ziel Bescheid. Höhere Plätze fügen Ziele hinzu."
+		}
+	},
+	{
+		"index": "ai/gift-of-gab",
+		"name": "Gift of Gab",
+		"nameDe": "Gabe der Rede",
+		"level": 2,
+		"school": "enchantment",
+		"casting": "1 reaction, which you take when you speak to another creature",
+		"range": "Self",
+		"components": ["V", "S"],
+		"material": "",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["bard", "wizard"],
+		"damage": [],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "Right after you say something, creatures of your choice near you forget the last six seconds and remember only the words you spoke as the spell's verbal component. Casting it costs a royalty payment.",
+			"de": "Unmittelbar nach einer Äußerung vergessen von dir gewählte Kreaturen in deiner Nähe die letzten sechs Sekunden und erinnern sich nur an die gesprochenen Zauberworte. Das Wirken kostet eine Lizenzgebühr."
+		}
+	},
+	{
+		"index": "ai/incite-greed",
+		"name": "Incite Greed",
+		"nameDe": "Gier schüren",
+		"level": 3,
+		"school": "enchantment",
+		"casting": "1 action",
+		"range": "30 feet",
+		"components": ["V", "S", "M"],
+		"material": "A gem worth at least 50 gp.",
+		"duration": "Up to 1 minute",
+		"concentration": true,
+		"ritual": false,
+		"classes": ["cleric", "sorcerer", "warlock", "wizard"],
+		"damage": [],
+		"save": "wis",
+		"attack": null,
+		"summary": {
+			"en": "Holding up a gem, you charm any number of creatures that see you unless they pass a Wisdom save. Charmed targets only walk toward you and stand staring at the gem once next to you. They can repeat the save at the end of each turn.",
+			"de": "Du hältst einen Edelstein hoch und bezauberst beliebig viele Kreaturen, die dich sehen, falls ihnen ein Weisheitsrettungswurf misslingt. Bezauberte laufen nur auf dich zu und starren neben dir gierig den Stein an. Am Ende jedes Zuges dürfen sie den Wurf wiederholen."
+		}
+	},
+	{
+		"index": "ai/jims-glowing-coin",
+		"name": "Jim's Glowing Coin",
+		"nameDe": "Jims leuchtende Münze",
+		"level": 2,
+		"school": "enchantment",
+		"casting": "1 action",
+		"range": "60 feet",
+		"components": ["S", "M"],
+		"material": "A coin.",
+		"duration": "1 minute",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["wizard"],
+		"damage": [],
+		"save": "wis",
+		"attack": null,
+		"summary": {
+			"en": "You toss a coin that glows like a light spell. Creatures near the coin must pass a Wisdom save or are distracted for the duration, and they perform worse at spotting things and at initiative. A royalty fee applies.",
+			"de": "Du wirfst eine Münze, die wie unter dem Zauber Licht leuchtet. Kreaturen in ihrer Nähe müssen einen Weisheitsrettungswurf bestehen oder sind abgelenkt: Nachteil auf Weisheitswürfe (Wahrnehmung) und Initiative. Es fällt eine Lizenzgebühr an."
+		}
+	},
+	{
+		"index": "ai/jims-magic-missile",
+		"name": "Jim's Magic Missile",
+		"nameDe": "Jims Magisches Geschoss",
+		"level": 1,
+		"school": "evocation",
+		"casting": "1 action",
+		"range": "120 feet",
+		"components": ["V", "S"],
+		"material": "",
+		"duration": "Instantaneous",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["wizard"],
+		"damage": ["force"],
+		"save": null,
+		"attack": "ranged",
+		"summary": {
+			"en": "Three darts of force streak toward creatures you pick, each needing its own ranged spell attack to hit for 2d4 force damage. A critical hit deals a flat 5d4, but rolling a 1 on any missile makes them all blow up on you for 1 damage each. A royalty fee applies.",
+			"de": "Drei Kraftgeschosse fliegen auf von dir gewählte Kreaturen, jedes braucht einen eigenen Fernkampf-Zauberangriff und verursacht 2W4 Energieschaden. Ein kritischer Treffer macht pauschal 5W4; eine 1 bei irgendeinem Geschoss lässt alle bei dir explodieren (je 1 Schaden). Lizenzgebühr fällig."
+		}
+	},
+	{
+		"index": "ai/motivational-speech",
+		"name": "Motivational Speech",
+		"nameDe": "Motivationsrede",
+		"level": 3,
+		"school": "enchantment",
+		"casting": "1 minute",
+		"range": "60 feet",
+		"components": ["V"],
+		"material": "",
+		"duration": "1 hour",
+		"concentration": false,
+		"ritual": false,
+		"classes": ["bard", "cleric"],
+		"damage": [],
+		"save": null,
+		"attack": null,
+		"summary": {
+			"en": "Up to five listeners gain 5 temporary hit points and advantage on Wisdom saves. A creature that is hit gets advantage on its next attack roll, and the effect on a creature ends once its temporary hit points are gone. Higher slots add temporary hit points.",
+			"de": "Bis zu fünf Zuhörer erhalten 5 temporäre Trefferpunkte und Vorteil bei Weisheitsrettungswürfen. Wer getroffen wird, hat beim nächsten Angriff Vorteil; ist der Puffer aufgebraucht, endet der Effekt dort. Höhere Plätze erhöhen die temporären Trefferpunkte."
+		}
+	}
+]
