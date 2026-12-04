@@ -146,6 +146,19 @@ describe('levelProblems', () => {
     expect(levelProblems(sable, draft, 5, rules)).toEqual([]);
   });
 
+  it('reports a replacement with an empty value', () => {
+    const wren = character('Wren Ashdown');
+    const key = 'bard-spellcasting/spells';
+    for (const pair of [
+      ['sleep', ''],
+      ['', 'fear'],
+    ] as [string, string][]) {
+      const draft = levelDraft(wren, 6);
+      draft.replace[key] = pair;
+      expect(levelProblems(wren, draft, 6, rules)).toContain(`replace:${key}`);
+    }
+  });
+
   it('reports a value held elsewhere', () => {
     const sable = character('Sable Thorn');
     const draft = levelDraft(sable, 5);

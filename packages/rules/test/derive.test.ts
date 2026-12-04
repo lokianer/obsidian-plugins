@@ -258,6 +258,18 @@ describe('replacing a choice on level-up', () => {
     expect(ids(c)).toContain('warlock-invocation-armor-of-shadows');
   });
 
+  it('reports a replacement with an empty value and keeps the old one', () => {
+    for (const pair of [
+      ['chill-touch', ''],
+      ['', 'vicious-mockery'],
+    ] as [string, string][]) {
+      const c = warlock({ [CANTRIPS]: pair });
+      expect(replaced(c)).toEqual([`level 5: replace ${CANTRIPS}`]);
+      expect(derive(c, srd).spellcasting[0]?.known).toContain('chill-touch');
+      expect(derive(c, srd).spellcasting[0]?.known).not.toContain('');
+    }
+  });
+
   it('ignores a replacement on a choice that does not allow one', () => {
     const c = warlock({ 'origin-skills/skills': ['insight', 'arcana'] });
     expect(replaced(c)).toEqual([`level 5: replace origin-skills/skills`]);

@@ -41,8 +41,9 @@ export interface Increment {
   replaced?: [string, string];
 }
 
+/** A replacement as the note may write it: two ids; an empty one is not a replacement. */
 export const isPair = (v: unknown): v is [string, string] =>
-  Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'string');
+  Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'string' && x !== '');
 
 /**
  * A choice whose count grows with the class level is stored per level as the increment: the
