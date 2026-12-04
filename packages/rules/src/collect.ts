@@ -41,7 +41,7 @@ export interface Increment {
   replaced?: [string, string];
 }
 
-const isPair = (v: unknown): v is [string, string] =>
+export const isPair = (v: unknown): v is [string, string] =>
   Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'string');
 
 /**
