@@ -74,14 +74,24 @@ const keys = (fm: Record<string, unknown>) => {
 };
 
 describe('the character note', () => {
-  it('reads replacements as pairs and skips anything else', () => {
+  it('reads replacements as pairs and keeps a malformed one as an invalid pair', () => {
     const level = (replace: unknown) =>
       readCharacter({ levels: [{ class: 'warlock', hp: 'max', replace }] })!.levels[0]!;
     expect(level({ 'a/b': ['x', 'y'] }).replace).toEqual({ 'a/b': ['x', 'y'] });
-    expect(level({ 'a/b': 'x' }).replace).toBeUndefined();
-    expect(level({ 'a/b': ['x'] }).replace).toBeUndefined();
-    expect(level({ 'a/b': ['x', 'y'], 'c/d': ['x', 3] }).replace).toEqual({ 'a/b': ['x', 'y'] });
+    expect(level({ 'a/b': 'x' }).replace).toEqual({ 'a/b': ['', ''] });
+    expect(level({ 'a/b': ['x', 3] }).replace).toEqual({ 'a/b': ['', ''] });
+    expect(level({ 'a/b': ['x', 'y', 'z'] }).replace).toEqual({ 'a/b': ['', ''] });
     expect(level('nonsense').replace).toBeUndefined();
+  });
+
+  it('reports a malformed replacement in the sheet instead of dropping it', () => {
+    const c = readCharacter({
+      levels: [
+        { class: 'warlock', hp: 'max' },
+        { class: 'warlock', hp: 'average', replace: { 'warlock-pact-magic/cantrips': 'x' } },
+      ],
+    })!;
+    expect(derive(c, rules).missing).toContain('level 2: replace warlock-pact-magic/cantrips');
   });
 
   it('computes the keys the other modules read', () => {

@@ -27,14 +27,18 @@ function readChoices(v: unknown): Record<string, string[]> {
   return out;
 }
 
-/** `{ key: [old, new] }`; an entry that is not a list of two ids is skipped. */
+/**
+ * `{ key: [old, new] }`. A malformed value is kept as the pair `['', '']`, which the rules report
+ * as an invalid replacement instead of the note silently losing it; a `replace` that is not an
+ * object is ignored.
+ */
 function readReplace(v: unknown): LevelEntry['replace'] {
   if (!isRecord(v)) return undefined;
   const out: Record<string, [string, string]> = {};
   for (const [key, value] of Object.entries(v)) {
-    if (!Array.isArray(value) || value.length !== 2) continue;
-    const [from, to] = value as unknown[];
-    if (typeof from === 'string' && typeof to === 'string') out[key] = [from, to];
+    const ok =
+      Array.isArray(value) && value.length === 2 && value.every((x) => typeof x === 'string');
+    out[key] = ok ? [value[0] as string, value[1] as string] : ['', ''];
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
