@@ -26,7 +26,8 @@ export interface ChoiceSlot {
   feature: { id: string; name: Text };
   choice: Choice;
   /**
-   * How many this level adds: count(k) − count(k−1) for growing choices. 0 with `replace` set is a
+   * How many this level adds: count(k) − count(k−1) for growing choices, at most as many as there
+   * are options (a slot with none to offer is left out). 0 with `replace` set is a
    * slot that only offers the swap of one held value (the entry adds nothing new for the choice);
    * every other slot has `wanted` above 0, and level 1 and creation never have `replace`.
    */
@@ -110,14 +111,16 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
           const swap = character.levels[at! - 1]?.replace?.[key];
           wanted = 0;
           chosen = [];
-          replace = { held: heldBefore(i), chosen: isPair(swap) ? swap : null };
+          const pair = isPair(swap) ? swap : null;
+          replace = { held: replaceable(choice, heldBefore(i), [], pair), chosen: pair };
         }
       } else {
         const i = growing.findIndex((g) => g.at === at);
         if (i < 0) continue;
         const entry = growing[i]!;
         if (steps.length > 0 && entry.classLevel > p.feature.level) {
-          replace = { held: heldBefore(i), chosen: entry.replaced ?? null };
+          const pair = entry.replaced ?? null;
+          replace = { held: replaceable(choice, heldBefore(i), entry.values, pair), chosen: pair };
         }
         const byLevel = (choice.count as { byLevel: number[] }).byLevel;
         const now = byLevel[entry.classLevel - 1] ?? 0;
@@ -165,6 +168,9 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
             swapped.includes(o.id) ||
             (!has(choice, o.id) && !replace?.held.includes(o.id) && qualified(o.id)),
         );
+        // No more is asked than can be chosen: a Scholar without a skill for it asks nothing.
+        if (!('abilities' in from)) slot.wanted = Math.min(slot.wanted, slot.options.length);
+        if (slot.wanted === 0 && replace === undefined) continue;
       }
       slots.push(slot);
     }
@@ -226,6 +232,24 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
       if (upTo < need.level) return false;
     }
     return need.option === undefined || earlier.has(need.option);
+  }
+
+  /**
+   * The held values an entry may give up: not one another held or chosen option rests on (Pact of
+   * the Blade under Thirsting Blade), unless the entry's own swap already gives it up.
+   */
+  function replaceable(
+    choice: Choice,
+    held: string[],
+    own: string[],
+    swap: [string, string] | null,
+  ): string[] {
+    const from = choice.from;
+    if (!('options' in from)) return held;
+    const ground = new Set(
+      [...held, ...own].map((id) => from.options.find((o) => o.id === id)?.requires?.option),
+    );
+    return held.filter((id) => !ground.has(id) || swap?.[0] === id);
   }
 
   /** Whether the character already has this value from somewhere. */

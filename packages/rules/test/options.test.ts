@@ -272,6 +272,33 @@ describe('levelOptions', () => {
       expect(offered).not.toContain(inv('devils-sight'));
     });
 
+    it('does not offer to replace an invocation another held invocation requires', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+        { class: 'warlock' },
+        { class: 'warlock' },
+        {
+          class: 'warlock',
+          choices: { [INV]: [inv('thirsting-blade'), inv('fiendish-vigor')] },
+        },
+        { class: 'warlock' },
+      ]);
+      const six = find(levelOptions(c, rules, 6), INV)?.replace?.held;
+      expect(six).toContain(inv('thirsting-blade'));
+      expect(six).toContain(inv('armor-of-shadows'));
+      expect(six).not.toContain(inv('pact-of-the-blade'));
+      // Level 5 takes Thirsting Blade itself, so it may not give up its ground either.
+      expect(find(levelOptions(c, rules, 5), INV)?.replace?.held).not.toContain(
+        inv('pact-of-the-blade'),
+      );
+      // A swap the note already holds stays shown, so it can be taken back.
+      c.levels[5]!.replace = { [INV]: [inv('pact-of-the-blade'), inv('devils-sight')] };
+      expect(find(levelOptions(c, rules, 6), INV)?.replace?.held).toContain(
+        inv('pact-of-the-blade'),
+      );
+    });
+
     it('offers a fighter the swap of the fighting style at a later level', () => {
       const c = hero('human', 'soldier', [
         { class: 'fighter', choices: { 'fighter-fighting-style/fighting-style': ['archery'] } },
@@ -282,6 +309,36 @@ describe('levelOptions', () => {
       expect(ids(two)).not.toContain('archery');
       expect(ids(two)).toContain('defense');
     });
+  });
+
+  it('offers a skill again that only a later expertise holds', () => {
+    // Wren without Deception at level 1: level 2's expertise in it does not make it held.
+    const c = hero('human', 'criminal', [
+      { class: 'bard', choices: { 'bard-core/skills': ['performance', 'persuasion'] } },
+      { class: 'bard', choices: { 'bard-expertise/expertise': ['persuasion', 'deception'] } },
+    ]);
+    expect(ids(find(levelOptions(c, rules, 1), 'bard-core/skills'))).toContain('deception');
+    expect(ids(find(levelOptions(c, rules, 2), 'bard-expertise/expertise'))).not.toContain(
+      'deception',
+    );
+  });
+
+  it('asks for no more options than are possible', () => {
+    // A fighter/wizard with none of the Scholar skills: wizard 2 has nothing to choose there.
+    const fighterWizard = (skills: string[]) =>
+      hero('human', 'soldier', [
+        { class: 'fighter', choices: { 'fighter-core/skills': skills } },
+        { class: 'fighter' },
+        { class: 'wizard' },
+        { class: 'wizard' },
+      ]);
+    const SCHOLAR = 'wizard-scholar/expertise';
+    expect(find(levelOptions(fighterWizard(['perception', 'survival']), rules, 4), SCHOLAR)).toBe(
+      undefined,
+    );
+    const history = find(levelOptions(fighterWizard(['history', 'survival']), rules, 4), SCHOLAR);
+    expect(history).toMatchObject({ wanted: 1 });
+    expect(ids(history)).toEqual(['history']);
   });
 
   it('compares a feat level requirement with the level of the entry', () => {

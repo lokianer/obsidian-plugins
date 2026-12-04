@@ -106,7 +106,14 @@ describe('growing choices stored per level as the increment', () => {
   const srd = loadRules([SRD_52]);
   const INV = 'warlock-eldritch-invocations/invocations';
   const inv = (n: number) =>
-    ['agonizing-blast', 'armor-of-shadows', 'ascendant-step', 'devils-sight', 'devouring-blade']
+    // None needs a level or another invocation, so any of them may come at level 1.
+    [
+      'armor-of-shadows',
+      'eldritch-mind',
+      'pact-of-the-blade',
+      'pact-of-the-chain',
+      'pact-of-the-tome',
+    ]
       .slice(0, n)
       .map((o) => `warlock-invocation-${o}`);
   const hero = (cls: string, count: number, choices: Record<string, string[]>[]): Character => ({
@@ -197,13 +204,13 @@ describe('replacing a choice on level-up', () => {
   const inv = (...ids: string[]) => ids.map((o) => `warlock-invocation-${o}`);
   const perLevel: Record<string, string[]>[] = [
     {
-      [INV]: inv('agonizing-blast', 'armor-of-shadows'),
+      [INV]: inv('pact-of-the-chain', 'armor-of-shadows'),
       [CANTRIPS]: ['eldritch-blast', 'chill-touch'],
     },
-    { [INV]: inv('ascendant-step') },
+    { [INV]: inv('agonizing-blast') },
     {},
     {},
-    { [INV]: inv('eldritch-mind', 'lifedrinker'), [CANTRIPS]: ['mind-sliver'] },
+    { [INV]: inv('eldritch-mind', 'one-with-shadows'), [CANTRIPS]: ['mind-sliver'] },
   ];
   const warlock = (replace: Record<string, [string, string]> | undefined): Character => {
     const c: Character = {
@@ -252,7 +259,7 @@ describe('replacing a choice on level-up', () => {
 
   it('reports a new value that is held already', () => {
     const c = warlock({
-      [INV]: ['warlock-invocation-armor-of-shadows', 'warlock-invocation-lifedrinker'],
+      [INV]: ['warlock-invocation-armor-of-shadows', 'warlock-invocation-one-with-shadows'],
     });
     expect(replaced(c)).toEqual([`level 5: replace ${INV}`]);
     expect(ids(c)).toContain('warlock-invocation-armor-of-shadows');
@@ -351,5 +358,91 @@ describe('heldValues', () => {
     const feature = srd.class('sorcerer')!.features.find((f) => f.id === 'sorcerer-spellcasting')!;
     const choice = feature.choices.find((x) => x.id === 'cantrips')!;
     expect(heldValues(c, 'sorcerer', feature, choice, 1)).toEqual(['a', 'e', 'c', 'd']);
+  });
+});
+
+describe('derive, choices that lost their ground', () => {
+  const srd = loadRules([SRD_52]);
+  const INV = 'warlock-eldritch-invocations/invocations';
+  const inv = (n: string) => `warlock-invocation-${n}`;
+  const hero = (
+    background: string,
+    levels: { class: string; choices?: Record<string, string[]> }[],
+  ): Character => ({
+    rules: '2024',
+    species: 'human',
+    background,
+    abilities: { str: 15, dex: 14, con: 13, int: 13, wis: 10, cha: 13 },
+    choices: {},
+    levels: levels.map((l, i) => ({
+      class: l.class,
+      hp: i === 0 ? 'max' : 'average',
+      choices: l.choices ?? {},
+    })),
+    inventory: [],
+    bonuses: [],
+  });
+  /** Pact of the Blade at level 1, Thirsting Blade at level 5, six levels. */
+  const blade = (first = 'pact-of-the-blade') =>
+    hero('soldier', [
+      { class: 'warlock', choices: { [INV]: [inv(first)] } },
+      { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+      { class: 'warlock' },
+      { class: 'warlock' },
+      { class: 'warlock', choices: { [INV]: [inv('thirsting-blade'), inv('fiendish-vigor')] } },
+      { class: 'warlock' },
+    ]);
+
+  it('reports an invocation whose prerequisite was replaced, and keeps it', () => {
+    expect(derive(blade(), srd).missing.filter((m) => m.endsWith(INV))).toEqual([]);
+    const c = blade();
+    c.levels[5]!.replace = { [INV]: [inv('pact-of-the-blade'), inv('eldritch-mind')] };
+    const sheet = derive(c, srd);
+    expect(sheet.missing).toContain(`level 6: ${INV}`);
+    expect(sheet.missing).not.toContain(`level 6: replace ${INV}`);
+    expect(sheet.features.map((f) => f.id)).toContain(inv('thirsting-blade'));
+  });
+
+  it('reports an invocation whose prerequisite was never held', () => {
+    expect(derive(blade('pact-of-the-tome'), srd).missing).toContain(`level 5: ${INV}`);
+  });
+
+  it('reports an invocation taken below its level', () => {
+    const c = blade();
+    c.levels[1]!.choices[INV] = [inv('armor-of-shadows'), inv('thirsting-blade')];
+    c.levels[4]!.choices[INV] = [inv('devils-sight'), inv('fiendish-vigor')];
+    expect(derive(c, srd).missing).toContain(`level 2: ${INV}`);
+  });
+
+  it('counts expertise only on a proficient skill', () => {
+    const c = hero('criminal', [
+      { class: 'bard', choices: { 'bard-core/skills': ['performance', 'persuasion', 'history'] } },
+      { class: 'bard', choices: { 'bard-expertise/expertise': ['persuasion', 'deception'] } },
+    ]);
+    const sheet = derive(c, srd);
+    expect(sheet.skills.persuasion?.rank).toBe(2);
+    expect(sheet.skills.deception?.rank).not.toBe(2);
+    expect(sheet.missing).toContain('level 2: bard-expertise/expertise');
+  });
+
+  it('does not ask for more expertise than there are skills for it', () => {
+    const fighterWizard = (skills: string[]) =>
+      hero('soldier', [
+        { class: 'fighter', choices: { 'fighter-core/skills': skills } },
+        { class: 'fighter' },
+        { class: 'wizard' },
+        { class: 'wizard' },
+      ]);
+    const SCHOLAR = 'level 4: wizard-scholar/expertise';
+    expect(derive(fighterWizard(['perception', 'survival']), srd).missing).not.toContain(SCHOLAR);
+    expect(derive(fighterWizard(['history', 'survival']), srd).missing).toContain(SCHOLAR);
+  });
+
+  it('reports a skill picked that the background already grants', () => {
+    const fighter = (skills: string[]) =>
+      hero('soldier', [{ class: 'fighter', choices: { 'fighter-core/skills': skills } }]);
+    const CODE = 'level 1: fighter-core/skills';
+    expect(derive(fighter(['athletics', 'perception']), srd).missing).toContain(CODE);
+    expect(derive(fighter(['history', 'perception']), srd).missing).not.toContain(CODE);
   });
 });
