@@ -1099,8 +1099,13 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
 
 - **Replacements as `[old, new]` per entry.** A level entry may carry
   `replace: { <choice key>: [old, new] }`, at most one pair per choice, only on choices marked
-  `replace: 'level'` in the rules data (17: fighting style, invocations, metamagic, weapon
-  mastery, known spells, cantrips and so on; arcanum 13/15/17 are exempt). The pair's old value must
+  `replace: 'level'` in the rules data (17: the fighter's fighting style; the warlock's invocations
+  and the sorcerer's metamagic; the known spells of the bard and the sorcerer; the cantrips of the
+  bard, cleric, druid, sorcerer and warlock, and of the paladin's Blessed Warrior and the ranger's
+  Druidic Warrior; the warlock's pact-magic spells; and the four Mystic Arcanum spells). Weapon
+  mastery is not marked: it changes on a long rest. The arcana at 13, 15 and 17 have no sentence of
+  their own about replacing; the data test exempts them because they share the first arcanum's.
+  The pair's old value must
   be held before that entry (earlier swaps applied) and the new one allowed; an invalid or
   half-empty pair (`[old, '']`) is reported and the old value kept, never silently dropped. The
   alternative, rewriting the earlier entry, would lose when the swap happened and break the

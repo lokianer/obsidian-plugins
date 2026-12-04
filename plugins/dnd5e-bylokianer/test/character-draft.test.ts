@@ -188,6 +188,21 @@ describe('draftProblems', () => {
     expect(draftProblems(d, rules)).toContain('choice:soldier-ability-scores/abilities');
   });
 
+  it('lets a new rogue take Expertise in two of its own skills', () => {
+    const d = emptyDraft();
+    d.name = 'Brin Holt';
+    d.species = 'human';
+    d.background = 'sage';
+    d.class = 'rogue';
+    d.method = 'standard';
+    d.abilities = { str: 8, dex: 15, con: 14, int: 12, wis: 13, cha: 10 };
+    fill(d);
+    d.choices['human-skillful/skill'] = ['survival'];
+    d.choices['rogue-core/skills'] = ['stealth', 'deception', 'acrobatics', 'perception'];
+    d.choices['rogue-expertise/expertise'] = ['stealth', 'deception'];
+    expect(draftProblems(d, rules)).toEqual([]);
+  });
+
   it('reports a short choice', () => {
     const d = humanFighter();
     d.choices['origin-languages/languages'] = [];

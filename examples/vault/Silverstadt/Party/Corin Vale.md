@@ -15,7 +15,7 @@ levels:
   - class: fighter
     hp: max
     choices:
-      fighter-core/skills: [athletics, perception]
+      fighter-core/skills: [history, perception]
       fighter-fighting-style/fighting-style: defense
       fighter-weapon-mastery/mastery: [longsword, greatsword, handaxe]
   - class: fighter
@@ -43,7 +43,7 @@ initiative: 3
 passive_perception: 12
 race: human
 saves: { str: 5, con: 4 }
-skills: { acrobatics: 3, athletics: 5, intimidation: 1, perception: 2 }
+skills: { acrobatics: 3, athletics: 5, history: 3, intimidation: 1, perception: 2 }
 tags:
   - pc
 ---

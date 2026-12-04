@@ -140,6 +140,45 @@ describe('levelProblems', () => {
     expect(after.levels[1]!.choices[INVOCATIONS]).toEqual(draft.choices[INVOCATIONS]);
   });
 
+  it('keeps reporting a lost prerequisite on the sheet after Save', () => {
+    const sable = bladeSable();
+    const draft = levelDraft(sable, 2);
+    draft.choices[INVOCATIONS] = [
+      'warlock-invocation-agonizing-blast',
+      'warlock-invocation-devils-sight',
+    ];
+    const after = withLevel(sable, draft, 2, rules);
+    expect(derive(after, rules).missing).toContain(`level 5: ${INVOCATIONS}`);
+  });
+
+  it('does not offer to replace Pact of the Blade under Thirsting Blade, and reports it by hand', () => {
+    const sable = bladeSable();
+    const draft = fill(sable, levelDraft(sable, 6), 6);
+    const slot = levelOptions(withLevel(sable, draft, 6, rules), rules, 6).find(
+      (s) => s.key === INVOCATIONS,
+    );
+    expect(slot?.replace?.held).toContain(THIRSTING);
+    expect(slot?.replace?.held).not.toContain(BLADE);
+    draft.replace[INVOCATIONS] = [BLADE, 'warlock-invocation-misty-visions'];
+    expect(levelProblems(sable, draft, 6, rules)).toContain(`choice:${INVOCATIONS}`);
+  });
+
+  it("lets Wren choose her first level again although level 2's expertise builds on it", () => {
+    const wren = character('Wren Ashdown');
+    expect(levelProblems(wren, levelDraft(wren, 1), 1, rules)).toEqual([]);
+  });
+
+  it('does not ask a fighter/wizard without a Scholar skill for Scholar at wizard 2', () => {
+    const corin = character('Corin Vale');
+    const next = withLevel(corin, levelDraft(corin, 4), 4, rules);
+    const scholar = levelOptions(next, rules, 4).find((s) => s.key === 'wizard-scholar/expertise');
+    expect(scholar?.options.map((o) => o.id)).toEqual(['history']);
+    corin.levels[0]!.choices['fighter-core/skills'] = ['perception', 'survival'];
+    const draft = levelDraft(corin, 4);
+    expect(draft.class).toBe('wizard');
+    expect(levelProblems(corin, draft, 4, rules)).not.toContain('choice:wizard-scholar/expertise');
+  });
+
   it('counts a prerequisite chosen in the same entry', () => {
     const sable = character('Sable Thorn');
     const draft = levelDraft(sable, 5);
