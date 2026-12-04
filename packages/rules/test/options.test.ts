@@ -225,6 +225,18 @@ describe('levelOptions', () => {
       ]);
     });
 
+    it('keeps only the new value of a swap among the options, not the old', () => {
+      const c = hero('human', 'soldier', [
+        { class: 'warlock', choices: { [INV]: [inv('pact-of-the-blade')] } },
+        { class: 'warlock', choices: { [INV]: [inv('armor-of-shadows'), inv('devils-sight')] } },
+        { class: 'warlock' },
+      ]);
+      c.levels[2]!.replace = { [INV]: [inv('devils-sight'), inv('fiendish-vigor')] };
+      const offered = ids(find(levelOptions(c, rules, 3), INV));
+      expect(offered).toContain(inv('fiendish-vigor'));
+      expect(offered).not.toContain(inv('devils-sight'));
+    });
+
     it('offers a fighter the swap of the fighting style at a later level', () => {
       const c = hero('human', 'soldier', [
         { class: 'fighter', choices: { 'fighter-fighting-style/fighting-style': ['archery'] } },
@@ -262,6 +274,19 @@ describe('levelOptions', () => {
     expect(three?.chosen).toEqual(['f']);
     expect(three?.spells?.taken.slice().sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(find(levelOptions(c, rules, 1), SP)?.spells?.taken).toEqual(['e', 'f']);
+  });
+
+  it('treats the swap of the entry itself as its own: new is not taken, old is', () => {
+    const SP = 'bard-spellcasting/spells';
+    const c = hero('human', 'soldier', [
+      { class: 'bard', choices: { [SP]: ['a', 'b', 'c', 'd'] } },
+      { class: 'bard', choices: { [SP]: ['e'] } },
+      { class: 'bard', choices: { [SP]: ['f'] } },
+    ]);
+    c.levels[2]!.replace = { [SP]: ['a', 'z'] };
+    const taken = find(levelOptions(c, rules, 3), SP)?.spells?.taken ?? [];
+    expect(taken).toContain('a');
+    expect(taken).not.toContain('z');
   });
 
   it('counts a replaced spell as taken in its place', () => {

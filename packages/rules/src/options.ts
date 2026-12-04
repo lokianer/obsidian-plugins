@@ -133,10 +133,14 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
       if ('abilities' in from && from.each !== undefined) slot.each = from.each;
       if ('spells' in from) {
         const maxLevel = spellLevel(from.level, p);
-        slot.spells = { list: from.spells, maxLevel, taken: taken(from.spells, chosen) };
+        slot.spells = {
+          list: from.spells,
+          maxLevel,
+          taken: taken(from.spells, chosen, replace?.chosen ?? null),
+        };
       } else {
         const qualified = (id: string) => meets(from, id, p.owner);
-        const swapped: string[] = replace?.chosen ?? [];
+        const swapped: string[] = replace?.chosen ? [replace.chosen[1]] : [];
         slot.options = offered(choice).filter(
           (o) =>
             chosen.includes(o.id) ||
@@ -150,13 +154,18 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
   return slots;
 
   /** The ids of a spell list held in any slot of the character, replacements applied, minus `own`. */
-  function taken(list: string, own: string[]): string[] {
+  function taken(list: string, own: string[], swap: [string, string] | null): string[] {
     const all = new Set<string>();
     for (const p of placed) {
       for (const choice of p.feature.choices) {
         if (!('spells' in choice.from) || choice.from.spells !== list) continue;
         for (const id of heldValues(character, p.owner, p.feature, choice, p.at)) all.add(id);
       }
+    }
+    // The entry's own swap: its new value is its own, the value it gives up is not offered again.
+    if (swap !== null) {
+      all.delete(swap[1]);
+      all.add(swap[0]);
     }
     return [...all].filter((id) => !own.includes(id));
   }
