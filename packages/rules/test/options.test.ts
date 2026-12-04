@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Character, levelOptions, loadRules, SRD_52 } from '../src/index';
+import { type Character, levelOptions, loadRules, restOptions, SRD_52 } from '../src/index';
 
 const rules = loadRules([SRD_52]);
 
@@ -426,5 +426,73 @@ describe('levelOptions', () => {
       spells: { list: 'warlock', maxLevel: 6 },
       options: [],
     });
+  });
+});
+
+describe('restOptions', () => {
+  const corin = hero('human', 'soldier', [
+    {
+      class: 'fighter',
+      choices: {
+        'fighter-core/skills': ['history', 'perception'],
+        'fighter-weapon-mastery/mastery': ['longsword', 'greatsword', 'handaxe'],
+      },
+    },
+    { class: 'fighter' },
+    {
+      class: 'wizard',
+      choices: {
+        'wizard-spellcasting/cantrips': ['fire-bolt', 'mage-hand', 'light'],
+        'wizard-spellcasting/spellbook': [
+          'magic-missile',
+          'shield',
+          'sleep',
+          'detect-magic',
+          'mage-armor',
+          'find-familiar',
+        ],
+        'wizard-spellcasting/spells': ['magic-missile', 'shield', 'sleep', 'mage-armor'],
+      },
+    },
+  ]);
+
+  it('offers what a long rest lets the character change', () => {
+    const slots = restOptions(corin, rules);
+    expect(slots.map((s) => s.key).sort()).toEqual([
+      'fighter-weapon-mastery/mastery',
+      'wizard-spellcasting/cantrips',
+      'wizard-spellcasting/spells',
+    ]);
+    expect(find(slots, 'wizard-spellcasting/spells')).toMatchObject({
+      at: 3,
+      rest: 'any',
+      wanted: 4,
+      chosen: ['magic-missile', 'shield', 'sleep', 'mage-armor'],
+      spells: {
+        list: 'wizard',
+        maxLevel: 1,
+        from: ['magic-missile', 'shield', 'sleep', 'detect-magic', 'mage-armor', 'find-familiar'],
+      },
+    });
+    expect(find(slots, 'wizard-spellcasting/cantrips')).toMatchObject({
+      at: 3,
+      rest: 'one',
+      wanted: 0,
+      chosen: ['fire-bolt', 'mage-hand', 'light'],
+      replace: { held: ['fire-bolt', 'mage-hand', 'light'], chosen: null },
+      spells: { list: 'wizard', maxLevel: 0 },
+    });
+    const mastery = find(slots, 'fighter-weapon-mastery/mastery');
+    expect(mastery).toMatchObject({
+      rest: 'one',
+      wanted: 0,
+      replace: { held: ['longsword', 'greatsword', 'handaxe'], chosen: null },
+    });
+    expect(ids(mastery)).toContain('longsword');
+    expect(ids(mastery)).toContain('rapier');
+  });
+
+  it('offers a bard nothing', () => {
+    expect(restOptions(hero('human', 'soldier', [{ class: 'bard' }]), rules)).toEqual([]);
   });
 });

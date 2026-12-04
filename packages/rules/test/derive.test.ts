@@ -480,3 +480,131 @@ describe('hit point dice and short rest uses', () => {
     expect(resources.find((r) => r.id === 'action-surge')?.shortRegain).toBe(0);
   });
 });
+
+describe('changes after a long rest', () => {
+  const srd = loadRules([SRD_52]);
+  const SPELLS = 'cleric-spellcasting/spells';
+  const CANTRIPS = ['guidance', 'light', 'sacred-flame'];
+  const SIX = ['bless', 'command', 'aid', 'spiritual-weapon', 'prayer-of-healing', 'sanctuary'];
+  const creation = {
+    'human-skillful/skill': ['acrobatics'],
+    'human-versatile/feat': ['alert'],
+    'origin-languages/languages': ['elvish', 'dwarvish'],
+    'soldier-ability-scores/abilities': ['wis', 'wis', 'con'],
+    'soldier-proficiencies/tool': ['dice-set'],
+  };
+  const hero = (levels: Character['levels'], rested: Character['rested']): Character => ({
+    rules: '2024',
+    species: 'human',
+    background: 'soldier',
+    abilities: { str: 14, dex: 10, con: 14, int: 13, wis: 15, cha: 8 },
+    choices: creation,
+    levels,
+    inventory: [],
+    bonuses: [],
+    ...(rested === undefined ? {} : { rested }),
+  });
+  const cleric = (n: 3 | 4, rested?: Character['rested']): Character => {
+    const levels: Character['levels'] = [
+      {
+        class: 'cleric',
+        hp: 'max',
+        choices: {
+          'cleric-core/skills': ['insight', 'medicine'],
+          'cleric-spellcasting/cantrips': CANTRIPS,
+          [SPELLS]: ['bless', 'cure-wounds', 'guiding-bolt', 'healing-word'],
+          'cleric-divine-order/divine-order': ['cleric-divine-order-protector'],
+        },
+      },
+      { class: 'cleric', hp: 'average', choices: { [SPELLS]: ['shield-of-faith'] } },
+      {
+        class: 'cleric',
+        hp: 'average',
+        choices: {
+          [SPELLS]: ['lesser-restoration'],
+          'cleric-subclass/subclass': ['cleric/life-domain'],
+        },
+      },
+    ];
+    if (n === 4) {
+      levels.push({
+        class: 'cleric',
+        hp: 'average',
+        choices: {
+          'cleric-spellcasting/cantrips': ['thaumaturgy'],
+          [SPELLS]: ['calm-emotions'],
+          'cleric-asi-4/feat': ['ability-score-improvement'],
+          'asi/abilities': ['wis', 'wis'],
+        },
+      });
+    }
+    return hero(levels, rested);
+  };
+  const known = (c: Character) => derive(c, srd).spellcasting[0]?.known;
+  const rest = (c: Character) => derive(c, srd).missing.filter((m) => m.startsWith('rest '));
+
+  it('holds the spells prepared after a long rest', () => {
+    const sheet = derive(cleric(3, { [SPELLS]: { level: 3, values: SIX } }), srd);
+    expect(sheet.spellcasting[0]?.known).toEqual([...CANTRIPS, ...SIX]);
+    expect(sheet.missing).toEqual([]);
+  });
+
+  it('adds a later level on top of the snapshot', () => {
+    const c = cleric(4, { [SPELLS]: { level: 3, values: SIX } });
+    expect(known(c)).toEqual([...CANTRIPS, 'thaumaturgy', ...SIX, 'calm-emotions']);
+    expect(rest(c)).toEqual([]);
+  });
+
+  it('reports a snapshot it cannot apply, once', () => {
+    const above = cleric(4, { [SPELLS]: { level: 5, values: SIX } });
+    expect(rest(above)).toEqual([`rest ${SPELLS}`]);
+    expect(known(above)).not.toContain('command');
+    expect(rest(cleric(3, { [SPELLS]: { level: 0, values: SIX } }))).toEqual([`rest ${SPELLS}`]);
+    const seven = [...SIX, 'cure-wounds'];
+    expect(rest(cleric(3, { [SPELLS]: { level: 3, values: seven } }))).toEqual([`rest ${SPELLS}`]);
+    const skills = cleric(3, { 'bard-core/skills': { level: 3, values: ['history'] } });
+    expect(rest(skills)).toEqual(['rest bard-core/skills']);
+  });
+
+  it('checks a wizard snapshot against the spellbook', () => {
+    const PREP = 'wizard-spellcasting/spells';
+    const corin = (values: string[]) =>
+      hero(
+        [
+          {
+            class: 'fighter',
+            hp: 'max',
+            choices: {
+              'fighter-core/skills': ['history', 'perception'],
+              'fighter-fighting-style/fighting-style': ['defense'],
+              'fighter-weapon-mastery/mastery': ['longsword', 'greatsword', 'handaxe'],
+            },
+          },
+          { class: 'fighter', hp: 'average', choices: {} },
+          {
+            class: 'wizard',
+            hp: 'average',
+            choices: {
+              'wizard-spellcasting/cantrips': ['fire-bolt', 'mage-hand', 'light'],
+              'wizard-spellcasting/spellbook': [
+                'magic-missile',
+                'shield',
+                'sleep',
+                'detect-magic',
+                'mage-armor',
+                'find-familiar',
+              ],
+              [PREP]: ['magic-missile', 'shield', 'sleep', 'mage-armor'],
+            },
+          },
+        ],
+        { [PREP]: { level: 3, values } },
+      );
+    const inBook = derive(corin(['detect-magic', 'shield', 'sleep', 'find-familiar']), srd);
+    expect(inBook.missing).not.toContain(`level 3: ${PREP}`);
+    expect(inBook.spellcasting.find((s) => s.class === 'wizard')?.known).toContain('find-familiar');
+    const missing = derive(corin(['magic-missile', 'shield', 'sleep', 'web']), srd).missing;
+    expect(missing).toContain(`level 3: ${PREP}`);
+    expect(missing).not.toContain(`rest ${PREP}`);
+  });
+});

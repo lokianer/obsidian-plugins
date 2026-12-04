@@ -99,6 +99,11 @@ export interface HeldStep {
  * entry and `new` is neither held nor chosen in the entry; an invalid one changes nothing.
  * `at` is the character level of the entry a non-growing choice is stored in, null for creation.
  * `applied` lists the character levels of the valid replacements.
+ *
+ * For a choice marked `rest`, the character's snapshot `rested[key]` replaces what the choice
+ * holds after the last step at or below the snapshot's level; later entries apply on top as
+ * before. It is applied (`rested` true) only when its level is a level the character has, a step
+ * lies at or below it and it holds no more values than the count at that step.
  */
 export function heldSteps(
   character: Character,
@@ -106,12 +111,40 @@ export function heldSteps(
   feature: Feature,
   choice: Choice,
   at: number | null,
-): { steps: HeldStep[]; applied: number[] } {
+): { steps: HeldStep[]; applied: number[]; rested: boolean } {
   const id = key(feature, choice.id);
   const growing = growingValues(character, owner, feature, choice);
   const held: Held[] = [];
   const steps: HeldStep[] = [];
   const applied: number[] = [];
+  const snapshot = choice.rest === undefined ? undefined : character.rested?.[id];
+  let rested = false;
+  /** Puts the snapshot in place once the last step at or below its level is known (`next` the following step's level). */
+  const settle = (next: number | null) => {
+    if (snapshot === undefined || rested) return;
+    const { level, values } = snapshot;
+    const last = steps[steps.length - 1];
+    if (last === undefined || (last.at ?? 0) > level) return;
+    if (next !== null && next <= level) return;
+    if (level < 1 || level > character.levels.length) return;
+    const count = choice.count;
+    const max =
+      typeof count === 'number'
+        ? count
+        : 'byLevel' in count
+          ? (count.byLevel[last.classLevel - 1] ?? 0)
+          : Infinity;
+    const unique = [...new Set(values)];
+    if (unique.length > max) return;
+    const entry = {
+      at: last.at,
+      choices:
+        (last.at === null ? character.choices : character.levels[last.at - 1]?.choices) ?? {},
+    };
+    held.splice(0, held.length, ...unique.map((value) => ({ value, entry })));
+    last.held = held.slice();
+    rested = true;
+  };
   const swapIn = (entry: Held['entry'], swap: unknown) => {
     if (choice.replace !== 'level' || !isPair(swap)) return;
     const [from, to] = swap;
@@ -129,19 +162,23 @@ export function heldSteps(
 
   if (growing !== null) {
     for (const g of growing) {
+      settle(g.at);
       const entry = { at: g.at, choices: g.choices };
       if (g.classLevel > feature.level) swapIn(entry, g.replaced);
       join(entry, g.values);
       steps.push({ classLevel: g.classLevel, at: g.at, held: held.slice() });
     }
-    return { steps, applied };
+    settle(null);
+    return { steps, applied, rested };
   }
 
   const own = at === null ? character.choices : character.levels[at - 1]?.choices;
   const base = { at, choices: own ?? {} };
   join(base, own?.[id] ?? []);
   if (owner === null || at === null) {
-    return { steps: [{ classLevel: 0, at, held }], applied };
+    steps.push({ classLevel: 0, at, held });
+    settle(null);
+    return { steps, applied, rested };
   }
   const baseLevel = character.levels.slice(0, at).filter((e) => e.class === owner).length;
   steps.push({ classLevel: baseLevel, at, held: held.slice() });
@@ -150,10 +187,12 @@ export function heldSteps(
     if (entry.class !== owner) return;
     classLevel++;
     if (classLevel <= baseLevel) return;
+    settle(i + 1);
     swapIn({ at: i + 1, choices: entry.choices }, entry.replace?.[id]);
     steps.push({ classLevel, at: i + 1, held: held.slice() });
   });
-  return { steps, applied };
+  settle(null);
+  return { steps, applied, rested };
 }
 
 /**

@@ -29,6 +29,11 @@ export interface Character {
   inventory: { item: string; equipped?: boolean; quantity?: number }[];
   /** What the engine does not model: `{ to: 'ac', value: 1, why: 'Ring of Protection' }`. */
   bonuses: { to: string; value: number; why: string }[];
+  /**
+   * What a choice marked `rest` holds after the last Long Rest, by `<feature id>/<choice id>`:
+   * the character level it was taken at and the whole list it holds from then on.
+   */
+  rested?: Record<string, { level: number; values: string[] }>;
 }
 
 /**

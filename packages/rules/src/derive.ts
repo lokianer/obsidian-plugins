@@ -79,6 +79,8 @@ export function derive(character: Character, rules: Rules): Sheet {
   const book = new Map<string, string[]>();
   /** `<character level>|<key>` of every replacement that was applied. */
   const replaced = new Set<string>();
+  /** The keys of the Long Rest snapshots that were applied. */
+  const rested = new Set<string>();
   const add = (list: string[], ids: readonly string[]) => {
     for (const id of ids) if (!list.includes(id)) list.push(id);
   };
@@ -123,8 +125,10 @@ export function derive(character: Character, rules: Rules): Sheet {
     }
     for (const choice of p.feature.choices) {
       const growing = growingValues(character, p.owner, p.feature, choice);
-      const { steps, applied } = heldSteps(character, p.owner, p.feature, choice, p.at);
+      const held = heldSteps(character, p.owner, p.feature, choice, p.at);
+      const { steps, applied } = held;
       for (const at of applied) replaced.add(`${at}|${key(p, choice.id)}`);
+      if (held.rested) rested.add(key(p, choice.id));
       const last = steps[steps.length - 1]?.held ?? [];
       const values = last.map((h) => h.value);
       const source = choice.from;
@@ -201,6 +205,11 @@ export function derive(character: Character, rules: Rules): Sheet {
       if (!replaced.has(`${i + 1}|${id}`)) missing.push(`level ${i + 1}: replace ${id}`);
     }
   });
+
+  // A Long Rest snapshot that no choice applied: no such choice, or not one it fits.
+  for (const id of Object.keys(character.rested ?? {})) {
+    if (!rested.has(id)) missing.push(`rest ${id}`);
+  }
 
   // A class first taken after level 1 needs the prerequisites the character had just before.
   character.levels.forEach((entry, i) => {
