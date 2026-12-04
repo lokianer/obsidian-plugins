@@ -6,6 +6,7 @@ export * from './data';
 export { derive } from './derive';
 export { multiclassBlockers } from './multiclass';
 export { levelOptions, type ChoiceSlot } from './options';
+export * from './play';
 export { maxSpellLevel } from './spellcasting';
 export { SRD_52 } from './srd52';
 export { local } from './model';
