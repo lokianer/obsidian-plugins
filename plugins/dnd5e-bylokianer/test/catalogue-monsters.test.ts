@@ -185,7 +185,7 @@ describe('the monster catalogue', () => {
       for (const [lang, name] of [
         ['en', m.name],
         ['de', m.nameDe ?? m.name],
-      ]) {
+      ] as const) {
         const key = `${m.rules}:${lang}:${name.toLowerCase()}`;
         const other = seen.get(key);
         if (other !== undefined) clash.push(`${other} / ${m.index}: ${name}`);

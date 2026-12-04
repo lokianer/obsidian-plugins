@@ -215,7 +215,7 @@ describe('catalogue names', () => {
       for (const [lang, name] of [
         ['en', s.name],
         ['de', s.nameDe ?? s.name],
-      ]) {
+      ] as const) {
         const key = `${s.rules}:${lang}:${name.toLowerCase()}`;
         const other = seen.get(key);
         if (other !== undefined) clash.push(`${other} / ${s.index}: ${name}`);
