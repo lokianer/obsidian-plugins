@@ -119,6 +119,7 @@ export function resources(ctx: Context): Resource[] {
         uses: Math.max(grant.min ?? 0, ctx.amount(grant.uses, p.owner)),
         die,
         recharge,
+        shortRegain: grant.shortRegain ?? 0,
       },
     ];
   });

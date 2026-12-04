@@ -71,6 +71,8 @@ export interface Resource {
   uses: number;
   die: string | null;
   recharge: Recharge;
+  /** Uses regained on a Short Rest while `recharge` is `long`; 0 when none. */
+  shortRegain: number;
 }
 
 export interface SheetFeature {
@@ -103,6 +105,8 @@ export interface Sheet {
   slots: number[];
   pact: { level: number; count: number } | null;
   resources: Resource[];
+  /** Hit point dice: one pool per die size, largest first. */
+  hitDice: { die: number; count: number }[];
   /** Scaling values of the class tables: Sneak Attack, Martial Arts … */
   scales: { id: string; name: Text; value: number | string }[];
   features: SheetFeature[];

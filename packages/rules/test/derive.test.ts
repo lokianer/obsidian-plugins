@@ -446,3 +446,37 @@ describe('derive, choices that lost their ground', () => {
     expect(derive(fighter(['history', 'perception']), srd).missing).not.toContain(CODE);
   });
 });
+
+describe('hit point dice and short rest uses', () => {
+  const srd = loadRules([SRD_52]);
+  const hero = (levels: Character['levels']): Character => ({
+    rules: '2024',
+    species: 'halfling',
+    background: 'criminal',
+    abilities: { str: 8, dex: 14, con: 12, int: 10, wis: 13, cha: 15 },
+    choices: {},
+    levels,
+    inventory: [],
+    bonuses: [],
+  });
+  const lv = (cls: string, n: number): Character['levels'] =>
+    Array.from({ length: n }, () => ({ class: cls, hp: 'max' as const, choices: {} }));
+
+  it('gives one pool per die size, largest first', () => {
+    expect(derive(hero(lv('bard', 6)), srd).hitDice).toEqual([{ die: 8, count: 6 }]);
+    expect(derive(hero([...lv('fighter', 2), ...lv('wizard', 1)]), srd).hitDice).toEqual([
+      { die: 10, count: 2 },
+      { die: 6, count: 1 },
+    ]);
+    expect(derive(hero([...lv('wizard', 1), ...lv('fighter', 2)]), srd).hitDice[0]).toEqual({
+      die: 10,
+      count: 2,
+    });
+  });
+
+  it('knows which resources regain a use on a Short Rest', () => {
+    const resources = derive(hero(lv('fighter', 2)), srd).resources;
+    expect(resources.find((r) => r.id === 'second-wind')?.shortRegain).toBe(1);
+    expect(resources.find((r) => r.id === 'action-surge')?.shortRegain).toBe(0);
+  });
+});

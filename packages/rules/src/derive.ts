@@ -245,6 +245,12 @@ export function derive(character: Character, rules: Rules): Sheet {
       entry.hp === 'max' || i === 0 ? die : entry.hp === 'average' ? die / 2 + 1 : entry.hp;
     hp.push({ label: `level-${i + 1}`, value: rolled });
   });
+  const pools = new Map<number, number>();
+  for (const entry of character.levels) {
+    const die = rules.class(entry.class)?.hitDie;
+    if (die !== undefined) pools.set(die, (pools.get(die) ?? 0) + 1);
+  }
+  const hitDice = [...pools].map(([die, count]) => ({ die, count })).sort((a, b) => b.die - a.die);
   if (level > 0) hp.push({ label: 'con', value: mod.con * level });
   hp.push(...hpGrants);
 
@@ -312,6 +318,7 @@ export function derive(character: Character, rules: Rules): Sheet {
     slots: casting.slots,
     pact: casting.pact,
     resources: resources(context),
+    hitDice,
     scales: grants.flatMap(({ grant, p }) =>
       grant.kind === 'scale'
         ? [

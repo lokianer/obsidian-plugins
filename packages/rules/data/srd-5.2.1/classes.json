@@ -100,7 +100,8 @@
 						"uses": {
 							"byLevel": [2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6]
 						},
-						"recharge": "long"
+						"recharge": "long",
+						"shortRegain": 1
 					},
 					{
 						"kind": "scale",
@@ -171,7 +172,8 @@
 						"gives": "mastery",
 						"from": {
 							"list": ["simple", "martial"]
-						}
+						},
+						"rest": "one"
 					}
 				]
 			},
@@ -1255,7 +1257,8 @@
 						"from": {
 							"spells": "cleric",
 							"level": "leveled"
-						}
+						},
+						"rest": "any"
 					}
 				]
 			},
@@ -1348,7 +1351,8 @@
 						"uses": {
 							"byLevel": [0, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4]
 						},
-						"recharge": "long"
+						"recharge": "long",
+						"shortRegain": 1
 					}
 				],
 				"choices": []
@@ -1769,7 +1773,8 @@
 						"from": {
 							"spells": "druid",
 							"level": "leveled"
-						}
+						},
+						"rest": "any"
 					}
 				]
 			},
@@ -1896,7 +1901,8 @@
 						"uses": {
 							"byLevel": [0, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4]
 						},
-						"recharge": "long"
+						"recharge": "long",
+						"shortRegain": 1
 					}
 				],
 				"choices": []
@@ -2319,7 +2325,8 @@
 							"byLevel": [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
 						},
 						"die": "d10",
-						"recharge": "long"
+						"recharge": "long",
+						"shortRegain": 1
 					}
 				],
 				"choices": []
@@ -2359,7 +2366,8 @@
 						"gives": "mastery",
 						"from": {
 							"list": ["simple", "martial"]
-						}
+						},
+						"rest": "one"
 					}
 				]
 			},
@@ -3487,7 +3495,8 @@
 						"from": {
 							"spells": "paladin",
 							"level": "leveled"
-						}
+						},
+						"rest": "one"
 					}
 				]
 			},
@@ -3514,7 +3523,8 @@
 						"gives": "mastery",
 						"from": {
 							"list": ["simple", "martial"]
-						}
+						},
+						"rest": "any"
 					}
 				]
 			},
@@ -3634,7 +3644,8 @@
 						"uses": {
 							"byLevel": [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
 						},
-						"recharge": "long"
+						"recharge": "long",
+						"shortRegain": 1
 					}
 				],
 				"choices": []
@@ -4049,7 +4060,8 @@
 						"from": {
 							"spells": "ranger",
 							"level": "leveled"
-						}
+						},
+						"rest": "one"
 					}
 				]
 			},
@@ -4103,7 +4115,8 @@
 						"gives": "mastery",
 						"from": {
 							"list": ["simple", "martial"]
-						}
+						},
+						"rest": "any"
 					}
 				]
 			},
@@ -4799,7 +4812,8 @@
 						"gives": "mastery",
 						"from": {
 							"list": ["simple", "martial"]
-						}
+						},
+						"rest": "any"
 					}
 				]
 			},
@@ -6929,7 +6943,8 @@
 						"from": {
 							"spells": "wizard",
 							"level": "cantrip"
-						}
+						},
+						"rest": "one"
 					},
 					{
 						"id": "spellbook",
@@ -6964,7 +6979,8 @@
 						"gives": "spell",
 						"from": {
 							"book": "wizard-spellcasting/spellbook"
-						}
+						},
+						"rest": "any"
 					}
 				]
 			},
