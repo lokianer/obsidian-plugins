@@ -18,7 +18,7 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian';
 
-import { BOOKS, type BookKey, isBookKey } from '../catalogue/books';
+import { BOOKS, type BookKey, booksOfEntry, isBookKey } from '../catalogue/books';
 import { createT, type StringKey, type T } from '../i18n/strings';
 import {
   type Band,
@@ -546,16 +546,30 @@ export class MonsterManualView extends ItemView {
     card.createDiv({ cls: 'dnd5e-spells-source', text: this.sourceLine(m, lang) });
   }
 
-  /** Above a catalogue monster's stat block: its summary and how to get the full block. */
+  /**
+   * Above a catalogue monster's stat block: its summary and how to get the full block, or the older
+   * print the full block came from.
+   */
   private renderCatalogueLines(card: HTMLElement, m: SrdMonster, lang: Lang): void {
-    if (m.source === undefined || m.fromLibrary === true) return;
+    if (m.source === undefined) return;
     const t = lang === this.lang ? this.deps.t : createT(lang);
+    if (m.fromLibrary === true) {
+      if (m.libraryFrom !== undefined) {
+        card.createDiv({
+          cls: 'dnd5e-spells-library',
+          text: t('monsters.libraryOlder', { book: BOOKS[m.libraryFrom][lang] }),
+        });
+      }
+      return;
+    }
     if (m.summary !== undefined) {
       card.createDiv({ cls: 'dnd5e-monsters-summary', text: m.summary[lang] });
     }
     card.createDiv({
       cls: 'dnd5e-spells-library',
-      text: t('spells.noLibrary', { book: BOOKS[m.source][lang] }),
+      text: t('spells.noLibrary', {
+        book: booksOfEntry(m.source, m.reprints, lang, t('spells.or')),
+      }),
     });
   }
 

@@ -54,9 +54,6 @@ Everything is committed on `main` and pushed.
 
 ## Open questions for the maintainer
 
-- **Library text of an older print (K4 M4):** a card shows the newest book's facts with an older
-  book's library text when only that note exists, for example the Catapult range or Alhoon's hit
-  points. Should the card say "text from <book>"?
 - Official German titles for EEPC, SCAG, GGR, AI and EGW (English for now).
 - Encode Thoughts (Ravnica): the book prints no class list. The catalogue guesses
   bard/sorcerer/warlock/wizard.
@@ -103,6 +100,7 @@ closed.
 
 ## Decisions taken this session
 
+- The maintainer decided that a card names the older print its library text comes from; built and pushed.
 - The maintainer decided the book filter matches reprints too (`plugins/dnd5e-bylokianer/DECISIONS.md`, Catalogues K4); built and pushed.
 
 In `plugins/dnd5e-bylokianer/DECISIONS.md`:

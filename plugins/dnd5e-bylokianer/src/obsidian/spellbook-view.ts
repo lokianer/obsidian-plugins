@@ -15,7 +15,7 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian';
 
-import { BOOKS, type BookKey, isBookKey } from '../catalogue/books';
+import { BOOKS, type BookKey, booksOfEntry, isBookKey } from '../catalogue/books';
 import type { StringKey, T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import {
@@ -574,12 +574,17 @@ export class SpellbookView extends ItemView {
   private renderLibraryLine(card: HTMLElement, spell: SrdSpell, lang: Lang): void {
     const { t } = this.deps;
     if (spell.source === undefined || !isBookKey(spell.source)) return;
+    const { library } = spell;
     const text =
-      spell.library === undefined
-        ? t('spells.noLibrary', { book: BOOKS[spell.source][lang] })
-        : lang === 'de'
-          ? t('spells.libraryEnglish')
-          : null;
+      library === undefined
+        ? t('spells.noLibrary', {
+            book: booksOfEntry(spell.source, spell.reprints, lang, t('spells.or')),
+          })
+        : library.from !== undefined
+          ? t('spells.libraryOlder', { book: BOOKS[library.from][lang] })
+          : lang === 'de'
+            ? t('spells.libraryEnglish')
+            : null;
     if (text !== null) card.createDiv({ cls: 'dnd5e-spells-library', text });
   }
 

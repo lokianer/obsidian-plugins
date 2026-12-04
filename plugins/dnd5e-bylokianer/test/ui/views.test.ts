@@ -727,6 +727,32 @@ describe('warnings dialog', () => {
   });
 });
 
+/** An invented catalogue spell: no text from any book. */
+const entry = (patch: Partial<SrdSpell>): SrdSpell => ({
+  index: 'phb24/ember-thread',
+  name: 'Ember Thread',
+  level: 1,
+  school: 'evocation',
+  casting: '1 action',
+  range: '30 feet',
+  components: ['V'],
+  material: '',
+  duration: 'Instantaneous',
+  concentration: false,
+  ritual: false,
+  classes: ['wizard'],
+  damage: ['fire'],
+  save: null,
+  attack: null,
+  text: '',
+  higher: '',
+  rules: '2024',
+  source: 'phb24',
+  nameDe: 'Glutfaden',
+  summary: { en: 'A thread of fire.', de: 'Ein Faden aus Feuer.' },
+  ...patch,
+});
+
 describe('spellbook', () => {
   const openNote = vi.fn();
   async function open(
@@ -869,30 +895,6 @@ describe('spellbook', () => {
 
   it('lists catalogue spells with their rule set, book filter, summary or library text', async () => {
     // Invented catalogue entries: no text from any book.
-    const entry = (patch: Partial<SrdSpell>): SrdSpell => ({
-      index: 'phb24/ember-thread',
-      name: 'Ember Thread',
-      level: 1,
-      school: 'evocation',
-      casting: '1 action',
-      range: '30 feet',
-      components: ['V'],
-      material: '',
-      duration: 'Instantaneous',
-      concentration: false,
-      ritual: false,
-      classes: ['wizard'],
-      damage: ['fire'],
-      save: null,
-      attack: null,
-      text: '',
-      higher: '',
-      rules: '2024',
-      source: 'phb24',
-      nameDe: 'Glutfaden',
-      summary: { en: 'A thread of fire.', de: 'Ein Faden aus Feuer.' },
-      ...patch,
-    });
     const thread = entry({});
     const lantern = entry({
       index: 'xge/gloom-lantern',
@@ -936,6 +938,40 @@ describe('spellbook', () => {
     expect(de.el.querySelector('.dnd5e-spells-source')?.textContent).toBe(
       'Xanathars Ratgeber für alles',
     );
+  });
+
+  it("names the older print a spell's library text comes from, and every book in the hint", async () => {
+    const base: Partial<SrdSpell> = {
+      index: 'xge/gloom-lantern',
+      name: 'Gloom Lantern',
+      nameDe: 'Düsterlaterne',
+      level: 1,
+      school: 'evocation',
+      classes: ['wizard'],
+      rules: '2014',
+      source: 'xge',
+      reprints: ['eepc'],
+    };
+    const older = entry({
+      ...base,
+      library: { text: 'The words of the old print.', higher: '', from: 'eepc' },
+    });
+    const { el, row } = await open('en', null, [], [older]);
+    row('Gloom Lantern')?.dispatchEvent(new MouseEvent('click'));
+    expect(texts(el, '.dnd5e-spells-library')).toEqual([
+      "Full text from your library: Elemental Evil Player's Companion, an older print.",
+    ]);
+    const de = await open('de', null, [], [older]);
+    de.row('Düsterlaterne')?.dispatchEvent(new MouseEvent('click'));
+    expect(texts(de.el, '.dnd5e-spells-library')).toEqual([
+      // The test's `t` speaks English; the card's language picks the book's title.
+      'Full text from your library: Elemental Evil Player’s Companion, an older print.',
+    ]);
+    const bare = await open('en', null, [], [entry(base)]);
+    bare.row('Gloom Lantern')?.dispatchEvent(new MouseEvent('click'));
+    expect(texts(bare.el, '.dnd5e-spells-library')).toEqual([
+      "Full text: add the library note for Xanathar's Guide to Everything or Elemental Evil Player's Companion.",
+    ]);
   });
 
   it('opens a spell from a link, clearing filters that hide it', async () => {
@@ -1692,6 +1728,18 @@ describe('monster manual', () => {
     expect(el.textContent).toContain('Singe');
     expect(el.querySelector('.dnd5e-spells-source')?.textContent).toBe(
       'Forgotten Realms: Adventures in Faerûn',
+    );
+    const older: SrdMonster = { ...moth, libraryFrom: 'vgm' };
+    const view2 = await open('en', null, [], [older]);
+    view2.row('Ember Moth')?.dispatchEvent(new MouseEvent('click'));
+    expect(view2.el.querySelector('.dnd5e-spells-library')?.textContent).toBe(
+      "Stat block from your library: Volo's Guide to Monsters, an older print.",
+    );
+    const reprinted: SrdMonster = { ...gloom, reprints: ['vgm'] };
+    const view3 = await open('en', null, [], [reprinted]);
+    view3.row('Gloom Lantern')?.dispatchEvent(new MouseEvent('click'));
+    expect(view3.el.querySelector('.dnd5e-spells-library')?.textContent).toBe(
+      "Full text: add the library note for Mordenkainen Presents: Monsters of the Multiverse or Volo's Guide to Monsters.",
     );
   });
 

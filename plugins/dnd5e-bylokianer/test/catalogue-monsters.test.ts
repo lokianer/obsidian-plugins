@@ -138,6 +138,9 @@ describe('catalogue monsters', () => {
     ]);
     const [r] = withMonsterLibrary([reprint], sections, parses);
     expect(r?.fromLibrary).toBe(true);
+    expect(r?.libraryFrom).toBe('mm14');
+    const own = new Map([...sections].map(([, v]) => ['mpmm/gloom-lantern', v] as const));
+    expect(withMonsterLibrary([reprint], own, parses)[0]?.libraryFrom).toBeUndefined();
   });
 
   it('writes a monster into an encounter by name, by key only when two share the name', () => {

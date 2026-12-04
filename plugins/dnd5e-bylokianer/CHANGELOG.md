@@ -8,6 +8,10 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Text from an older print:** a card whose full text or stat block comes from the library note
+  of an older print says so ("Full text from your library: Elemental Evil Player's Companion, an
+  older print."), since the facts above it are the newest book's; the hint for a missing library
+  note names every book that printed the entry.
 - **The book filter follows reprints:** picking a book in the Spellbook or the Monster Manual shows
   every spell or monster it printed, also those kept under a newer book (Volo's shows its 123
   monsters, not 6); Elemental Evil and Sword Coast appear in the dropdown.

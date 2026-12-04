@@ -971,6 +971,11 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
   under the newest book and lists the older ones in `reprints`. So the EEPC spells sit under
   Xanathar's, Tasha's or (Shape Water) Wildemount, the 117 Volo's monsters under Monsters of the Multiverse (with changed stats, such as
   Alhoon HP 120 to 150), and Chaos Bolt, printed in Xanathar's and Ravnica, under Ravnica.
+- **A card names the older print its library text comes from** (the maintainer, 2026-12-04): the
+  facts are the newest book's, so a library section found under a reprint key is labelled "from
+  <book>, an older print", and the hint for a missing note names every book that printed the entry.
+  Why: a GM reading Catapult's 150 feet from Elemental Evil next to the facts' 60 feet should see
+  where each comes from.
 - **The book filter follows reprints** (the maintainer, 2026-12-04): picking a book in the
   Spellbook's or the Monster Manual's book filter shows every entry that book printed, also those
   kept under a newer book; the dropdown lists the books that only appear as reprints (Elemental

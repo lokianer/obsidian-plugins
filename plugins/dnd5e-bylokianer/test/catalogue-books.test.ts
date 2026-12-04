@@ -75,9 +75,12 @@ describe('the books of K4', () => {
     } as unknown as SrdSpell;
     const sections = new Map([['eepc/ember-thread', { text: 'Full words.', higher: '' }]]);
     expect(withLibrary([spell], sections)[0]?.library?.text).toBe('Full words.');
-    // The newest book's own section wins.
+    // The text of an older print says which book it is from.
+    expect(withLibrary([spell], sections)[0]?.library?.from).toBe('eepc');
+    // The newest book's own section wins and names no other book.
     sections.set('xge/ember-thread', { text: 'Newer.', higher: '' });
     expect(withLibrary([spell], sections)[0]?.library?.text).toBe('Newer.');
+    expect(withLibrary([spell], sections)[0]?.library?.from).toBeUndefined();
   });
 
   it('reads saved filters naming the new books and drops unknown ones', () => {

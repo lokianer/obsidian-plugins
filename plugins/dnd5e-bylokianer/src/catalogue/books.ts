@@ -104,3 +104,13 @@ export const BOOKS: Readonly<Record<BookKey, Book>> = {
 
 export const isBookKey = (v: unknown): v is BookKey =>
   typeof v === 'string' && Object.prototype.hasOwnProperty.call(BOOKS, v);
+
+/** An entry's own book and the older books it was reprinted from, as titles joined by `or`. */
+export function booksOfEntry(
+  source: BookKey,
+  reprints: readonly BookKey[] | undefined,
+  lang: 'en' | 'de',
+  or: string,
+): string {
+  return [source, ...(reprints ?? [])].map((b) => BOOKS[b][lang]).join(` ${or} `);
+}

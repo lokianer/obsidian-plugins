@@ -51,8 +51,8 @@ export interface SrdSpell {
   nameDe?: string;
   /** A catalogue entry's summary in our own words; its `text` is empty. */
   summary?: { en: string; de: string };
-  /** A catalogue entry's full text, from the GM's library note. */
-  library?: { text: string; higher: string };
+  /** A catalogue entry's full text, from the GM's library note; `from` names an older print it came from. */
+  library?: { text: string; higher: string; from?: BookKey };
 }
 
 /** A spell's German text, by spell index: description, "At Higher Levels" and the material. */
