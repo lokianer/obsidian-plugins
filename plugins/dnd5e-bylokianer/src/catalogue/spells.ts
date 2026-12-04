@@ -581,8 +581,8 @@ export const CATALOGUE_SPELLS: readonly SrdSpell[] = [
     higher: '',
   },
   {
-    index: 'egw/wrist-pocket',
-    name: 'Wrist Pocket',
+    index: 'egw/wristpocket',
+    name: 'Wristpocket',
     nameDe: 'Handgelenkstasche',
     level: 2,
     school: 'conjuration',

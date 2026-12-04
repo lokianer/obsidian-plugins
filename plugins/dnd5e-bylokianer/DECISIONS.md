@@ -962,14 +962,22 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
 - **What ships:** spells of the Elemental Evil Player's Companion (eepc), Sword Coast Adventurer's
   Guide (scag), Guildmasters' Guide to Ravnica (ggr), Acquisitions Incorporated (ai), Explorer's
   Guide to Wildemount (egw) and Fizban's Treasury of Dragons (ftd); monsters of Volo's (vgm), ggr,
-  ai, egw, ftd and Bigby Presents: Glory of Giants (bgg). Catalogue: 599 spells, 715 monsters.
-  Own entries: spells ggr 2, ai 7, egw 16, ftd 7; monsters vgm 15, ggr 78, ai 20, egw 29, ftd 73,
+  ai, egw, ftd and Bigby Presents: Glory of Giants (bgg). Catalogue: 599 spells, 706 monsters.
+  Own entries: spells ggr 2, ai 7, egw 16, ftd 7 (30 net new; Chaos Bolt and Shape Water moved from
+  Xanathar's); monsters vgm 6, ggr 78, ai 20, egw 29, ftd 73,
   bgg 71.
 - **Publication order and newest wins:** the 2014 books are ordered by publication (phb14, dmg14,
   mm14, eepc, scag, vgm, xge, mtf, ggr, ai, egw, tce, ftd, mpmm, bgg, bmt); a reprint keeps one entry
-  under the newest book and lists the older ones in `reprints`. So the 43 EEPC spells sit under
-  Xanathar's, the 108 Volo's monsters under Monsters of the Multiverse (with changed stats, such as
+  under the newest book and lists the older ones in `reprints`. So the EEPC spells sit under
+  Xanathar's, Tasha's or (Shape Water) Wildemount, the 117 Volo's monsters under Monsters of the Multiverse (with changed stats, such as
   Alhoon HP 120 to 150), and Chaos Bolt, printed in Xanathar's and Ravnica, under Ravnica.
+- **Renamed reprints merge under the new name:** nine Volo's monsters were reprinted in Monsters of
+  the Multiverse under another name (the eight school wizards gain "Wizard", Thorny becomes Thorny
+  Vegepygmy). The Volo's work entries carry the new name (note: printed as <old name> in Volo's), so
+  they merge by slug; a test forbids any name, English or German, twice within a rule set.
+- **Values read from low-resolution images, for a human to check:** Glory of Giants' Stone Giant of
+  Evil Earth (AC 20, Athletics +14); the Gigant's size, inferred from its hit dice; Fizban's scarab
+  stat lines, derived from consistency with the other blocks.
 - **Spells carry `reprints` like monsters**, so an older book's library note still applies.
 - **Glory of Giants has no text layer** and was read from page images, as Heroes of Faerûn (K3).
 - **Uncertain blocks were checked against page images:** Ravnica names, Volo's values (estimated or

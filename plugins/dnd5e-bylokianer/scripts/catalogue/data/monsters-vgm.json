@@ -1,7 +1,7 @@
 [
 	{
-		"index": "vgm/abjurer",
-		"name": "Abjurer",
+		"index": "vgm/abjurer-wizard",
+		"name": "Abjurer Wizard",
 		"nameDe": "Bannmagier",
 		"cr": "9",
 		"type": "humanoid",
@@ -484,9 +484,9 @@
 		}
 	},
 	{
-		"index": "vgm/conjurer",
-		"name": "Conjurer",
-		"nameDe": "Beschwörer",
+		"index": "vgm/conjurer-wizard",
+		"name": "Conjurer Wizard",
+		"nameDe": "Beschwörer-Magier",
 		"cr": "6",
 		"type": "humanoid",
 		"subtype": "any race",
@@ -704,9 +704,9 @@
 		}
 	},
 	{
-		"index": "vgm/diviner",
-		"name": "Diviner",
-		"nameDe": "Wahrsager",
+		"index": "vgm/diviner-wizard",
+		"name": "Diviner Wizard",
+		"nameDe": "Wahrsager-Magier",
 		"cr": "8",
 		"type": "humanoid",
 		"subtype": "any race",
@@ -792,9 +792,9 @@
 		}
 	},
 	{
-		"index": "vgm/enchanter",
-		"name": "Enchanter",
-		"nameDe": "Verzauberer",
+		"index": "vgm/enchanter-wizard",
+		"name": "Enchanter Wizard",
+		"nameDe": "Verzauberer-Magier",
 		"cr": "5",
 		"type": "humanoid",
 		"subtype": "any race",
@@ -814,9 +814,9 @@
 		}
 	},
 	{
-		"index": "vgm/evoker",
-		"name": "Evoker",
-		"nameDe": "Hervorrufer",
+		"index": "vgm/evoker-wizard",
+		"name": "Evoker Wizard",
+		"nameDe": "Hervorrufer-Magier",
 		"cr": "9",
 		"type": "humanoid",
 		"subtype": "any race",
@@ -1298,9 +1298,9 @@
 		}
 	},
 	{
-		"index": "vgm/illusionist",
-		"name": "Illusionist",
-		"nameDe": "Illusionist",
+		"index": "vgm/illusionist-wizard",
+		"name": "Illusionist Wizard",
+		"nameDe": "Illusionist-Magier",
 		"cr": "3",
 		"type": "humanoid",
 		"subtype": "any race",
@@ -1628,9 +1628,9 @@
 		}
 	},
 	{
-		"index": "vgm/necromancer",
-		"name": "Necromancer",
-		"nameDe": "Nekromant",
+		"index": "vgm/necromancer-wizard",
+		"name": "Necromancer Wizard",
+		"nameDe": "Nekromanten-Magier",
 		"cr": "9",
 		"type": "humanoid",
 		"subtype": "any race",
@@ -2200,9 +2200,9 @@
 		}
 	},
 	{
-		"index": "vgm/thorny",
-		"name": "Thorny",
-		"nameDe": "Dornling",
+		"index": "vgm/thorny-vegepygmy",
+		"name": "Thorny Vegepygmy",
+		"nameDe": "Dornen-Vegepygmäe",
 		"cr": "1",
 		"type": "plant",
 		"subtype": "",
@@ -2244,9 +2244,9 @@
 		}
 	},
 	{
-		"index": "vgm/transmuter",
-		"name": "Transmuter",
-		"nameDe": "Verwandler",
+		"index": "vgm/transmuter-wizard",
+		"name": "Transmuter Wizard",
+		"nameDe": "Transmutations-Magier",
 		"cr": "5",
 		"type": "humanoid",
 		"subtype": "any race",

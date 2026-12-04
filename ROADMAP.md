@@ -183,9 +183,9 @@ Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes 
       the encounter builder and Add to combat. Plan `2026-11-20-catalogue-k2-monsters.md`.
 - [ ] **K3 — Heroes of Faerûn** (built 2026-11-20, awaiting the check): 19 spells read from page
       images (the PDF has no text layer); 569 catalogue spells in all.
-- [ ] **K4 — ten more 2014 books** (built 2026-12-04, awaiting the check): 32 spells (ggr 2, ai 7,
-      egw 16, ftd 7) and 286 monsters (vgm 15, ggr 78, ai 20, egw 29, ftd 73, bgg 71); 599 spells and
-      715 monsters in all; newest-wins reprints, `reprints` on spells. Plan
+- [ ] **K4 — ten more 2014 books** (built 2026-12-04, awaiting the check): 30 net new spells (ggr 2, ai 7,
+      egw 16, ftd 7 own; Chaos Bolt and Shape Water moved from Xanathar's) and 277 monsters (vgm 6,
+      ggr 78, ai 20, egw 29, ftd 73, bgg 71); 599 spells and 706 monsters in all; newest-wins reprints, `reprints` on spells. Plan
       `2026-12-04-catalogue-k4-more-books.md`.
 - [ ] Subclasses with the character builder (C6).
 

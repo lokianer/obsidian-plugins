@@ -177,4 +177,21 @@ describe('the monster catalogue', () => {
     }).map((m) => `${m.index}: ${m.nameDe}`);
     expect(wrong).toEqual([]);
   });
+
+  it('lists no name twice within a rule set, in English or in German', () => {
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const m of CATALOGUE_MONSTERS) {
+      for (const [lang, name] of [
+        ['en', m.name],
+        ['de', m.nameDe ?? m.name],
+      ]) {
+        const key = `${m.rules}:${lang}:${name.toLowerCase()}`;
+        const other = seen.get(key);
+        if (other !== undefined) clash.push(`${other} / ${m.index}: ${name}`);
+        else seen.set(key, m.index);
+      }
+    }
+    expect(clash).toEqual([]);
+  });
 });

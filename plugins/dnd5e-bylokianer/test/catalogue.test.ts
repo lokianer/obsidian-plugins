@@ -207,4 +207,21 @@ describe('catalogue names', () => {
     }).map((s) => `${s.index}: ${s.nameDe}`);
     expect(wrong).toEqual([]);
   });
+
+  it('lists no spell name twice within a rule set, in English or in German', () => {
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const s of CATALOGUE_SPELLS) {
+      for (const [lang, name] of [
+        ['en', s.name],
+        ['de', s.nameDe ?? s.name],
+      ]) {
+        const key = `${s.rules}:${lang}:${name.toLowerCase()}`;
+        const other = seen.get(key);
+        if (other !== undefined) clash.push(`${other} / ${s.index}: ${name}`);
+        else seen.set(key, s.index);
+      }
+    }
+    expect(clash).toEqual([]);
+  });
 });
