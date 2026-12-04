@@ -89,3 +89,41 @@ describe('the books of K4', () => {
     expect(readMonsterFilters({ sources: ['bmt', 'xge', 'eepc'] }).sources).toEqual(['bmt']);
   });
 });
+
+describe('the book of K5', () => {
+  const slugOf = (e: { name: string }) => e.name;
+
+  it('names the Monster Manual (2025) and places it between the PHB and Heroes of Faerûn', () => {
+    expect(BOOKS.mm25).toEqual({
+      rules: '2024',
+      en: 'Monster Manual (2025)',
+      de: 'Monsterhandbuch (2025)',
+    });
+    expect(ORDER.indexOf('phb24')).toBeLessThan(ORDER.indexOf('mm25'));
+    expect(ORDER.indexOf('mm25')).toBeLessThan(ORDER.indexOf('frhof'));
+    expect(ORDER.indexOf('frhof')).toBeLessThan(ORDER.indexOf('fraif'));
+  });
+
+  it('keeps both rule sets of the same name apart', () => {
+    const all = keepNewest(
+      { mm14: [{ name: 'Gloom Eye' }], mm25: [{ name: 'Gloom Eye' }] },
+      slugOf,
+    );
+    expect(all).toHaveLength(2);
+    expect(all.map((e: { rules: string }) => e.rules).sort()).toEqual(['2014', '2024']);
+    expect(all.every((e: { reprints: string[] }) => e.reprints.length === 0)).toBe(true);
+  });
+
+  it('lets a later 2024 book take over a monster of the Monster Manual (2025)', () => {
+    const all = keepNewest(
+      { mm25: [{ name: 'Gloom Eye' }], fraif: [{ name: 'Gloom Eye' }] },
+      slugOf,
+    );
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ source: 'fraif', reprints: ['mm25'] });
+  });
+
+  it('reads a saved monster filter naming the new book', () => {
+    expect(readMonsterFilters({ sources: ['mm25', 'nope'] }).sources).toEqual(['mm25']);
+  });
+});

@@ -21,6 +21,7 @@ const MONSTER_SOURCES: readonly string[] = [
   'mpmm',
   'bgg',
   'bmt',
+  'mm25',
   'fraif',
 ];
 
