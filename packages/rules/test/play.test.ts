@@ -10,6 +10,7 @@ import {
   healVitals,
   hitDieHealing,
   loadRules,
+  logDeathSave,
   longRest,
   type PlayState,
   shortRest,
@@ -74,6 +75,29 @@ describe('takeDamage', () => {
     expect(takeDamage(stable, 3).deathSaves).toEqual({ success: 0, failure: 1 });
   });
 
+  it('starts a character stabilised with earlier failures over at one failure', () => {
+    const stable = vitals({ hp: 0, deathSaves: { success: 3, failure: 2 } });
+    const v = takeDamage(stable, 3);
+    expect(v.deathSaves).toEqual({ success: 0, failure: 1 });
+  });
+
+  it('counts a critical hit at 0 as two failures', () => {
+    const down = vitals({ hp: 0, deathSaves: { success: 1, failure: 0 } });
+    expect(takeDamage(down, 3, true).deathSaves).toEqual({ success: 1, failure: 2 });
+    const close = vitals({ hp: 0, deathSaves: { success: 0, failure: 2 } });
+    expect(takeDamage(close, 3, true).deathSaves.failure).toBe(3);
+  });
+
+  it('ignores a critical hit for death saves above 0', () => {
+    expect(takeDamage(vitals({ hp: 10 }), 3, true).deathSaves).toEqual({ success: 0, failure: 0 });
+  });
+
+  it('kills a character already at 0 when the damage reaches the maximum', () => {
+    const down = vitals({ hp: 0, max: 20, deathSaves: { success: 2, failure: 0 } });
+    expect(takeDamage(down, 20).deathSaves).toEqual({ success: 0, failure: 3 });
+    expect(takeDamage(down, 19).deathSaves).toEqual({ success: 2, failure: 1 });
+  });
+
   it('kills at once when the damage left over reaches the maximum', () => {
     const v = takeDamage(vitals({ hp: 5, max: 20 }), 25);
     expect(v.hp).toBe(0);
@@ -85,6 +109,27 @@ describe('takeDamage', () => {
       hp: 0,
       deathSaves: { success: 0, failure: 0 },
     });
+  });
+});
+
+describe('logDeathSave', () => {
+  const down = (success: number, failure: number) =>
+    vitals({ hp: 0, deathSaves: { success, failure } });
+
+  it('counts successes and failures up to 3', () => {
+    expect(logDeathSave(down(1, 1), true).deathSaves).toEqual({ success: 2, failure: 1 });
+    expect(logDeathSave(down(1, 1), false).deathSaves).toEqual({ success: 1, failure: 2 });
+    expect(logDeathSave(down(0, 3), false).deathSaves).toEqual({ success: 0, failure: 3 });
+  });
+
+  it('clears the failures when the third success makes the character stable', () => {
+    expect(logDeathSave(down(2, 2), true).deathSaves).toEqual({ success: 3, failure: 0 });
+  });
+
+  it('changes nothing above 0 hit points, when stable or when dead', () => {
+    expect(logDeathSave(vitals(), true)).toEqual(vitals());
+    expect(logDeathSave(down(3, 0), false)).toEqual(down(3, 0));
+    expect(logDeathSave(down(1, 3), true)).toEqual(down(1, 3));
   });
 });
 

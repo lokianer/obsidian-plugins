@@ -2,7 +2,13 @@
 // points with temporary ones, death saves, conditions with durations and concentration. Every
 // action returns a new fight; nothing here reads the vault or the clock.
 
-import { gainTemp, healVitals, takeDamage, type Vitals } from '@obsidian-plugins/rules';
+import {
+  gainTemp,
+  healVitals,
+  logDeathSave,
+  takeDamage,
+  type Vitals,
+} from '@obsidian-plugins/rules';
 
 import type { Side } from './encounter';
 
@@ -280,7 +286,7 @@ const vitals = (c: Combatant): Vitals => ({
 });
 
 /** The vitals back on the combatant; a monster or NPC makes no death saves. */
-const withVitals = (c: Combatant, v: Vitals): Combatant => ({
+const applyVitals = (c: Combatant, v: Vitals): Combatant => ({
   ...c,
   hp: v.hp,
   temp: v.temp,
@@ -300,7 +306,7 @@ export function damage(
 ): { fight: Fight; concentrationDc: number | null } {
   const c = f.combatants.find((x) => x.id === id);
   if (c === undefined || amount <= 0) return { fight: f, concentrationDc: null };
-  const hit = withVitals(c, takeDamage(vitals(c), amount));
+  const hit = applyVitals(c, takeDamage(vitals(c), amount));
   // Down or defeated, concentration ends.
   const fight = change(f, id, () => ({ ...hit, concentration: hit.hp > 0 && c.concentration }));
   const dc = c.concentration && hit.hp > 0 ? Math.max(10, Math.floor(amount / 2)) : null;
@@ -309,26 +315,17 @@ export function damage(
 
 /** Healing up to the maximum; a downed character is back up with fresh death saves; the dead stay. */
 export function heal(f: Fight, id: string, amount: number): Fight {
-  return change(f, id, (c) => withVitals(c, healVitals(vitals(c), amount)));
+  return change(f, id, (c) => applyVitals(c, healVitals(vitals(c), amount)));
 }
 
 /** Temporary hit points don't stack: the higher amount stays. */
 export function setTemp(f: Fight, id: string, amount: number): Fight {
-  return change(f, id, (c) => withVitals(c, gainTemp(vitals(c), Math.max(0, amount))));
+  return change(f, id, (c) => applyVitals(c, gainTemp(vitals(c), Math.max(0, amount))));
 }
 
-/** A death save for a downed character; three successes stabilise it at 0. */
+/** A death save for a downed character; three successes stabilise it at 0 and clear the failures. */
 export function deathSave(f: Fight, id: string, success: boolean): Fight {
-  return change(f, id, (c) =>
-    isDown(c)
-      ? {
-          ...c,
-          saves: success
-            ? { ...c.saves, ok: Math.min(3, c.saves.ok + 1) }
-            : { ...c.saves, fail: Math.min(3, c.saves.fail + 1) },
-        }
-      : c,
-  );
+  return change(f, id, (c) => (isDown(c) ? applyVitals(c, logDeathSave(vitals(c), success)) : c));
 }
 
 /** Adds a condition, or changes its duration if the combatant has it already. */

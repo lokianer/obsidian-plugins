@@ -47,19 +47,34 @@ export const FRESH: PlayState = {
 };
 
 /**
- * Damage: temporary hit points first. Damage at 0 hit points is a failed death save (a stable
- * character starts its saves again); damage left over at 0 that reaches the maximum kills at once.
+ * Damage: temporary hit points first. Damage at 0 hit points is a failed death save, a critical
+ * hit two (a stable character starts its saves again); damage left over at 0 that reaches the
+ * maximum kills at once.
  */
-export function takeDamage(v: Vitals, amount: number): Vitals {
+export function takeDamage(v: Vitals, amount: number, critical = false): Vitals {
   if (amount <= 0) return v;
   const fromTemp = Math.min(v.temp, amount);
   const rest = amount - fromTemp;
-  const { success, failure } = v.deathSaves;
   let deathSaves = v.deathSaves;
   if (rest - v.hp >= v.max) deathSaves = { success: 0, failure: 3 };
-  else if (v.hp <= 0)
-    deathSaves = { success: success >= 3 ? 0 : success, failure: Math.min(3, failure + 1) };
+  else if (v.hp <= 0) {
+    const { success, failure } =
+      v.deathSaves.success >= 3 ? { success: 0, failure: 0 } : v.deathSaves;
+    deathSaves = { success, failure: Math.min(3, failure + (critical ? 2 : 1)) };
+  }
   return { ...v, temp: v.temp - fromTemp, hp: Math.max(0, v.hp - rest), deathSaves };
+}
+
+/**
+ * A death save at 0 hit points, up to three each; the third success makes the character stable
+ * and clears the failures. Above 0, stable or dead, nothing changes.
+ */
+export function logDeathSave(v: Vitals, success: boolean): Vitals {
+  const saves = v.deathSaves;
+  if (v.hp > 0 || saves.success >= 3 || saves.failure >= 3) return v;
+  if (!success) return { ...v, deathSaves: { ...saves, failure: saves.failure + 1 } };
+  const ok = saves.success + 1;
+  return { ...v, deathSaves: { success: ok, failure: ok >= 3 ? 0 : saves.failure } };
 }
 
 /** Healing up to the maximum; from 0 the death saves start again; the dead stay dead. */
