@@ -5,6 +5,7 @@
 import { type PlayState, vitalsOf } from '@obsidian-plugins/rules';
 
 import type { Condition } from '../battle/fight';
+import { typeOf } from '../campaign/scope';
 import { isRecord, readSnapshot, same } from './note';
 
 /** A number, or a string that is one; undefined otherwise. */
@@ -268,4 +269,22 @@ export function combatantPlay(state: PlayState, c: FightValues): PlayState {
     deathSaves: { success: clamp(c.saves.ok, 0, 3), failure: clamp(c.saves.fail, 0, 3) },
     exhaustion,
   };
+}
+
+/** A character note's start in a fight (`type: character`); undefined for any other note. */
+export function characterStart(
+  fm: Record<string, unknown> | undefined,
+  max: number,
+): FightValues | undefined {
+  return typeOf(fm) === 'character' ? fighterStart(readPlay(fm).state, max) : undefined;
+}
+
+/**
+ * The values as the note keeps them (through `combatantPlay` and back), as one string: two values
+ * with the same key read the same from the note.
+ */
+export function noteKey(v: FightValues, max: number): string {
+  const back = fighterStart(combatantPlay(readPlay(undefined).state, v), max);
+  const names = back.conditions.map((k) => k.name).sort();
+  return JSON.stringify([back.hp, back.temp, back.saves.ok, back.saves.fail, names]);
 }

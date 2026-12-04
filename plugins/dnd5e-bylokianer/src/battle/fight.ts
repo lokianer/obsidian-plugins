@@ -10,7 +10,7 @@ import {
   type Vitals,
 } from '@obsidian-plugins/rules';
 
-import type { FightValues } from '../character/play-note';
+import { type FightValues, noteKey } from '../character/play-note';
 import type { Side } from './encounter';
 
 /** A combatant before the fight: what the encounter note and the vault say about it. */
@@ -33,7 +33,10 @@ export interface Fighter {
   xp: number | null;
   /** Fighters of one group share one initiative roll. */
   group: string | null;
-  /** A player character's values from its note; without them it starts unhurt. */
+  /**
+   * A character note's values (`type: character`); without them it starts unhurt. Only a
+   * combatant with them is written to its note and takes the note's changes in.
+   */
   start?: FightValues;
 }
 
@@ -341,43 +344,37 @@ export function setConcentration(f: Fight, id: string, on: boolean): Fight {
   return change(f, id, (c) => ({ ...c, concentration: on }));
 }
 
-/** The condition names, in any order. */
-const names = (list: readonly Condition[]) => list.map((k) => k.name).sort();
+/** Whether a combatant holds other values than these, as the note would read them. */
+const differs = (c: Combatant, v: FightValues): boolean =>
+  noteKey(c, c.maxHp) !== noteKey(v, c.maxHp);
 
-/** Whether a combatant holds other values than these: hit points, conditions, death saves. */
-function differs(c: FightValues, v: FightValues): boolean {
-  const a = names(c.conditions);
-  const b = names(v.conditions);
-  return (
-    c.hp !== v.hp ||
-    c.temp !== v.temp ||
-    c.saves.ok !== v.saves.ok ||
-    c.saves.fail !== v.saves.fail ||
-    a.length !== b.length ||
-    a.some((name, i) => name !== b[i])
-  );
-}
+/** A combatant from a character note: only these are written and take the note's changes in. */
+const ofNote = (c: Combatant, path: string): boolean => c.start !== undefined && c.path === path;
 
 /**
- * The player characters with a note whose values a change touched: the ones to write. A fight
- * just set up (no `prev`) touched none, and neither did a combatant that just joined.
+ * The combatants from a character note whose values a change touched: the ones to write, the
+ * first of each note only. A fight just set up (no `prev`) touched none, and neither did a
+ * combatant that just joined.
  */
 export function playerChanges(prev: Fight | null, next: Fight): Combatant[] {
   if (prev === null) return [];
   const before = new Map(prev.combatants.map((c) => [c.id, c]));
+  const seen = new Set<string>();
   return next.combatants.filter((c) => {
+    if (c.path === null || !ofNote(c, c.path) || seen.has(c.path)) return false;
+    seen.add(c.path);
     const was = before.get(c.id);
-    return c.pc && c.path !== null && was !== undefined && differs(was, c);
+    return was !== undefined && differs(was, c);
   });
 }
 
 /**
- * A note's values taken into the fight by the player characters it belongs to; a condition the
+ * A note's values taken into the fight by the combatants from that character note; a condition the
  * note still lists keeps its rounds. The fight itself when nothing differs.
  */
 export function adoptPlay(f: Fight, path: string, start: FightValues): Fight {
   const combatants = f.combatants.map((c) => {
-    if (!(c.pc && c.path === path) || !differs(c, start)) return c;
+    if (!ofNote(c, path) || !differs(c, start)) return c;
     const rounds = new Map(c.conditions.map((k) => [k.name, k.rounds]));
     return {
       ...c,

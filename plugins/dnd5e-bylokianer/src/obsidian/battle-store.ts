@@ -9,8 +9,7 @@ import { addMonsterEntry, type CombatantSpec, readEncounter, type Side } from '.
 import type { Combatant, Fight, Fighter } from '../battle/fight';
 import { combatLines, readCombat, type Table, withCombat, withoutCombat } from '../battle/table';
 import { inCampaign, typeOf } from '../campaign/scope';
-import { combatantPlay, fighterStart, playChange, readPlay } from '../character/play-note';
-import { same } from '../character/note';
+import { characterStart, combatantPlay, playChange } from '../character/play-note';
 import { PARTY } from '../factions/discover';
 import { monsterName } from '../monsters/meta';
 import type { SrdMonster } from '../monsters/model';
@@ -49,10 +48,16 @@ export interface BattleSource {
    * name), else a note linked from the encounter; null when the name is neither.
    */
   fighter(name: string, encounter: string): Promise<Fighter | null>;
-  /** Writes player characters' hit points, conditions and death saves to their notes. */
-  writePlayers(players: Combatant[]): Promise<void>;
-  /** A character note's values now, for a running fight; null without a note or `hp`. */
-  play(path: string): NonNullable<Fighter['start']> | null;
+  /**
+   * Writes combatants' hit points, conditions and death saves to their character notes; resolves
+   * with the paths whose note did not change (no echo comes for those).
+   */
+  writePlayers(players: Combatant[]): Promise<string[]>;
+  /**
+   * A character note's values now, for a running fight, its `hp` the maximum (else `max`); null
+   * for a missing note or one that is not a character note.
+   */
+  play(path: string, max: number): NonNullable<Fighter['start']> | null;
 }
 
 const num = (v: unknown): number | null => {
@@ -165,25 +170,28 @@ export class BattleStore implements BattleSource {
     return this.fromNote(file, pc ? 'party' : 'enemy');
   }
 
-  async writePlayers(players: Combatant[]): Promise<void> {
-    const { vault, metadataCache, fileManager } = this.plugin.app;
+  async writePlayers(players: Combatant[]): Promise<string[]> {
+    const { vault, fileManager } = this.plugin.app;
+    const unchanged: string[] = [];
     for (const c of players) {
-      const file = c.path === null ? null : vault.getFileByPath(c.path);
-      if (file === null) continue;
-      const { state } = readPlay(metadataCache.getFileCache(file)?.frontmatter);
-      if (same(state, combatantPlay(state, c))) continue;
-      await fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-        playChange(fm, (s) => combatantPlay(s, c));
-      });
+      if (c.path === null) continue;
+      const file = vault.getFileByPath(c.path);
+      let changed = false;
+      if (file !== null) {
+        await fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+          changed = playChange(fm, (s) => combatantPlay(s, c));
+        });
+      }
+      if (!changed) unchanged.push(c.path);
     }
+    return unchanged;
   }
 
-  play(path: string): NonNullable<Fighter['start']> | null {
+  play(path: string, max: number): NonNullable<Fighter['start']> | null {
     const file = this.plugin.app.vault.getFileByPath(path);
-    const fm =
-      file === null ? undefined : this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-    const max = num(fm?.hp);
-    return max === null ? null : fighterStart(readPlay(fm).state, Math.max(1, max));
+    if (file === null) return null;
+    const fm = this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
+    return characterStart(fm, Math.max(1, num(fm?.hp) ?? max)) ?? null;
   }
 
   private monster(name: string): SrdMonster | undefined {
@@ -236,6 +244,7 @@ export class BattleStore implements BattleSource {
     const tags = Array.isArray(fm.tags) ? fm.tags.map(String) : [];
     const pc = side === 'party' || tags.includes('pc');
     const maxHp = Math.max(1, num(fm.hp) ?? block?.hp ?? 1);
+    const start = characterStart(fm, maxHp);
     return {
       name: file.basename,
       side,
@@ -248,8 +257,8 @@ export class BattleStore implements BattleSource {
       monster: null,
       xp: block?.cr == null ? null : experience(block.cr),
       group: null,
-      // A player character starts where its note left it.
-      ...(pc ? { start: fighterStart(readPlay(fm).state, maxHp) } : {}),
+      // A character note starts where it left off; an NPC note never has a start.
+      ...(start === undefined ? {} : { start }),
     };
   }
 }

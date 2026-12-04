@@ -1910,7 +1910,14 @@ describe('battle tab', () => {
     ...more,
   });
   const fighters = [
-    fighter('Dagny', { side: 'party', pc: true, ac: 15, maxHp: 71, path: 'Dagny.md' }),
+    fighter('Dagny', {
+      side: 'party',
+      pc: true,
+      ac: 15,
+      maxHp: 71,
+      path: 'Dagny.md',
+      start: { hp: 71, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } },
+    }),
     fighter('Thug', { group: 'Thug', maxHp: 32 }),
     fighter('Thug', { group: 'Thug', maxHp: 32 }),
     fighter('Owlbear', { maxHp: 59, ac: 13, monster: 'owlbear', group: 'Owlbear', xp: 700 }),
@@ -1942,7 +1949,7 @@ describe('battle tab', () => {
       fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
       writePlayers: (players) => {
         written.push(players.map((c) => c.id));
-        return Promise.resolve();
+        return Promise.resolve([]);
       },
       play: (path) => notes.get(path) ?? null,
     };
@@ -2213,6 +2220,42 @@ describe('battle tab', () => {
     expect(dagny).toMatchObject({ hp: 70, conditions: [{ name: 'prone', rounds: null }] });
     expect(row('Dagny')?.querySelector('.dnd5e-battle-meta span')?.textContent).toBe('HP 70/71');
     expect(written).toEqual([['Dagny']]);
+  });
+
+  it('lets the echoes of quick writes go and keeps the newest values', async () => {
+    const { el, click, type, view, saves, written, notes } = await open('en');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    const dagny = () => saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny');
+    const values = (hp: number, fail: number) => ({
+      hp,
+      temp: 0,
+      conditions: [],
+      saves: { ok: 0, fail },
+    });
+    await click('.dnd5e-battle-start');
+    row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+    // Damage, then healed back at once: both are written.
+    type('.dnd5e-battle-amount', '7');
+    await click('.dnd5e-battle-damage');
+    type('.dnd5e-battle-amount', '7');
+    await click('.dnd5e-battle-heal');
+    expect(written).toEqual([['Dagny'], ['Dagny']]);
+    notes.set('Dagny.md', values(64, 0));
+    view.adopt('Dagny.md');
+    expect(dagny()?.hp).toBe(71);
+    // Down, three failed saves; the first echo arrives after the third.
+    type('.dnd5e-battle-amount', '71');
+    await click('.dnd5e-battle-damage');
+    for (let i = 0; i < 3; i++) await click('.dnd5e-battle-save-fail');
+    const saved = saves.length;
+    notes.set('Dagny.md', values(0, 1));
+    view.adopt('Dagny.md');
+    notes.set('Dagny.md', values(0, 2));
+    view.adopt('Dagny.md');
+    expect(saves.length).toBe(saved);
+    expect(dagny()?.saves.fail).toBe(3);
+    expect(written.length).toBe(6);
   });
 
   it('reads a running fight back and tracks a downed character in German', async () => {

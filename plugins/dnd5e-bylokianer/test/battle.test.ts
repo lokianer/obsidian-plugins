@@ -35,7 +35,14 @@ import {
   withCombat,
   withoutCombat,
 } from '../src/battle/table';
-import { fighterStart, readPlay } from '../src/character/play-note';
+import {
+  characterStart,
+  combatantPlay,
+  fighterStart,
+  noteKey,
+  readPlay,
+} from '../src/character/play-note';
+import { NoteSync } from '../src/battle/note-sync';
 import { loadExampleVault } from './fixture';
 
 const fighter = (name: string, more: Partial<Fighter> = {}): Fighter => ({
@@ -498,5 +505,91 @@ describe('the party in the note (C4)', () => {
     });
     expect(byId(next, 'Thug')).toBe(byId(f, 'Thug'));
     expect(playerChanges(f, next).length).toBe(1);
+  });
+});
+
+describe("the Battle tab's note writes (C4 review)", () => {
+  const wrenPath = 'Party/Wren Ashdown.md';
+  const start = (fm: Record<string, unknown>) => fighterStart(readPlay(fm).state, 39);
+  const wren = (more: Partial<Fighter> = {}) =>
+    fighter('Wren Ashdown', { side: 'party', pc: true, maxHp: 39, path: wrenPath, ...more });
+  const key = (f: Fight) => noteKey(byId(f, 'Wren Ashdown'), 39);
+  const fight = () =>
+    begin(
+      setInit(setUp([wren({ start: start({}) }), fighter('Thug')], rolls(8)), 'Wren Ashdown', 15),
+    );
+
+  it('writes damage and the heal back, and takes neither echo in', () => {
+    const sync = new NoteSync();
+    const f0 = fight();
+    const hurt = damage(f0, 'Wren Ashdown', 5).fight;
+    const healed = heal(hurt, 'Wren Ashdown', 5);
+    expect(sync.write(wrenPath, key(hurt))).toBe(true);
+    expect(sync.write(wrenPath, key(healed))).toBe(true);
+    expect(sync.seen(wrenPath, key(hurt))).toBe(false);
+    expect(sync.seen(wrenPath, key(healed))).toBe(false);
+    // Nothing in flight: the note says what was written last, so writing it again is skipped.
+    expect(sync.write(wrenPath, key(healed))).toBe(false);
+  });
+
+  it('keeps three failed death saves when the first echo comes after the third', () => {
+    const sync = new NoteSync();
+    let f = damage(fight(), 'Wren Ashdown', 39).fight;
+    const keys: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      f = deathSave(f, 'Wren Ashdown', false);
+      keys.push(key(f));
+      expect(sync.write(wrenPath, key(f))).toBe(true);
+    }
+    for (const k of keys) expect(sync.seen(wrenPath, k)).toBe(false);
+    expect(byId(f, 'Wren Ashdown').saves.fail).toBe(3);
+    // A late echo of the first value, after the third was echoed, is no longer in flight.
+    expect(sync.seen(wrenPath, keys[2] ?? '')).toBe(true);
+  });
+
+  it('drops older values in flight with a newer echo, and adopts an outside edit', () => {
+    const sync = new NoteSync();
+    sync.write(wrenPath, 'a');
+    sync.write(wrenPath, 'b');
+    expect(sync.seen(wrenPath, 'b')).toBe(false);
+    expect(sync.seen(wrenPath, 'a')).toBe(true);
+    expect(sync.seen('Other.md', 'x')).toBe(true);
+    // An outside edit is the baseline: the fight holding it does not write it back.
+    expect(sync.write('Other.md', 'x')).toBe(false);
+    // A write that changed nothing in the note sends no echo.
+    sync.write(wrenPath, 'c');
+    sync.unchanged(wrenPath, 'c');
+    expect(sync.seen(wrenPath, 'c')).toBe(true);
+  });
+
+  it('writes and adopts only character notes, never an NPC note on the party side', () => {
+    expect(characterStart({ type: 'character', hp_current: 20 }, 39)?.hp).toBe(20);
+    expect(characterStart({ type: 'Character' }, 39)?.hp).toBe(39);
+    expect(characterStart({ type: 'npc', hp_current: 3 }, 39)).toBeUndefined();
+    expect(characterStart(undefined, 39)).toBeUndefined();
+    const npc = fighter('Mira', { side: 'party', pc: true, path: 'NPCs/Mira.md', maxHp: 20 });
+    const f = setUp([npc], rolls(1));
+    expect(playerChanges(f, damage(f, 'Mira', 5).fight)).toEqual([]);
+    expect(adoptPlay(f, 'NPCs/Mira.md', start({ hp_current: 1 }))).toBe(f);
+  });
+
+  it('writes a character listed twice once, for the first of it', () => {
+    const f = setUp([wren({ start: start({}) }), wren({ start: start({}) })], rolls(1));
+    const ids = f.combatants.map((c) => c.id);
+    const next = f.combatants.reduce((g, c) => damage(g, c.id, 3).fight, f);
+    expect(playerChanges(f, next).map((c) => c.id)).toEqual([ids[0]]);
+  });
+
+  it('reads back what it writes, so a written value causes no adopt', () => {
+    let f = fight();
+    f = addCondition(f, 'Wren Ashdown', 'Exhaustion 2', 3);
+    f = addCondition(f, 'Wren Ashdown', 'exhaustion 7', null);
+    f = addCondition(f, 'Wren Ashdown', 'poisoned', 2);
+    f = setTemp(damage(f, 'Wren Ashdown', 50).fight, 'Wren Ashdown', 4);
+    f = deathSave(f, 'Wren Ashdown', false);
+    const c = byId(f, 'Wren Ashdown');
+    const back = fighterStart(combatantPlay(readPlay({}).state, c), 39);
+    expect(adoptPlay(f, wrenPath, back)).toBe(f);
+    expect(back.conditions.map((k) => k.name)).toEqual(['poisoned', 'exhaustion 6']);
   });
 });
