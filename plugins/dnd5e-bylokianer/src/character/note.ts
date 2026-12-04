@@ -43,24 +43,32 @@ function readReplace(v: unknown): LevelEntry['replace'] {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+/** One long-rest snapshot `{ level, values }`; null when it is malformed. */
+export function readSnapshot(v: unknown): { level: number; values: string[] } | null {
+  if (
+    !isRecord(v) ||
+    typeof v.level !== 'number' ||
+    !Number.isInteger(v.level) ||
+    v.level < 1 ||
+    !Array.isArray(v.values) ||
+    !v.values.every((x) => typeof x === 'string')
+  ) {
+    return null;
+  }
+  return { level: v.level, values: [...v.values] };
+}
+
 /**
- * `{ key: { level, values } }`. A malformed entry is kept as `{ level: 0, values: [] }`, which the
- * rules report as `rest <key>` instead of the note silently losing it.
+ * `{ key: { level, values } }`. A malformed entry is kept as `{ level: 0, values: [] }`, and a
+ * `rest_choices` that is not a map as such an entry under the key `rest_choices`, which the rules
+ * report as `rest <key>` instead of the note silently losing it.
  */
 function readRested(v: unknown): Character['rested'] {
-  if (!isRecord(v)) return undefined;
+  if (v === undefined || v === null) return undefined;
+  if (!isRecord(v)) return { rest_choices: { level: 0, values: [] } };
   const out: NonNullable<Character['rested']> = {};
   for (const [key, value] of Object.entries(v)) {
-    const ok =
-      isRecord(value) &&
-      typeof value.level === 'number' &&
-      Number.isInteger(value.level) &&
-      value.level >= 1 &&
-      Array.isArray(value.values) &&
-      value.values.every((x) => typeof x === 'string');
-    out[key] = ok
-      ? { level: value.level as number, values: [...(value.values as string[])] }
-      : { level: 0, values: [] };
+    out[key] = readSnapshot(value) ?? { level: 0, values: [] };
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }

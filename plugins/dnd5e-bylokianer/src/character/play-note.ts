@@ -5,7 +5,7 @@
 import { type PlayState, vitalsOf } from '@obsidian-plugins/rules';
 
 import type { Condition } from '../battle/fight';
-import { isRecord, same } from './note';
+import { isRecord, readSnapshot, same } from './note';
 
 /** A number, or a string that is one; undefined otherwise. */
 function numeric(v: unknown): number | undefined {
@@ -23,6 +23,10 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 
 /** The note's keys inside `spent` that are not resource ids. */
 const SPENT_KEYS = new Set(['slots', 'pact', 'hit_dice']);
+
+/** The note's `conditions` as a list: one value as a one-item list. */
+const conditionList = (v: unknown): unknown[] =>
+  v === undefined || v === null ? [] : Array.isArray(v) ? v : [v];
 
 /**
  * The play state of a note. A missing key is its neutral value; a key (or an entry of `spent` or
@@ -81,17 +85,11 @@ export function readPlay(fm: Record<string, unknown> | undefined): {
     else spent.resources[id] = n;
   }
 
-  const conditions = read(
-    'conditions',
-    note.conditions,
-    (v) => {
-      const list = Array.isArray(v) ? v : [v];
-      return list.every((x) => typeof x === 'string')
-        ? list.map((x) => x.trim()).filter((x) => x !== '')
-        : undefined;
-    },
-    [] as string[],
+  const listed = conditionList(note.conditions);
+  const conditions = listed.flatMap((x) =>
+    typeof x === 'string' && x.trim() !== '' ? [x.trim()] : [],
   );
+  if (listed.some((x) => typeof x !== 'string')) report('conditions');
 
   const saves = read('death_saves', note.death_saves, (v) => (isRecord(v) ? v : undefined), {});
   const save = (key: 'success' | 'failure') =>
@@ -124,13 +122,16 @@ function noteKeys(state: PlayState): Record<string, unknown> {
     ...(Object.keys(hitDice).length > 0 ? { hit_dice: hitDice } : {}),
     ...nonZero(Object.entries(state.spent.resources).filter(([id]) => !SPENT_KEYS.has(id))),
   };
-  const { success, failure } = state.deathSaves;
+  const deathSaves = nonZero([
+    ['success', state.deathSaves.success],
+    ['failure', state.deathSaves.failure],
+  ]);
   return {
     ...(state.hp !== null ? { hp_current: state.hp } : {}),
     ...(state.temp !== 0 ? { hp_temp: state.temp } : {}),
     ...(Object.keys(spent).length > 0 ? { spent } : {}),
     ...(state.conditions.length > 0 ? { conditions: [...state.conditions] } : {}),
-    ...(success !== 0 || failure !== 0 ? { death_saves: { success, failure } } : {}),
+    ...(Object.keys(deathSaves).length > 0 ? { death_saves: deathSaves } : {}),
     ...(state.exhaustion !== 0 ? { exhaustion: state.exhaustion } : {}),
     ...(state.inspiration ? { heroic_inspiration: true } : {}),
   };
@@ -175,7 +176,14 @@ function patch(
  * once written. Returns whether anything changed.
  */
 export function applyPlay(fm: Record<string, unknown>, state: PlayState): boolean {
-  return patch(fm, noteKeys(readPlay(fm).state), noteKeys(state));
+  // Conditions that are not text stay in the list whenever the readable ones change.
+  const unread = conditionList(fm.conditions).filter((x) => typeof x !== 'string');
+  const before = fm.conditions;
+  const changed = patch(fm, noteKeys(readPlay(fm).state), noteKeys(state));
+  if (unread.length > 0 && fm.conditions !== before) {
+    fm.conditions = [...conditionList(fm.conditions), ...unread];
+  }
+  return changed;
 }
 
 /** The one write every play change goes through, inside `processFrontMatter`. */
@@ -186,15 +194,37 @@ export function playChange(
   return applyPlay(fm, change(readPlay(fm).state));
 }
 
-/** Long-rest changes as snapshots: `rest_choices[<key>] = { level, values }`. */
+/**
+ * Long-rest changes as snapshots: `rest_choices[<key>] = { level, values }`, an empty list removing
+ * its key and an empty map `rest_choices`. Changes nothing when `rest_choices` is not a map or a
+ * snapshot it would replace is malformed (both reported on the sheet), so neither is lost. Returns
+ * whether anything changed.
+ */
 export function applyRestChoices(
   fm: Record<string, unknown>,
   values: Record<string, string[]>,
   level: number,
-): void {
-  const choices = isRecord(fm.rest_choices) ? fm.rest_choices : {};
-  for (const [key, list] of Object.entries(values)) choices[key] = { level, values: [...list] };
-  fm.rest_choices = choices;
+): boolean {
+  const own = fm.rest_choices;
+  if (own !== undefined && own !== null && !isRecord(own)) return false;
+  const choices = isRecord(own) ? own : {};
+  const keys = Object.keys(values);
+  if (keys.some((k) => choices[k] !== undefined && readSnapshot(choices[k]) === null)) return false;
+  let changed = false;
+  for (const key of keys) {
+    const list = values[key]!;
+    const next = list.length > 0 ? { level, values: [...list] } : undefined;
+    if (same(choices[key], next)) continue;
+    if (next === undefined) delete choices[key];
+    else choices[key] = next;
+    changed = true;
+  }
+  if (Object.keys(choices).length > 0) fm.rest_choices = choices;
+  else if (own !== undefined) {
+    delete fm.rest_choices;
+    changed = true;
+  }
+  return changed;
 }
 
 /** What the Battle tab keeps of a player character. */
@@ -205,12 +235,12 @@ export interface FightValues {
   saves: { ok: number; fail: number };
 }
 
-const EXHAUSTION = /^exhaustion (\d+)$/;
+const EXHAUSTION = /^exhaustion (\d+)$/i;
 
 /** A fighter's start from the note: hit points at most the maximum, exhaustion as a condition. */
 export function fighterStart(state: PlayState, max: number): FightValues {
   const names = [
-    ...state.conditions,
+    ...state.conditions.filter((name) => !EXHAUSTION.test(name)),
     ...(state.exhaustion > 0 ? [`exhaustion ${state.exhaustion}`] : []),
   ];
   return {
@@ -235,7 +265,7 @@ export function combatantPlay(state: PlayState, c: FightValues): PlayState {
     hp: c.hp,
     temp: c.temp,
     conditions,
-    deathSaves: { success: c.saves.ok, failure: c.saves.fail },
+    deathSaves: { success: clamp(c.saves.ok, 0, 3), failure: clamp(c.saves.fail, 0, 3) },
     exhaustion,
   };
 }

@@ -122,7 +122,7 @@ describe('applyPlay and playChange', () => {
     expect(changed).toBe(true);
     expect(fm.spent).toEqual({ slots: { 1: 1 }, 'bardic-inspiration': 1 });
     expect(fm.hp_temp).toBe(4);
-    expect(fm.death_saves).toEqual({ success: 1, failure: 0 });
+    expect(fm.death_saves).toEqual({ success: 1 });
     expect(fm.exhaustion).toBe(1);
 
     const sheet = derive(readCharacter(fm)!, rules);
@@ -167,12 +167,38 @@ describe('applyPlay and playChange', () => {
       heroic_inspiration: true,
     });
   });
+
+  it('takes a death save count back to 0 out of the note, and both with the key', () => {
+    const fm: Record<string, unknown> = { death_saves: { success: 1, failure: 3 } };
+    expect(playChange(fm, (s) => ({ ...s, deathSaves: { success: 0, failure: 3 } }))).toBe(true);
+    expect(fm).toEqual({ death_saves: { failure: 3 } });
+    expect(playChange(fm, (s) => ({ ...s, deathSaves: { success: 0, failure: 0 } }))).toBe(true);
+    expect(fm).toEqual({});
+  });
+
+  it('reads hp_current 0 and "0" as 0, not as full', () => {
+    expect(readPlay({ hp_current: 0 }).state.hp).toBe(0);
+    expect(readPlay({ hp_current: '0' }).state.hp).toBe(0);
+  });
+
+  it('reads the conditions it can and keeps the others on a write', () => {
+    const fm: Record<string, unknown> = { conditions: ['prone', 5, { x: 1 }] };
+    expect(readPlay(fm)).toMatchObject({
+      state: { conditions: ['prone'] },
+      problems: ['conditions'],
+    });
+    expect(playChange(fm, (s) => ({ ...s, conditions: ['prone', 'poisoned'] }))).toBe(true);
+    expect(fm.conditions).toEqual(['prone', 'poisoned', 5, { x: 1 }]);
+    expect(playChange(fm, (s) => ({ ...s, conditions: [] }))).toBe(true);
+    expect(fm.conditions).toEqual([5, { x: 1 }]);
+    expect(playChange(fm, (s) => s)).toBe(false);
+  });
 });
 
 describe('applyRestChoices', () => {
   it('stores each choice as a snapshot at the level and readCharacter keeps it', () => {
     const fm = wren();
-    applyRestChoices(fm, { 'bard-spellcasting/spells': ['sleep', 'fear'] }, 6);
+    expect(applyRestChoices(fm, { 'bard-spellcasting/spells': ['sleep', 'fear'] }, 6)).toBe(true);
     expect(fm.rest_choices).toEqual({
       'bard-spellcasting/spells': { level: 6, values: ['sleep', 'fear'] },
     });
@@ -188,6 +214,37 @@ describe('applyRestChoices', () => {
       b: { level: 3, values: ['x'] },
     });
     expect(readCharacter(wren())!).not.toHaveProperty('rested');
+  });
+
+  it('reports a rest_choices that is not a map', () => {
+    const fm = { ...wren(), rest_choices: 'sleep' };
+    expect(readCharacter(fm)!.rested).toEqual({ rest_choices: { level: 0, values: [] } });
+    expect(derive(readCharacter(fm)!, rules).missing).toContain('rest rest_choices');
+  });
+
+  it('merges with the snapshots there are, an empty list removing its key', () => {
+    const fm: Record<string, unknown> = {
+      rest_choices: { a: { level: 3, values: ['x'] }, b: { level: 4, values: ['y'] } },
+    };
+    expect(applyRestChoices(fm, { a: [], c: ['z'] }, 6)).toBe(true);
+    expect(fm.rest_choices).toEqual({
+      b: { level: 4, values: ['y'] },
+      c: { level: 6, values: ['z'] },
+    });
+    expect(applyRestChoices(fm, { b: [], c: [] }, 6)).toBe(true);
+    expect(fm).toEqual({});
+    expect(applyRestChoices(fm, { a: [] }, 6)).toBe(false);
+    expect(fm).toEqual({});
+    expect(applyRestChoices(fm, { a: ['x'] }, 6)).toBe(true);
+    expect(applyRestChoices(fm, { a: ['x'] }, 6)).toBe(false);
+  });
+
+  it('never writes over a malformed rest_choices or entry', () => {
+    for (const rest of ['sleep', { a: 'sleep' }, { a: { level: 'x', values: [] } }]) {
+      const fm: Record<string, unknown> = { rest_choices: structuredClone(rest) };
+      expect(applyRestChoices(fm, { a: ['fear'], b: ['z'] }, 6)).toBe(false);
+      expect(fm).toEqual({ rest_choices: rest });
+    }
   });
 });
 
@@ -205,6 +262,12 @@ describe('the fight and the note', () => {
       saves: { ok: 0, fail: 0 },
     });
     expect(fighterStart(FRESH, 39).hp).toBe(39);
+    expect(
+      fighterStart({ ...state, conditions: ['Exhaustion 2', 'prone'] }, 39).conditions,
+    ).toEqual([
+      { name: 'prone', rounds: null },
+      { name: 'exhaustion 2', rounds: null },
+    ]);
   });
 
   it("maps the fight's values back, rounds dropped", () => {
@@ -214,7 +277,7 @@ describe('the fight and the note', () => {
       conditions: [
         { name: 'prone', rounds: null },
         { name: 'poisoned', rounds: 2 },
-        { name: 'exhaustion 3', rounds: null },
+        { name: 'Exhaustion 3', rounds: null },
       ],
       saves: { ok: 1, fail: 2 },
     });
@@ -230,5 +293,9 @@ describe('the fight and the note', () => {
       combatantPlay(state, { hp: 1, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } })
         .exhaustion,
     ).toBe(0);
+    expect(
+      combatantPlay(state, { hp: 0, temp: 0, conditions: [], saves: { ok: 5, fail: -1 } })
+        .deathSaves,
+    ).toEqual({ success: 3, failure: 0 });
   });
 });
