@@ -454,7 +454,7 @@ export class CharacterBuilderModal extends Modal {
     }
   }
 
-  /** The spells a spell slot offers: its class's cantrips, or its leveled spells up to the level. */
+  /** The spells a spell slot offers: its class's cantrips, or its leveled spells up to the level, limited to a spellbook's when the slot has one. */
   private spellOptions(slot: ChoiceSlot): SrdSpell[] {
     const { lang, spells } = this.deps;
     const spec = slot.spells;
@@ -468,7 +468,12 @@ export class CharacterBuilderModal extends Modal {
           ? level === spec.maxLevel
           : level >= 1 && level <= spec.maxLevel;
     return spells
-      .filter((s) => (s.classes as readonly string[]).includes(spec.list) && fits(s.level))
+      .filter(
+        (s) =>
+          (s.classes as readonly string[]).includes(spec.list) &&
+          fits(s.level) &&
+          (spec.from === undefined || spec.from.includes(s.index)),
+      )
       .sort((a, b) => spellName(a, lang).localeCompare(spellName(b, lang), lang));
   }
 

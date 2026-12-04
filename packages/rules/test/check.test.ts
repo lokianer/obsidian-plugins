@@ -96,6 +96,20 @@ describe('the data check', () => {
     ]);
   });
 
+  it('reports a spell choice whose book is no spellbook choice of the class', () => {
+    const data = copy();
+    data.classes[0]!.features[0]!.choices.push({
+      id: 'prepared',
+      name: { en: 'Prepared' },
+      count: 1,
+      gives: 'spell',
+      from: { book: 'tester-core/nope' },
+    });
+    expect(checkRules(loadRules([data]))).toEqual([
+      "class tester tester-core/prepared: unknown spellbook 'tester-core/nope'",
+    ]);
+  });
+
   it('reports an empty German text', () => {
     const data = copy();
     data.classes[0]!.features[0]!.text.de = '';

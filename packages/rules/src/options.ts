@@ -4,7 +4,15 @@
 
 import { ABILITIES, type Ability } from './basics';
 import type { Character } from './character';
-import { collect, growingValues, heldSteps, heldValues, isPair, type Placed } from './collect';
+import {
+  bookValues,
+  collect,
+  growingValues,
+  heldSteps,
+  heldValues,
+  isPair,
+  type Placed,
+} from './collect';
 import type { Rules } from './data';
 import { derive, resolveAmount } from './derive';
 import type { Amount, Choice, OptionSource, Text } from './model';
@@ -37,7 +45,7 @@ export interface ChoiceSlot {
    * the character holds elsewhere, replacements applied, which the dialog hides; the slot's own
    * `chosen` are not in `taken`.
    */
-  spells?: { list: string; maxLevel: number; taken: string[] };
+  spells?: { list: string; maxLevel: number; taken: string[]; from?: string[] };
   /** For ability points: the most points one ability may take. */
   each?: number;
 }
@@ -138,6 +146,14 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
           maxLevel,
           taken: taken(from.spells, chosen, replace?.chosen ?? null),
         };
+      } else if ('book' in from) {
+        // Prepared from a spellbook: its spells as of the entry, within the class's slot levels.
+        slot.spells = {
+          list: bookList(from.book, p.owner),
+          maxLevel: spellLevel('leveled', p),
+          taken: [],
+          from: bookValues(character, placed, p.owner ?? '', from.book, at ?? level),
+        };
       } else {
         const qualified = (id: string) => meets(from, id, p.owner);
         const swapped: string[] = replace?.chosen ? [replace.chosen[1]] : [];
@@ -168,6 +184,19 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
       all.add(swap[0]);
     }
     return [...all].filter((id) => !own.includes(id));
+  }
+
+  /** The spell list of a class's spellbook choice. */
+  function bookList(book: string, owner: string | null): string {
+    for (const p of placed) {
+      if (p.owner !== owner) continue;
+      for (const choice of p.feature.choices) {
+        if (`${p.feature.id}/${choice.id}` === book && 'spells' in choice.from) {
+          return choice.from.spells;
+        }
+      }
+    }
+    return '';
   }
 
   /** The highest spell level of a spell choice: a number, or the class's table. */

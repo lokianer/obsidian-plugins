@@ -62,6 +62,13 @@ function featureProblems(owner: string, feature: Feature, rules: Rules): string[
     if ('subclasses' in from && rules.class(from.subclasses) === undefined) {
       found.push(`${at}: unknown class '${from.subclasses}'`);
     }
+    if ('book' in from) {
+      const own = rules.class(owner.replace(/^class /, ''));
+      const book = own?.features.some((f) =>
+        f.choices.some((c) => c.gives === 'spellbook' && `${f.id}/${c.id}` === from.book),
+      );
+      if (!book) found.push(`${at}: unknown spellbook '${from.book}'`);
+    }
     if ('skills' in from && Array.isArray(from.skills)) {
       for (const id of from.skills) {
         if (rules.skill(id) === undefined) found.push(`${at}: unknown skill '${id}'`);

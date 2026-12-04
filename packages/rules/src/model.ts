@@ -80,6 +80,11 @@ export type OptionSource =
   /** Spells of a class list: its cantrips, its leveled spells, or spells of exactly one level. */
   | { spells: string; level: 'cantrip' | 'leveled' | number }
   /**
+   * The spells in a spellbook: the key (`<feature id>/<choice id>`) of a `spellbook` choice of the
+   * same class. Only what the book holds as of the entry may be chosen.
+   */
+  | { book: string }
+  /**
    * Plain ids: tools, languages, armour or weapon kinds. A tool category id stands for every tool of
    * it; an empty list for a language choice means any standard language.
    */
@@ -101,6 +106,7 @@ export interface Choice {
     | 'feat'
     | 'subclass'
     | 'spell'
+    | 'spellbook'
     | 'mastery'
     | 'option';
   from: OptionSource;

@@ -172,6 +172,29 @@ export function heldValues(
   return (steps[steps.length - 1]?.held ?? []).map((h) => h.value);
 }
 
+/**
+ * The spells a class's spellbook choice (`book`, `<feature id>/<choice id>`) holds after the level
+ * entry `at`, replacements applied; empty if the class has no such choice.
+ */
+export function bookValues(
+  character: Character,
+  placed: readonly Placed[],
+  owner: string,
+  book: string,
+  at: number,
+): string[] {
+  for (const p of placed) {
+    if (p.owner !== owner) continue;
+    for (const choice of p.feature.choices) {
+      if (key(p.feature, choice.id) !== book) continue;
+      const { steps } = heldSteps(character, owner, p.feature, choice, p.at);
+      const step = steps.filter((s) => s.at !== null && s.at <= at).pop();
+      return (step?.held ?? []).map((h) => h.value);
+    }
+  }
+  return [];
+}
+
 export function collect(character: Character, rules: Rules): Collected {
   const placed: Placed[] = [];
   const unknown: string[] = [];

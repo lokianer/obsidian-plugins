@@ -61,6 +61,8 @@ export interface Spellcasting {
   list: string;
   /** The cantrip and spell ids chosen for this class, in order. */
   known: string[];
+  /** The spells in the class's spellbook (a wizard's); empty for a class without one. */
+  book: string[];
 }
 
 export interface Resource {

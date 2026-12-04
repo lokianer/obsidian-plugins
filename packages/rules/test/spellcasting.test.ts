@@ -80,6 +80,7 @@ describe('spellcasting', () => {
         cantrips: 2,
         list: 'full',
         known: [],
+        book: [],
       },
     ]);
   });
@@ -115,7 +116,11 @@ describe('maxSpellLevel', () => {
 
 describe('chosen cantrips and spells', () => {
   const srd = loadRules([SRD_52]);
-  const wizard = (spells: string[]): Character => ({
+  const BOOK = 'wizard-spellcasting/spellbook';
+  const wizard = (
+    spells: string[],
+    book = ['sleep', 'shield', 'magic-missile', 'identify', 'bless', 'fog-cloud'],
+  ): Character => ({
     ...character('2024', ['wizard', 1]),
     species: 'human',
     background: 'sage',
@@ -125,6 +130,7 @@ describe('chosen cantrips and spells', () => {
         hp: 'max',
         choices: {
           'wizard-spellcasting/cantrips': ['fire-bolt', 'light', 'mage-hand'],
+          [BOOK]: book,
           'wizard-spellcasting/spells': spells,
         },
       },
@@ -145,6 +151,53 @@ describe('chosen cantrips and spells', () => {
       'magic-missile',
       'identify',
     ]);
+  });
+
+  it('keeps a wizard of level 3 with ten book spells and six prepared ones whole', () => {
+    const book = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'b1', 'b2', 'c1', 'c2'];
+    const c = wizard(['a1', 'a2', 'a3', 'a4'], book.slice(0, 6));
+    c.levels.push(
+      {
+        class: 'wizard',
+        hp: 'average',
+        choices: { [BOOK]: ['b1', 'b2'], 'wizard-spellcasting/spells': ['b1'] },
+      },
+      {
+        class: 'wizard',
+        hp: 'average',
+        choices: { [BOOK]: ['c1', 'c2'], 'wizard-spellcasting/spells': ['c1'] },
+      },
+    );
+    const sheet = derive(c, srd);
+    expect(own(sheet)).toEqual([]);
+    expect(sheet.spellcasting[0]?.book).toEqual(book);
+    expect(sheet.spellcasting[0]?.known).toEqual([
+      'fire-bolt',
+      'light',
+      'mage-hand',
+      'a1',
+      'a2',
+      'a3',
+      'a4',
+      'b1',
+      'c1',
+    ]);
+  });
+
+  it('asks the book for the prepared spells, as of the entry', () => {
+    expect(own(derive(wizard(['sleep', 'shield', 'magic-missile', 'fireball']), srd))).toEqual([
+      'level 1: wizard-spellcasting/spells',
+    ]);
+    // A spell added to the book at level 2 cannot be prepared at level 1.
+    const c = wizard(['sleep', 'shield', 'magic-missile', 'b1']);
+    c.levels.push({ class: 'wizard', hp: 'average', choices: { [BOOK]: ['b1', 'b2'] } });
+    expect(own(derive(c, srd))).toContain('level 1: wizard-spellcasting/spells');
+  });
+
+  it('reports the spellbook spells still to choose', () => {
+    expect(
+      own(derive(wizard(['sleep', 'shield', 'magic-missile', 'identify'], ['sleep']), srd)),
+    ).toEqual(['level 1: wizard-spellcasting/spellbook', 'level 1: wizard-spellcasting/spells']);
   });
 
   it('reports the spells still to choose', () => {

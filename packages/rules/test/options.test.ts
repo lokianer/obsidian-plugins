@@ -93,6 +93,25 @@ describe('levelOptions', () => {
       options: [],
     });
     expect(spells).toMatchObject({ wanted: 4, spells: { list: 'wizard', maxLevel: 1 } });
+    expect(find(slots, 'wizard-spellcasting/spellbook')).toMatchObject({
+      wanted: 6,
+      spells: { list: 'wizard', maxLevel: 1 },
+    });
+  });
+
+  it('limits the prepared spells to the spellbook as of the entry', () => {
+    const BOOK = 'wizard-spellcasting/spellbook';
+    const six = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const wizard = hero('human', 'soldier', [
+      { class: 'wizard', choices: { [BOOK]: six } },
+      { class: 'wizard', choices: { [BOOK]: ['b1', 'b2'] } },
+    ]);
+    const at = (n: number) =>
+      find(levelOptions(wizard, rules, n), 'wizard-spellcasting/spells')?.spells?.from;
+    expect(at(1)).toEqual(six);
+    expect(at(2)).toEqual([...six, 'b1', 'b2']);
+    expect(find(levelOptions(wizard, rules, 1), BOOK)?.spells?.from).toBeUndefined();
+    expect(find(levelOptions(wizard, rules, 2), BOOK)?.spells?.taken).toEqual(six);
   });
 
   it('asks a warlock at level 5 for two more invocations, without the chosen ones', () => {

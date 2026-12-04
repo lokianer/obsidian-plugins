@@ -80,6 +80,7 @@ export function spellcasting(
     cantrips: ctx.amount(grant.cantrips, owner),
     list: grant.list,
     known: ctx.known.get(owner) ?? [],
+    book: ctx.book.get(owner) ?? [],
   }));
 
   // Half and third casters round up in 2024 and down in 2014; a 2014 single-class half caster

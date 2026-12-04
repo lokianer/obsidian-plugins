@@ -6932,6 +6932,24 @@
 						}
 					},
 					{
+						"id": "spellbook",
+						"name": {
+							"en": "Spellbook",
+							"de": "Zauberbuch"
+						},
+						"count": {
+							"byLevel": [
+								6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38,
+								40, 42, 44
+							]
+						},
+						"gives": "spellbook",
+						"from": {
+							"spells": "wizard",
+							"level": "leveled"
+						}
+					},
+					{
 						"id": "spells",
 						"name": {
 							"en": "Spells",
@@ -6945,8 +6963,7 @@
 						},
 						"gives": "spell",
 						"from": {
-							"spells": "wizard",
-							"level": "leveled"
+							"book": "wizard-spellcasting/spellbook"
 						}
 					}
 				]

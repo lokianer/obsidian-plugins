@@ -411,3 +411,22 @@ describe('choices replaced on a level-up', () => {
     }
   });
 });
+
+describe('the wizard spellbook', () => {
+  const feature = rules.class('wizard')!.features.find((f) => f.id === 'wizard-spellcasting')!;
+  const choice = (id: string) => feature.choices.find((c) => c.id === id)!;
+
+  it('starts with six spells and adds two per level', () => {
+    const book = choice('spellbook');
+    expect(book.gives).toBe('spellbook');
+    expect(book.from).toEqual({ spells: 'wizard', level: 'leveled' });
+    expect(book.count).toEqual({
+      byLevel: Array.from({ length: 20 }, (_, i) => 6 + 2 * i),
+    });
+    expect(book.replace).toBeUndefined();
+  });
+
+  it('prepares from the book', () => {
+    expect(choice('spells').from).toEqual({ book: 'wizard-spellcasting/spellbook' });
+  });
+});

@@ -3,7 +3,7 @@
 
 import { type Ability, ABILITIES, modifier, proficiencyBonus } from './basics';
 import type { Character, Sheet, SheetFeature, Value } from './character';
-import { collect, growingValues, heldSteps, type Placed } from './collect';
+import { bookValues, collect, growingValues, heldSteps, type Placed } from './collect';
 import { armorClass, attacks, worn } from './combat';
 import type { Rules } from './data';
 import type { Amount, Grant } from './model';
@@ -76,6 +76,7 @@ export function derive(character: Character, rules: Rules): Sheet {
   const grants: { grant: Grant; p: Placed }[] = [];
   const missing: string[] = [];
   const known = new Map<string, string[]>();
+  const book = new Map<string, string[]>();
   /** `<character level>|<key>` of every replacement that was applied. */
   const replaced = new Set<string>();
   const add = (list: string[], ids: readonly string[]) => {
@@ -121,6 +122,19 @@ export function derive(character: Character, rules: Rules): Sheet {
       else if (choice.gives === 'mastery') add(masteries, values);
       else if (choice.gives === 'spell' && p.owner !== null) {
         known.set(p.owner, [...(known.get(p.owner) ?? []), ...values]);
+      } else if (choice.gives === 'spellbook' && p.owner !== null) {
+        book.set(p.owner, [...(book.get(p.owner) ?? []), ...values]);
+      }
+      const source = choice.from;
+      if ('book' in source && p.owner !== null) {
+        // What is held after each entry must be in the book as of that entry.
+        const owner = p.owner;
+        const bad = steps.find((s) => {
+          const book = bookValues(character, placed, owner, source.book, s.at ?? 0);
+          return s.held.some((h) => !book.includes(h.value));
+        });
+        const code = `level ${bad?.at}: ${key(p, choice.id)}`;
+        if (bad !== undefined && !missing.includes(code)) missing.push(code);
       }
     }
   }
@@ -206,7 +220,18 @@ export function derive(character: Character, rules: Rules): Sheet {
     }
   }
 
-  const context = { character, rules, mod, proficiency, amount, classLevel, grants, lists, known };
+  const context = {
+    character,
+    rules,
+    mod,
+    proficiency,
+    amount,
+    classLevel,
+    grants,
+    lists,
+    known,
+    book,
+  };
   const casting = spellcasting(context, classes);
   return {
     level,
@@ -263,4 +288,6 @@ export interface Context {
   lists: Sheet['proficiencies'];
   /** The spell ids chosen, by class. */
   known: Map<string, string[]>;
+  /** The spellbook spells, by class. */
+  book: Map<string, string[]>;
 }

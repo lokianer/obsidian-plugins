@@ -2872,6 +2872,22 @@ describe('character builder', () => {
     expect(keys()).toContain('wizard-core/skills');
   });
 
+  it('offers a wizard the prepared spells from the spellbook it just filled', () => {
+    const { slots, click, tileOf } = start();
+    click(tileOf('class', 'Magier'));
+    const slot = (key: string) => slots().find((s) => s.dataset.key === key);
+    const pills = (key: string) =>
+      [...(slot(key)?.querySelectorAll<HTMLElement>('.dnd5e-pill') ?? [])].map((p) => p.dataset.id);
+    expect(slot('wizard-spellcasting/spellbook')?.dataset.wanted).toBe('6');
+    expect(pills('wizard-spellcasting/spells')).toEqual([]);
+    const book = pills('wizard-spellcasting/spellbook').slice(0, 2);
+    expect(book).toHaveLength(2);
+    for (const id of book) {
+      click(slot('wizard-spellcasting/spellbook')?.querySelector(`.dnd5e-pill[data-id="${id}"]`));
+    }
+    expect(pills('wizard-spellcasting/spells').sort()).toEqual([...book].sort());
+  });
+
   it('creates once on a double click, and stays open and usable when create fails', async () => {
     let finish: () => void = () => undefined;
     const first = humanFighter(
