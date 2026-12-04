@@ -1,0 +1,247 @@
+import { type Character, derive, levelOptions, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { describe, expect, it } from 'vitest';
+
+import {
+  applyLevel,
+  levelChanges,
+  levelDraft,
+  type LevelDraft,
+  levelProblems,
+  removeLastLevel,
+  withLevel,
+} from '../src/character/level-up';
+import { readCharacter } from '../src/character/note';
+import { loadExampleVault } from './fixture';
+
+const rules = loadRules([SRD_52]);
+
+/** A party note's frontmatter from the example vault, as a fresh copy. */
+function frontmatter(name: string): Record<string, unknown> {
+  const fm = loadExampleVault().find((n) => n.path.endsWith(`Party/${name}.md`))?.frontmatter;
+  if (fm === undefined) throw new Error(`no ${name} in the example vault`);
+  return structuredClone(fm);
+}
+
+function character(name: string): Character {
+  const c = readCharacter(frontmatter(name));
+  if (c === null) throw new Error(`${name} is not a built character`);
+  return c;
+}
+
+const INVOCATIONS = 'warlock-eldritch-invocations/invocations';
+const BLADE = 'warlock-invocation-pact-of-the-blade';
+const THIRSTING = 'warlock-invocation-thirsting-blade';
+
+/** Sable with Pact of the Blade taken at level 2 and Thirsting Blade at level 5. */
+function bladeSable(): Character {
+  const c = character('Sable Thorn');
+  c.levels[1]!.choices[INVOCATIONS] = [BLADE, 'warlock-invocation-agonizing-blast'];
+  c.levels[4]!.choices[INVOCATIONS] = [THIRSTING, 'warlock-invocation-fiendish-vigor'];
+  return c;
+}
+
+/** Spells a warlock may take, in the order a test picks them. */
+const WARLOCK_SPELLS = ['fly', 'hunger-of-hadar', 'hypnotic-pattern', 'vampiric-touch', 'fear'];
+
+/** Fills every open slot of the draft at `at` with its first allowed options. */
+function fill(c: Character, draft: LevelDraft, at: number): LevelDraft {
+  for (let round = 0; round < 20; round++) {
+    const slot = levelOptions(withLevel(c, draft, at, rules), rules, at).find(
+      (s) => s.chosen.length < s.wanted,
+    );
+    if (slot === undefined) break;
+    const pool =
+      slot.spells === undefined
+        ? slot.options.map((o) => o.id)
+        : WARLOCK_SPELLS.filter((id) => !slot.spells!.taken.includes(id));
+    const free = pool.filter((id) => !slot.chosen.includes(id));
+    draft.choices[slot.key] = [...slot.chosen, ...free.slice(0, slot.wanted - slot.chosen.length)];
+  }
+  return draft;
+}
+
+describe('levelDraft', () => {
+  it('starts a new level in the class of the last entry', () => {
+    const wren = character('Wren Ashdown');
+    expect(levelDraft(wren, wren.levels.length + 1)).toEqual({
+      class: 'bard',
+      hp: 'average',
+      choices: {},
+      replace: {},
+    });
+  });
+
+  it('takes an existing entry as it is', () => {
+    const sable = character('Sable Thorn');
+    const draft = levelDraft(sable, 5);
+    expect(draft.class).toBe('warlock');
+    expect(draft.choices).toEqual(sable.levels[4]!.choices);
+    draft.choices[INVOCATIONS] = [];
+    expect(sable.levels[4]!.choices[INVOCATIONS]).toHaveLength(2);
+  });
+});
+
+describe('levelProblems', () => {
+  it('lists the open slots of warlock 6 and none once they are chosen', () => {
+    const sable = character('Sable Thorn');
+    const draft = levelDraft(sable, 6);
+    const open = levelProblems(sable, draft, 6, rules);
+    expect(open.length).toBeGreaterThan(0);
+    expect(open.every((p) => p.startsWith('choice:'))).toBe(true);
+    fill(sable, draft, 6);
+    expect(levelProblems(sable, draft, 6, rules)).toEqual([]);
+    expect(derive(withLevel(sable, draft, 6, rules), rules).missing).toEqual([]);
+  });
+
+  it('reports a class whose prerequisites the character lacks', () => {
+    const wren = character('Wren Ashdown');
+    const draft = { ...levelDraft(wren, 7), class: 'wizard' };
+    expect(levelProblems(wren, draft, 7, rules)).toContain('class');
+  });
+
+  it('reports a class change of an entry that is not the last', () => {
+    const wren = character('Wren Ashdown');
+    const draft = { ...levelDraft(wren, 3), class: 'warlock' };
+    expect(levelProblems(wren, draft, 3, rules)).toContain('class');
+  });
+
+  it('reports a level above 20 and hit points outside the hit die', () => {
+    const wren = character('Wren Ashdown');
+    const draft = { ...levelDraft(wren, 7), hp: 9 };
+    expect(levelProblems(wren, draft, 7, rules)).toContain('hp');
+    expect(levelProblems(wren, { ...draft, hp: 0 }, 7, rules)).toContain('hp');
+    expect(levelProblems(wren, { ...draft, hp: 8 }, 7, rules)).not.toContain('hp');
+    const twenty: Character = {
+      ...wren,
+      levels: [
+        ...wren.levels,
+        ...Array.from({ length: 14 }, () => ({
+          class: 'bard',
+          hp: 'average' as const,
+          choices: {},
+        })),
+      ],
+    };
+    expect(levelProblems(twenty, levelDraft(twenty, 21), 21, rules)).toContain('level-20');
+  });
+
+  it('reports a later entry whose choice rested on the one taken out', () => {
+    const sable = bladeSable();
+    expect(levelProblems(sable, levelDraft(sable, 2), 2, rules)).toEqual([]);
+    const draft = levelDraft(sable, 2);
+    draft.choices[INVOCATIONS] = [
+      'warlock-invocation-agonizing-blast',
+      'warlock-invocation-devils-sight',
+    ];
+    expect(levelProblems(sable, draft, 2, rules)).toEqual(['later:5']);
+    const after = withLevel(sable, draft, 2, rules);
+    expect(after.levels[4]).toEqual(sable.levels[4]);
+    expect(after.levels[1]!.choices[INVOCATIONS]).toEqual(draft.choices[INVOCATIONS]);
+  });
+
+  it('counts a prerequisite chosen in the same entry', () => {
+    const sable = character('Sable Thorn');
+    const draft = levelDraft(sable, 5);
+    draft.choices[INVOCATIONS] = [BLADE, THIRSTING];
+    expect(levelProblems(sable, draft, 5, rules)).toEqual([]);
+  });
+
+  it('reports a value held elsewhere', () => {
+    const sable = character('Sable Thorn');
+    const draft = levelDraft(sable, 5);
+    draft.choices[INVOCATIONS] = [
+      'warlock-invocation-agonizing-blast',
+      'warlock-invocation-fiendish-vigor',
+    ];
+    expect(levelProblems(sable, draft, 5, rules)).toEqual([`choice:${INVOCATIONS}`]);
+  });
+});
+
+describe('withLevel', () => {
+  it('drops the slots of the old class when the last entry changes class', () => {
+    const wren = character('Wren Ashdown');
+    const draft = { ...levelDraft(wren, 6), class: 'warlock' };
+    const c = withLevel(wren, draft, 6, rules);
+    expect(c.levels[5]!.class).toBe('warlock');
+    expect(Object.keys(c.levels[5]!.choices).some((k) => k.startsWith('bard-'))).toBe(false);
+    expect(c.levels.slice(0, 5)).toEqual(wren.levels.slice(0, 5));
+  });
+
+  it('appends a new entry', () => {
+    const sable = character('Sable Thorn');
+    const c = withLevel(sable, levelDraft(sable, 6), 6, rules);
+    expect(c.levels).toHaveLength(6);
+    expect(c.levels[5]).toMatchObject({ class: 'warlock', hp: 'average' });
+  });
+});
+
+describe('applyLevel and removeLastLevel', () => {
+  it('appends level 6 and takes it back to the note it was', () => {
+    const fm = frontmatter('Sable Thorn');
+    const original = structuredClone(fm.levels);
+    const sable = readCharacter(fm)!;
+    const draft = fill(sable, levelDraft(sable, 6), 6);
+    const entry = withLevel(sable, draft, 6, rules).levels[5]!;
+    expect(applyLevel(fm, entry, 6, 5)).toBe(true);
+    expect(fm.levels).toHaveLength(6);
+    expect((fm.levels as unknown[])[5]).toEqual({
+      class: 'warlock',
+      hp: 'average',
+      choices: entry.choices,
+    });
+    expect(readCharacter(fm)!.levels[5]).toEqual(entry);
+    expect(removeLastLevel(fm, 6)).toBe(true);
+    expect(fm.levels).toEqual(original);
+  });
+
+  it('replaces an entry, writing a replacement but no empty choices', () => {
+    const fm = frontmatter('Sable Thorn');
+    const entry = {
+      class: 'warlock',
+      hp: 5,
+      choices: {},
+      replace: { [INVOCATIONS]: ['a', 'b'] as [string, string] },
+    };
+    expect(applyLevel(fm, entry, 3, 5)).toBe(true);
+    expect((fm.levels as unknown[])[2]).toEqual({
+      class: 'warlock',
+      hp: 5,
+      replace: { [INVOCATIONS]: ['a', 'b'] },
+    });
+  });
+
+  it('changes nothing when the note has another number of levels than expected', () => {
+    const fm = frontmatter('Sable Thorn');
+    const before = structuredClone(fm);
+    const entry = { class: 'warlock', hp: 'average' as const, choices: {} };
+    expect(applyLevel(fm, entry, 6, 4)).toBe(false);
+    expect(removeLastLevel(fm, 4)).toBe(false);
+    expect(applyLevel({ levels: 'warlock 5' }, entry, 1, 1)).toBe(false);
+    expect(fm).toEqual(before);
+  });
+});
+
+describe('levelChanges', () => {
+  it('shows a bard 4 → 5: level, hit points, proficiency and the third-level slots', () => {
+    const wren = character('Wren Ashdown');
+    const at = (n: number) => derive({ ...wren, levels: wren.levels.slice(0, n) }, rules);
+    const changes = levelChanges(at(4), at(5));
+    const row = (key: string, vars?: Record<string, string | number>) =>
+      changes.find((c) => c.key === key && (vars === undefined || c.vars?.level === vars.level));
+    expect(row('levelUp.change.level')).toMatchObject({ before: '4', after: '5' });
+    expect(row('levelUp.change.hp')).toBeDefined();
+    expect(row('levelUp.change.proficiency')).toMatchObject({ before: '+2', after: '+3' });
+    expect(row('levelUp.change.slots', { level: 3 })).toMatchObject({ before: '0', after: '2' });
+    expect(row('levelUp.change.ac')).toBeUndefined();
+  });
+
+  it('lists the new features by name', () => {
+    const wren = character('Wren Ashdown');
+    const at = (n: number) => derive({ ...wren, levels: wren.levels.slice(0, n) }, rules);
+    const features = levelChanges(at(4), at(5), 'de').filter(
+      (c) => c.key === 'levelUp.change.feature',
+    );
+    expect(features.length).toBeGreaterThan(0);
+    expect(features.every((f) => f.before === '' && f.after !== '')).toBe(true);
+  });
+});

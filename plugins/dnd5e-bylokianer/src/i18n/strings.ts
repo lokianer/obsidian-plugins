@@ -782,6 +782,16 @@ export const en = {
   'sheet.rank.half': 'Half proficiency',
   'sheet.rank.proficient': 'Proficient',
   'sheet.rank.expertise': 'Expertise',
+  'levelUp.change.level': 'Level',
+  'levelUp.change.hp': 'Hit points',
+  'levelUp.change.ac': 'Armor Class',
+  'levelUp.change.proficiency': 'Proficiency bonus',
+  'levelUp.change.initiative': 'Initiative',
+  'levelUp.change.slots': 'Spell slots, level {level}',
+  'levelUp.change.pactSlots': 'Pact Magic slots',
+  'levelUp.change.pactLevel': 'Pact Magic slot level',
+  'levelUp.change.resource': '{name}',
+  'levelUp.change.feature': 'New feature',
 };
 
 export type StringKey = keyof typeof en;
@@ -1578,6 +1588,16 @@ export const de: Record<StringKey, string> = {
   'sheet.rank.half': 'Halbe Übung',
   'sheet.rank.proficient': 'Geübt',
   'sheet.rank.expertise': 'Expertise',
+  'levelUp.change.level': 'Stufe',
+  'levelUp.change.hp': 'Trefferpunkte',
+  'levelUp.change.ac': 'Rüstungsklasse',
+  'levelUp.change.proficiency': 'Übungsbonus',
+  'levelUp.change.initiative': 'Initiative',
+  'levelUp.change.slots': 'Zauberplätze, Grad {level}',
+  'levelUp.change.pactSlots': 'Paktmagie: Zauberplätze',
+  'levelUp.change.pactLevel': 'Paktmagie: Grad der Zauberplätze',
+  'levelUp.change.resource': '{name}',
+  'levelUp.change.feature': 'Neues Merkmal',
 };
 
 export type T = (key: StringKey, vars?: Record<string, string | number>) => string;
