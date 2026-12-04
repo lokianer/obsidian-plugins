@@ -584,11 +584,24 @@ Spells come from the plugin's SRD spell list filtered by class and level. Choice
 with the level (Eldritch Invocations, Metamagic, spells) are stored per level as what that level adds.
 Only the 2024 rules in the dialog for now; the starting equipment is shown as text.
 
+**Level up, Choose again, Remove.** On the sheet's Levels tab (and with the command **Level up
+character**) **Level up** opens a dialog for the next level: the class (the character's own or any
+class it qualifies for, a multiclass needs the class's ability scores before the level), hit points
+(average, roll or typed), what the level grants, every open choice with all allowed options, and
+"What changes" (hit points, Armor Class, slots, new features) before **Save level**. **Choose again**
+on a level opens the same dialog on that level's choices; a later level that rested on a changed
+choice is warned about, not blocked. **Remove** takes the last level off after asking. Where the 2024
+rules allow it (fighting style, Eldritch Invocations, known spells, cantrips ...) the dialog offers
+**Replace one (optional)**; the swap is stored as `replace: { <choice>: [old, new] }` in that level's
+entry. A wizard keeps a spellbook (six spells at level 1, two more per wizard level) and prepares
+from it; the Spells tab groups spells by class. A note changed while the dialog was open is not
+overwritten.
+
 The engine lives in the shared package `packages/rules`: armour class from armour, shield and
 unarmoured formulas; multiclass spell slots (2024 rounds half casters up, 2014 down) and pact
 slots apart; resources with their die and rest. Not yet: levelling up in a dialog,
-spending hit points, slots and resources, swapping prepared spells, the books' subclasses and
-feats (phases C3–C7). Spells are chosen in the dialog and the rules' content has German names.
+spending hit points, slots and resources (swapping a prepared spell after a long rest comes with C4), the books'
+subclasses and feats (phases C4–C7). Spells are chosen in the dialog and the rules' content has German names.
 
 - **Show faction warnings** — every note the plugin could not read cleanly, with a **Fix** button
   that opens the note's card on the broken entry.
@@ -606,6 +619,7 @@ feats (phases C3–C7). Spells are chosen in the dialog and the rules' content h
 - **Open dice** — the Dice tab.
 - **New character** — the dialog that builds a level-1 character note.
 - **Open character sheet** — the sheet of the active character note.
+- **Level up character** — the Level up dialog for the active built character.
 
 No default hotkeys are set; assign your own under Settings → Hotkeys (for example Ctrl/Cmd+Shift+F
 for Edit faction data).

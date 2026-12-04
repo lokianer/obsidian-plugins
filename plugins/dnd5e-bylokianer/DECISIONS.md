@@ -1094,3 +1094,36 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
   earlier entry); the draft prunes choices that no longer exist when species, background or class
   change, and `draftProblems` reports a kept value that another source now grants as well.
 - **Left out:** levelling up in a dialog (C3), the books' content (C6), packages and coins (C5).
+
+## 2026-12-04 · Character builder C3: level up, choosing again, replacements, multiclassing
+
+- **Replacements as `[old, new]` per entry.** A level entry may carry
+  `replace: { <choice key>: [old, new] }`, at most one pair per choice, only on choices marked
+  `replace: 'level'` in the rules data (17: fighting style, invocations, metamagic, weapon
+  mastery, known spells, cantrips and so on; arcanum 13/15/17 are exempt). The pair's old value must
+  be held before that entry (earlier swaps applied) and the new one allowed; an invalid or
+  half-empty pair (`[old, '']`) is reported and the old value kept, never silently dropped. The
+  alternative, rewriting the earlier entry, would lose when the swap happened and break the
+  increments.
+- **Long-rest changes are C4's.** Swapping a prepared spell after a long rest is play state and
+  comes with C4; C3 swaps only when a level is taken or chosen again.
+- **Multiclass checks use the scores before the level.** `multiclassBlockers` reads the ability scores
+  as they stood before the entry (so an increase taken at that very level does not qualify it) and
+  needs the prerequisite of the new class and of every class already held; `derive` reports
+  `level <n>: multiclass <class>`.
+- **The wizard's spellbook** is its own choice (`spellbook`): 6 at level 1, +2 per wizard level, from
+  the wizard list. The prepared spells must come from the book as it stood at that level. Spell
+  choices (every class) hide spells held elsewhere, replacements applied. Left out: copying scrolls
+  into the book for gold and time. **Older wizard notes** without a book now report
+  `wizard-spellcasting/spellbook` as missing; filling it in is one **Choose again**.
+- **Choose again.** Any level's choices can be chosen again; the class of a level that has later
+  levels stays fixed. A later level that rested on the changed choice (a subclass, a prerequisite)
+  is reported as `later:<n>` and warns without blocking Save: the maintainer may repair the later
+  level next. **Remove** takes only the last level and refuses the only one.
+- **Hit points.** Average, rolled or typed; the first level is the hit die in full.
+- **Stale writes are refused.** The dialog writes through `processFrontMatter` only if the note
+  still holds the levels it was opened on; otherwise a Notice asks to open it again.
+- **Left out:** filters of the spell lists by school or concentration and the books' content
+  (C6), long-rest swaps and play state (C4), inventory and packages (C5), and mixing rule sets (C7).
+  Known gaps: a later level whose slot vanished after a re-choice is not reported until a second
+  subclass exists, and the stale-write Notice and the Remove confirmation are untested wiring.

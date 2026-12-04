@@ -14,7 +14,7 @@ phase plans in `docs/superpowers/plans/` and each plugin's `DECISIONS.md`.
 
 | Plugin                                            | State                                                   | Released                                                                                                        |
 | ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1 and C2 built   | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
+| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C3 built       | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
 | [Daggerheart plugin](#daggerheart-plugin-planned) | Planned: research done, design not started, no code yet | —                                                                                                               |
 
 Neither plugin is in Obsidian's community directory yet.
@@ -33,7 +33,8 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    See [Catalogues](#catalogues).
 3. **dnd5e-byLokianer: character builder with a level-up database** (asked for on 2026-11-20).
    Design approved; C1 (engine, SRD 5.2.1 data, the sheet) and C1b (German SRD texts) built,
-   C2 (the New character dialog) built 2026-11-21; all awaiting the check in Obsidian; next C3. See
+   C2 (the New character dialog) built 2026-11-21, C3 (level up, re-choosing a level, replacements,
+   multiclassing, the wizard's spellbook) built 2026-12-04; all awaiting the check in Obsidian; next C4. See
    [Character builder](#character-builder).
 4. **dnd5e-byLokianer: code quality.** Reduce complexity, steps 2 and 3 (see
    [Code quality](#code-quality)); afterwards turn the lint limits into errors and tighten them.
@@ -209,7 +210,12 @@ character sheet in layout A (D&D Beyond style) to play from; multiclassing.
       options, Create into the character folder; growing choices stored as increments in the engine
       and in Wren's note; example character Sable Thorn (warlock 5). Plan
       `2026-11-21-character-c2-create.md`. Levelling up in a dialog moves to C3.
-- [ ] **C3 — spells** (lists, known and prepared). **C4 — play state** (hit points, slots,
+- [ ] **C3 — level up** (built 2026-12-04, awaiting the check): the Level up dialog on the Levels
+      tab and as a command, **Choose again** on any level, **Remove** for the last, replacements
+      (`replace: { <choice>: [old, new] }` per entry), multiclass prerequisites, the wizard's
+      spellbook, the Spells tab by class; example character Corin Vale (fighter 2 / wizard 1) and
+      Sable's swapped invocation. Plan `2026-12-04-character-c3-level-up.md`.
+- [ ] **C4 — play state** (hit points, slots,
       resources, rests; the Battle tab writes `hp_current`). **C5 — inventory**. **C6 — the books'
       subclasses, feats and backgrounds** as data with summaries. **C7 — 2014 content and mixing
       rule sets** (option 1b). Order and scope per the spec §9.

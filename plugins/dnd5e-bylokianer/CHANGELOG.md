@@ -8,6 +8,26 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Level up** (character builder, phase C3): the Levels tab of the character sheet (and the command
+  **Level up character**) gains **Level up**, **Choose again** and **Remove**. The dialog offers the
+  class (a multiclass needs the class's ability scores, checked on the scores before the level),
+  hit points (average, roll or typed), what the level grants, every open choice, **Replace one
+  (optional)** where the rules allow a swap (fighting style, invocations, known spells, cantrips and
+  so on, stored as `replace: { <choice>: [old, new] }` per level entry), and "What changes" before
+  saving. Choosing a level again warns about later levels that rested on it (`later:<n>`) without
+  blocking; a note changed meanwhile is not overwritten. The Spells tab groups by class.
+- **The wizard's spellbook** (rules): `<class>-spellcasting/spellbook` holds six spells at level 1
+  and two more per wizard level; prepared spells come from the book as it stood at that level. Spell
+  choices hide spells the character already holds elsewhere. The example vault gains Corin Vale
+  (fighter 2 / wizard 1, a replaced fighting style, a spellbook of six); Sable Thorn swaps an
+  invocation at level 5.
+
+### Changed
+
+- **Wizard notes need a spellbook.** A built wizard note written before C3 has no
+  `wizard-spellcasting/spellbook`; the sheet now reports it as missing. Add the six (plus two per
+  further level) spells with **Choose again** on the wizard's levels.
+
 - **More 2014 books** (catalogues, phase K4): the Spellbook gains 30 spells (Guildmasters' Guide to
   Ravnica 2, Acquisitions Incorporated 7, Explorer's Guide to Wildemount 16, Fizban's Treasury of
   Dragons 7, counting Chaos Bolt and Shape Water as moved from Xanathar's; the Elemental Evil, Sword
