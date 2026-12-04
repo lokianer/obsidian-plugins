@@ -12,7 +12,7 @@ import {
   type Sheet,
 } from '@obsidian-plugins/rules';
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** `{ key: [a, b] }`, a single value read as a one-item list; anything else skipped. */
@@ -39,6 +39,28 @@ function readReplace(v: unknown): LevelEntry['replace'] {
     const ok =
       Array.isArray(value) && value.length === 2 && value.every((x) => typeof x === 'string');
     out[key] = ok ? [value[0] as string, value[1] as string] : ['', ''];
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/**
+ * `{ key: { level, values } }`. A malformed entry is kept as `{ level: 0, values: [] }`, which the
+ * rules report as `rest <key>` instead of the note silently losing it.
+ */
+function readRested(v: unknown): Character['rested'] {
+  if (!isRecord(v)) return undefined;
+  const out: NonNullable<Character['rested']> = {};
+  for (const [key, value] of Object.entries(v)) {
+    const ok =
+      isRecord(value) &&
+      typeof value.level === 'number' &&
+      Number.isInteger(value.level) &&
+      value.level >= 1 &&
+      Array.isArray(value.values) &&
+      value.values.every((x) => typeof x === 'string');
+    out[key] = ok
+      ? { level: value.level as number, values: [...(value.values as string[])] }
+      : { level: 0, values: [] };
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -75,6 +97,7 @@ export function readCharacter(fm: Record<string, unknown> | undefined): Characte
   const levels = fm.levels.flatMap((v) => readLevel(v) ?? []);
   if (levels.length === 0) return null;
   const species = typeof fm.species === 'string' ? fm.species : fm.race;
+  const rested = readRested(fm.rest_choices);
   return {
     rules: fm.rules === '2014' || fm.rules === 2014 ? '2014' : '2024',
     species: typeof species === 'string' ? species : '',
@@ -84,6 +107,7 @@ export function readCharacter(fm: Record<string, unknown> | undefined): Characte
     choices: readChoices(fm.choices),
     inventory,
     bonuses,
+    ...(rested ? { rested } : {}),
   };
 }
 
@@ -122,7 +146,8 @@ export function computedKeys(character: Character, rules: Rules): Record<string,
   };
 }
 
-function same(a: unknown, b: unknown): boolean {
+/** Deep equality of frontmatter values. */
+export function same(a: unknown, b: unknown): boolean {
   if (isRecord(a) && isRecord(b)) {
     const keys = Object.keys(a);
     return keys.length === Object.keys(b).length && keys.every((k) => same(a[k], b[k]));

@@ -272,6 +272,21 @@ describe('applyLevel and removeLastLevel', () => {
     expect(applyLevel({ levels: 'warlock 5' }, entry, 1, 1)).toBe(false);
     expect(fm).toEqual(before);
   });
+
+  it('drops the long-rest snapshots above the new level (Review Focus 5)', () => {
+    const fm = frontmatter('Wren Ashdown');
+    fm.levels = (fm.levels as unknown[]).slice(0, 4);
+    fm.rest_choices = {
+      'bard-spellcasting/spells': { level: 3, values: ['sleep'] },
+      'bard-spellcasting/cantrips': { level: 4, values: ['mage-hand'] },
+    };
+    expect(removeLastLevel(fm, 4)).toBe(true);
+    expect(fm.rest_choices).toEqual({
+      'bard-spellcasting/spells': { level: 3, values: ['sleep'] },
+    });
+    expect(removeLastLevel(fm, 3)).toBe(true);
+    expect(fm).not.toHaveProperty('rest_choices');
+  });
 });
 
 describe('levelChanges', () => {

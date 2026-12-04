@@ -16,6 +16,7 @@ import {
 } from '@obsidian-plugins/rules';
 
 import type { StringKey } from '../i18n/strings';
+import { isRecord } from './note';
 
 // ── shared with the level-1 draft ───────────────────────────────────────────────────────────
 
@@ -357,10 +358,22 @@ export function applyLevel(
   return true;
 }
 
-/** Takes the last entry out of `levels`, never the only one; same guard as `applyLevel`. */
+/**
+ * Takes the last entry out of `levels`, never the only one, and the long-rest snapshots
+ * (`rest_choices`) of the level it removes (the key when none is left); same guard as `applyLevel`.
+ */
 export function removeLastLevel(fm: Record<string, unknown>, expected: number): boolean {
   const levels = fm.levels;
   if (!Array.isArray(levels) || levels.length !== expected || expected < 2) return false;
   levels.pop();
+  const rested = fm.rest_choices;
+  if (isRecord(rested)) {
+    for (const [key, value] of Object.entries(rested)) {
+      if (isRecord(value) && typeof value.level === 'number' && value.level > levels.length) {
+        delete rested[key];
+      }
+    }
+    if (Object.keys(rested).length === 0) delete fm.rest_choices;
+  }
   return true;
 }
