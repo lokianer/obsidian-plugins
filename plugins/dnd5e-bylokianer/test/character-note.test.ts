@@ -74,6 +74,16 @@ const keys = (fm: Record<string, unknown>) => {
 };
 
 describe('the character note', () => {
+  it('reads replacements as pairs and skips anything else', () => {
+    const level = (replace: unknown) =>
+      readCharacter({ levels: [{ class: 'warlock', hp: 'max', replace }] })!.levels[0]!;
+    expect(level({ 'a/b': ['x', 'y'] }).replace).toEqual({ 'a/b': ['x', 'y'] });
+    expect(level({ 'a/b': 'x' }).replace).toBeUndefined();
+    expect(level({ 'a/b': ['x'] }).replace).toBeUndefined();
+    expect(level({ 'a/b': ['x', 'y'], 'c/d': ['x', 3] }).replace).toEqual({ 'a/b': ['x', 'y'] });
+    expect(level('nonsense').replace).toBeUndefined();
+  });
+
   it('computes the keys the other modules read', () => {
     expect(keys(wren())).toEqual({
       class: 'bard',

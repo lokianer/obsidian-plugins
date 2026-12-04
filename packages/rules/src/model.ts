@@ -104,6 +104,11 @@ export interface Choice {
     | 'mastery'
     | 'option';
   from: OptionSource;
+  /**
+   * `level` when the class lets the character replace one value of this choice whenever it gains a
+   * level in that class. Choices changed on a rest are not marked.
+   */
+  replace?: 'level';
 }
 
 export interface Feature {

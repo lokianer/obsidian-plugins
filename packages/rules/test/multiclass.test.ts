@@ -92,3 +92,26 @@ describe('derive: multiclass prerequisites', () => {
     ]);
   });
 });
+
+describe('derive: an increase before the new class', () => {
+  const wizardAfter = (asi: boolean, sameEntry: boolean): string[] => {
+    const c = hero(['bard', 'bard', 'bard', 'bard', 'wizard'], { cha: 16, int: 12 });
+    const increase = {
+      'bard-asi-4/feat': ['ability-score-improvement'],
+      'ability-score-improvement/abilities': ['int'],
+    };
+    if (asi) c.levels[sameEntry ? 4 : 3]!.choices = increase;
+    return derive(c, rules).missing.filter((m) => m.includes('multiclass'));
+  };
+
+  it('counts an increase taken at an earlier entry', () => {
+    expect(wizardAfter(false, false)).toEqual(['level 5: multiclass wizard']);
+    expect(wizardAfter(true, false)).toEqual([]);
+  });
+
+  // Ability increases come from class features with a level of 4 or more, so the entry that first
+  // takes a class (class level 1) never holds one of its own: a stray key in it is not read.
+  it('does not count an increase written into the entry that takes the class', () => {
+    expect(wizardAfter(true, true)).toEqual(['level 5: multiclass wizard']);
+  });
+});

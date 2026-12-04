@@ -27,10 +27,23 @@ function readChoices(v: unknown): Record<string, string[]> {
   return out;
 }
 
+/** `{ key: [old, new] }`; an entry that is not a list of two ids is skipped. */
+function readReplace(v: unknown): LevelEntry['replace'] {
+  if (!isRecord(v)) return undefined;
+  const out: Record<string, [string, string]> = {};
+  for (const [key, value] of Object.entries(v)) {
+    if (!Array.isArray(value) || value.length !== 2) continue;
+    const [from, to] = value as unknown[];
+    if (typeof from === 'string' && typeof to === 'string') out[key] = [from, to];
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 function readLevel(v: unknown): LevelEntry | null {
   if (!isRecord(v) || typeof v.class !== 'string') return null;
   const hp = v.hp === 'max' || (typeof v.hp === 'number' && v.hp > 0) ? v.hp : ('average' as const);
-  return { class: v.class, hp, choices: readChoices(v.choices) };
+  const replace = readReplace(v.replace);
+  return { class: v.class, hp, choices: readChoices(v.choices), ...(replace ? { replace } : {}) };
 }
 
 export function readCharacter(fm: Record<string, unknown> | undefined): Character | null {

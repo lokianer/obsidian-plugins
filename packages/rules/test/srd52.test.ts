@@ -382,3 +382,32 @@ describe('option prerequisites', () => {
     expect(options.filter((o) => !o.text.en.startsWith('Prerequisite:') && o.requires)).toEqual([]);
   });
 });
+
+describe('choices replaced on a level-up', () => {
+  /** Every class feature and the features of the options nested in it, with its own choices. */
+  const all = (f: Feature): Feature[] => [
+    f,
+    ...f.choices.flatMap((c) => ('options' in c.from ? c.from.options.flatMap(all) : [])),
+  ];
+  const features = rules.data.classes.flatMap((c) => c.features.flatMap(all));
+  const says = /gain a \w+ level, you can replace/i;
+  /** The warlock's later arcana share the sentence of the first one. */
+  const arcanum = (f: Feature) => f.id.startsWith('warlock-mystic-arcanum');
+
+  it('marks only choices whose feature says they can be replaced on a level', () => {
+    const marked = features.filter((f) => f.choices.some((c) => c.replace === 'level'));
+    expect(marked.length).toBeGreaterThan(10);
+    for (const f of marked) expect(says.test(f.text.en) || arcanum(f), f.id).toBe(true);
+  });
+
+  it('marks a choice for every class feature that says so', () => {
+    const owner = (f: Feature): Feature[] => all(f);
+    const topLevel = rules.data.classes.flatMap((c) => c.features);
+    for (const f of topLevel.filter((t) => says.test(t.text.en))) {
+      expect(
+        owner(f).some((o) => o.choices.some((c) => c.replace === 'level')),
+        f.id,
+      ).toBe(true);
+    }
+  });
+});

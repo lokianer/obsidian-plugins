@@ -3,7 +3,7 @@
 
 import { type Ability, ABILITIES, modifier, proficiencyBonus } from './basics';
 import type { Character, Sheet, SheetFeature, Value } from './character';
-import { collect, growingValues, type Placed } from './collect';
+import { collect, growingValues, heldSteps, type Placed } from './collect';
 import { armorClass, attacks, worn } from './combat';
 import type { Rules } from './data';
 import type { Amount, Grant } from './model';
@@ -76,6 +76,8 @@ export function derive(character: Character, rules: Rules): Sheet {
   const grants: { grant: Grant; p: Placed }[] = [];
   const missing: string[] = [];
   const known = new Map<string, string[]>();
+  /** `<character level>|<key>` of every replacement that was applied. */
+  const replaced = new Set<string>();
   const add = (list: string[], ids: readonly string[]) => {
     for (const id of ids) if (!list.includes(id)) list.push(id);
   };
@@ -99,25 +101,18 @@ export function derive(character: Character, rules: Rules): Sheet {
     }
     for (const choice of p.feature.choices) {
       const growing = growingValues(character, p.owner, p.feature, choice);
-      let values: string[];
+      const { steps, applied } = heldSteps(character, p.owner, p.feature, choice, p.at);
+      for (const at of applied) replaced.add(`${at}|${key(p, choice.id)}`);
+      const values = (steps[steps.length - 1]?.held ?? []).map((h) => h.value);
       if (growing === null) {
-        values = p.choices[key(p, choice.id)] ?? [];
         if (values.length < amount(choice.count, p.owner)) {
           missing.push(p.at === null ? key(p, choice.id) : `level ${p.at}: ${key(p, choice.id)}`);
         }
       } else {
-        // The values held up to each class level must reach that level's count.
-        const held = new Set<string>();
+        // The values held after each class level must reach that level's count.
         const byLevel = (choice.count as { byLevel: number[] }).byLevel;
-        for (let k = p.feature.level; k <= classLevel(p.owner); k++) {
-          for (const v of growing.find((g) => g.classLevel === k)?.values ?? []) held.add(v);
-          if (held.size < (byLevel[k - 1] ?? 0)) {
-            const at = growing.find((g) => g.classLevel === k)?.at;
-            missing.push(`level ${at}: ${key(p, choice.id)}`);
-            break;
-          }
-        }
-        values = [...new Set(growing.flatMap((g) => g.values))];
+        const short = steps.find((s) => s.held.length < (byLevel[s.classLevel - 1] ?? 0));
+        if (short !== undefined) missing.push(`level ${short.at}: ${key(p, choice.id)}`);
       }
       if (choice.gives === 'skill') for (const v of values) skills.add(v);
       else if (choice.gives === 'expertise') for (const v of values) expertise.add(v);
@@ -129,6 +124,13 @@ export function derive(character: Character, rules: Rules): Sheet {
       }
     }
   }
+
+  // A replacement that no choice applied: not allowed there, not held, or no such choice.
+  character.levels.forEach((entry, i) => {
+    for (const id of Object.keys(entry.replace ?? {})) {
+      if (!replaced.has(`${i + 1}|${id}`)) missing.push(`level ${i + 1}: replace ${id}`);
+    }
+  });
 
   // A class first taken after level 1 needs the prerequisites the character had just before.
   character.levels.forEach((entry, i) => {

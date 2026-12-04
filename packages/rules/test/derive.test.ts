@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import fixture from '../data/fixture/fixture.json';
 import { type Character, derive, loadRules, type RulesData, SRD_52 } from '../src/index';
+import { heldValues } from '../src/collect';
 
 const rules = loadRules([fixture as RulesData]);
 
@@ -185,5 +186,158 @@ describe('the languages of a new character', () => {
     expect(missing(wren([]))).toEqual(['origin-languages/languages']);
     expect(missing(wren(['elvish']))).toEqual(['origin-languages/languages']);
     expect(missing(wren(['elvish', 'halfling']))).toEqual([]);
+  });
+});
+
+describe('replacing a choice on level-up', () => {
+  const srd = loadRules([SRD_52]);
+  const INV = 'warlock-eldritch-invocations/invocations';
+  const CANTRIPS = 'warlock-pact-magic/cantrips';
+  const FIGHTING = 'fighter-fighting-style/fighting-style';
+  const inv = (...ids: string[]) => ids.map((o) => `warlock-invocation-${o}`);
+  const perLevel: Record<string, string[]>[] = [
+    {
+      [INV]: inv('agonizing-blast', 'armor-of-shadows'),
+      [CANTRIPS]: ['eldritch-blast', 'chill-touch'],
+    },
+    { [INV]: inv('ascendant-step') },
+    {},
+    {},
+    { [INV]: inv('eldritch-mind', 'lifedrinker'), [CANTRIPS]: ['mind-sliver'] },
+  ];
+  const warlock = (replace: Record<string, [string, string]> | undefined): Character => {
+    const c: Character = {
+      rules: '2024',
+      species: 'human',
+      background: 'soldier',
+      abilities: { str: 10, dex: 16, con: 12, int: 10, wis: 14, cha: 14 },
+      choices: {},
+      levels: perLevel.map((choices, i) => ({
+        class: 'warlock',
+        hp: i === 0 ? ('max' as const) : ('average' as const),
+        choices,
+      })),
+      inventory: [],
+      bonuses: [],
+    };
+    if (replace !== undefined) c.levels[4]!.replace = replace;
+    return c;
+  };
+  const ids = (c: Character) =>
+    derive(c, srd)
+      .features.filter((f) => f.id.startsWith('warlock-invocation-'))
+      .map((f) => f.id);
+  const replaced = (c: Character) => derive(c, srd).missing.filter((m) => m.includes('replace'));
+  const swap: Record<string, [string, string]> = {
+    [INV]: ['warlock-invocation-armor-of-shadows', 'warlock-invocation-devils-sight'],
+  };
+
+  it('places the new invocation instead of the old one', () => {
+    const c = warlock(swap);
+    expect(ids(c)).toContain('warlock-invocation-devils-sight');
+    expect(ids(c)).not.toContain('warlock-invocation-armor-of-shadows');
+    expect(replaced(c)).toEqual([]);
+    expect(derive(c, srd).missing.filter((m) => m.includes('invocations'))).toEqual([]);
+    expect(ids(c)).toHaveLength(5);
+  });
+
+  it('reports a value not held and keeps the values', () => {
+    const c = warlock({
+      [INV]: ['warlock-invocation-pact-of-the-tome', 'warlock-invocation-devils-sight'],
+    });
+    expect(replaced(c)).toEqual([`level 5: replace ${INV}`]);
+    expect(ids(c)).toContain('warlock-invocation-armor-of-shadows');
+    expect(ids(c)).not.toContain('warlock-invocation-devils-sight');
+  });
+
+  it('reports a new value that is held already', () => {
+    const c = warlock({
+      [INV]: ['warlock-invocation-armor-of-shadows', 'warlock-invocation-lifedrinker'],
+    });
+    expect(replaced(c)).toEqual([`level 5: replace ${INV}`]);
+    expect(ids(c)).toContain('warlock-invocation-armor-of-shadows');
+  });
+
+  it('ignores a replacement on a choice that does not allow one', () => {
+    const c = warlock({ 'origin-skills/skills': ['insight', 'arcana'] });
+    expect(replaced(c)).toEqual([`level 5: replace origin-skills/skills`]);
+    expect(derive(c, srd).skills.arcana?.rank).toBe(0);
+  });
+
+  it('lets a replaced cantrip leave the known spells', () => {
+    const c = warlock({ [CANTRIPS]: ['chill-touch', 'vicious-mockery'] });
+    expect(replaced(c)).toEqual([]);
+    const known = derive(c, srd).spellcasting[0]?.known ?? [];
+    expect(known).toContain('vicious-mockery');
+    expect(known).not.toContain('chill-touch');
+    expect(known).toContain('eldritch-blast');
+  });
+
+  const fighter = (replace: Record<string, [string, string]> | undefined): Character => ({
+    ...warlock(undefined),
+    levels: [
+      { class: 'fighter', hp: 'max', choices: { [FIGHTING]: ['archery'] } },
+      { class: 'fighter', hp: 'average', choices: {}, ...(replace ? { replace } : {}) },
+    ],
+  });
+  const style = (c: Character) =>
+    derive(c, srd)
+      .features.map((f) => f.id)
+      .filter((id) => ['archery', 'defense'].includes(id));
+
+  it('replaces a fixed-count choice at a later level of its class, feat features included', () => {
+    expect(style(fighter(undefined))).toEqual(['archery']);
+    const c = fighter({ [FIGHTING]: ['archery', 'defense'] });
+    expect(style(c)).toEqual(['defense']);
+    expect(replaced(c)).toEqual([]);
+  });
+
+  it('does not allow it at the level the choice was made', () => {
+    const c = fighter(undefined);
+    c.levels[0]!.replace = { [FIGHTING]: ['archery', 'defense'] };
+    expect(replaced(c)).toEqual([`level 1: replace ${FIGHTING}`]);
+    expect(style(c)).toEqual(['archery']);
+  });
+
+  it('does not allow it in an entry of another class', () => {
+    const c = fighter(undefined);
+    c.levels.push({
+      class: 'warlock',
+      hp: 'average',
+      choices: {},
+      replace: { [FIGHTING]: ['archery', 'defense'] },
+    });
+    expect(replaced(c)).toEqual([`level 3: replace ${FIGHTING}`]);
+  });
+});
+
+describe('heldValues', () => {
+  const srd = loadRules([SRD_52]);
+  it('is what a growing choice holds after the last entry, replacements applied', () => {
+    const c: Character = {
+      rules: '2024',
+      species: 'human',
+      background: 'soldier',
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      choices: {},
+      levels: [
+        {
+          class: 'sorcerer',
+          hp: 'max',
+          choices: { 'sorcerer-spellcasting/cantrips': ['a', 'b', 'c', 'd'] },
+        },
+        {
+          class: 'sorcerer',
+          hp: 'average',
+          choices: {},
+          replace: { 'sorcerer-spellcasting/cantrips': ['b', 'e'] },
+        },
+      ],
+      inventory: [],
+      bonuses: [],
+    };
+    const feature = srd.class('sorcerer')!.features.find((f) => f.id === 'sorcerer-spellcasting')!;
+    const choice = feature.choices.find((x) => x.id === 'cantrips')!;
+    expect(heldValues(c, 'sorcerer', feature, choice, 1)).toEqual(['a', 'e', 'c', 'd']);
   });
 });
