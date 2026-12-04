@@ -4,16 +4,91 @@
 // numbers; writing only when a key differs keeps the change event from looping. The sheet opens
 // from a command or a character note's file menu.
 
-import { loadRules, type Rules, SRD_52 } from '@obsidian-plugins/rules';
-import { MarkdownRenderer, Notice, TFile } from 'obsidian';
+import { loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
+import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
 import { characterNoteText } from '../../character/draft';
+import { applyLevel, removeLastLevel } from '../../character/level-up';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
+import { roll } from '../../dice/formula';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
+import { confirm } from '../confirm';
+import { cryptoRandom } from '../deck-view';
+import { LevelUpModal } from '../level-up';
 import { newNote } from '../new-note';
+import { spellName } from '../../spells/meta';
 import { SRD_SPELLS } from '../../spells/srd-spells';
 import type { Context } from './context';
+
+type Render = (markdown: string, target: HTMLElement, component: Component) => void;
+
+/** The Level up dialog and the removal of the last level, both writing through `processFrontMatter`. */
+function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
+  const { t } = ctx;
+  const { app } = ctx.plugin;
+  /** The built 2024 character of the note at `path`, or null; the dialogs build no other. */
+  const built = (path: string) => {
+    const file = app.vault.getFileByPath(path);
+    const character =
+      file === null ? null : readCharacter(app.metadataCache.getFileCache(file)?.frontmatter);
+    return file === null || character === null || character.rules !== '2024'
+      ? null
+      : { file, character };
+  };
+
+  /** The Level up dialog for the entry at `at`: a new level one past the last, else that entry again. */
+  const levelUp = (path: string, at: number) => {
+    const found = built(path);
+    if (found === null) return;
+    const { file, character } = found;
+    const expected = character.levels.length;
+    new LevelUpModal(app, {
+      t,
+      lang: ctx.lang(),
+      rules: rules(),
+      spells: SRD_SPELLS,
+      name: file.basename,
+      character,
+      at,
+      rollHitDie: (sides) => roll(`1d${sides}`, cryptoRandom)?.total ?? 1,
+      render,
+      save: async (entry) => {
+        let ok = false;
+        await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+          ok = applyLevel(fm, entry, at, expected);
+        });
+        if (!ok) new Notice(t('levelUp.changed'));
+      },
+    }).open();
+  };
+
+  /** Asks, then takes the last of `count` levels out of the note. */
+  const removeLevel = async (path: string, count: number) => {
+    const found = built(path);
+    if (found === null) return;
+    const last = found.character.levels[count - 1];
+    const cls = last === undefined ? undefined : rules().class(last.class);
+    const sure = await confirm(
+      app,
+      t,
+      t('sheet.removeLevelTitle', { n: count }),
+      t('sheet.removeLevelText', {
+        n: count,
+        class: cls === undefined ? '' : local(cls.name, ctx.lang()),
+      }),
+      t('sheet.removeLevel'),
+    );
+    if (!sure) return;
+    let ok = false;
+    await app.fileManager.processFrontMatter(found.file, (fm: Record<string, unknown>) => {
+      ok = removeLastLevel(fm, count);
+    });
+    if (!ok) new Notice(t('levelUp.changed'));
+  };
+
+  return { built, levelUp, removeLevel };
+}
 
 export function registerCharacters(ctx: Context): void {
   const { plugin, t } = ctx;
@@ -22,6 +97,10 @@ export function registerCharacters(ctx: Context): void {
   const rules = () => (loaded ??= loadRules([SRD_52]));
   const spellsById = new Map(SRD_SPELLS.map((s) => [s.index, s]));
   const frontmatter = (file: TFile) => app.metadataCache.getFileCache(file)?.frontmatter;
+  const render: Render = (markdown, target, component) =>
+    void MarkdownRenderer.render(app, markdown, target, '', component);
+
+  const { built, levelUp, removeLevel } = levelDialogs(ctx, rules, render);
 
   plugin.registerEvent(
     app.metadataCache.on('changed', (file, _data, cache) => {
@@ -48,7 +127,7 @@ export function registerCharacters(ctx: Context): void {
           const s = spellsById.get(id);
           return s === undefined
             ? undefined
-            : { name: { en: s.name, de: s.nameDe }, level: s.level };
+            : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };
         },
         load: (path) => {
           const file = app.vault.getFileByPath(path);
@@ -64,8 +143,9 @@ export function registerCharacters(ctx: Context): void {
           });
           return () => app.metadataCache.offref(ref);
         },
-        render: (markdown, target, component) =>
-          void MarkdownRenderer.render(app, markdown, target, '', component),
+        render,
+        levelUp,
+        removeLevel: (path, count) => void removeLevel(path, count),
       }),
   );
 
@@ -103,8 +183,7 @@ export function registerCharacters(ctx: Context): void {
         rules: rules(),
         spells: SRD_SPELLS,
         roll: () => 1 + Math.floor(Math.random() * 6),
-        render: (markdown, target, component) =>
-          void MarkdownRenderer.render(app, markdown, target, '', component),
+        render,
         create: async (draft) => {
           const path = await newNote(
             app,
@@ -122,6 +201,17 @@ export function registerCharacters(ctx: Context): void {
           await openSheet(path);
         },
       }).open(),
+  });
+  plugin.addCommand({
+    id: 'level-up',
+    name: t('command.levelUp'),
+    checkCallback: (checking) => {
+      const file = app.workspace.getActiveFile();
+      const found = file === null ? null : built(file.path);
+      if (found === null) return false;
+      if (!checking) levelUp(found.file.path, found.character.levels.length + 1);
+      return true;
+    },
   });
   plugin.registerEvent(
     app.workspace.on('file-menu', (menu, file) => {

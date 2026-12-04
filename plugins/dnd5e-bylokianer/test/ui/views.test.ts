@@ -64,13 +64,15 @@ import { MonsterManualView, type MonsterManualState } from '../../src/obsidian/m
 import type { SrdMonster } from '../../src/monsters/model';
 import { ownMonster } from '../../src/monsters/own';
 import { SRD_MONSTERS } from '../../src/monsters/srd-monsters';
-import { derive, loadRules, SRD_52 } from '@obsidian-plugins/rules';
-import { sheetData } from '../../src/character/note';
+import { derive, type LevelEntry, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { readCharacter, sheetData } from '../../src/character/note';
+import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
 import { linkSpells } from '../../src/obsidian/spell-links';
 import { spellFinder } from '../../src/spells/links';
 import type { SrdSpell } from '../../src/spells/model';
 import { parseOwnSpell } from '../../src/spells/own';
+import { spellName } from '../../src/spells/meta';
 import { SRD_SPELLS } from '../../src/spells/srd-spells';
 import { archetypeKind, NewFromBaseModal } from '../../src/obsidian/npc-modal';
 import { ValuePopover } from '../../src/obsidian/popover';
@@ -2552,6 +2554,8 @@ describe('character sheet', () => {
   ) => {
     const roll = vi.fn();
     const openNote = vi.fn();
+    const levelUp = vi.fn();
+    const removeLevel = vi.fn();
     const path = `${PARTY_DIR}/${name}.md`;
     const view = new CharacterSheetView({} as WorkspaceLeaf, {
       t: createT(lang),
@@ -2559,18 +2563,22 @@ describe('character sheet', () => {
       rules: () => rules,
       spell: (id) => {
         const s = SRD_SPELLS.find((x) => x.index === id);
-        return s === undefined ? undefined : { name: { en: s.name, de: s.nameDe }, level: s.level };
+        return s === undefined
+          ? undefined
+          : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };
       },
       load: (p) => Promise.resolve(sheetData(p, fm, rules)),
       roll,
       openNote,
       onChange: () => () => undefined,
       render: (md, target) => target.setText(md),
+      levelUp,
+      removeLevel,
     });
     root.appendChild(view.contentEl);
     await view.setState({ path }, { history: false });
     await view.onOpen();
-    return { view, el: view.contentEl, roll, openNote };
+    return { view, el: view.contentEl, roll, openNote, levelUp, removeLevel };
   };
   const tab = (el: HTMLElement, name: string) =>
     [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-tabs .dnd5e-pill')]
@@ -2706,6 +2714,7 @@ describe('character sheet', () => {
     tab(el, 'Stufen');
     const first = el.querySelector<HTMLElement>('.dnd5e-cs-level .dnd5e-cs-level-choices');
     expect(first?.textContent).toContain('Laute');
+    expect(first?.textContent).toContain('Gehässiger Spott');
     expect(first?.textContent).not.toContain('lute');
   });
 
@@ -2722,6 +2731,253 @@ describe('character sheet', () => {
       'Übung',
       'Passive Wahrnehmung',
     ]);
+  });
+  it('levels up, chooses a level again and removes the last one from the Levels tab', async () => {
+    const { el, levelUp, removeLevel } = await open('Wren Ashdown');
+    tab(el, 'Levels');
+    const path = `${PARTY_DIR}/Wren Ashdown.md`;
+    const up = el.querySelector<HTMLButtonElement>('.dnd5e-cs-level-up');
+    expect(up?.textContent).toBe('Level up');
+    up?.dispatchEvent(new MouseEvent('click'));
+    expect(levelUp).toHaveBeenCalledWith(path, 7);
+    const rows = [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-level')];
+    expect(rows.map((r) => r.querySelectorAll('.dnd5e-cs-choose-again').length)).toEqual([
+      1, 1, 1, 1, 1, 1,
+    ]);
+    rows[2]?.querySelector('.dnd5e-cs-choose-again')?.dispatchEvent(new MouseEvent('click'));
+    expect(levelUp).toHaveBeenLastCalledWith(path, 3);
+    expect(el.querySelectorAll('.dnd5e-cs-remove-level')).toHaveLength(1);
+    const remove = rows[5]?.querySelector('.dnd5e-cs-remove-level');
+    expect(remove?.textContent).toBe('Remove');
+    remove?.dispatchEvent(new MouseEvent('click'));
+    expect(removeLevel).toHaveBeenCalledWith(path, 6);
+  });
+
+  it('offers no level-up for a 2014 note', async () => {
+    const fm = structuredClone(front('Wren Ashdown'));
+    fm.rules = '2014';
+    const { el } = await open('Wren Ashdown', 'en', fm);
+    tab(el, 'Levels');
+    expect(el.querySelectorAll('.dnd5e-cs-level')).toHaveLength(6);
+    expect(
+      el.querySelectorAll('.dnd5e-cs-level-up, .dnd5e-cs-choose-again, .dnd5e-cs-remove-level'),
+    ).toHaveLength(0);
+  });
+
+  it('groups the spells by class and lists a spellbook apart', async () => {
+    const fm = structuredClone(front('Wren Ashdown'));
+    (fm.abilities as Record<string, number>).int = 14;
+    const levels = fm.levels as unknown[];
+    fm.levels = [
+      levels[0],
+      {
+        class: 'wizard',
+        hp: 'average',
+        choices: {
+          'wizard-spellcasting/cantrips': ['fire-bolt', 'light', 'prestidigitation'],
+          'wizard-spellcasting/spellbook': [
+            'magic-missile',
+            'shield',
+            'mage-armor',
+            'detect-magic',
+            'find-familiar',
+            'identify',
+          ],
+          'wizard-spellcasting/spells': ['magic-missile', 'shield', 'mage-armor', 'detect-magic'],
+        },
+      },
+    ];
+    const { el } = await open('Wren Ashdown', 'en', fm);
+    tab(el, 'Spells');
+    const groups = [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-spell-group')];
+    expect(groups).toHaveLength(2);
+    expect(texts(el, '.dnd5e-cs-spell-class')).toEqual(['Bard', 'Wizard']);
+    expect(texts(groups[0]!, '.dnd5e-cs-spell')).toContain('Vicious Mockery');
+    expect(texts(groups[0]!, '.dnd5e-cs-spell')).not.toContain('Fire Bolt');
+    expect(texts(groups[1]!, '.dnd5e-cs-spell')).toContain('Fire Bolt');
+    const book = groups[1]!.querySelector('.dnd5e-cs-spellbook');
+    expect(book?.querySelector('.dnd5e-section-head')?.textContent).toBe('Spellbook');
+    expect(texts(book!, '.dnd5e-cs-spell')).toContain('Identify');
+    expect(texts(groups[0]!, '.dnd5e-cs-spellbook')).toEqual([]);
+  });
+});
+
+describe('level up', () => {
+  const rules = loadRules([SRD_52]);
+  const front = (name: string) => {
+    const fm = notes.find((n) => n.path === `Silverstadt/Party/${name}.md`)?.frontmatter;
+    if (fm === undefined) throw new Error(`no note ${name}`);
+    return structuredClone(fm);
+  };
+
+  function dialog(
+    name: string,
+    at: number,
+    options: {
+      edit?: (fm: Record<string, unknown>) => void;
+      lang?: 'en' | 'de';
+      save?: (entry: LevelEntry) => Promise<void>;
+    } = {},
+  ) {
+    const fm = front(name);
+    options.edit?.(fm);
+    const character = readCharacter(fm);
+    if (character === null) throw new Error(`${name} is not built`);
+    const saved: LevelEntry[] = [];
+    const lang = options.lang ?? 'en';
+    const deps: LevelUpDeps = {
+      t: createT(lang),
+      lang,
+      rules,
+      spells: SRD_SPELLS,
+      name,
+      character,
+      at,
+      rollHitDie: () => 3,
+      render: (markdown, target) => void (target.textContent = markdown),
+      save: (entry) => {
+        saved.push(structuredClone(entry));
+        return options.save?.(entry) ?? Promise.resolve();
+      },
+    };
+    const modal = new LevelUpModal(app, deps);
+    root.appendChild(modal.modalEl);
+    modal.onOpen();
+    const el = modal.contentEl;
+    const click = (target: Element | null | undefined) => {
+      if (!target) throw new Error('nothing to click');
+      target.dispatchEvent(new MouseEvent('click'));
+    };
+    const tiles = () => [
+      ...el.querySelectorAll<HTMLButtonElement>('.dnd5e-lu-class .dnd5e-npc-tile'),
+    ];
+    const tileOf = (cls: string) =>
+      tiles().find((t) => t.querySelector('.dnd5e-npc-tile-name')?.textContent === cls);
+    const slot = (key: string) =>
+      el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`);
+    const save = () => el.querySelector<HTMLButtonElement>('.dnd5e-lu-save');
+    return { modal, el, saved, click, tiles, tileOf, slot, save };
+  }
+
+  const fourLevels = (fm: Record<string, unknown>) => {
+    fm.levels = (fm.levels as unknown[]).slice(0, 4);
+  };
+  const SPELLS = 'bard-spellcasting/spells';
+
+  it('opens Wren 4 → 5 with the bard selected, the blocked classes and the level-5 slots', () => {
+    const { el, tiles, tileOf, slot } = dialog('Wren Ashdown', 5, { edit: fourLevels });
+    expect(tiles()[0]?.querySelector('.dnd5e-npc-tile-name')?.textContent).toBe('Bard');
+    expect(tileOf('Bard')?.classList.contains('is-selected')).toBe(true);
+    const wizard = tileOf('Wizard');
+    expect(wizard?.querySelector('.dnd5e-npc-tile-line')?.textContent).toBe(
+      'Needs Intelligence 13',
+    );
+    expect(wizard?.disabled).toBe(true);
+    expect(tileOf('Paladin')?.querySelector('.dnd5e-npc-tile-line')?.textContent).toBe(
+      'Needs Strength 13',
+    );
+    expect(tileOf('Rogue')?.disabled).toBe(false);
+    expect(tileOf('Fighter')?.disabled).toBe(false);
+    expect(tiles()).toHaveLength(rules.data.classes.length);
+    expect(slot(SPELLS)?.dataset.wanted).toBe('2');
+    expect(slot(SPELLS)?.querySelector('.dnd5e-lu-replace')).not.toBeNull();
+    expect(texts(el, '.dnd5e-lu-hp .dnd5e-pill.is-active')).toEqual(['Average (5)']);
+    const changes = [...el.querySelectorAll('.dnd5e-lu-change')].map((r) =>
+      [...r.children].map((c) => c.textContent).join(' '),
+    );
+    expect(changes).toContain('Level 4 → 5');
+    expect(texts(el, '.dnd5e-lu-grants summary').length).toBeGreaterThan(0);
+  });
+
+  it('keeps Save disabled until the level is complete, and saves once on a double click', async () => {
+    const { el, saved, click, slot, save, modal } = dialog('Wren Ashdown', 5, { edit: fourLevels });
+    const close = vi.spyOn(modal, 'close');
+    expect(save()?.disabled).toBe(true);
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual(['Choose 2 more: Spellcasting · Spells']);
+    for (let i = 0; i < 2; i++) {
+      click(slot(SPELLS)?.querySelector('.dnd5e-cb-pills .dnd5e-pill:not(.is-active)'));
+    }
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual([]);
+    expect(save()?.disabled).toBe(false);
+    click(save());
+    click(save());
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ class: 'bard', hp: 'average' });
+    expect(saved[0]?.choices[SPELLS]).toHaveLength(2);
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaces one held spell', async () => {
+    const { el, saved, click, slot, save } = dialog('Wren Ashdown', 5, { edit: fourLevels });
+    const row = () => slot(SPELLS)?.querySelector('.dnd5e-lu-replace');
+    expect(row()?.querySelectorAll('.dnd5e-lu-replace-new')).toHaveLength(0);
+    click(row()?.querySelector('.dnd5e-lu-replace-old .dnd5e-pill[data-id="sleep"]'));
+    expect(texts(el, '.dnd5e-cb-problems li')).toContain(
+      'Finish or take back the replacement: Spellcasting · Spells',
+    );
+    const offered = [
+      ...(row()?.querySelectorAll<HTMLElement>('.dnd5e-lu-replace-new .dnd5e-pill') ?? []),
+    ];
+    expect(offered.map((p) => p.dataset.id)).not.toContain('healing-word');
+    expect(offered.map((p) => p.dataset.id)).not.toContain('sleep');
+    const pick = offered.find((p) => p.dataset.id === 'fear') ?? offered[0];
+    click(pick);
+    const main = slot(SPELLS)?.querySelector(':scope > .dnd5e-cb-pills');
+    expect(main?.querySelector(`.dnd5e-pill[data-id="${pick?.dataset.id}"]`)).toBeNull();
+    for (let i = 0; i < 2; i++) {
+      click(
+        slot(SPELLS)?.querySelector(
+          '.dnd5e-cb-pills:not(.dnd5e-lu-replace-new) .dnd5e-pill:not(.is-active)',
+        ),
+      );
+    }
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual([]);
+    click(save());
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    expect(saved[0]?.replace).toEqual({ [SPELLS]: ['sleep', pick?.dataset.id] });
+  });
+
+  it('takes hit points as the average, a roll or a typed number within the hit die', () => {
+    const { el, click, save, slot } = dialog('Wren Ashdown', 5, { edit: fourLevels });
+    for (let i = 0; i < 2; i++) {
+      click(slot(SPELLS)?.querySelector('.dnd5e-cb-pills .dnd5e-pill:not(.is-active)'));
+    }
+    click(el.querySelector('.dnd5e-lu-roll'));
+    const input = () => el.querySelector<HTMLInputElement>('.dnd5e-lu-hp-input');
+    expect(input()?.value).toBe('3');
+    expect(save()?.disabled).toBe(false);
+    input()!.value = '9';
+    input()!.dispatchEvent(new Event('input'));
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual(['Hit points: a whole number from 1 to 8.']);
+    expect(save()?.disabled).toBe(true);
+  });
+
+  it('chooses a middle level again with its class fixed, warning about a later level', () => {
+    const { el, click, slot, save, tiles } = dialog('Sable Thorn', 2, {
+      lang: 'de',
+      edit: (fm) => {
+        const levels = fm.levels as { choices: Record<string, string[]> }[];
+        levels[1]!.choices['warlock-eldritch-invocations/invocations'] = [
+          'warlock-invocation-pact-of-the-blade',
+          'warlock-invocation-agonizing-blast',
+        ];
+        levels[4]!.choices['warlock-eldritch-invocations/invocations'] = [
+          'warlock-invocation-thirsting-blade',
+          'warlock-invocation-fiendish-vigor',
+        ];
+      },
+    });
+    expect(tiles()).toHaveLength(0);
+    expect(el.querySelector('.dnd5e-lu-class-fixed')?.textContent).toBe('Hexenmeister');
+    const invocations = () => slot('warlock-eldritch-invocations/invocations');
+    click(
+      invocations()?.querySelector('.dnd5e-pill[data-id="warlock-invocation-pact-of-the-blade"]'),
+    );
+    click(invocations()?.querySelector('.dnd5e-pill[data-id="warlock-invocation-devils-sight"]'));
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual([]);
+    expect(texts(el, '.dnd5e-lu-warnings li')).toEqual(['Stufe 5: neu wählen']);
+    expect(save()?.disabled).toBe(false);
   });
 });
 

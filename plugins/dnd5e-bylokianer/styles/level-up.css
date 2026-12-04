@@ -1,0 +1,94 @@
+/* The Level up dialog: the New character dialog's layout, tiles, choice blocks and preview card
+   (character-builder.css), plus the class tiles a character may not take, the hit points row,
+   what the level grants, the row that replaces one held value, and the before → after list. */
+
+.dnd5e-npc-tile.is-blocked,
+.dnd5e-npc-tile.is-blocked:hover {
+  border-style: dashed;
+  border-color: var(--background-modifier-border);
+  background-color: var(--background-primary);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.dnd5e-npc-tile.is-blocked .dnd5e-npc-tile-line {
+  color: var(--text-warning);
+}
+
+.dnd5e-lu-class-fixed {
+  font-size: 16px;
+  font-weight: var(--font-semibold);
+}
+
+/* Hit points: the average as a pill, the roll button, the typed number. */
+.dnd5e-lu-hp {
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-lu-roll {
+  font-size: 16px;
+}
+
+.dnd5e-lu-hp-typed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.dnd5e-lu-hp-input {
+  width: 5em;
+  font-size: 16px;
+}
+
+.dnd5e-lu-grants .dnd5e-cs-feature-text {
+  overflow-wrap: anywhere;
+}
+
+/* "Replace one": inside its choice's block, set off by a line on the left. */
+.dnd5e-lu-replace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-1);
+  padding-left: var(--size-4-3);
+  border-left: 3px solid var(--background-modifier-border);
+}
+
+/* The preview's before → after list: the name left, the numbers right. */
+.dnd5e-lu-changes {
+  display: flex;
+  flex-direction: column;
+}
+
+.dnd5e-lu-change {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--size-4-1) var(--size-4-3);
+  padding: var(--size-4-1) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-size: 16px;
+}
+
+.dnd5e-lu-change-name {
+  color: var(--text-muted);
+}
+
+.dnd5e-lu-change-value {
+  font-weight: var(--font-semibold);
+  text-align: right;
+}
+
+.dnd5e-lu-warnings {
+  margin: 0;
+  padding-left: var(--size-4-5);
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.dnd5e-lu-warnings:empty {
+  display: none;
+}

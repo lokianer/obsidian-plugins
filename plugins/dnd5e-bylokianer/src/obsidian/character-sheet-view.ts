@@ -38,6 +38,10 @@ export interface CharacterSheetDeps {
   onChange: (path: string, callback: () => void) => () => void;
   /** Renders a feature's Markdown text, owned by `component`. */
   render: (markdown: string, target: HTMLElement, component: Component) => void;
+  /** Opens the Level up dialog for the entry at character level `at` (one past the last: a new level). */
+  levelUp: (path: string, at: number) => void;
+  /** Asks, then takes the last of the note's `count` levels out. */
+  removeLevel: (path: string, count: number) => void;
 }
 
 const TABS = ['actions', 'spells', 'features', 'inventory', 'skills', 'notes', 'levels'] as const;
@@ -409,27 +413,41 @@ export class CharacterSheetView extends ItemView {
       el.createDiv({ cls: 'dnd5e-cs-muted', text: t('sheet.noSpells') });
       return;
     }
-    const [first] = sheet.spellcasting;
-    const row = tiles(el);
-    row.addClass('dnd5e-cs-spells');
-    tile(row, String(first!.dc), t('sheet.dc'));
-    tile(row, signed(first!.attack), t('sheet.spellAttack'));
     if (sheet.slots.length > 0) sectionHead(el, t('sheet.slots'));
     sheet.slots.forEach((count, i) => this.slotRow(el, t('sheet.slotLevel', { n: i + 1 }), count));
     if (sheet.pact !== null) {
       sectionHead(el, t('sheet.pact', { n: sheet.pact.level }));
       this.slotRow(el, '', sheet.pact.count);
     }
-    this.knownSpells(
-      el,
-      sheet.spellcasting.flatMap((s) => s.known),
-    );
+    // One group per spellcasting class: its DC and attack, its spells, a wizard's spellbook apart.
     for (const s of sheet.spellcasting) {
-      el.createDiv({
+      const group = el.createDiv({ cls: 'dnd5e-cs-spell-group' });
+      group.createDiv({ cls: 'dnd5e-cs-spell-class', text: this.nameOf(s.class) });
+      const row = tiles(group);
+      row.addClass('dnd5e-cs-spells');
+      tile(row, String(s.dc), t('sheet.dc'));
+      tile(row, signed(s.attack), t('sheet.spellAttack'));
+      this.knownSpells(group, s.known);
+      if (s.book.length > 0) {
+        const book = group.createDiv({ cls: 'dnd5e-cs-spellbook' });
+        sectionHead(book, t('sheet.spellbook'));
+        for (const name of this.spellNames(s.book)) {
+          book.createDiv({ cls: 'dnd5e-cs-spell', text: name });
+        }
+      }
+      group.createDiv({
         cls: 'dnd5e-cs-muted',
         text: t('sheet.spellList', { class: this.nameOf(s.class), list: this.nameOf(s.list) }),
       });
     }
+  }
+
+  /** Spell names in the order given; an unknown id shows as it is. */
+  private spellNames(ids: readonly string[]): string[] {
+    return ids.map((id) => {
+      const found = this.deps.spell(id);
+      return found ? local(found.name, this.lang()) : id;
+    });
   }
 
   /** The chosen cantrips and spells, grouped by spell level; an unknown id shows as it is. */
@@ -546,6 +564,16 @@ export class CharacterSheetView extends ItemView {
   private levels(el: HTMLElement, data: SheetData, sheet: Sheet): void {
     const { t } = this.deps;
     const levels = data.character?.levels ?? [];
+    // The dialogs build 2024 characters only (C7 brings 2014).
+    const editable = data.character?.rules === '2024';
+    if (editable) {
+      const up = el.createEl('button', {
+        cls: 'mod-cta dnd5e-cs-level-up',
+        text: t('sheet.levelUp'),
+      });
+      up.disabled = levels.length >= 20;
+      up.addEventListener('click', () => this.deps.levelUp(data.path, levels.length + 1));
+    }
     levels.forEach((entry, i) => {
       const row = el.createDiv({ cls: 'dnd5e-cs-level' });
       row.createSpan({ cls: 'dnd5e-cs-level-number', text: String(i + 1) });
@@ -556,9 +584,26 @@ export class CharacterSheetView extends ItemView {
       }
       const chosen = Object.values(entry.choices)
         .flat()
-        .map((id) => this.nameOf(id));
+        .map((id) => {
+          const spell = this.deps.spell(id);
+          return spell === undefined ? this.nameOf(id) : local(spell.name, this.lang());
+        });
       if (chosen.length > 0) {
         row.createSpan({ cls: 'dnd5e-cs-level-choices', text: chosen.join(', ') });
+      }
+      if (!editable) return;
+      const tools = row.createSpan({ cls: 'dnd5e-cs-level-tools' });
+      const again = tools.createEl('button', {
+        cls: 'dnd5e-cs-choose-again',
+        text: t('sheet.chooseAgain'),
+      });
+      again.addEventListener('click', () => this.deps.levelUp(data.path, i + 1));
+      if (i === levels.length - 1 && levels.length > 1) {
+        const remove = tools.createEl('button', {
+          cls: 'mod-warning dnd5e-cs-remove-level',
+          text: t('sheet.removeLevel'),
+        });
+        remove.addEventListener('click', () => this.deps.removeLevel(data.path, levels.length));
       }
     });
   }
