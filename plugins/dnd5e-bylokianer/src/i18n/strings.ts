@@ -854,6 +854,8 @@ export const en = {
   'sheet.spend': 'Spend one',
   'sheet.regain': 'Regain one',
   'sheet.playUnreadable': 'Could not read: {what}',
+  'sheet.playFailed': 'Could not write the play state into the note.',
+  'sheet.lowered': '{n} from exhaustion',
 };
 
 export type StringKey = keyof typeof en;
@@ -1707,7 +1709,7 @@ export const de: Record<StringKey, string> = {
   'sheet.hpTempNote': '+{n} temporäre',
   'sheet.deathSaves': 'Todesrettungswürfe',
   'sheet.deathSuccess': 'Erfolge',
-  'sheet.deathFailure': 'Fehlschläge',
+  'sheet.deathFailure': 'Misserfolge',
   'sheet.stable': 'Stabil',
   'sheet.dead': 'Tot',
   'sheet.addCondition': 'Zustand hinzufügen',
@@ -1719,11 +1721,13 @@ export const de: Record<StringKey, string> = {
   'sheet.inspiration': 'Heldische Inspiration',
   'sheet.shortRest': 'Kurze Rast',
   'sheet.longRest': 'Lange Rast',
-  'sheet.hitDice': 'Trefferwürfel',
+  'sheet.hitDice': 'Trefferpunktewürfel',
   'sheet.dot': '{name}: {n} von {count}',
   'sheet.spend': 'Eine verbrauchen',
   'sheet.regain': 'Eine zurückerhalten',
   'sheet.playUnreadable': 'Nicht lesbar: {what}',
+  'sheet.playFailed': 'Der Spielstand konnte nicht in die Notiz geschrieben werden.',
+  'sheet.lowered': '{n} durch Erschöpfung',
 };
 
 export type T = (key: StringKey, vars?: Record<string, string | number>) => string;

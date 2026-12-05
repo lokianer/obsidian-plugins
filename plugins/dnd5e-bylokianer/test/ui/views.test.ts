@@ -2757,7 +2757,20 @@ describe('character sheet', () => {
       if (change === undefined) throw new Error('no play change');
       return change(readPlay(fm).state);
     };
-    return { view, el: view.contentEl, roll, openNote, levelUp, removeLevel, play, rest, changed };
+    /** Every play change so far applied in turn, as the note sees clicks before a redraw. */
+    const all = () => play.mock.calls.reduce((s, [, change]) => change(s), readPlay(fm).state);
+    return {
+      view,
+      el: view.contentEl,
+      roll,
+      openNote,
+      levelUp,
+      removeLevel,
+      play,
+      rest,
+      changed,
+      all,
+    };
   };
   const tab = (el: HTMLElement, name: string) =>
     [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-tabs .dnd5e-pill')]
@@ -3142,6 +3155,9 @@ describe('character sheet', () => {
       );
       expect(texts(el, '.dnd5e-cs-tiles .dnd5e-tile-value')[2]).toBe('20 ft.');
       const dex = el.querySelectorAll<HTMLElement>('.dnd5e-cs-ability-mod')[1];
+      // The box keeps the ability modifier; only the roll is lowered.
+      expect(dex?.textContent).toBe('+3');
+      expect(dex?.classList.contains('is-lowered')).toBe(true);
       click(dex);
       expect(roll).toHaveBeenLastCalledWith(
         expect.objectContaining({ formula: 'd20-1' }),
@@ -3152,6 +3168,70 @@ describe('character sheet', () => {
       expect(changed().exhaustion).toBe(3);
       click(el.querySelector('.dnd5e-cs-exhaustion-less'));
       expect(changed().exhaustion).toBe(1);
+    });
+
+    it('lowers the spell attack roll by exhaustion', async () => {
+      const { el } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.exhaustion = 2)),
+      );
+      expect(texts(el, '.dnd5e-cs-casting')[0]).toContain('spell attack +2');
+      tab(el, 'Spells');
+      expect(texts(el, '.dnd5e-cs-spells .dnd5e-tile-value')).toEqual(['14', '+2']);
+    });
+
+    it('counts quick clicks before the sheet redraws', async () => {
+      const more = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.exhaustion = 2)),
+      );
+      click(more.el.querySelector('.dnd5e-cs-exhaustion-more'));
+      click(more.el.querySelector('.dnd5e-cs-exhaustion-more'));
+      expect(more.all().exhaustion).toBe(4);
+
+      const dot = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.spent = { slots: { 1: 2 } })),
+      );
+      tab(dot.el, 'Spells');
+      const first = dot.el
+        .querySelectorAll('.dnd5e-cs-slots')[0]!
+        .querySelectorAll('.dnd5e-cs-slot');
+      click(first[2]);
+      click(first[2]);
+      expect(dot.all().spent.slots[0]).toBe(2);
+
+      const paladin = {
+        type: 'character',
+        rules: '2024',
+        species: 'human',
+        background: 'soldier',
+        abilities: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 14 },
+        levels: [1, 2, 3].map(() => ({ class: 'paladin', hp: 'average', choices: {} })),
+        spent: { 'lay-on-hands': 4 },
+      };
+      const lay = await open('Wren Ashdown', 'en', paladin);
+      const spend = lay.el.querySelector('.dnd5e-cs-spend');
+      click(spend);
+      click(spend);
+      expect(lay.all().spent.resources['lay-on-hands']).toBe(6);
+
+      const down = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 0;
+          f.death_saves = { success: 1, failure: 2 };
+        }),
+      );
+      const ticks = down.el.querySelectorAll('.dnd5e-cs-death .dnd5e-cs-tick');
+      click(ticks[1]);
+      click(ticks[2]);
+      // The third success makes the character stable and clears the failures.
+      expect(down.all().deathSaves).toEqual({ success: 3, failure: 0 });
     });
 
     it('adds and removes conditions and toggles Heroic Inspiration', async () => {
@@ -3203,7 +3283,9 @@ describe('character sheet', () => {
       expect(texts(el, '.dnd5e-cs-rest')).toEqual(['Kurze Rast', 'Lange Rast']);
       expect(strip).toContain('Erschöpfung');
       expect(strip).toContain('Heldische Inspiration');
-      expect(texts(el, '.dnd5e-cs-hit-dice')[0]).toContain('Trefferwürfel');
+      expect(texts(el, '.dnd5e-cs-hit-dice')[0]).toContain('Trefferpunktewürfel');
+      const down = await open('Wren Ashdown', 'de', { ...front('Wren Ashdown'), hp_current: 0 });
+      expect(texts(down.el, '.dnd5e-cs-death-label')).toEqual(['Erfolge', 'Misserfolge']);
     });
   });
 });

@@ -11,26 +11,40 @@ import { pill } from './ui/blocks';
 
 export type Change = (s: PlayState) => PlayState;
 
+/**
+ * A new count from the count the note has when the change is written: every control changes the
+ * state relative to it, so clicks made before the sheet redraws all count.
+ */
+export type Step = (used: number) => number;
+
 /** Clicking dot `i` of `used` spent ones: a spent dot and those after it come back, else it and those before it are spent. */
 export const toggled = (used: number, i: number): number => (i < used ? i : i + 1);
 
-/** `used` spell slots of level `level` (1 to 9). */
+/** The spent spell slots of level `level` (1 to 9), stepped. */
 export const spendSlots =
-  (level: number, used: number): Change =>
+  (level: number, step: Step): Change =>
   (s) => {
     const slots = [...s.spent.slots];
     while (slots.length < level) slots.push(0);
-    slots[level - 1] = used;
+    slots[level - 1] = step(slots[level - 1] ?? 0);
     return { ...s, spent: { ...s.spent, slots } };
   };
 
 export const spendPact =
-  (used: number): Change =>
-  (s) => ({ ...s, spent: { ...s.spent, pact: used } });
+  (step: Step): Change =>
+  (s) => ({ ...s, spent: { ...s.spent, pact: step(s.spent.pact) } });
 
 export const spendResource =
-  (id: string, used: number): Change =>
-  (s) => ({ ...s, spent: { ...s.spent, resources: { ...s.spent.resources, [id]: used } } });
+  (id: string, step: Step): Change =>
+  (s) => ({
+    ...s,
+    spent: {
+      ...s.spent,
+      resources: { ...s.spent.resources, [id]: step(s.spent.resources[id] ?? 0) },
+    },
+  });
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 /** A button the size of a tap target. */
 function button(parent: HTMLElement, cls: string, text: string, label: string): HTMLButtonElement {
@@ -49,7 +63,7 @@ export function dots(
   name: string,
   count: number,
   used: number,
-  set: (used: number) => void,
+  set: (step: Step) => void,
   cls = '',
 ): void {
   for (let i = 0; i < count; i++) {
@@ -61,7 +75,7 @@ export function dots(
       t('sheet.dot', { name, n: i + 1, count }),
     );
     dot.setAttr('aria-pressed', String(spent));
-    dot.addEventListener('click', () => set(toggled(used, i)));
+    dot.addEventListener('click', () => set((now) => toggled(Math.min(count, now), i)));
   }
 }
 
@@ -71,15 +85,15 @@ export function counter(
   t: T,
   uses: number,
   used: number,
-  set: (used: number) => void,
+  set: (step: Step) => void,
 ): void {
   const spend = button(parent, 'dnd5e-cs-step dnd5e-cs-spend', '−', t('sheet.spend'));
   spend.disabled = used >= uses;
-  spend.addEventListener('click', () => set(used + 1));
+  spend.addEventListener('click', () => set((now) => clamp(now + 1, 0, uses)));
   parent.createSpan({ cls: 'dnd5e-cs-resource-left', text: `${uses - used} / ${uses}` });
   const regain = button(parent, 'dnd5e-cs-step dnd5e-cs-regain', '+', t('sheet.regain'));
   regain.disabled = used <= 0;
-  regain.addEventListener('click', () => set(used - 1));
+  regain.addEventListener('click', () => set((now) => clamp(now - 1, 0, uses)));
 }
 
 /** Dead after three failed death saves or at exhaustion 6. */
@@ -87,7 +101,8 @@ export const isDead = (s: PlayState): boolean => s.deathSaves.failure >= 3 || s.
 
 /**
  * The death saves under the hit points: at 0 hit points three success and three failure ticks
- * (a click sets the count), and Stable or Dead once either is reached.
+ * (a click sets the count; the third success clears the failures, as a rolled one does), and
+ * Stable or Dead once either is reached.
  */
 export function deathSaves(
   parent: HTMLElement,
@@ -114,7 +129,11 @@ export function deathSaves(
         );
         tick.setAttr('aria-pressed', String(i < n));
         tick.addEventListener('click', () =>
-          change((s) => ({ ...s, deathSaves: { ...s.deathSaves, [key]: toggled(n, i) } })),
+          change((s) => {
+            const saves = { ...s.deathSaves, [key]: toggled(s.deathSaves[key], i) };
+            if (key === 'success' && saves.success >= 3) saves.failure = 0;
+            return { ...s, deathSaves: saves };
+          }),
         );
       }
     };
@@ -182,14 +201,16 @@ export function playStrip(
   const exhaustion = strip.createDiv({ cls: 'dnd5e-cs-play-group dnd5e-cs-exhaustion' });
   exhaustion.createSpan({ cls: 'dnd5e-cs-play-label', text: t('sheet.exhaustion') });
   const level = state.exhaustion;
-  const step = (cls: string, text: string, label: StringKey, to: number) => {
+  const step = (cls: string, text: string, label: StringKey, by: number) => {
     const b = button(exhaustion, `dnd5e-cs-step ${cls}`, text, t(label));
-    b.disabled = to < 0 || to > 6;
-    b.addEventListener('click', () => change((s) => ({ ...s, exhaustion: to })));
+    b.disabled = level + by < 0 || level + by > 6;
+    b.addEventListener('click', () =>
+      change((s) => ({ ...s, exhaustion: clamp(s.exhaustion + by, 0, 6) })),
+    );
   };
-  step('dnd5e-cs-exhaustion-less', '−', 'sheet.exhaustionLess', level - 1);
+  step('dnd5e-cs-exhaustion-less', '−', 'sheet.exhaustionLess', -1);
   exhaustion.createSpan({ cls: 'dnd5e-cs-exhaustion-level', text: String(level) });
-  step('dnd5e-cs-exhaustion-more', '+', 'sheet.exhaustionMore', level + 1);
+  step('dnd5e-cs-exhaustion-more', '+', 'sheet.exhaustionMore', 1);
   if (level > 0) {
     const { d20, speed } = exhaustionPenalty(level);
     exhaustion.createSpan({

@@ -148,11 +148,17 @@ export function registerCharacters(ctx: Context): void {
         levelUp,
         removeLevel: (path, count) => void removeLevel(path, count),
         play: (path, change) => {
+          const failed = () => new Notice(t('sheet.playFailed'));
           const file = app.vault.getFileByPath(path);
-          if (file === null) return;
-          void app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-            playChange(fm, change);
-          });
+          if (file === null) {
+            failed();
+            return;
+          }
+          app.fileManager
+            .processFrontMatter(file, (fm: Record<string, unknown>) => {
+              playChange(fm, change);
+            })
+            .catch(failed);
         },
         // The rest dialogs come with the next slice; until then the buttons do nothing.
         rest: () => undefined,

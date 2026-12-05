@@ -41,6 +41,7 @@ import { type HitPointChange, HitPointsModal } from './hp-modal';
 import {
   type Change,
   counter,
+  type Step,
   deathSaves,
   dots,
   playStrip,
@@ -111,11 +112,11 @@ export function sheetHead(
   return { head, hp: tile(box, hp, t('sheet.hp'), note).el };
 }
 
-/** The row of key numbers under the head. */
-export function keyTiles(el: HTMLElement, t: T, values: [string, StringKey][]): void {
+/** The row of key numbers under the head; returns the tiles. */
+export function keyTiles(el: HTMLElement, t: T, values: [string, StringKey][]): HTMLElement[] {
   const row = tiles(el);
   row.addClass('dnd5e-cs-tiles');
-  for (const [value, label] of values) tile(row, value, t(label));
+  return values.map(([value, label]) => tile(row, value, t(label)).el);
 }
 
 /**
@@ -297,22 +298,40 @@ export class CharacterSheetView extends ItemView {
     return checkButton(parent, text, check, this.deps.roll, this.deps.t);
   }
 
-  /** A d20 roll's button: `bonus` less what exhaustion takes off. */
+  /**
+   * A d20 roll's button: it rolls `bonus` less what exhaustion takes off and shows that total, or
+   * `bonus` itself when `keep` (an ability box shows the modifier, not the roll).
+   */
   private d20Button(
     parent: HTMLElement,
     who: string,
     name: string,
     english: string,
     bonus: number,
+    keep = false,
   ): HTMLElement {
     const total = bonus + this.penalty;
     const button = this.rollButton(
       parent,
-      signed(total),
+      signed(keep ? bonus : total),
       this.check(who, name, english, d20(total), true),
     );
-    if (this.penalty < 0) button.addClass('is-lowered');
+    this.lowered(button);
     return button;
+  }
+
+  /** Marks a number exhaustion lowers, with the amount as its tooltip. */
+  private lowered(el: HTMLElement): void {
+    if (this.penalty >= 0) return;
+    el.addClass('is-lowered');
+    el.setAttr('title', this.deps.t('sheet.lowered', { n: signed(this.penalty) }));
+  }
+
+  /** The initiative and speed tiles (second and third key tile) lowered by exhaustion. */
+  private lowerTiles(keys: HTMLElement[], exhaustion: number): void {
+    if (exhaustion <= 0) return;
+    this.lowered(keys[1]!);
+    keys[2]?.addClass('is-lowered');
   }
 
   // ---- play ----
@@ -424,7 +443,8 @@ export class CharacterSheetView extends ItemView {
         text: t('sheet.unknown', { what: sheet.unknown.join(', ') }),
       });
     }
-    keyTiles(el, t, builtTiles(sheet, this.lang(), t, state.exhaustion));
+    const keys = keyTiles(el, t, builtTiles(sheet, this.lang(), t, state.exhaustion));
+    this.lowerTiles(keys, state.exhaustion);
     this.strip(el, data, state, true);
     const body = el.createDiv({ cls: 'dnd5e-cs-body' });
     this.side(body.createDiv({ cls: 'dnd5e-cs-side' }), data.name, sheet);
@@ -460,6 +480,7 @@ export class CharacterSheetView extends ItemView {
         abilityCheckName(i, lang),
         abilityCheckName(i, 'en'),
         modifier,
+        true,
       ).addClass('dnd5e-cs-ability-mod');
     });
     sectionHead(el, t('sheet.saves'));
@@ -523,7 +544,7 @@ export class CharacterSheetView extends ItemView {
           text: r.die === null ? uses : `${uses} · ${r.die}`,
         });
         const used = Math.min(r.uses, state.spent.resources[r.id] ?? 0);
-        const set = (n: number) => this.play(data.path, spendResource(r.id, n));
+        const set = (step: Step) => this.play(data.path, spendResource(r.id, step));
         const box = row.createSpan({ cls: 'dnd5e-cs-uses' });
         if (r.uses > 10) counter(box, t, r.uses, used, set);
         else dots(box, t, name, r.uses, used, set);
@@ -544,7 +565,7 @@ export class CharacterSheetView extends ItemView {
         text: t('sheet.spellcasting', {
           class: this.nameOf(s.class),
           dc: s.dc,
-          attack: signed(s.attack),
+          attack: signed(s.attack + this.penalty),
         }),
       });
     }
@@ -559,15 +580,15 @@ export class CharacterSheetView extends ItemView {
     if (sheet.slots.length > 0) sectionHead(el, t('sheet.slots'));
     sheet.slots.forEach((count, i) => {
       const label = t('sheet.slotLevel', { n: i + 1 });
-      this.slotRow(el, label, label, count, state.spent.slots[i] ?? 0, (n) =>
-        this.play(data.path, spendSlots(i + 1, n)),
+      this.slotRow(el, label, label, count, state.spent.slots[i] ?? 0, (step) =>
+        this.play(data.path, spendSlots(i + 1, step)),
       );
     });
     if (sheet.pact !== null) {
       const label = t('sheet.pact', { n: sheet.pact.level });
       sectionHead(el, label);
-      this.slotRow(el, '', label, sheet.pact.count, state.spent.pact, (n) =>
-        this.play(data.path, spendPact(n)),
+      this.slotRow(el, '', label, sheet.pact.count, state.spent.pact, (step) =>
+        this.play(data.path, spendPact(step)),
       );
     }
     // One group per spellcasting class: its DC and attack, its spells, a wizard's spellbook apart.
@@ -577,7 +598,7 @@ export class CharacterSheetView extends ItemView {
       const row = tiles(group);
       row.addClass('dnd5e-cs-spells');
       tile(row, String(s.dc), t('sheet.dc'));
-      tile(row, signed(s.attack), t('sheet.spellAttack'));
+      this.lowered(tile(row, signed(s.attack + this.penalty), t('sheet.spellAttack')).el);
       this.knownSpells(group, s.known);
       if (s.book.length > 0) {
         const book = group.createDiv({ cls: 'dnd5e-cs-spellbook' });
@@ -634,7 +655,7 @@ export class CharacterSheetView extends ItemView {
     name: string,
     count: number,
     used: number,
-    set: (used: number) => void,
+    set: (step: Step) => void,
   ): void {
     const row = el.createDiv({ cls: 'dnd5e-cs-slots' });
     if (label !== '') row.createSpan({ cls: 'dnd5e-cs-slots-label', text: label });
@@ -782,7 +803,7 @@ export class CharacterSheetView extends ItemView {
     const initiative = num(fm.initiative);
     const speed = num(fm.speed);
     const passive = num(fm.passive_perception);
-    keyTiles(el, this.deps.t, [
+    const keys = keyTiles(el, this.deps.t, [
       [str(fm.ac) || '—', 'sheet.ac'],
       [initiative === null ? '—' : signed(initiative + penalty.d20), 'sheet.initiative'],
       [speed === null ? '—' : this.speed(Math.max(0, speed + penalty.speed)), 'sheet.speed'],
@@ -792,6 +813,7 @@ export class CharacterSheetView extends ItemView {
       ],
       [passive === null ? '—' : String(passive), 'sheet.passive'],
     ]);
+    this.lowerTiles(keys, state.exhaustion);
     this.strip(el, data, state, false);
     el.createDiv({ cls: 'dnd5e-cs-hand-written', text: this.deps.t('sheet.handWritten') });
     const { saves, skills } = characterBonuses(fm, null);
