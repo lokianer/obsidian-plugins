@@ -45,8 +45,18 @@ function marks(c: Combatant): string {
   return cell(parts.join(', '));
 }
 
-/** The section's lines (without the heading) for a fight; `ended` after End combat. */
-export function combatLines(f: Fight, ended = false): string[] {
+const rowLine = (c: Combatant) =>
+  `| ${c.init ?? '—'} | ${who(c)} | ${c.hp}/${c.maxHp}${c.temp > 0 ? ` +${c.temp}` : ''} | ${c.ac ?? '—'} | ${marks(c)} |`;
+
+/**
+ * The section's lines (without the heading) for a fight; `ended` after End combat. `kept` are
+ * table lines placed after the row of a combatant (by id), or first when the id is null.
+ */
+export function combatLines(
+  f: Fight,
+  ended = false,
+  kept: ReadonlyMap<string | null, readonly string[]> = new Map(),
+): string[] {
   const status = ended
     ? `Ended after ${f.round} ${f.round === 1 ? 'round' : 'rounds'}`
     : f.round === 0
@@ -58,10 +68,8 @@ export function combatLines(f: Fight, ended = false): string[] {
     '',
     '| Init | Combatant | HP | AC | Conditions |',
     '| ---: | --- | ---: | ---: | --- |',
-    ...f.combatants.map(
-      (c) =>
-        `| ${c.init ?? '—'} | ${who(c)} | ${c.hp}/${c.maxHp}${c.temp > 0 ? ` +${c.temp}` : ''} | ${c.ac ?? '—'} | ${marks(c)} |`,
-    ),
+    ...(kept.get(null) ?? []),
+    ...f.combatants.flatMap((c) => [rowLine(c), ...(kept.get(c.id) ?? [])]),
     '',
   ];
 }
@@ -140,24 +148,123 @@ function readRow(line: string): Row | null {
   };
 }
 
+/** The line with the round and whose turn it is. */
+const STATUS = /^(Round \d+|Rolling initiative|Ended after)/;
+
+const isPipe = (line: string) => line.trim().startsWith('|');
+
+/**
+ * Where the combat table is in the section's lines: its first table line, and the line after its
+ * last one. The table ends at its first line that is no table line, so a table the GM keeps further
+ * down (under a subheading) is never the fight's.
+ */
+function tableAt(body: readonly string[]): { first: number; end: number } | null {
+  const first = body.findIndex(isPipe);
+  if (first === -1) return null;
+  let end = first;
+  while (end < body.length && isPipe(body[end] ?? '')) end++;
+  return { first, end };
+}
+
+/** The combat table's lines after its header and separator. */
+function tableRows(body: readonly string[]): string[] {
+  const at = tableAt(body);
+  return at === null ? [] : body.slice(at.first, at.end).slice(2);
+}
+
 /** The `## Combat` section read back, or null when the note has none. */
 export function readCombat(text: string): Table | null {
   const lines = text.split('\n');
   const at = section(lines);
   if (at === null) return null;
   const body = lines.slice(at.start + 1, at.end);
-  const status =
-    body.find((l) => /^(Round \d+|Rolling initiative|Ended after)/.test(l.trim()))?.trim() ?? '';
+  const status = body.find((l) => STATUS.test(l.trim()))?.trim() ?? '';
   const round = Number(
     /^Round (\d+)/.exec(status)?.[1] ?? /^Ended after (\d+)/.exec(status)?.[1] ?? 0,
   );
   const turn = /Turn: (.+)$/.exec(status)?.[1]?.trim() ?? null;
-  const rows = body
-    .filter((l) => l.trim().startsWith('|'))
-    .slice(2)
+  const rows = tableRows(body)
     .map(readRow)
     .filter((r): r is Row => r !== null);
   return { round, turn: turn === '—' ? null : turn, ended: status.startsWith('Ended'), rows };
+}
+
+/** The `## Combat` table's lines after header and separator, each with its row if it reads. */
+function sectionRows(text: string): { line: string; row: Row | null }[] {
+  const lines = text.split('\n');
+  const at = section(lines);
+  if (at === null) return [];
+  return tableRows(lines.slice(at.start + 1, at.end)).map((line) => ({ line, row: readRow(line) }));
+}
+
+/** The `## Combat` table lines after header and separator that no row can be read from. */
+export function unreadRows(text: string): string[] {
+  return sectionRows(text)
+    .filter((r) => r.row === null)
+    .map((r) => r.line);
+}
+
+/** A table as a comparable string (null for no section). */
+export function tableKey(table: Table | null): string {
+  return table === null ? 'none' : JSON.stringify(table);
+}
+
+/** The key of what `combatLines(f, ended)` reads back as. */
+export function fightKey(f: Fight, ended: boolean): string {
+  return tableKey(readCombat(withCombat('', combatLines(f, ended))));
+}
+
+const isStatus = (line: string) => STATUS.test(line.trim());
+
+/**
+ * The combat table's rows no row reads from (typed by hand, half done), each placed after the row
+ * it follows (the nearest one the fight still has), or first.
+ */
+function keptLines(rows: readonly string[], f: Fight): Map<string | null, string[]> {
+  const ids = new Set(f.combatants.map((c) => c.id));
+  const kept = new Map<string | null, string[]>();
+  let after: string | null = null;
+  for (const line of rows) {
+    const row = readRow(line);
+    if (row === null) kept.set(after, [...(kept.get(after) ?? []), line]);
+    else if (ids.has(row.id)) after = row.id;
+  }
+  return kept;
+}
+
+/** The section's lines with its status line and table set to the fight; every other line kept. */
+function fightBody(body: readonly string[], f: Fight, ended: boolean): string[] {
+  const table = tableAt(body);
+  if (table === null) {
+    // No table yet: the fight first, then what the section held, its old status line aside.
+    const fresh = combatLines(f, ended);
+    const at = body.findIndex(isStatus);
+    const rest = body.filter((_, i) => i !== at);
+    return rest.some((l) => l.trim() !== '') ? [...fresh.slice(0, -1), ...rest] : fresh;
+  }
+  const fresh = combatLines(f, ended, keptLines(tableRows(body), f));
+  const status = fresh[1] ?? '';
+  const before = body.slice(0, table.first);
+  const after = body.slice(table.end);
+  const at = before.findIndex(isStatus);
+  const below = after.findIndex(isStatus);
+  if (at !== -1) before[at] = status;
+  else if (below !== -1) after[below] = status;
+  else before.push(status, '');
+  return [...before, ...fresh.slice(3, -1), ...after];
+}
+
+/**
+ * The note with its `## Combat` section set to the fight: only its status line and its table's
+ * rows change. A row no row reads from (typed by hand, half done) stays as it is, after the row it
+ * follows in the note, and every other line of the section stays too, so the tab never writes over
+ * or drops what it cannot read.
+ */
+export function withFight(text: string, f: Fight, ended: boolean): string {
+  const lines = text.split('\n');
+  const at = section(lines);
+  if (at === null) return withCombat(text, combatLines(f, ended));
+  return withCombat(text, fightBody(lines.slice(at.start + 1, at.end), f, ended));
 }
 
 /** A combatant's name without its member number: `Owlbear 3` → `Owlbear`, `Sable (2)` → `Sable`. */

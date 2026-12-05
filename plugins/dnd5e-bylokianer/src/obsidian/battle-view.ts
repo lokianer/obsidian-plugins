@@ -3,7 +3,8 @@
 // its stat block). Start sets the order (monsters rolled, characters typed in), Begin starts round
 // 1, Next and Previous move the turn, End closes the fight; combatants join and leave mid-fight.
 // Every change is written to the note's `## Combat` section, and read back from it when the tab
-// opens; its moments (begins, defeated, ends) go to the session log.
+// opens and when the note is edited by hand; its moments (begins, defeated, ends) go to the session
+// log.
 
 import {
   Component,
@@ -31,8 +32,10 @@ import {
   isDead,
   isDefeated,
   isDown,
+  mergePlay,
   nextTurn,
   nudge,
+  type PlayerChange,
   playerChanges,
   previousTurn,
   removeCombatant,
@@ -44,7 +47,7 @@ import {
   setUp,
 } from '../battle/fight';
 import { NoteSync } from '../battle/note-sync';
-import { baseName, restore, type Table } from '../battle/table';
+import { baseName, fightKey, restore, type Table, tableKey } from '../battle/table';
 import { noteKey } from '../character/play-note';
 import type { Check } from '../dice/checks';
 import type { StringKey, T } from '../i18n/strings';
@@ -97,6 +100,20 @@ export class BattleView extends ItemView {
   private text: Component | null = null;
   /** The character notes' values written and still to be seen back. */
   private readonly sync = new NoteSync();
+  /** The encounter note's fight (its `tableKey`) written and still to be seen back. */
+  private readonly encounterSync = new NoteSync();
+  /** Whether the unreadable rows `## Combat` holds now were named in a notice. */
+  private unreadNamed = false;
+  /** Counts the encounter note's reads; a read overtaken by a later one is dropped. */
+  private reading = 0;
+  /** Counts the tab's writes to the encounter note; a read begun before one is dropped. */
+  private writes = 0;
+  /** The fight the encounter note was last known to hold: what a hand edit changed from. */
+  private noted: { fight: Fight | null; ended: boolean } = { fight: null, ended: false };
+  /** Combatants whose row could not be read, by id, as the note last held them. */
+  private readonly held = new Map<string, Combatant>();
+  /** While a hand edit is taken in: clicks wait for it, then act on the fight read in. */
+  private settling: Promise<void> | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -141,26 +158,169 @@ export class BattleView extends ItemView {
     }
     this.path = path;
     this.deps.select(path);
-    const { fighters, table } = await this.deps.source.load(path);
+    const reading = ++this.reading;
+    const { fighters, table, unread } = await this.deps.source.load(path);
+    if (reading !== this.reading) return;
     this.fighters = fighters;
+    // A fight read from a note: what its notes hold is not known, and no echo is awaited.
+    this.sync.forget();
+    this.encounterSync.forget();
+    this.encounterSync.seen(path, tableKey(table));
+    this.unreadNamed = false;
+    this.held.clear();
+    this.noticeUnread(unread);
     await this.setTable(path, table);
     this.render();
   }
 
   /**
-   * The fight a table holds; rows the note does not list are looked up by name. A running fight
-   * takes in what its character notes hold now when they played since C4 (the note is then at
-   * least as current as the table); a fight saved before C4 keeps the table's values.
+   * The encounter note changed: the echo of the tab's own write is let go; a hand edit is taken in,
+   * the picked card kept. Rows that cannot be read stay in the note as typed and are named once. A
+   * row is the truth for its combatant: a character's row edited by hand goes to the character's
+   * note as a click in the tab would.
    */
-  private async setTable(path: string, table: Table | null): Promise<void> {
-    this.picked = null;
-    // A fight read from a note: what its character notes hold is not known.
-    this.sync.forget();
-    this.ended = table?.ended ?? false;
-    if (table === null) {
-      this.fight = null;
+  private async reread(path: string): Promise<void> {
+    const reading = ++this.reading;
+    const writes = this.writes;
+    const { fighters, table, unread } = await this.deps.source.load(path);
+    while (this.settling !== null) await this.settling;
+    // A read overtaken by a later one, or begun before a write of the tab: the note it read is
+    // older than the fight, and that write's echo reads it again.
+    if (this.path !== path || reading !== this.reading || writes !== this.writes) return;
+    const key = tableKey(table);
+    // The echo of an own write.
+    if (this.encounterSync.echo(path, key)) {
+      this.encounterSync.seen(path, key);
       return;
     }
+    this.noticeUnread(unread);
+    // The note says what the tab shows (a late echo, an edit elsewhere in the note).
+    const shown = this.fight === null ? tableKey(null) : fightKey(this.fight, this.ended);
+    if (key === shown) {
+      this.encounterSync.seen(path, key);
+      return;
+    }
+    // A click meanwhile waits, and then acts on the fight read in.
+    let done = () => undefined as void;
+    this.settling = new Promise<void>((resolve) => (done = resolve));
+    try {
+      this.fighters = fighters;
+      const read = table === null ? null : await this.restored(path, table);
+      if (this.path === path && reading === this.reading) {
+        this.takeIn(path, key, read, table, unread);
+      }
+    } finally {
+      this.settling = null;
+      done();
+    }
+  }
+
+  /**
+   * A fight read in from the encounter note. A row is the truth for its combatant; for a character,
+   * each field the GM did not change takes the character note's value now (its sheet may have
+   * changed it), and each field the GM changed goes to the character note.
+   */
+  private takeIn(
+    path: string,
+    key: string,
+    read: Fight | null,
+    table: Table | null,
+    unread: string[],
+  ): void {
+    const before = this.baseline();
+    this.holdUnread(before, read, unread);
+    const ended = table?.ended ?? false;
+    const next = read === null || ended ? read : this.merged(read, before);
+    this.encounterSync.seen(path, key);
+    const picked = this.picked;
+    this.fight = next;
+    this.ended = ended;
+    this.noted = { fight: read, ended };
+    this.picked = next?.combatants.some((c) => c.id === picked) ? picked : null;
+    this.render();
+    if (next === null) return;
+    // Only characters whose row the GM changed; the rest already hold what the fight took in.
+    const typed = new Set(playerChanges(before, read ?? next).map((ch) => ch.after.id));
+    this.writePlayers(playerChanges(before, next).filter((ch) => typed.has(ch.after.id)));
+    if (next !== read) this.saveFight(path, next, ended);
+  }
+
+  /**
+   * What a hand edit changed from: the fight the encounter note was last known to hold, with each
+   * combatant whose row could not be read since as it was before.
+   */
+  private baseline(): Fight | null {
+    const noted = this.noted.ended ? null : this.noted.fight;
+    if (noted === null) return null;
+    const ids = new Set(noted.combatants.map((c) => c.id));
+    const held = [...this.held.values()].filter((c) => !ids.has(c.id));
+    return held.length === 0 ? noted : { ...noted, combatants: [...noted.combatants, ...held] };
+  }
+
+  /**
+   * A combatant whose row cannot be read is frozen: the fight runs without it, nothing is taken
+   * from or written to its note, and the value it had stays the baseline for when its row reads
+   * again, so what the GM typed there wins.
+   */
+  private holdUnread(before: Fight | null, read: Fight | null, unread: string[]): void {
+    const now = new Set(read?.combatants.map((c) => c.id) ?? []);
+    if (unread.length === 0) this.held.clear();
+    else for (const c of before?.combatants ?? []) if (!now.has(c.id)) this.held.set(c.id, c);
+    for (const id of now) this.held.delete(id);
+  }
+
+  /** A fight read back with its played character notes merged in, field by field. */
+  private merged(read: Fight, before: Fight | null): Fight {
+    let fight = read;
+    for (const c of read.combatants) {
+      const path = c.path;
+      // A note with a write in flight holds the tab's values, once it comes back.
+      if (c.start === undefined || path === null || this.sync.pending(path)) continue;
+      if (!this.deps.source.played(path)) continue;
+      const now = this.deps.source.play(path, c.maxHp);
+      if (now !== null) fight = mergePlay(fight, before, path, now);
+    }
+    return fight;
+  }
+
+  /** Names the rows of `## Combat` that cannot be read: once, until the note has none again. */
+  private noticeUnread(unread: string[]): void {
+    if (unread.length > 0 && !this.unreadNamed) {
+      const named = unread.map((l) => `“${l.trim()}”`).join(', ');
+      new Notice(this.deps.t('battle.unreadRows', { rows: named }));
+    }
+    this.unreadNamed = unread.length > 0;
+  }
+
+  /**
+   * Writes the fight to the encounter note, unless a hand edit the tab has not seen yet changed it
+   * since: then that edit is read in, and the tab's change is dropped with a notice. `done` runs
+   * once the note holds the fight, never for a change that was dropped.
+   */
+  private saveFight(path: string, fight: Fight, ended: boolean, done?: () => void): void {
+    this.writes++;
+    const key = fightKey(fight, ended);
+    const known = this.encounterSync.known(path) ?? undefined;
+    const sent = this.encounterSync.write(path, key);
+    void this.deps.source.save(path, fight, ended, known).then(
+      (saved) => {
+        if (saved === 'changed') {
+          new Notice(this.deps.t('battle.notWritten'));
+          void this.reread(path);
+          return;
+        }
+        if (saved === 'same' && sent) this.encounterSync.settled(path, key, key, false);
+        this.noted = { fight, ended };
+        done?.();
+      },
+      () => {
+        if (sent) this.encounterSync.failed(path, key);
+      },
+    );
+  }
+
+  /** The fight a table holds; rows the note does not list are looked up by name. */
+  private async restored(path: string, table: Table): Promise<Fight> {
     const fresh = setUp(this.fighters, this.deps.random);
     const known = new Set(fresh.combatants.map((c) => c.id));
     const extras = new Map<string, Fighter>();
@@ -169,7 +329,23 @@ export class BattleView extends ItemView {
       const found = await this.deps.source.fighter(baseName(row.id), path);
       if (found !== null) extras.set(row.id, found);
     }
-    const restored = restore(table, fresh, extras);
+    return restore(table, fresh, extras);
+  }
+
+  /**
+   * The fight a table holds, when the tab shows an encounter. A running fight takes in what its
+   * character notes hold now when they played since C4 (the note is then at least as current as
+   * the table); a fight saved before C4 keeps the table's values.
+   */
+  private async setTable(path: string, table: Table | null): Promise<void> {
+    this.picked = null;
+    this.ended = table?.ended ?? false;
+    const restored = table === null ? null : await this.restored(path, table);
+    this.noted = { fight: restored, ended: this.ended };
+    if (restored === null) {
+      this.fight = null;
+      return;
+    }
     let fight = restored;
     if (!this.ended) {
       for (const c of restored.combatants) {
@@ -181,17 +357,18 @@ export class BattleView extends ItemView {
       }
     }
     this.fight = fight;
-    if (fight !== restored) void this.deps.source.save(path, fight, false);
+    if (fight !== restored) this.saveFight(path, fight, false);
   }
 
   /** A combatant joins the running fight (from the Monster Manual); false when none runs. */
   add(fighter: Fighter): boolean {
-    const f = this.fight;
-    if (f === null || this.ended) return false;
-    const { fight, id } = addFighter(f, fighter, this.deps.random);
-    this.picked = id;
-    this.apply(fight);
-    new Notice(this.deps.t('battle.added', { name: id }));
+    if (this.fight === null || this.ended) return false;
+    this.act((g) => {
+      const { fight, id } = addFighter(g, fighter, this.deps.random);
+      this.picked = id;
+      new Notice(this.deps.t('battle.added', { name: id }));
+      return fight;
+    });
     return true;
   }
 
@@ -200,25 +377,48 @@ export class BattleView extends ItemView {
   }
 
   /**
-   * A change to the fight: shown at once, written to the encounter note, and the player characters
-   * it touched to their own notes, each as the values that changed. A fight started after one
-   * ended starts from the notes, so nothing is written for it.
+   * A click on the fight: `op` makes the change from the fight as it is when it runs. While a hand
+   * edit is being taken in, it waits for it, so it acts on the fight read in and is never written
+   * over that edit.
+   */
+  private act(op: (f: Fight) => Fight, ended = false): void {
+    if (this.settling !== null) {
+      void this.settling.then(() => this.act(op, ended));
+      return;
+    }
+    if (this.fight !== null) this.apply(op(this.fight), ended);
+  }
+
+  /**
+   * A change to the fight: shown at once, written to the encounter note, and, once it is there,
+   * its moments to the session log and the player characters it touched to their own notes, each
+   * as the values that changed. A fight started after one ended starts from the notes, so nothing
+   * is written for it.
    */
   private apply(next: Fight, ended = false): void {
     const events = battleEvents(this.fight, next, ended, this.ended);
-    if (this.path !== null && events.length > 0) this.deps.log?.(this.path, events);
+    const players = playerChanges(this.ended ? null : this.fight, next);
+    this.fight = next;
+    this.ended = ended;
+    this.render();
+    const path = this.path;
+    if (path === null) return;
+    this.saveFight(path, next, ended, () => {
+      if (events.length > 0) this.deps.log?.(path, events);
+      this.writePlayers(players);
+    });
+  }
+
+  /** Writes changed player characters to their notes, each value against the one last written. */
+  private writePlayers(changes: PlayerChange[]): void {
     // Each against the value last written to its note, not the note's cache, which lags behind.
     const keys = new Map<string, string>();
-    const players = playerChanges(this.ended ? null : this.fight, next).filter(({ after: c }) => {
+    const players = changes.filter(({ after: c }) => {
       const key = noteKey(c, c.maxHp);
       if (c.path === null || !this.sync.write(c.path, key)) return false;
       keys.set(c.path, key);
       return true;
     });
-    this.fight = next;
-    this.ended = ended;
-    this.render();
-    if (this.path !== null) void this.deps.source.save(this.path, next, ended);
     if (players.length === 0) return;
     void this.deps.source.writePlayers(players).then(
       (done) => {
@@ -234,11 +434,19 @@ export class BattleView extends ItemView {
   }
 
   /**
-   * A character note changed: the echo of the tab's own write is let go; a change from outside
-   * (its sheet, a hand edit) is taken into the running fight. Only the encounter note is written,
-   * never the character's back.
+   * A note changed. The encounter note shown is read again. For a character note, the echo of the
+   * tab's own write is let go; a change from outside (its sheet, a hand edit) is taken into the
+   * running fight. Only the encounter note is written, never the character's back.
    */
   adopt(path: string): void {
+    if (path === this.path) {
+      void this.reread(path);
+      return;
+    }
+    if (this.settling !== null) {
+      void this.settling.then(() => this.adopt(path));
+      return;
+    }
     const f = this.fight;
     const c = f?.combatants.find((x) => x.start !== undefined && x.path === path);
     if (f === null || c === undefined) return;
@@ -249,11 +457,15 @@ export class BattleView extends ItemView {
     if (next === f) return;
     this.fight = next;
     this.render();
-    if (this.path !== null) void this.deps.source.save(this.path, next, false);
+    if (this.path !== null) this.saveFight(this.path, next, false);
   }
 
   /** A new fight, from the character notes as they are now, not as they were when shown. */
   private start(): void {
+    if (this.settling !== null) {
+      void this.settling.then(() => this.start());
+      return;
+    }
     this.picked = null;
     // What the last fight wrote is no longer the baseline.
     this.sync.forget();
@@ -349,7 +561,7 @@ export class BattleView extends ItemView {
       return;
     }
     if (f.round === 0) {
-      button('battle.begin', 'dnd5e-battle-begin', () => this.apply(begin(f)), true, 'play');
+      button('battle.begin', 'dnd5e-battle-begin', () => this.act((g) => begin(g)), true, 'play');
     } else {
       header.createSpan({ cls: 'dnd5e-battle-round', text: t('battle.round', { round: f.round }) });
       const prev = header.createEl('button', {
@@ -359,20 +571,20 @@ export class BattleView extends ItemView {
       setIcon(prev, 'chevron-left');
       prev.addEventListener('click', () => {
         this.picked = null;
-        this.apply(previousTurn(f));
+        this.act((g) => previousTurn(g));
       });
       button(
         'battle.next',
         'dnd5e-battle-next',
         () => {
           this.picked = null;
-          this.apply(nextTurn(f));
+          this.act((g) => nextTurn(g));
         },
         true,
         'chevron-right',
       );
     }
-    button('battle.end', 'dnd5e-battle-end', () => this.apply(f, true), false, 'flag');
+    button('battle.end', 'dnd5e-battle-end', () => this.act((g) => g, true), false, 'flag');
   }
 
   /** The ⋮ menu: reset the fight in the note, remove the battle lines from tonight's log. */
@@ -407,7 +619,10 @@ export class BattleView extends ItemView {
     if (!(await confirm(t('battle.reset'), t('battle.resetText', { note }), t('log.remove')))) {
       return;
     }
+    this.encounterSync.write(path, tableKey(null));
     await this.deps.source.clear(path);
+    this.noted = { fight: null, ended: false };
+    this.held.clear();
     this.fight = null;
     this.ended = false;
     this.picked = null;
@@ -482,7 +697,8 @@ export class BattleView extends ItemView {
     input.addEventListener('click', (e) => e.stopPropagation());
     input.addEventListener('change', () => {
       const n = Number(input.value);
-      this.apply(setInit(f, c.id, input.value.trim() === '' || !Number.isFinite(n) ? null : n));
+      const init = input.value.trim() === '' || !Number.isFinite(n) ? null : n;
+      this.act((g) => setInit(g, c.id, init));
     });
     const roll = init.createEl('button', {
       cls: ['clickable-icon', 'dnd5e-battle-roll'],
@@ -491,7 +707,7 @@ export class BattleView extends ItemView {
     setIcon(roll, 'dices');
     roll.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.apply(rollFor(f, c.id, this.deps.random));
+      this.act((g) => rollFor(g, c.id, this.deps.random));
     });
   }
 
@@ -547,7 +763,7 @@ export class BattleView extends ItemView {
       setIcon(b, icon);
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.apply(nudge(f, c.id, by));
+        this.act((g) => nudge(g, c.id, by));
       });
     }
   }
@@ -662,7 +878,7 @@ export class BattleView extends ItemView {
     setIcon(remove, 'user-minus');
     remove.addEventListener('click', () => {
       this.picked = null;
-      this.apply(removeCombatant(f, c.id));
+      this.act((g) => removeCombatant(g, c.id));
     });
   }
 
@@ -677,7 +893,7 @@ export class BattleView extends ItemView {
     tile(grid, c.init === null ? '—' : String(c.init), t('battle.initLabel'));
   }
 
-  /** Hit points: one number, three buttons. */
+  /** Hit points: one number, three buttons; a downed, living character's card adds Critical hit. */
   private cardHitPoints(card: HTMLElement, f: Fight, c: Combatant): void {
     const { t } = this.deps;
     const hp = card.createDiv({ cls: 'dnd5e-battle-hp' });
@@ -706,15 +922,22 @@ export class BattleView extends ItemView {
         run(n);
       });
     };
-    act('battle.damage', 'dnd5e-battle-damage', (n) => {
-      const result = damage(f, c.id, n);
-      if (result.concentrationDc !== null) {
-        new Notice(t('battle.concentrationCheck', { name: c.id, dc: result.concentrationDc }));
-      }
-      this.apply(result.fight);
-    });
-    act('battle.heal', 'dnd5e-battle-heal', (n) => this.apply(heal(f, c.id, n)));
-    act('battle.temp', 'dnd5e-battle-temp', (n) => this.apply(setTemp(f, c.id, n)));
+    act('battle.damage', 'dnd5e-battle-damage', (n) =>
+      this.act((g) => {
+        const result = damage(g, c.id, n);
+        if (result.concentrationDc !== null) {
+          new Notice(t('battle.concentrationCheck', { name: c.id, dc: result.concentrationDc }));
+        }
+        return result.fight;
+      }),
+    );
+    if (c.pc && c.hp <= 0 && c.saves.fail < 3) {
+      act('battle.critical', 'dnd5e-battle-critical', (n) =>
+        this.act((g) => damage(g, c.id, n, true).fight),
+      );
+    }
+    act('battle.heal', 'dnd5e-battle-heal', (n) => this.act((g) => heal(g, c.id, n)));
+    act('battle.temp', 'dnd5e-battle-temp', (n) => this.act((g) => setTemp(g, c.id, n)));
   }
 
   private cardSaves(card: HTMLElement, f: Fight, c: Combatant): void {
@@ -724,12 +947,12 @@ export class BattleView extends ItemView {
     );
     const saves = card.createDiv({ cls: 'dnd5e-battle-saves' });
     const ok = saves.createEl('button', { cls: 'dnd5e-battle-save-ok', text: t('battle.saveOk') });
-    ok.addEventListener('click', () => this.apply(deathSave(f, c.id, true)));
+    ok.addEventListener('click', () => this.act((g) => deathSave(g, c.id, true)));
     const fail = saves.createEl('button', {
       cls: 'dnd5e-battle-save-fail',
       text: t('battle.saveFail'),
     });
-    fail.addEventListener('click', () => this.apply(deathSave(f, c.id, false)));
+    fail.addEventListener('click', () => this.act((g) => deathSave(g, c.id, false)));
   }
 
   /** A condition as a pill button, active or not. */
@@ -764,7 +987,7 @@ export class BattleView extends ItemView {
     const has = new Map(c.conditions.map((k) => [k.name, k]));
     this.conditionButton(chips, t('battle.concentration'), c.concentration).addEventListener(
       'click',
-      () => this.apply(setConcentration(f, c.id, !c.concentration)),
+      () => this.act((g) => setConcentration(g, c.id, !c.concentration)),
     );
     for (const name of CONDITIONS) {
       const on = has.get(name);
@@ -776,12 +999,12 @@ export class BattleView extends ItemView {
       chip.dataset.condition = name;
       chip.addEventListener('click', () => {
         if (on !== undefined) {
-          this.apply(removeCondition(f, c.id, name));
+          this.act((g) => removeCondition(g, c.id, name));
           return;
         }
         const n = Math.floor(Number(roundsInput.value));
         this.rounds = '';
-        this.apply(addCondition(f, c.id, name, Number.isFinite(n) && n > 0 ? n : null));
+        this.act((g) => addCondition(g, c.id, name, Number.isFinite(n) && n > 0 ? n : null));
       });
     }
     // Conditions the GM typed into the note by hand.
@@ -790,7 +1013,7 @@ export class BattleView extends ItemView {
     )) {
       this.conditionButton(chips, this.conditionText(k.name, k.rounds), true).addEventListener(
         'click',
-        () => this.apply(removeCondition(f, c.id, k.name)),
+        () => this.act((g) => removeCondition(g, c.id, k.name)),
       );
     }
   }

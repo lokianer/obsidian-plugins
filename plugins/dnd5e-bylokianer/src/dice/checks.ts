@@ -6,6 +6,7 @@
 import { GERMAN_SKILLS } from '../monsters/meta';
 import type { Bonus, Statblock } from '../npc/statblock';
 import type { Lang } from '../npc/races';
+import { keptD20, type Roll } from './formula';
 import { d20 } from './statblock';
 
 /** A roll a button stands for. */
@@ -21,6 +22,13 @@ export interface Check {
   d20: boolean;
   /** A damage roll, which a critical hit doubles. */
   damage?: boolean;
+  /** On an attack: the damage a natural 20 offers, already doubled. */
+  critical?: Check;
+}
+
+/** The critical damage to offer after `roll` of `check`: its `critical` when the kept d20 is 20. */
+export function criticalOffer(check: Check, roll: Roll): Check | null {
+  return check.critical !== undefined && keptD20(roll) === 20 ? check.critical : null;
 }
 
 const ABILITIES: Record<string, [string, string]> = {

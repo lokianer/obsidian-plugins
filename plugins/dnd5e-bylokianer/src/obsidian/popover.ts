@@ -249,9 +249,12 @@ export class ValuePopover {
       attr: { type: 'text', placeholder: t('card.whyPlaceholder') },
     });
     why.value = s.why;
+    // The text being written: Enter then blur must not start a second write.
+    let pending: string | null = null;
     const write = () => {
       const text = why.value.trim();
-      if (text === s.why) return;
+      if (text === s.why || text === pending) return;
+      pending = text;
       void writeOp(
         this.deps.app,
         s.file,
@@ -264,6 +267,7 @@ export class ValuePopover {
         },
         t,
       ).then((ok) => {
+        pending = null;
         if (!ok) return;
         s.why = text;
         s.whyExpect = text === '' ? null : text;

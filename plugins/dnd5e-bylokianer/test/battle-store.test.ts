@@ -5,7 +5,8 @@ import type { Plugin } from 'obsidian';
 import { TFile } from 'obsidian';
 import { describe, expect, it } from 'vitest';
 
-import type { Combatant } from '../src/battle/fight';
+import type { Combatant, Fight } from '../src/battle/fight';
+import { readCombat, tableKey, withCombat } from '../src/battle/table';
 import { BattleStore } from '../src/obsidian/battle-store';
 import type { WorldCache } from '../src/obsidian/world-cache';
 import { loadFrozenVault, readFrozenNote } from './fixture';
@@ -27,6 +28,10 @@ function stand(notes: Record<string, Record<string, unknown>>, texts: Record<str
     vault: {
       getFileByPath: file,
       cachedRead: (f: { path: string }) => Promise.resolve(texts[f.path] ?? ''),
+      process: (f: { path: string }, edit: (text: string) => string) => {
+        texts[f.path] = edit(texts[f.path] ?? '');
+        return Promise.resolve(texts[f.path]);
+      },
     },
     metadataCache: {
       getFileCache: (f: { path: string }) => ({ frontmatter: cached.get(f.path) }),
@@ -153,6 +158,53 @@ describe('the battle store and character notes (C4)', () => {
     expect(store.played('Wren.md')).toBe(true);
     expect(store.played('Dagny.md')).toBe(false);
     expect(store.played('Mira.md')).toBe(false);
+  });
+});
+
+describe('the battle store and a fight edited by hand (E1)', () => {
+  const thug = (id: string, hp: number): Combatant =>
+    combatant('', hp, { name: 'Thug', id, path: null, pc: false, side: 'enemy', maxHp: 32 });
+  const fight = (hp: number): Fight => ({
+    round: 1,
+    turn: 'Thug 1',
+    combatants: [thug('Thug 1', hp)],
+  });
+  const broken = '| 10 | Thug 2 | twelve/32 | 12 |  |';
+  const note = (hp: number) =>
+    withCombat('# Ambush\n', [
+      '',
+      'Round 1 · Turn: Thug 1',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      `| 10 | Thug 1 | ${hp}/32 | 12 |  |`,
+      broken,
+      '',
+    ]);
+
+  it('reads the rows it cannot read along with the fight', async () => {
+    const { store } = stand({ 'Ambush.md': { party: false } }, { 'Ambush.md': note(32) });
+    const { table, unread } = await store.load('Ambush.md');
+    expect(table?.rows.map((r) => r.id)).toEqual(['Thug 1']);
+    expect(unread).toEqual([broken]);
+    expect((await store.load('Gone.md')).unread).toEqual([]);
+  });
+
+  it('keeps an unreadable row as typed and writes only over what the tab knew', async () => {
+    const texts = { 'Ambush.md': note(32) };
+    const { store } = stand({ 'Ambush.md': { party: false } }, texts);
+    const known = tableKey(readCombat(note(32)));
+    expect(await store.save('Ambush.md', fight(20), false, known)).toBe('written');
+    expect(texts['Ambush.md']).toContain(`| 10 | Thug 1 | 20/32 | 12 |  |\n${broken}\n`);
+    const written = tableKey(readCombat(texts['Ambush.md']));
+    expect(await store.save('Ambush.md', fight(20), false, written)).toBe('same');
+    // A hand edit the tab has not seen yet is not written over.
+    texts['Ambush.md'] = note(5);
+    expect(await store.save('Ambush.md', fight(15), false, written)).toBe('changed');
+    expect(texts['Ambush.md']).toBe(note(5));
+    // Without a known table it writes.
+    expect(await store.save('Ambush.md', fight(15), false)).toBe('written');
+    expect(texts['Ambush.md']).toContain('| Thug 1 | 15/32 |');
   });
 });
 

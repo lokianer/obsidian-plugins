@@ -17,7 +17,7 @@ import {
   shortRest,
   vitalsOf,
 } from '@obsidian-plugins/rules';
-import { type App, Modal, Notice } from 'obsidian';
+import { type App, Modal, Notice, setIcon } from 'obsidian';
 
 import type { T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
@@ -218,17 +218,25 @@ export class RestModal extends Modal {
     }
     const lines = el.createDiv({ cls: 'dnd5e-rest-lines' });
     const sign = con < 0 ? '−' : '+';
-    for (const r of this.rolls) {
+    this.rolls.forEach((r, index) => {
       const sum = `${this.dieName(r.die)}: ${r.roll} ${sign} ${Math.abs(con)}`;
-      lines.createDiv({
-        cls: 'dnd5e-rest-line',
-        // Below 1 the die still heals 1: said outright, so the sum does not read as wrong.
+      const line = lines.createDiv({ cls: 'dnd5e-rest-line' });
+      // Below 1 the die still heals 1: said outright, so the sum does not read as wrong.
+      line.createSpan({
         text:
           r.roll + con < 1
             ? `${sum} → ${t('rest.minimum', { n: r.healing })}`
             : `${sum} = ${r.healing}`,
       });
-    }
+      const back = line.createEl('button', { cls: 'clickable-icon dnd5e-rest-takeback' });
+      setIcon(back, 'x');
+      back.setAttr('aria-label', t('rest.takeBack', { die: this.dieName(r.die) }));
+      back.addEventListener('click', () => {
+        if (back.disabled) return;
+        this.rolls.splice(index, 1);
+        this.draw();
+      });
+    });
     const max = sheet.hp.total;
     const from = vitalsOf(state, max).hp;
     const to = vitalsOf(this.change()(state, sheet), max).hp;

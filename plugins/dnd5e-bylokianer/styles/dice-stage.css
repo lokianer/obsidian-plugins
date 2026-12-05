@@ -294,3 +294,21 @@
 .dnd5e-stage-result.is-gap {
   color: var(--text-muted);
 }
+
+/* A roll offered after another (critical damage after a natural 20), under the stage. */
+.dnd5e-dice-follow {
+  display: flex;
+  justify-content: center;
+  padding: var(--size-4-3) var(--size-4-4) var(--size-4-4);
+}
+
+.dnd5e-dice-notice .dnd5e-dice-follow {
+  padding: var(--size-4-2) 0 0;
+}
+
+.dnd5e-dice-critical {
+  font-size: 16px;
+  white-space: normal;
+  height: auto;
+  min-height: var(--input-height);
+}

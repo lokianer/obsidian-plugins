@@ -53,9 +53,10 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    [Before the directory](#before-the-community-directory)).
 7. **Daggerheart plugin.** Phase H0 (licence, name, data source, existing plugins), then the design
    and phases H1–H7 (see [Daggerheart plugin](#daggerheart-plugin-planned)).
-8. **dnd5e-byLokianer: extensions (open).** The GM gate; hidden GM rolls; critical damage after a
-   natural 20; a critical hit's two failed death saves; re-reading a fight edited by hand; removing
-   log lines from earlier sessions.
+8. **dnd5e-byLokianer: extensions.** E1 built 2026-12-05, awaiting the check: critical damage after
+   a natural 20, a critical hit's two failed death saves, re-reading a fight edited by hand,
+   removing log lines from earlier sessions. Open: the GM gate and hidden GM rolls (need the
+   maintainer's design).
 9. **Screenshots.** The encounter builder and the Monster Manual with German texts, taken in
    Obsidian, for the plugin README and the project page.
 

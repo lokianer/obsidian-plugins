@@ -9,6 +9,7 @@
 
 import {
   ABILITIES,
+  type Attack,
   exhaustionPenalty,
   type Feature,
   gainTemp,
@@ -62,7 +63,7 @@ import {
 } from './sheet-play';
 import { ABILITY_NAMES, inventoryTab, isInventoryCode } from './sheet-inventory';
 import { renderSpellCard } from './spell-card';
-import { checkButton, type RollCheck } from './statblock-dice';
+import { checkButton, criticalOf, type RollCheck } from './statblock-dice';
 import { pill, sectionHead, tile, tiles } from './ui/blocks';
 
 export const CHARACTER_VIEW = 'dnd5e-character-sheet';
@@ -377,7 +378,8 @@ export class CharacterSheetView extends ItemView {
 
   /**
    * A d20 roll's button: it rolls `bonus` less what exhaustion takes off and shows that total, or
-   * `bonus` itself when `keep` (an ability box shows the modifier, not the roll).
+   * `bonus` itself when `keep` (an ability box shows the modifier, not the roll). An attack's
+   * `critical` is the damage a natural 20 offers.
    */
   private d20Button(
     parent: HTMLElement,
@@ -386,12 +388,14 @@ export class CharacterSheetView extends ItemView {
     english: string,
     bonus: number,
     keep = false,
+    critical?: Check,
   ): HTMLElement {
     const total = bonus + this.penalty;
+    const check = this.check(who, name, english, d20(total), true);
     const button = this.rollButton(
       parent,
       signed(keep ? bonus : total),
-      this.check(who, name, english, d20(total), true),
+      critical === undefined ? check : { ...check, critical },
     );
     this.lowered(button);
     return button;
@@ -440,7 +444,8 @@ export class CharacterSheetView extends ItemView {
       hp.setAttr('role', 'button');
       hp.setAttr('tabindex', '0');
       hp.setAttr('aria-label', t('sheet.hpEdit'));
-      const open = () => this.hitPoints(data, max);
+      const down = current === 0 && state.deathSaves.failure < 3;
+      const open = () => this.hitPoints(data, max, down);
       hp.addEventListener('click', open);
       hp.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -458,15 +463,17 @@ export class CharacterSheetView extends ItemView {
     return state;
   }
 
-  private hitPoints(data: SheetData, max: number): void {
+  private hitPoints(data: SheetData, max: number, down: boolean): void {
     const apply: Record<HitPointChange, (s: PlayState, n: number) => PlayState> = {
       damage: (s, n) => withVitals(s, takeDamage(vitalsOf(s, max), n)),
+      critical: (s, n) => withVitals(s, takeDamage(vitalsOf(s, max), n, true)),
       heal: (s, n) => withVitals(s, healVitals(vitalsOf(s, max), n)),
       temp: (s, n) => withVitals(s, gainTemp(vitalsOf(s, max), n)),
     };
     new HitPointsModal(this.app, {
       t: this.deps.t,
       title: `${data.name} · ${this.deps.t('sheet.hp')}`,
+      down,
       submit: (kind, amount) => this.play(data.path, (s) => apply[kind](s, amount)),
     }).open();
   }
@@ -605,23 +612,28 @@ export class CharacterSheetView extends ItemView {
     else this.levels(el, data, sheet);
   }
 
+  /** An attack's row: its to-hit roll, carrying the doubled damage a natural 20 offers, its damage. */
+  private attackRow(el: HTMLElement, who: string, attack: Attack): void {
+    const { t } = this.deps;
+    const row = el.createDiv({ cls: 'dnd5e-cs-attack' });
+    const name = local(attack.name, this.lang());
+    row.createSpan({ cls: 'dnd5e-cs-attack-name', text: name });
+    const label = `${name} · ${t('dice.damage')}`;
+    const damage: Check = {
+      ...this.check(who, label, `${name} damage`, attack.damage, false),
+      damage: true,
+    };
+    this.d20Button(row, who, name, name, attack.toHit.total, false, criticalOf(damage, t));
+    this.rollButton(row, attack.damage, damage);
+    row.createSpan({ cls: 'dnd5e-cs-attack-type', text: this.damageType(attack.type) });
+  }
+
   private actions(el: HTMLElement, data: SheetData, sheet: Sheet, state: PlayState): void {
     const { t } = this.deps;
     const who = data.name;
     if (sheet.attacks.length > 0) {
       sectionHead(el, t('sheet.attacks'));
-      for (const attack of sheet.attacks) {
-        const row = el.createDiv({ cls: 'dnd5e-cs-attack' });
-        const name = local(attack.name, this.lang());
-        row.createSpan({ cls: 'dnd5e-cs-attack-name', text: name });
-        this.d20Button(row, who, name, name, attack.toHit.total);
-        const damage = `${name} · ${t('dice.damage')}`;
-        this.rollButton(row, attack.damage, {
-          ...this.check(who, damage, `${name} damage`, attack.damage, false),
-          damage: true,
-        });
-        row.createSpan({ cls: 'dnd5e-cs-attack-type', text: this.damageType(attack.type) });
-      }
+      for (const attack of sheet.attacks) this.attackRow(el, who, attack);
     }
     if (sheet.resources.length > 0) {
       sectionHead(el, t('sheet.resources'));

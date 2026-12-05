@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import {
   abilityCheckName,
   characterBonuses,
+  type Check,
   checks,
+  criticalOffer,
   saveName,
   skillName,
 } from '../src/dice/checks';
@@ -20,7 +22,9 @@ import {
   rollLine,
 } from '../src/dice/formula';
 import { actionRow } from '../src/dice/action-row';
-import { rollParts } from '../src/dice/statblock';
+import { damageOf, rollParts } from '../src/dice/statblock';
+import { createT } from '../src/i18n/strings';
+import { criticalOf } from '../src/obsidian/statblock-dice';
 import { tableCells } from '../src/markdown/table';
 import { findTable, rollableTables, rowFor, tableLine } from '../src/dice/tables';
 import type { Statblock } from '../src/npc/statblock';
@@ -234,6 +238,108 @@ describe('critical hits and ability checks (R4)', () => {
     expect(criticalFormula('2d8 + 1d6 + 3')).toBe('4d8+2d6+3');
     expect(criticalFormula('4d6kh3')).toBe('8d6kh6');
     expect(criticalFormula('hello')).toBeNull();
+  });
+
+  it('pairs an attack with the damage of its hit', () => {
+    /** The damage of each attack in a text, in order. */
+    const hits = (text: string) => {
+      const parts = rollParts(text);
+      return parts.filter((p) => p.kind === 'attack').map((a) => damageOf(text, parts, a));
+    };
+    expect(
+      hits(
+        'Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 3 (1d6) Poison damage.',
+      ),
+    ).toEqual(['1d8+3+1d6']);
+    expect(
+      hits(
+        'Melee Weapon Attack: +4 to hit, reach 5 ft. Hit: 5 (1d6 + 2) slashing damage. ' +
+          'Ranged Weapon Attack: +6 to hit, range 80 ft. Hit: 9 (2d6 + 2) piercing damage.',
+      ),
+    ).toEqual(['1d6+2', '2d6+2']);
+    // Gladiator Spear: the two-handed alternative is no extra damage.
+    expect(
+      hits(
+        'Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. ' +
+          'Hit: 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack.',
+      ),
+    ).toEqual(['2d6+4']);
+    // Giant Spider Bite: the saving throw's damage is no damage of the hit.
+    expect(
+      hits(
+        'Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 7 (1d8 + 3) piercing damage, ' +
+          'and the target must make a DC 11 Constitution saving throw, taking 9 (2d8) poison damage on a failed save, or half as much damage on a successful one.',
+      ),
+    ).toEqual(['1d8+3']);
+    expect(
+      hits(
+        'Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) slashing damage, plus 7 (2d6) fire damage.',
+      ),
+    ).toEqual(['1d10+3+2d6']);
+    // German stat blocks alike.
+    expect(
+      hits(
+        'Nahkampf-Waffenangriff: +3 auf Treffer, Reichweite 1,5 m, ein Ziel. Treffer: 5 (1W6 + 2) Stichschaden, ' +
+          'oder 6 (1W8 + 2) Stichschaden, wenn mit zwei Händen geführt.',
+      ),
+    ).toEqual(['1d6+2']);
+    expect(
+      hits(
+        'Nahkampf-Waffenangriff: +4 auf Treffer, Reichweite 1,5 m, eine Kreatur. Treffer: 4 (1W4 + 2) Stichschaden, ' +
+          'und das Ziel muss einen Konstitutionsrettungswurf mit SG 11 bestehen, sonst erleidet es 10 (3W6) Giftschaden.',
+      ),
+    ).toEqual(['1d4+2']);
+    expect(
+      hits(
+        'Angriffswurf: +4, Reichweite 1,5 m. Treffer: 3 (1W4 + 1) Hiebschaden plus 2 (1W4) Kälteschaden.',
+      ),
+    ).toEqual(['1d4+1+1d4']);
+    const none = rollParts('Hit: 8 (1d8 + 4) slashing damage, plus 9 (2d8) radiant damage.');
+    expect(none.some((p) => p.kind === 'attack')).toBe(false);
+    expect(hits('Melee Attack Roll: +5, reach 5 ft. The target is grappled.')).toEqual([null]);
+  });
+
+  it('leaves out the critical of damage that is no formula', () => {
+    const t = createT('en');
+    const damage = (formula: string): Check => ({
+      name: 'Longsword',
+      label: 'Corin: Longsword · damage',
+      subject: 'Corin rolls Longsword damage',
+      formula,
+      d20: false,
+      damage: true,
+    });
+    expect(criticalOf(damage('1d8+4'), t)?.formula).toBe('2d8+4');
+    expect(criticalOf(damage('see notes'), t)).toBeUndefined();
+  });
+
+  it('offers critical damage only on a kept natural 20', () => {
+    const damage: Check = {
+      name: 'Scimitar',
+      label: 'Goblin: Scimitar · damage · critical',
+      subject: 'Goblin rolls Scimitar damage (critical)',
+      formula: '2d6+2',
+      d20: false,
+      damage: true,
+    };
+    const attack = (formula: string, critical?: Check): Check => ({
+      name: 'Scimitar',
+      label: 'Goblin: Scimitar',
+      subject: 'Goblin rolls Scimitar',
+      formula,
+      d20: true,
+      ...(critical === undefined ? {} : { critical }),
+    });
+    const rolled = (formula: string, ...dice: number[]) => {
+      const r = roll(formula, of(20, ...dice));
+      if (r === null) throw new Error('no roll');
+      return r;
+    };
+    expect(criticalOffer(attack('d20+5', damage), rolled('d20+5', 20))).toBe(damage);
+    expect(criticalOffer(attack('2d20kl1', damage), rolled('2d20kl1', 20, 3))).toBeNull();
+    expect(criticalOffer(attack('2d20kl1', damage), rolled('2d20kl1', 20, 20))).toBe(damage);
+    expect(criticalOffer(attack('d20+5', damage), rolled('d20+5', 19))).toBeNull();
+    expect(criticalOffer(attack('d20+5'), rolled('d20+5', 20))).toBeNull();
   });
 
   it('names ability checks in English and German', () => {

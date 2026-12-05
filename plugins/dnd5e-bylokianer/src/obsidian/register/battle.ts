@@ -60,7 +60,8 @@ export function registerBattle(
         },
       }),
   );
-  // A character note changed (its sheet, by hand): every running fight takes its values in.
+  // A character note changed (its sheet, by hand): every running fight takes its values in. The
+  // encounter note a tab shows changed: that tab reads its fight again.
   plugin.registerEvent(
     app.metadataCache.on('changed', (file) => {
       for (const view of views()) view.adopt(file.path);
@@ -95,6 +96,11 @@ export function registerBattle(
     id: 'remove-battle-lines',
     name: t('log.removeBattle'),
     callback: () => void ctx.sessionLog.removeLines('battle'),
+  });
+  plugin.addCommand({
+    id: 'remove-battle-lines-from-session',
+    name: t('log.removeBattleFrom'),
+    callback: () => void ctx.sessionLog.pickAndRemove('battle'),
   });
   plugin.addCommand({
     id: 'new-encounter',

@@ -8,6 +8,37 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Remove battle or dice lines from an earlier session:** the commands **Remove battle lines from a
+  session…** and **Remove dice lines from a session…** list the sessions of the campaign that hold
+  such lines (with the count, newest first), ask before removing, and remove exactly the picked
+  session's lines of that kind; every other line and every other session stays as written.
+- **The Battle tab follows a fight edited by hand:** a change to the encounter note's `## Combat`
+  table (hit points, conditions, a row removed, the whole section removed) is taken into the open
+  tab, a running or an ended fight alike, and the picked card stays. A character's row edited by
+  hand is the truth: it goes to the character's note as a click in the tab would. The tab's own
+  writes coming back are let go. The tab's writes change only the status line and the table's
+  rows; every other line of the section (text above or below the table, a subheading) stays exactly
+  as written. The fight's table is the first one under `## Combat` and ends at its first line that
+  is no table line; a table the GM keeps further down (loot under a `###` heading) is never read or
+  written. A character whose row cannot be read is left alone (nothing taken from or written to its
+  note) until it reads again, and then what the GM typed wins. A row the tab cannot read (half typed) stays in the note as written and
+  in its place; the fight runs without it until it reads, and one notice names it while the note
+  has such rows. A change made in the tab while a hand edit it has not seen yet is in the note is
+  not written over that edit: the tab says so and shows the note, and nothing of that change
+  reaches the session log or a character note.
+- **A critical hit at 0 hit points counts two failures:** while a character is down (0 hit points,
+  fewer than three failed death saves), the sheet's hit point dialog and the character's Battle card
+  offer **Critical hit** beside Damage. It takes the amount like Damage (massive damage still kills)
+  and adds two failed death saves; a stable character starts the saves again first. Enter in the
+  dialog still means Damage. Not included: monsters and NPCs, who make no death saves.
+- **Critical damage after a natural 20:** an attack rolled from a stat block or the character sheet
+  that keeps a natural 20 (advantage and disadvantage count the kept die only) offers **Roll critical
+  damage** under the verdict, or in the notice with the stage off. It rolls the attack's damage with
+  every die doubled: a stat block attack pairs with its hit's damage, the first damage after it and
+  each `plus` damage of the same sentence (`7 (1d8 + 3) … plus 3 (1d6)` → `2d8+3+2d6`), never an
+  `or …` alternative (two hands) or a saving throw's damage; a sheet attack pairs with its row's
+  damage, and damage that is no formula offers nothing. Shift-click and the menu on damage stay. Not
+  included: a Champion's 19–20 (the roll does not know the class).
 - **Spell cards on the character sheet:** a tap (or Enter or Space) on a spell in the Spells tab opens
   the spellbook's card under it, one at a time, in the sheet's language with the EN/DE switch, the
   official SRD 5.2.1 German text and the GM's library text. Above it: the group's save DC with the
@@ -188,9 +219,14 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Fixed
 
+- **Short Rest:** a rolled Hit Point Die can be taken back with the x on its line; the pool count
+  rises again and only the dice left heal and are spent.
+
 - **Faction value popover:** a second edit of a reason, or Reset after an edit, from the same open
   popover was refused as "changed" until the world was drawn again; the popover now follows its own
   writes. A change someone else makes to the note in between is still refused.
+- **Faction value popover:** Enter then leaving the reason field in the same moment wrote the reason
+  twice and the second write raised a "changed" notice; the same text is now written once.
 
 ### Known limitations
 

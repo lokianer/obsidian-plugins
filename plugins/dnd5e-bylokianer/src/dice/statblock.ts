@@ -48,3 +48,32 @@ export function rollParts(text: string): RollPart[] {
   }
   return parts.sort((a, b) => a.start - b.start);
 }
+
+// Between an attack and its hit's damage: no saving throw (its damage is the target's to save).
+const SAVE = /saving throw|Rettungswurf|\bDC\s*\d|\bSG\s*\d/i;
+// Between two damage parts of one hit: the rest of its sentence, then `plus` (`, plus`).
+const PLUS = /^[^.;]*\bplus\s*$/i;
+
+/**
+ * The damage of an attack part's hit, which a critical hit doubles: the first damage part after it,
+ * and each one after that joined by `plus` in the same sentence (`7 (1d8 + 3) Piercing damage plus
+ * 3 (1d6) Poison damage` → `1d8+3+1d6`), joined with `+`. An alternative (`, or 13 (2d8 + 4) … with
+ * two hands`) and a saving throw's damage are no part of it. Null when the hit has no damage.
+ */
+export function damageOf(
+  text: string,
+  parts: readonly RollPart[],
+  attack: RollPart,
+): string | null {
+  const at = parts.indexOf(attack);
+  const first = parts[at + 1];
+  if (at < 0 || attack.kind !== 'attack' || first?.kind !== 'damage') return null;
+  if (SAVE.test(text.slice(attack.end, first.start))) return null;
+  const damage = [first];
+  for (const part of parts.slice(at + 2)) {
+    const last = damage[damage.length - 1] ?? first;
+    if (part.kind !== 'damage' || !PLUS.test(text.slice(last.end, part.start))) break;
+    damage.push(part);
+  }
+  return damage.map((p) => p.formula).join('+');
+}

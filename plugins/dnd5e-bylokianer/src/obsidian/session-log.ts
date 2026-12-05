@@ -19,7 +19,16 @@ import {
   sessionsOf,
   withLoot,
 } from '@obsidian-plugins/session';
-import { type App, Modal, normalizePath, Notice, type Plugin, setIcon, TFile } from 'obsidian';
+import {
+  type App,
+  FuzzySuggestModal,
+  Modal,
+  normalizePath,
+  Notice,
+  type Plugin,
+  setIcon,
+  TFile,
+} from 'obsidian';
 
 import { isBattleLine } from '../battle/log';
 import { inCampaign } from '../campaign/scope';
@@ -34,6 +43,55 @@ import type { WorldCache } from './world-cache';
 
 const NOTICE_TIME = 10000;
 
+/** A session note holding lines to remove. */
+export interface SessionLines {
+  path: string;
+  session: number;
+  name: string;
+  count: number;
+}
+
+/** Sessions holding lines to remove, newest first; `counts` by path, zero counts left out. */
+export function sessionsWithLines(
+  sessions: readonly SessionNote[],
+  counts: ReadonlyMap<string, number>,
+): SessionLines[] {
+  return sessions
+    .map((s) => ({
+      path: s.path,
+      session: s.session,
+      name: baseName(s.path),
+      count: counts.get(s.path) ?? 0,
+    }))
+    .filter((s) => s.count > 0)
+    .sort((a, b) => b.session - a.session);
+}
+
+/** Chooses one of the sessions holding lines to remove. */
+class SessionPicker extends FuzzySuggestModal<SessionLines> {
+  constructor(
+    app: App,
+    private readonly t: T,
+    private readonly items: readonly SessionLines[],
+    private readonly chosen: (item: SessionLines) => void,
+  ) {
+    super(app);
+    this.setPlaceholder(t('log.removeTitle'));
+  }
+
+  getItems(): SessionLines[] {
+    return [...this.items];
+  }
+
+  getItemText(item: SessionLines): string {
+    return this.t('log.pickSession', { session: item.name, count: item.count });
+  }
+
+  onChooseItem(item: SessionLines): void {
+    this.chosen(item);
+  }
+}
+
 /** A change of one relation value, by names, as the log line states it. */
 export interface ValueChange {
   from: string;
@@ -41,6 +99,10 @@ export interface ValueChange {
   before: number | null;
   after: number | null;
   secret: boolean;
+}
+
+function dropOf(kind: 'battle' | 'dice'): (text: string) => boolean {
+  return kind === 'battle' ? isBattleLine : isDiceLine;
 }
 
 function baseName(path: string): string {
@@ -185,20 +247,21 @@ export class SessionLog {
   }
 
   /**
-   * Removes the battle tracker's or the dice's lines from tonight's `## Log`, after asking; the
-   * relation changes, the GM's own lines and the `[!gm]` callouts stay.
+   * Removes the battle tracker's or the dice's lines from the `## Log` of the session at `path`
+   * (tonight's when omitted), after asking; the relation changes, the GM's own lines and the
+   * `[!gm]` callouts stay.
    */
-  async removeLines(kind: 'battle' | 'dice'): Promise<void> {
+  async removeLines(kind: 'battle' | 'dice', path?: string): Promise<void> {
     const { t } = this;
     const { app } = this.plugin;
-    const tonight = this.tonight();
-    const file = tonight === null ? null : app.vault.getFileByPath(tonight.path);
+    const target = path ?? this.tonight()?.path;
+    const file = target === undefined ? null : app.vault.getFileByPath(target);
     if (file === null) {
       new Notice(t('log.noSession'));
       return;
     }
     const session = file.basename;
-    const drop = kind === 'battle' ? isBattleLine : isDiceLine;
+    const drop = dropOf(kind);
     const { removed } = removeFromLog(await app.vault.cachedRead(file), drop);
     if (removed === 0) {
       new Notice(t('log.removeNone', { session }));
@@ -213,6 +276,25 @@ export class SessionLog {
       return result.text;
     });
     new Notice(t('log.removed', { count, session }));
+  }
+
+  /** The command: asks which session to remove the lines from, then removes them. */
+  async pickAndRemove(kind: 'battle' | 'dice'): Promise<void> {
+    const { app } = this.plugin;
+    const drop = dropOf(kind);
+    const counts = new Map<string, number>();
+    const sessions = this.sessions();
+    for (const s of sessions) {
+      const file = app.vault.getFileByPath(s.path);
+      if (file === null) continue;
+      counts.set(s.path, removeFromLog(await app.vault.cachedRead(file), drop).removed);
+    }
+    const items = sessionsWithLines(sessions, counts);
+    if (items.length === 0) {
+      new Notice(this.t('log.removeNoneAny'));
+      return;
+    }
+    new SessionPicker(app, this.t, items, (item) => void this.removeLines(kind, item.path)).open();
   }
 
   private value(v: number | null): string {

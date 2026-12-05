@@ -549,7 +549,8 @@ encounter note and the line-up shows again — and **Remove battle lines from to
 Dice tab's ⋮ menu (beside "Rolls") offers **Clear the list** and **Remove dice lines from tonight's
 session**. Removing lines asks first and touches only the lines the battle tracker or the dice wrote
 under `## Log`; relation changes, your own lines and `[!gm]` callouts stay. Both removals are
-commands too.
+commands too, and the commands **Remove battle lines from a session…** and **Remove dice lines
+from a session…** pick any earlier session of the campaign that holds such lines.
 
 ## The character sheet
 

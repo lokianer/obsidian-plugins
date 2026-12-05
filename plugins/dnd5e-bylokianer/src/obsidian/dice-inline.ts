@@ -56,11 +56,34 @@ export interface InlineDeps {
   render: RenderText;
 }
 
-/** The stage in a small window over the workspace; a click after the verdict or Esc closes it. */
+/** A roll offered after another: critical damage after a natural 20. */
+export interface FollowUp {
+  text: string;
+  run: () => void;
+}
+
+/** The follow-up's button; a click runs it after `done` (closing the window or the notice). */
+export function followUpButton(parent: HTMLElement, followUp: FollowUp, done: () => void): void {
+  const button = parent
+    .createDiv({ cls: 'dnd5e-dice-follow' })
+    .createEl('button', { cls: ['mod-cta', 'dnd5e-dice-critical'], text: followUp.text });
+  button.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    done();
+    followUp.run();
+  });
+}
+
+/**
+ * The stage in a small window over the workspace; a click after the verdict or Esc closes it. A
+ * follow-up shows as a button under the stage once the dice have settled.
+ */
 export class DiceModal extends Modal {
   constructor(
     private readonly deps: InlineDeps,
     private readonly roll: StageRoll,
+    private readonly followUp?: FollowUp,
   ) {
     super(deps.app);
   }
@@ -74,7 +97,10 @@ export class DiceModal extends Modal {
       () => this.close(),
       this.deps.render,
     );
-    void stage.play(this.roll);
+    const followUp = this.followUp;
+    void stage.play(this.roll).then(() => {
+      if (followUp !== undefined) followUpButton(this.contentEl, followUp, () => this.close());
+    });
   }
 
   onClose(): void {

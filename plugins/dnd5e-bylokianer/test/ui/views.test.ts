@@ -48,14 +48,14 @@ import { DeckView } from '../../src/obsidian/deck-view';
 import { BattleView } from '../../src/obsidian/battle-view';
 import { DiceStage } from '../../src/obsidian/dice-stage';
 import { type DiceRecord, DiceView } from '../../src/obsidian/dice-view';
-import { replaceInlineDice } from '../../src/obsidian/dice-inline';
+import { DiceModal, replaceInlineDice } from '../../src/obsidian/dice-inline';
 import { type Check, characterBonuses, checks } from '../../src/dice/checks';
-import { type Edge, roll as rollDice, type Roll } from '../../src/dice/formula';
+import { criticalFormula, type Edge, roll as rollDice, type Roll } from '../../src/dice/formula';
 import { rollableTables } from '../../src/dice/tables';
 import type { BattleSource } from '../../src/obsidian/battle-store';
 import type { Fight, Fighter } from '../../src/battle/fight';
 import type { FightValues } from '../../src/character/play-note';
-import { combatLines, readCombat } from '../../src/battle/table';
+import { readCombat, tableKey, unreadRows, withFight, withoutCombat } from '../../src/battle/table';
 import type { BattleEvent } from '../../src/battle/log';
 import { MonsterBuilderModal } from '../../src/obsidian/monster-builder';
 import { EncounterBuilderModal } from '../../src/obsidian/encounter-builder';
@@ -82,7 +82,7 @@ import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
 import { HitPointsModal } from '../../src/obsidian/hp-modal';
-import { readPlay, writeRest } from '../../src/character/play-note';
+import { applyPlay, readPlay, writeRest } from '../../src/character/play-note';
 import { RestModal, type RestDeps } from '../../src/obsidian/rest';
 import { coinsChange, inventoryWriter, restDialog } from '../../src/obsidian/register/character';
 import { AddItemModal } from '../../src/obsidian/add-item';
@@ -527,6 +527,20 @@ describe('stat block', () => {
     expect(texts(root, '.dnd5e-sb-warning')).toEqual(['This stat block is not valid YAML.']);
     expect(texts(root, 'pre')).toEqual(['name: [broken']);
   });
+
+  it('an attack button carries its doubled damage', () => {
+    const goblin = srdMonsters().find((m) => m.index === 'goblin');
+    const roll = vi.fn<(check: Check, edge: Edge) => void>();
+    renderStatblock(root, parseStatblock(parse(goblin?.yaml ?? '')), { t, markdown, roll });
+    const scimitar = [...root.querySelectorAll('.dnd5e-sb-action-row')].find(
+      (r) => r.querySelector('.dnd5e-sb-action-name')?.textContent === 'Scimitar',
+    );
+    scimitar?.querySelector<HTMLElement>('.dnd5e-sb-roll')?.dispatchEvent(new MouseEvent('click'));
+    const check = roll.mock.lastCall?.[0];
+    expect(check?.formula).toBe('d20+4');
+    expect(check?.critical?.formula).toBe('2d6+2');
+    expect(check?.critical?.subject).toMatch(/\(critical\)$/);
+  });
 });
 
 describe('New NPC dialog', () => {
@@ -900,6 +914,25 @@ describe('popover', () => {
     // Escape closes the popover.
     activeDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(root.querySelector('.dnd5e-popover')).toBeNull();
+  });
+
+  it('writes a reason once on Enter then blur', async () => {
+    const { note, el, writes } = onNote(ORDER, COURT, 'public', /$^/);
+    const why = el.querySelector<HTMLInputElement>('.dnd5e-popover-why');
+    if (!why) throw new Error('no reason');
+    const notices0 = notices.length;
+    why.value = 'The bridge fight';
+    why.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    why.dispatchEvent(new Event('blur'));
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+    expect(writes).toHaveLength(1);
+    expect(notices).toHaveLength(notices0);
+    expect(note.text).toContain('why: "The bridge fight"');
+    why.value = 'On the quay';
+    why.dispatchEvent(new Event('blur'));
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+    expect(writes).toHaveLength(2);
+    expect(note.text).toContain('why: "On the quay"');
   });
 
   it('still refuses a write after someone else changed the note', async () => {
@@ -2496,14 +2529,26 @@ describe('battle tab', () => {
     const saves: Fight[] = [];
     const written: string[][] = [];
     let failing = false;
+    let held: Promise<void> | null = null;
+    let heldLookup: Promise<void> | null = null;
     const notes = new Map<string, FightValues>();
     const source: BattleSource = {
       encounters: () => Promise.resolve([{ path: 'Ambush.md', title: 'Ambush' }]),
-      load: () => Promise.resolve({ fighters, table: readCombat(note) }),
-      save: (_path, fight, ended) => {
+      // The note as it is when the read starts; `hold` keeps the read from coming back.
+      load: () => {
+        const read = { fighters, table: readCombat(note), unread: unreadRows(note) };
+        return held === null ? Promise.resolve(read) : held.then(() => read);
+      },
+      // As the store: the fight written around unreadable rows, never over an unseen hand edit.
+      save: (_path, fight, ended, known) => {
+        if (known !== undefined && tableKey(readCombat(note)) !== known) {
+          return Promise.resolve('changed' as const);
+        }
         saves.push(fight);
-        note = combatLines(fight, ended).join('\n');
-        return Promise.resolve();
+        const next = withFight(note, fight, ended);
+        const same = next === note;
+        note = next;
+        return Promise.resolve(same ? ('same' as const) : ('written' as const));
       },
       clear: () => {
         note = '';
@@ -2515,7 +2560,10 @@ describe('battle tab', () => {
             ? parseStatblock(parse(srdMonsters().find((m) => m.index === 'owlbear')?.yaml ?? ''))
             : null,
         ),
-      fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
+      fighter: (name) => {
+        const found = name === 'Owlbear' ? (fighters[3] ?? null) : null;
+        return heldLookup === null ? Promise.resolve(found) : heldLookup.then(() => found);
+      },
       writePlayers: (changes) => {
         written.push(changes.map((c) => c.after.id));
         return failing ? Promise.reject(new Error('locked')) : Promise.resolve(new Map());
@@ -2578,6 +2626,24 @@ describe('battle tab', () => {
       names,
       saves,
       note: () => note,
+      /** The GM edits the encounter note by hand. */
+      edit: (change: (text: string) => string) => (note = change(note)),
+      /**
+       * Reads (or lookups of a combatant by name) started from now on come back only when the
+       * returned function is called.
+       */
+      hold: (what: 'load' | 'fighter' = 'load') => {
+        let release = () => undefined as void;
+        const gate = new Promise<void>((resolve) => (release = resolve));
+        if (what === 'load') held = gate;
+        else heldLookup = gate;
+        return () => {
+          held = null;
+          heldLookup = null;
+          release();
+        };
+      },
+      settle,
       selected: () => selected,
       logged,
       rolledChecks,
@@ -2936,6 +3002,343 @@ describe('battle tab', () => {
     again.dispatchEvent(new Event('input'));
     await click('.dnd5e-battle-heal');
     expect(texts(el, '.is-turn .dnd5e-battle-meta span')[0]).toBe('TP 5/71');
+  });
+
+  it("a downed character's card offers Critical hit", async () => {
+    const table = (hp: string) =>
+      [
+        '## Combat',
+        '',
+        'Round 2 · Turn: Dagny',
+        '',
+        '| Init | Combatant | HP | AC | Conditions |',
+        '| ---: | --- | ---: | ---: | --- |',
+        `| 18 | [[Dagny]] | ${hp} | 15 | ${hp.startsWith('0/') ? 'down' : ''} |`,
+        '| 11 | Owlbear | 59/59 | 13 | |',
+      ].join('\n');
+    const standing = await open('en', table('3/71'));
+    expect(standing.el.querySelectorAll('.dnd5e-battle-critical')).toHaveLength(0);
+
+    const { el, click, type, saves, note } = await open('en', table('0/71'));
+    expect(texts(el, '.dnd5e-battle-critical')).toEqual(['Critical hit']);
+    const pick = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')]
+        .find((r) => r.dataset.id === id)
+        ?.dispatchEvent(new MouseEvent('click'));
+    pick('Owlbear');
+    expect(el.querySelectorAll('.dnd5e-battle-critical')).toHaveLength(0);
+    pick('Dagny');
+    type('.dnd5e-battle-amount', '2');
+    await click('.dnd5e-battle-critical');
+    expect(saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny')?.saves).toEqual({
+      ok: 0,
+      fail: 2,
+    });
+    expect(note()).toContain('| 18 | [[Dagny]] | 0/71 | 15 | down ✗✗ |');
+  });
+
+  describe('a fight edited by hand (E1)', () => {
+    const running = [
+      '# Ambush',
+      '',
+      '## Combat',
+      '',
+      'Round 1 · Turn: Dagny',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      '| 18 | [[Dagny]] | 71/71 | 15 |  |',
+      '| 11 | Owlbear | 59/59 | 13 |  |',
+      '| 11 | Thug 1 | 32/32 | 12 |  |',
+      '| 11 | Thug 2 | 32/32 | 12 |  |',
+      '',
+    ].join('\n');
+    const thug2 = (row: string) => (text: string) =>
+      text.replace(/\| Thug 2 \|[^\n]*/, `| Thug 2 | ${row}`);
+    const broken = '| 11 | Thug 2 | twelve/32 | 12 |  |';
+    const values = (hp: number, conditions: FightValues['conditions'] = []): FightValues => ({
+      hp,
+      temp: 0,
+      conditions,
+      saves: { ok: 0, fail: 0 },
+    });
+
+    /** The ambush running, Thug 1 picked and hit for 4. */
+    async function hit() {
+      const tab = await open('en', running);
+      const row = (id: string) =>
+        [...tab.el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find(
+          (r) => r.dataset.id === id,
+        );
+      row('Thug 1')?.dispatchEvent(new MouseEvent('click'));
+      tab.type('.dnd5e-battle-amount', '4');
+      await tab.click('.dnd5e-battle-damage');
+      const card = () => tab.el.querySelector('.dnd5e-battle-card-name')?.textContent;
+      const meta = (id: string) => row(id)?.querySelector('.dnd5e-battle-meta span')?.textContent;
+      const adopt = async () => {
+        tab.view.adopt('Ambush.md');
+        await tab.settle();
+        await tab.settle();
+      };
+      return { ...tab, row, card, meta, adopt };
+    }
+
+    it('takes in a hand edit of the encounter note', async () => {
+      const { edit, adopt, meta, card, row, saves, el } = await hit();
+      expect(meta('Thug 1')).toBe('HP 28/32');
+      const saved = saves.length;
+      edit(thug2('5/32 +0 | 12 | prone (2) |'));
+      await adopt();
+      expect(meta('Thug 2')).toBe('HP 5/32');
+      expect(texts(row('Thug 2') ?? el, '.dnd5e-battle-chip')).toEqual(['Prone (2)']);
+      expect(meta('Thug 1')).toBe('HP 28/32');
+      expect(card()).toBe('Thug 1');
+      // The edit is not written back.
+      expect(saves.length).toBe(saved);
+    });
+
+    it('ignores its own write coming back', async () => {
+      const { view, adopt, card, type, click, meta } = await hit();
+      const render = vi.spyOn(view as unknown as { render: () => void }, 'render');
+      await adopt();
+      expect(render).not.toHaveBeenCalled();
+      // Two quick writes: their changes come back late, and neither is lost or shown again.
+      type('.dnd5e-battle-amount', '3');
+      await click('.dnd5e-battle-damage');
+      type('.dnd5e-battle-amount', '2');
+      await click('.dnd5e-battle-damage');
+      render.mockClear();
+      await adopt();
+      await adopt();
+      expect(render).not.toHaveBeenCalled();
+      expect(meta('Thug 1')).toBe('HP 23/32');
+      expect(card()).toBe('Thug 1');
+    });
+
+    it('keeps an unreadable row as typed, with one notice, and runs the fight without it', async () => {
+      const { edit, adopt, names, note, type, click, meta } = await hit();
+      const before = notices.length;
+      edit(thug2('twelve/32 | 12 |  |'));
+      await adopt();
+      await adopt();
+      const shown = notices.slice(before);
+      expect(shown).toHaveLength(1);
+      expect(shown[0]).toContain('Thug 2');
+      expect(names()).toEqual(['Dagny', 'Owlbear', 'Thug 1']);
+      // Every later write leaves the row exactly as typed, where it was.
+      const after = (text: string) => text.split('\n').indexOf(broken) - 1;
+      const thug1 = () => note().split('\n')[after(note())];
+      type('.dnd5e-battle-amount', '5');
+      await click('.dnd5e-battle-damage');
+      expect(thug1()).toBe('| 11 | Thug 1 | 23/32 | 12 |  |');
+      await click('.dnd5e-battle-next');
+      await adopt();
+      expect(note()).toContain('Turn: Owlbear');
+      expect(thug1()).toBe('| 11 | Thug 1 | 23/32 | 12 |  |');
+      expect(notices.slice(before)).toHaveLength(1);
+      // Once it reads, it is back in the fight.
+      edit(thug2('12/32 | 12 |  |'));
+      await adopt();
+      expect(names()).toEqual(['Dagny', 'Owlbear', 'Thug 1', 'Thug 2']);
+      expect(meta('Thug 2')).toBe('HP 12/32');
+    });
+
+    it('shows the line-up when the section is removed by hand', async () => {
+      const { edit, adopt, el } = await hit();
+      edit(withoutCombat);
+      await adopt();
+      expect(texts(el, '.dnd5e-battle-section')).toEqual(['Combatants (4)']);
+      expect(el.querySelector('.dnd5e-battle-start')?.textContent).toBe('Start');
+    });
+
+    it('never writes over a hand edit it has not seen yet, and sends nothing of it', async () => {
+      const { edit, note, type, click, meta, settle, row, written, logged } = await hit();
+      const before = notices.length;
+      edit(thug2('5/32 | 12 |  |'));
+      const hand = note();
+      // The changed event has not come yet when the GM clicks: damage to Dagny.
+      row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+      type('.dnd5e-battle-amount', '6');
+      await click('.dnd5e-battle-damage');
+      await settle();
+      expect(note()).toBe(hand);
+      expect(notices.slice(before)).toEqual([
+        'The encounter note was changed by hand, so the tab did not write its last change. The tab now shows the note.',
+      ]);
+      expect(meta('Dagny')).toBe('HP 71/71');
+      expect(meta('Thug 1')).toBe('HP 28/32');
+      expect(meta('Thug 2')).toBe('HP 5/32');
+      // Neither the character note nor the session log hears of a change that was not written.
+      expect(written).toEqual([]);
+      edit(thug2('4/32 | 12 |  |'));
+      const again = note();
+      await click('.dnd5e-battle-end');
+      await settle();
+      expect(note()).toBe(again);
+      expect(logged).toEqual([]);
+    });
+
+    it("takes in a hand edit of a character's row and writes it to the character note (review C1)", async () => {
+      const { edit, adopt, meta, notes, written, saves, view } = await hit();
+      notes.set('Dagny.md', values(71));
+      const saved = saves.length;
+      edit((t) => t.replace('| [[Dagny]] | 71/71 | 15 |  |', '| [[Dagny]] | 40/71 | 15 | prone |'));
+      await adopt();
+      expect(meta('Dagny')).toBe('HP 40/71');
+      expect(written).toEqual([['Dagny']]);
+      expect(saves.length).toBe(saved);
+      // That write coming back to Dagny's note changes nothing.
+      notes.set('Dagny.md', values(40, [{ name: 'prone', rounds: null }]));
+      view.adopt('Dagny.md');
+      expect(meta('Dagny')).toBe('HP 40/71');
+      expect(saves.length).toBe(saved);
+    });
+
+    it('lets a read go that began before its own write (review I2)', async () => {
+      const { hold, adopt, view, type, click, meta, note, settle } = await hit();
+      await adopt();
+      const before = notices.length;
+      // A read starts (the GM typed elsewhere in the note), then the GM clicks before it is back.
+      const release = hold();
+      view.adopt('Ambush.md');
+      type('.dnd5e-battle-amount', '3');
+      await click('.dnd5e-battle-damage');
+      release();
+      await settle();
+      await settle();
+      expect(meta('Thug 1')).toBe('HP 25/32');
+      type('.dnd5e-battle-amount', '2');
+      await click('.dnd5e-battle-damage');
+      expect(meta('Thug 1')).toBe('HP 23/32');
+      expect(note()).toContain('| Thug 1 | 23/32 |');
+      expect(notices.slice(before)).toEqual([]);
+    });
+
+    it('names unreadable rows once while the GM types them (review I4)', async () => {
+      const { edit, adopt } = await hit();
+      const before = notices.length;
+      for (const typed of ['3 | 12 |  |', '32/ | 12 |  |', '3x/32 | 12 | |']) {
+        edit(thug2(typed));
+        await adopt();
+      }
+      expect(notices.slice(before)).toHaveLength(1);
+      // Readable again, then broken again: named again.
+      edit(thug2('32/32 | 12 |  |'));
+      await adopt();
+      edit(thug2('32 | 12 |  |'));
+      await adopt();
+      expect(notices.slice(before)).toHaveLength(2);
+    });
+
+    it("keeps a character note's change through a refused write (review I-A)", async () => {
+      const { edit, notes, view, meta, row, type, click, settle, note, saves } = await hit();
+      notes.set('Dagny.md', values(71));
+      // An unseen hand edit is in the note when the sheet hurts Dagny.
+      edit(thug2('5/32 | 12 |  |'));
+      notes.set('Dagny.md', values(50));
+      view.adopt('Dagny.md');
+      await settle();
+      await settle();
+      expect(meta('Dagny')).toBe('HP 50/71');
+      expect(meta('Thug 2')).toBe('HP 5/32');
+      expect(note()).toContain('| [[Dagny]] | 50/71 |');
+      row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+      type('.dnd5e-battle-amount', '5');
+      await click('.dnd5e-battle-damage');
+      expect(meta('Dagny')).toBe('HP 45/71');
+      expect(saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny')?.hp).toBe(45);
+    });
+
+    it("merges a character's row with its note field by field (review I-A)", async () => {
+      const { edit, notes, view, adopt, meta, row, type, click, el } = await hit();
+      // The sheet changed Dagny; the GM edits another row before the tab heard of it.
+      notes.set('Dagny.md', values(60));
+      edit(thug2('5/32 | 12 |  |'));
+      await adopt();
+      expect(meta('Dagny')).toBe('HP 60/71');
+      expect(meta('Thug 2')).toBe('HP 5/32');
+      row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+      type('.dnd5e-battle-amount', '5');
+      await click('.dnd5e-battle-damage');
+      expect(meta('Dagny')).toBe('HP 55/71');
+      notes.set('Dagny.md', values(55));
+      view.adopt('Dagny.md');
+      // The sheet poisons Dagny while the GM types 40 into her row: both stay.
+      notes.set('Dagny.md', values(55, [{ name: 'poisoned', rounds: null }]));
+      edit((t) => t.replace('| [[Dagny]] | 55/71 |', '| [[Dagny]] | 40/71 |'));
+      await adopt();
+      expect(meta('Dagny')).toBe('HP 40/71');
+      expect(texts(row('Dagny') ?? el, '.dnd5e-battle-chip')).toEqual(['Poisoned']);
+    });
+
+    it("adds to the combat table only, never to the GM's own table below it (final review I1)", async () => {
+      const loot = '\n### Loot\n\n| Item | Value |\n| --- | --- |\n| Silver bell | 12 gp |\n';
+      const before = notices.length;
+      const { view, note, settle } = await open('en', running + loot);
+      const adopt = async () => {
+        view.adopt('Ambush.md');
+        await settle();
+        await settle();
+      };
+      await adopt();
+      expect(notices.slice(before)).toEqual([]);
+      view.add(fighter('Rat', { group: 'Rat', maxHp: 4, ac: 10, initBonus: -9 }));
+      await adopt();
+      expect(note().endsWith(loot)).toBe(true);
+      expect(note()).toContain('| 2 | Rat | 4/4 | 10 |  |\n\n### Loot');
+      expect(notices.slice(before)).toEqual(['Rat joins the fight']);
+    });
+
+    it("keeps a character's row typed by hand across an unreadable save (final review I2)", async () => {
+      const { edit, adopt, names, notes, view, meta, written, el, row } = await hit();
+      notes.set('Dagny.md', values(71));
+      // The GM retypes Dagny's hit points; Obsidian saves while the cell reads `/71`.
+      edit((t) => t.replace('| [[Dagny]] | 71/71 |', '| [[Dagny]] | /71 |'));
+      await adopt();
+      expect(names()).not.toContain('Dagny');
+      edit((t) => t.replace('| [[Dagny]] | /71 |', '| [[Dagny]] | 40/71 |'));
+      await adopt();
+      expect(meta('Dagny')).toBe('HP 40/71');
+      // The typed value reaches the character note.
+      expect(written).toEqual([['Dagny']]);
+      // The sheet then poisons Dagny (its note holds the 40 written): nothing is reverted.
+      notes.set('Dagny.md', values(40, [{ name: 'poisoned', rounds: null }]));
+      view.adopt('Dagny.md');
+      expect(meta('Dagny')).toBe('HP 40/71');
+      expect(texts(row('Dagny') ?? el, '.dnd5e-battle-chip')).toEqual(['Poisoned']);
+    });
+
+    it('lets a click wait for a re-read and applies it on top (review I-B)', async () => {
+      // Owlbear 2 joined mid-fight: the encounter does not list it, so a re-read looks it up.
+      const tab = await open(
+        'en',
+        running.replace(
+          '| 11 | Thug 2 | 32/32 | 12 |  |',
+          '| 11 | Thug 2 | 32/32 | 12 |  |\n| 11 | Owlbear 2 | 59/59 | 13 |  |',
+        ),
+      );
+      const meta = (id: string) =>
+        [...tab.el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')]
+          .find((r) => r.dataset.id === id)
+          ?.querySelector('.dnd5e-battle-meta span')?.textContent;
+      [...tab.el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')]
+        .find((r) => r.dataset.id === 'Thug 1')
+        ?.dispatchEvent(new MouseEvent('click'));
+      tab.edit(thug2('5/32 | 12 |  |'));
+      const release = tab.hold('fighter');
+      tab.view.adopt('Ambush.md');
+      await tab.settle();
+      tab.type('.dnd5e-battle-amount', '4');
+      await tab.click('.dnd5e-battle-damage');
+      release();
+      for (let i = 0; i < 4; i++) await tab.settle();
+      expect(tab.note()).toContain('| 11 | Thug 1 | 28/32 | 12 |  |');
+      expect(tab.note()).toContain('| 11 | Thug 2 | 5/32 | 12 |  |');
+      expect(tab.note()).toContain('| 11 | Owlbear 2 | 59/59 | 13 |  |');
+      expect(meta('Thug 1')).toBe('HP 28/32');
+      expect(meta('Thug 2')).toBe('HP 5/32');
+      expect(meta('Owlbear 2')).toBe('HP 59/59');
+    });
   });
 
   describe('rows (characterisation, Q2)', () => {
@@ -3560,6 +3963,41 @@ describe('dice', () => {
     expect(el.querySelector('.dnd5e-dice-inline-result')?.textContent).toBe('= 10');
     expect(logged.map((r) => r.text)).toEqual(['2d6+3 → 10 (4, 3, +3)']);
   });
+
+  it('the dice window offers critical damage after a natural 20', async () => {
+    const r = rollDice('d20+4', faces(20, 20));
+    if (r === null) throw new Error('no roll');
+    const deps = {
+      app: {} as App,
+      t: createT('en'),
+      random: Math.random,
+      motion: () => false,
+      log: () => undefined,
+      table: () => Promise.resolve(null),
+      render: (md: string, target: HTMLElement) => target.setText(md),
+    };
+    const run = vi.fn();
+    const modal = new DiceModal(
+      deps,
+      { label: 'Goblin: Scimitar', dc: null, roll: r },
+      {
+        text: 'Roll critical damage',
+        run,
+      },
+    );
+    const close = vi.spyOn(modal, 'close');
+    modal.onOpen();
+    await new Promise((done) => window.setTimeout(done, 0));
+    const button = modal.contentEl.querySelector<HTMLElement>('.dnd5e-dice-critical');
+    expect(button?.textContent).toBe('Roll critical damage');
+    button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledTimes(1);
+    const plain = new DiceModal(deps, { label: 'Goblin: Scimitar', dc: null, roll: r });
+    plain.onOpen();
+    await new Promise((done) => window.setTimeout(done, 0));
+    expect(plain.contentEl.querySelector('.dnd5e-dice-critical')).toBeNull();
+  });
 });
 
 describe('character sheet', () => {
@@ -3695,6 +4133,20 @@ describe('character sheet', () => {
       'normal',
     );
     expect(texts(el, '.dnd5e-cs-resource .dnd5e-cs-resource-name')).toContain('Bardic Inspiration');
+  });
+
+  it('a sheet attack carries its doubled damage', async () => {
+    const { el, roll } = await open('Corin Vale');
+    tab(el, 'Actions');
+    const longsword = [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-attack')].find((a) =>
+      a.textContent?.includes('Longsword'),
+    );
+    const [toHit, damage] = [...(longsword?.querySelectorAll<HTMLElement>('button') ?? [])];
+    toHit?.dispatchEvent(new MouseEvent('click'));
+    const check = roll.mock.lastCall?.[0] as Check | undefined;
+    expect(check?.d20).toBe(true);
+    expect(check?.critical?.formula).toBe(criticalFormula(damage?.textContent ?? ''));
+    expect(check?.critical?.subject).toMatch(/^Corin Vale rolls Longsword.* damage \(critical\)$/);
   });
 
   it('shows the sheet in German', async () => {
@@ -3912,6 +4364,45 @@ describe('character sheet', () => {
         ['heal', 7],
         ['temp', 7],
       ]);
+    });
+
+    it('the HP dialog offers Critical hit only while down', async () => {
+      const calls: [string, number][] = [];
+      const dialog = new HitPointsModal(app, {
+        t,
+        title: 'Wren Ashdown',
+        down: true,
+        submit: (kind, amount) => calls.push([kind, amount]),
+      });
+      dialog.onOpen();
+      expect(texts(dialog.contentEl, 'button')).toEqual([
+        'Damage',
+        'Critical hit',
+        'Heal',
+        'Temporary',
+      ]);
+      dialog.contentEl.querySelector<HTMLInputElement>('input')!.value = '4';
+      click(dialog.contentEl.querySelector('.dnd5e-hp-critical'));
+      expect(calls).toEqual([['critical', 4]]);
+
+      const spy = vi.spyOn(HitPointsModal.prototype, 'open').mockImplementation(() => undefined);
+      const standing = await open('Wren Ashdown');
+      click(standing.el.querySelector('.dnd5e-cs-hp .dnd5e-tile'));
+      const up = spy.mock.contexts[0] as HitPointsModal;
+      up.onOpen();
+      expect(texts(up.contentEl, 'button')).toEqual(['Damage', 'Heal', 'Temporary']);
+
+      const fm = wren((f) => (f.hp_current = 0));
+      const down = await open('Wren Ashdown', 'en', fm);
+      click(down.el.querySelector('.dnd5e-cs-hp .dnd5e-tile'));
+      const sheet = spy.mock.contexts[1] as HitPointsModal;
+      spy.mockRestore();
+      sheet.onOpen();
+      sheet.contentEl.querySelector<HTMLInputElement>('input')!.value = '4';
+      click(sheet.contentEl.querySelector('.dnd5e-hp-critical'));
+      expect(down.changed().deathSaves).toEqual({ success: 0, failure: 2 });
+      applyPlay(fm, down.changed());
+      expect(fm.death_saves).toEqual({ failure: 2 });
     });
 
     it('spends and restores spell slots with the dots', async () => {
@@ -4253,6 +4744,29 @@ describe('character sheet', () => {
       const note = written();
       expect(note.spent).toEqual({ hit_dice: { d10: 1 } });
       expect(note.hp_current).toBe(18);
+    });
+
+    it('takes a rolled Hit Point Die back', async () => {
+      const { el, rollDie, finish, written } = dialog('Corin Vale', 'short', {
+        edit: (f) => (f.hp_current = 10),
+      });
+      rollDie.mockReturnValueOnce(6).mockReturnValueOnce(3);
+      const roll = () => click(el.querySelector('.dnd5e-rest-pool .dnd5e-rest-roll'));
+      roll();
+      roll();
+      expect(texts(el, '.dnd5e-rest-line')).toEqual(['d10: 6 + 2 = 8', 'd10: 3 + 2 = 5']);
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 0 left', 'd6 · 1 left']);
+      const back = el.querySelector('.dnd5e-rest-line .dnd5e-rest-takeback');
+      expect(back?.getAttribute('aria-label')).toBe('Take back d10');
+      click(back);
+      expect(texts(el, '.dnd5e-rest-line')).toEqual(['d10: 3 + 2 = 5']);
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 1 left', 'd6 · 1 left']);
+      expect(texts(el, '.dnd5e-rest-total')).toEqual(['Healed: 5 hit points (10 → 15)']);
+      click(finish());
+      await Promise.resolve();
+      const note = written();
+      expect(note.spent).toEqual({ hit_dice: { d10: 1 } });
+      expect(note.hp_current).toBe(15);
     });
 
     it('says when a die heals its minimum of 1', () => {

@@ -1,18 +1,20 @@
 import { appendToLog, formatLogLine, parseLog, sessionsOf } from '@obsidian-plugins/session';
 import type { Plugin } from 'obsidian';
 import { TFile } from 'obsidian';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { inCampaign } from '../src/campaign/scope';
 import { buildHistory, historyFor } from '../src/factions/history';
 import { signed } from '../src/factions/steps';
 import { buildWorld } from '../src/factions/world';
 import type { T } from '../src/i18n/strings';
-import { SessionLog } from '../src/obsidian/session-log';
+import { SessionLog, sessionsWithLines } from '../src/obsidian/session-log';
 import { DEFAULT_SETTINGS } from '../src/obsidian/settings';
 import type { WorldCache } from '../src/obsidian/world-cache';
 import { loadExampleVault, readExampleNote } from './fixture';
 import { settle } from './settle';
+
+vi.mock('../src/obsidian/confirm', () => ({ confirm: () => Promise.resolve(true) }));
 
 const world = buildWorld(loadExampleVault());
 const F = 'Silverstadt/Factions';
@@ -93,6 +95,7 @@ function sessionStand() {
     const f = new TFile();
     const note = notes.get(path);
     f.path = path;
+    f.basename = path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/, '');
     f.stat = { ctime: 0, mtime: note?.mtime ?? 0, size: note?.body.length ?? 0 };
     return f;
   };
@@ -105,6 +108,11 @@ function sessionStand() {
       on,
       getMarkdownFiles: () => [...notes.keys()].map(file),
       getFileByPath: (path: string) => (notes.has(path) ? file(path) : null),
+      process: (f: { path: string }, edit: (text: string) => string) => {
+        const note = notes.get(f.path);
+        if (note !== undefined) notes.set(f.path, { ...note, body: edit(note.body) });
+        return Promise.resolve();
+      },
       cachedRead: (f: { path: string }) => {
         reads.push(f.path);
         return Promise.resolve(notes.get(f.path)?.body ?? '');
@@ -246,5 +254,88 @@ describe('SessionLog history', () => {
       await settle();
       expect(s.log.describe(ORDER, COURT, 'true')).toEqual(expected(s.notes, ORDER, COURT));
     }
+  });
+});
+
+describe('removing lines from a session', () => {
+  const battle = (time: string) => `- ${time} Combat begins: Goblins`;
+  const hand = '- 21:00 The party rests at the inn.';
+  const relation = '- 20:00 Order of the Lantern → The Gutter Court: −2 → −3';
+
+  it('lists the sessions with lines, newest first', () => {
+    const sessions = [
+      { path: S14, session: 14, name: 'Session 14', date: null },
+      { path: S15, session: 15, name: 'Session 15', date: null },
+    ].map(({ name: _name, ...s }) => s);
+    expect(
+      sessionsWithLines(
+        sessions,
+        new Map([
+          [S14, 2],
+          [S15, 0],
+        ]),
+      ),
+    ).toEqual([{ path: S14, session: 14, name: 'Session 14 – Bell Square', count: 2 }]);
+    expect(
+      sessionsWithLines(
+        sessions,
+        new Map([
+          [S14, 2],
+          [S15, 1],
+        ]),
+      ).map((s) => s.path),
+    ).toEqual([S15, S14]);
+  });
+
+  function withLines() {
+    const s = sessionStand();
+    const note = s.notes.get(S14);
+    if (note === undefined) throw new Error('missing fixture note');
+    const body = `---
+type: session
+session: 14
+---
+## Log
+${battle('20:01')}
+${relation}
+${hand}
+${battle('20:02')}
+`;
+    s.notes.set(S14, { ...note, body });
+    return { s, other: s.notes.get(S15)?.body, body };
+  }
+
+  it('removes the lines from the session it is given, and only those', async () => {
+    const { s, other } = withLines();
+    await s.log.removeLines('battle', S14);
+    expect(s.notes.get(S14)?.body).toBe(
+      `---
+type: session
+session: 14
+---
+## Log
+${relation}
+${hand}
+`,
+    );
+    expect(s.notes.get(S15)?.body).toBe(other);
+  });
+
+  it('leaves a session without such lines byte-identical', async () => {
+    const { s, body } = withLines();
+    await s.log.removeLines('dice', S14);
+    expect(s.notes.get(S14)?.body).toBe(body);
+  });
+
+  it("without a path works on tonight's session", async () => {
+    const s = sessionStand();
+    const note = s.notes.get(S15);
+    if (note === undefined) throw new Error('missing fixture note');
+    const body = ['---', 'type: session', 'session: 15', '---', '## Log', battle('23:00'), ''].join(
+      '\n',
+    );
+    s.notes.set(S15, { ...note, body });
+    await s.log.removeLines('battle');
+    expect(s.notes.get(S15)?.body).toBe(body.replace(battle('23:00') + '\n', ''));
   });
 });

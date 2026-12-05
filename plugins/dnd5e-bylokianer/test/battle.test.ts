@@ -6,6 +6,7 @@ import {
   addCondition,
   addFighter,
   adoptPlay,
+  mergePlay,
   begin,
   damage,
   deathSave,
@@ -30,15 +31,20 @@ import {
 import {
   baseName,
   combatLines,
+  fightKey,
   readCombat,
   restore,
+  tableKey,
+  unreadRows,
   withCombat,
+  withFight,
   withoutCombat,
 } from '../src/battle/table';
 import {
   characterStart,
   combatantPlay,
   fighterStart,
+  type FightValues,
   noteKey,
   readPlay,
 } from '../src/character/play-note';
@@ -293,6 +299,117 @@ describe('the combat table', () => {
         { name: 'custom thing', rounds: null },
       ],
     });
+  });
+
+  it('keys a fight as it reads back', () => {
+    expect(fightKey(f, false)).toBe(tableKey(readCombat(withCombat('# Ambush\n', combatLines(f)))));
+    expect(fightKey(f, true)).not.toBe(fightKey(f, false));
+    expect(fightKey(damage(f, 'Thug 1', 1).fight, false)).not.toBe(fightKey(f, false));
+    expect(tableKey(null)).not.toBe(fightKey(f, false));
+    expect(tableKey(null)).not.toBe(tableKey(readCombat('## Combat\n')));
+  });
+
+  const broken = '| 8 | Thug 2 | twelve/32 | 12 |  |';
+  const edited = (rows: string[]) =>
+    withCombat('# Ambush\n\nTactics.\n', [
+      '',
+      'Round 1 · Turn: Dagny',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      ...rows,
+      '',
+    ]);
+
+  it('names rows it cannot read', () => {
+    const text = edited([
+      '| 15 | [[Dagny]] | 54/71 | 12 | |',
+      '| 8 | Thug 1 | 10/10 | 12 |  |',
+      broken,
+    ]);
+    expect(unreadRows(text)).toEqual([broken]);
+    expect(unreadRows(withCombat('', combatLines(f)))).toEqual([]);
+    expect(unreadRows('# Ambush\n\nNo fight yet.\n')).toEqual([]);
+  });
+
+  it('writes the fight around rows it cannot read, which stay as typed and in place', () => {
+    const half = '| 8 | Thug 1 | 1';
+    const text = edited([
+      half,
+      '| 15 | [[Dagny]] | 54/71 | 12 | |',
+      broken,
+      '| 8 | Ghost | 3/9 | — | |',
+    ]);
+    const fight = damage(f, 'Dagny', 4).fight;
+    const after = withFight(text, fight, false);
+    expect(after.split('\n').filter((l) => l.startsWith('|'))).toEqual([
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      half,
+      '| 15 | [[Dagny]] | 54/71 +1 | 12 | prone (1), concentration |',
+      broken,
+      '| 8 | Thug 1 | 10/10 | 12 |  |',
+      '| 8 | Thug 2 | 0/10 | 12 | defeated |',
+    ]);
+    expect(after.startsWith('# Ambush\n\nTactics.\n')).toBe(true);
+    expect(tableKey(readCombat(after))).toBe(fightKey(fight, false));
+    // Written again, nothing moves.
+    expect(withFight(after, fight, false)).toBe(after);
+    // Every line of the section that is no row the fight writes stays as typed (review I1).
+    const notes = withCombat('# Ambush\n', [
+      '',
+      'Ambushed at dusk.',
+      'Round 1 · Turn: Thug 1',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      '| 8 | Thug 1 | 10/10 | 12 |  |',
+      '| 15 | [[Dagny]] | 54/71 | 12 | |',
+      '',
+      'The bell rings in round 3.',
+      '### Loot',
+      '',
+      '| Item | Value |',
+      '| --- | --- |',
+      '| Silver bell | 12 gp |',
+      '',
+    ]);
+    // The combat table ends at its first line that is no table line: the loot table is the GM's.
+    expect(unreadRows(notes)).toEqual([]);
+    const rat = addFighter(fight, fighter('Rat', { group: 'Rat' }), rolls(1)).fight;
+    const kept = withFight(notes, rat, true).split('\n');
+    expect(kept.slice(3)).toEqual([
+      '',
+      'Ambushed at dusk.',
+      'Ended after 1 round',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      '| 15 | [[Dagny]] | 54/71 +1 | 12 | prone (1), concentration |',
+      '| 8 | Thug 1 | 10/10 | 12 |  |',
+      '| 8 | Thug 2 | 0/10 | 12 | defeated |',
+      '| 1 | Rat | 10/10 | 12 |  |',
+      '',
+      'The bell rings in round 3.',
+      '### Loot',
+      '',
+      '| Item | Value |',
+      '| --- | --- |',
+      '| Silver bell | 12 gp |',
+      '',
+    ]);
+    expect(withFight(kept.join('\n'), rat, true)).toBe(kept.join('\n'));
+    expect(readCombat(kept.join('\n'))?.rows.map((r) => r.id)).toEqual(
+      rat.combatants.map((c) => c.id),
+    );
+    // A section without a table keeps its text below the fight.
+    expect(withFight('## Combat\n\nTo do.\n', fight, false)).toBe(
+      withCombat('## Combat\n', [...combatLines(fight).slice(0, -1), '', 'To do.', '']),
+    );
+    // A note without a section gets one, as before.
+    expect(withFight('# Ambush\n', fight, true)).toBe(
+      withCombat('# Ambush\n', combatLines(fight, true)),
+    );
   });
 });
 
@@ -654,5 +771,95 @@ describe('play state final review fixes', () => {
     sync.settled(wrenPath, 'c', 'c', false);
     expect(sync.seen(wrenPath, 'c')).toBe(true);
     expect(sync.write(wrenPath, 'c')).toBe(false);
+  });
+});
+
+describe('a row read back merged with its character note (E1 review I-A)', () => {
+  const wrenPath = 'Party/Wren Ashdown.md';
+  const values = (more: Partial<FightValues> = {}): FightValues => ({
+    hp: 31,
+    temp: 0,
+    conditions: [],
+    saves: { ok: 0, fail: 0 },
+    ...more,
+  });
+  const was = setUp(
+    [
+      fighter('Wren Ashdown', {
+        side: 'party',
+        pc: true,
+        maxHp: 39,
+        path: wrenPath,
+        start: values(),
+      }),
+      fighter('Thug'),
+    ],
+    rolls(5),
+  );
+
+  it("takes the note's value for a field the row kept, the row's for one it changed", () => {
+    // The row is as the tab wrote it; the sheet changed the hit points.
+    const kept = mergePlay(was, was, wrenPath, values({ hp: 20 }));
+    expect(byId(kept, 'Wren Ashdown').hp).toBe(20);
+    // The GM typed 25 in the row; the sheet laid Wren prone: both stay.
+    const typed = damage(was, 'Wren Ashdown', 6).fight;
+    const both = mergePlay(
+      typed,
+      was,
+      wrenPath,
+      values({ conditions: [{ name: 'prone', rounds: null }] }),
+    );
+    expect(byId(both, 'Wren Ashdown')).toMatchObject({
+      hp: 25,
+      conditions: [{ name: 'prone', rounds: null }],
+    });
+    // Rounds the row keeps for a condition the note still lists.
+    const timed = addCondition(was, 'Wren Ashdown', 'prone', 2);
+    const rounds = mergePlay(
+      timed,
+      timed,
+      wrenPath,
+      values({ conditions: [{ name: 'prone', rounds: null }] }),
+    );
+    expect(byId(rounds, 'Wren Ashdown').conditions).toEqual([{ name: 'prone', rounds: 2 }]);
+    // Nothing to take: the same fight; a row the tab never wrote is the row's.
+    expect(mergePlay(was, was, wrenPath, values())).toBe(was);
+    expect(mergePlay(typed, null, wrenPath, values({ hp: 1 }))).toBe(typed);
+  });
+});
+
+describe('a critical hit at 0 hit points (E1)', () => {
+  const wren = (ok: number, fail = 0) =>
+    setUp(
+      [
+        fighter('Wren Ashdown', {
+          side: 'party',
+          pc: true,
+          maxHp: 39,
+          start: { hp: 0, temp: 0, conditions: [], saves: { ok, fail } },
+        }),
+      ],
+      rolls(1),
+    );
+
+  it('a critical hit on a downed character is two failures', () => {
+    const once = damage(wren(1), 'Wren Ashdown', 3, true).fight;
+    expect(byId(once, 'Wren Ashdown').saves).toEqual({ ok: 1, fail: 2 });
+    const twice = damage(once, 'Wren Ashdown', 3, true).fight;
+    expect(byId(twice, 'Wren Ashdown').saves).toEqual({ ok: 1, fail: 3 });
+    expect(isDead(byId(twice, 'Wren Ashdown'))).toBe(true);
+    expect(byId(damage(wren(1), 'Wren Ashdown', 3).fight, 'Wren Ashdown').saves).toEqual({
+      ok: 1,
+      fail: 1,
+    });
+    // A stable character starts the saves again, then takes two failures.
+    expect(byId(damage(wren(3), 'Wren Ashdown', 3, true).fight, 'Wren Ashdown').saves).toEqual({
+      ok: 0,
+      fail: 2,
+    });
+    // A critical of at least the maximum kills at once.
+    expect(isDead(byId(damage(wren(0), 'Wren Ashdown', 39, true).fight, 'Wren Ashdown'))).toBe(
+      true,
+    );
   });
 });

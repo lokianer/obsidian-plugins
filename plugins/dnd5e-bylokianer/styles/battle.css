@@ -284,6 +284,14 @@
   color: var(--text-normal);
 }
 
+/* Critical hit on a downed character: two failed death saves, a stronger red than Damage. */
+.dnd5e-battle button.dnd5e-battle-critical:not(.clickable-icon),
+.dnd5e-battle button.dnd5e-battle-critical:not(.clickable-icon):hover {
+  background: color-mix(in srgb, var(--color-red) 45%, transparent);
+  color: var(--text-normal);
+  font-weight: var(--font-bold);
+}
+
 .dnd5e-battle button.dnd5e-battle-heal:not(.clickable-icon),
 .dnd5e-battle button.dnd5e-battle-heal:not(.clickable-icon):hover,
 .dnd5e-battle button.dnd5e-battle-save-ok:not(.clickable-icon),

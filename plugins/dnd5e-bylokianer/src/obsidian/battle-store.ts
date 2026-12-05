@@ -7,7 +7,14 @@ import { parseYaml, type Plugin, TFile } from 'obsidian';
 
 import { addMonsterEntry, type CombatantSpec, readEncounter, type Side } from '../battle/encounter';
 import type { Fight, Fighter, PlayerChange } from '../battle/fight';
-import { combatLines, readCombat, type Table, withCombat, withoutCombat } from '../battle/table';
+import {
+  readCombat,
+  type Table,
+  tableKey,
+  unreadRows,
+  withFight,
+  withoutCombat,
+} from '../battle/table';
 import { inCampaign, typeOf } from '../campaign/scope';
 import { characterStart, fightChange, hasPlay, noteKey, playChange } from '../character/play-note';
 import { PARTY } from '../factions/discover';
@@ -21,6 +28,9 @@ import {
   type Statblock,
 } from '../npc/statblock';
 import type { WorldCache } from './world-cache';
+
+/** What a write of the fight did to the encounter note. */
+export type Saved = 'written' | 'same' | 'changed';
 
 export interface EncounterInfo {
   path: string;
@@ -36,9 +46,17 @@ export interface PartyMember {
 /** What the Battle tab needs from the vault. */
 export interface BattleSource {
   encounters(): Promise<EncounterInfo[]>;
-  /** The fighters an encounter lists (with the party), and the fight its note holds, if any. */
-  load(path: string): Promise<{ fighters: Fighter[]; table: Table | null }>;
-  save(path: string, fight: Fight, ended: boolean): Promise<void>;
+  /**
+   * The fighters an encounter lists (with the party), the fight its note holds, if any, and the
+   * table lines of that fight no row reads from.
+   */
+  load(path: string): Promise<{ fighters: Fighter[]; table: Table | null; unread: string[] }>;
+  /**
+   * Writes the fight to the note's `## Combat`, around the rows it cannot read. With `known` (the
+   * `tableKey` the tab last knew the note to hold), a note whose table is another (a hand edit the
+   * tab has not seen yet) is left as it is: `changed`. `same` when the note held it already.
+   */
+  save(path: string, fight: Fight, ended: boolean, known?: string): Promise<Saved>;
   /** Removes the fight (its `## Combat` section) from the encounter note. */
   clear(path: string): Promise<void>;
   /** The stat block shown on a combatant's card: its monster's, or its note's first. */
@@ -110,10 +128,12 @@ export class BattleStore implements BattleSource {
     });
   }
 
-  async load(path: string): Promise<{ fighters: Fighter[]; table: Table | null }> {
+  async load(
+    path: string,
+  ): Promise<{ fighters: Fighter[]; table: Table | null; unread: string[] }> {
     const { vault, metadataCache } = this.plugin.app;
     const file = vault.getFileByPath(path);
-    if (file === null) return { fighters: [], table: null };
+    if (file === null) return { fighters: [], table: null, unread: [] };
     const spec = readEncounter(metadataCache.getFileCache(file)?.frontmatter);
     const fighters: Fighter[] = [];
     const party = new Set<string>();
@@ -130,15 +150,24 @@ export class BattleStore implements BattleSource {
     for (const s of spec.combatants) {
       for (const f of await this.resolve(s, file, party)) fighters.push(f);
     }
-    return { fighters, table: readCombat(await vault.cachedRead(file)) };
+    const text = await vault.cachedRead(file);
+    return { fighters, table: readCombat(text), unread: unreadRows(text) };
   }
 
-  async save(path: string, fight: Fight, ended: boolean): Promise<void> {
+  async save(path: string, fight: Fight, ended: boolean, known?: string): Promise<Saved> {
     const file = this.plugin.app.vault.getFileByPath(path);
-    if (file === null) return;
-    await this.plugin.app.vault.process(file, (text) =>
-      withCombat(text, combatLines(fight, ended)),
-    );
+    if (file === null) return 'same';
+    let saved: Saved = 'same';
+    await this.plugin.app.vault.process(file, (text) => {
+      if (known !== undefined && tableKey(readCombat(text)) !== known) {
+        saved = 'changed';
+        return text;
+      }
+      const next = withFight(text, fight, ended);
+      if (next !== text) saved = 'written';
+      return next;
+    });
+    return saved;
   }
 
   async clear(path: string): Promise<void> {

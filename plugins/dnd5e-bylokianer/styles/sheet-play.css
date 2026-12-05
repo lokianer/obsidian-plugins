@@ -250,6 +250,11 @@
   font-size: 16px;
 }
 
+/* Critical hit, only while down: the warning colour, bolder than Damage. */
+.dnd5e-hp-buttons button.dnd5e-hp-critical {
+  font-weight: var(--font-bold);
+}
+
 /* The rest dialogs: one column; the Hit Point Dice pools with Roll, the lines rolled, the total,
    what returns (the Level up dialog's before → after list), the Long Rest choices, Finish. */
 
@@ -289,7 +294,16 @@
 }
 
 .dnd5e-rest-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
   font-family: var(--font-monospace);
+}
+
+.dnd5e-rest-takeback:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .dnd5e-rest-total {

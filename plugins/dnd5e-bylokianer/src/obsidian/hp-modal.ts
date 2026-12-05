@@ -1,17 +1,20 @@
-// The small hit-point dialog of the character sheet: an amount, then Damage, Heal or Temporary.
-// Enter takes damage, the most common change at the table. The sheet turns the choice into a play
+// The small hit-point dialog of the character sheet: an amount, then Damage, Heal or Temporary;
+// while the character is down, Critical hit too (two failed death saves). Enter takes damage, the
+// most common change at the table. The sheet turns the choice into a play
 // change; this dialog only asks.
 
 import { type App, Modal } from 'obsidian';
 
 import type { T } from '../i18n/strings';
 
-export type HitPointChange = 'damage' | 'heal' | 'temp';
+export type HitPointChange = 'damage' | 'critical' | 'heal' | 'temp';
 
 export interface HitPointsDeps {
   t: T;
   /** The character's name, the dialog's title. */
   title: string;
+  /** Down at 0 hit points: offers Critical hit. */
+  down?: boolean;
   submit: (kind: HitPointChange, amount: number) => void;
 }
 
@@ -48,6 +51,9 @@ export class HitPointsModal extends Modal {
     const button = (kind: HitPointChange, cls: string, label: string) =>
       buttons.createEl('button', { cls, text: label }).addEventListener('click', () => send(kind));
     button('damage', 'mod-warning dnd5e-hp-damage', t('sheet.hpDamage'));
+    if (this.deps.down === true) {
+      button('critical', 'mod-warning dnd5e-hp-critical', t('sheet.hpCritical'));
+    }
     button('heal', 'mod-cta dnd5e-hp-heal', t('sheet.hpHeal'));
     button('temp', 'dnd5e-hp-temp', t('sheet.hpTemp'));
     input.addEventListener('keydown', (e) => {

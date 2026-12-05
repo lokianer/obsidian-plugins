@@ -33,6 +33,12 @@ capable model.
   the pre-phase source and it passed. Complexity 18 and 120 lines per function are lint errors in
   the plugin and both packages; lint has no warnings.
 
+**History squashed** (maintainer's request, 2026-12-05 afternoon): the commits from the C3 plan
+onwards were rewritten to one commit per phase (C3, K4, C4, K5, C5, P1, Q2, the popover fix, C6
+part, SRD 5.2.1 spells, spell cards, E1) and force-pushed. Commit ids quoted below are from the
+history before the squash; the maintainer's machine keeps it as the local branch
+`backup/pre-squash-2026-12-05` (not pushed). Search the new history by the phase name instead.
+
 ## Where to continue
 
 1. **Fixed after Q2** (`6c36dd8`): the faction popover refused a second reason edit, or Reset,
@@ -67,7 +73,19 @@ capable model.
    tab opens its card under the row (the spellbook's own renderer, now `spell-card.ts`), with the
    save DC and a spell-attack roll of the row's group; German from SRD 5.2.1; library texts as in
    the spellbook.
-5. **The maintainer's check in Obsidian.**
+5. **Extensions E1: done**, including the final review and its fixes. Plan
+   `docs/superpowers/plans/2026-12-05-extensions-e1.md`. Critical damage offered after a kept
+   natural 20 (the hit's damage only); a Critical hit button for a downed character (two
+   death-save failures); the Battle tab re-reads a hand-edited `## Combat` (unreadable rows and
+   every line outside the first table stay untouched; character rows merge field by field with
+   the character notes); removing battle/dice lines of an earlier session; taking back a Hit
+   Point Die; one reason write in the faction popover.
+6. **The maintainer's check in Obsidian.**
+   - **E1:** a natural 20 on an attack offers "Kritischen Schaden würfeln" (Gladiator Spear:
+     4d6+4); at 0 HP the hit points dialog and the Battle card show "Kritischer Treffer"; edit an
+     HP in `## Combat` by hand — the tab follows and the character note gets the value; a loot
+     table under `### Loot` in `## Combat` stays untouched; "Remove battle lines from a
+     session…" asks before removing; the × on a rolled Hit Point Die takes it back.
    - **Spell cards on the sheet** (Sable): tap Hex — the card opens under the row; tap Eldritch
      Blast — Hex closes; "Spell attack +7" rolls. No focus outline after a tap, one with Tab and
      Enter. Spend a pact slot with a card open — the sheet does not jump; tap a row below an open
@@ -104,7 +122,7 @@ capable model.
    - **C4, the sheet and the Battle tab** (as in the previous handoff): hit points dialog, conditions,
      death saves, rests, the Battle tab writing only changed fields.
    - **K5:** 2025 monsters with German names from the SRD 5.2.1; the rule-set pill on twins.
-6. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
+7. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
    maintainer's go-ahead.
 
 ## Rulings made without the maintainer (please look at these)
@@ -171,6 +189,12 @@ capable model.
   no damage roll (a card's damage is prose) and no upcast maths; Task 3's review was folded into
   the final review (three-task plan).
 
+- **E1:** an unreadable `## Combat` row is never rewritten (the plan had said it would be);
+  critical damage is the hit's damage only (alternatives and saving-throw damage left out); only a
+  kept natural 20 offers it (a Champion's 19–20 uses the menu); a text line between combat rows
+  ends the combat table, as Markdown reads it; earlier sessions get new commands next to the
+  tonight ones.
+
 ## Open questions for the maintainer
 
 - **For C6:** please put the PHB 2024 and Heroes of Faerûn PDFs back in Downloads.
@@ -185,7 +209,7 @@ capable model.
 ## State of the working tree
 
 - `main`, pushed up to and including this handoff's commit. Clean. Last `pnpm check` in a clean
-  worktree at `2bdd176`: exit 0, format 0; session 43, rules 300, plugin 927.
+  worktree at `a8c2e32`: exit 0, format 0; session 43, rules 300, plugin 961.
 - The private `Obsidian Plugins Vault/` is git-ignored. Its daily note of 2026-12-05 carries the
   story of the night.
 - Scratchpad worktree folders that Windows could not delete (paths too long) are unregistered
@@ -237,6 +261,10 @@ capable model.
 - **Spell cards:** an open always-prepared card closes when its group's numbers change; the
   duplicate-key guard and the two-groups case rest on hand-made fixtures; the card module's doc
   comment does not say the caller owns the Component.
+
+- **E1:** eleven minors in `final-review.md` of the E1 workspace, among them: the Critical hit and
+  Damage buttons are both warning red; a line logged while the remove dialog is open is removed
+  too; temp HP that absorb a whole hit at 0 HP still add failures (pre-existing).
 
 ## Verification
 

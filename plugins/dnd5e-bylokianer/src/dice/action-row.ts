@@ -5,7 +5,7 @@
 // `*Melee Attack Roll:* +7` and `*Dexterity Saving Throw*: DC 21` read too; the parts' offsets
 // therefore refer to that plain text, not to the entry's. Pure.
 
-import { rollParts, type RollPart } from './statblock';
+import { damageOf, rollParts, type RollPart } from './statblock';
 
 export type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 
@@ -14,6 +14,8 @@ export interface ActionRow {
   attack: RollPart | null;
   /** Every damage part, in order. */
   damage: RollPart[];
+  /** The damage of the first attack's hit, which a critical hit doubles (`damageOf`). */
+  hit: string | null;
   /** The first saving throw DC with its ability. */
   dc: { dc: number; ability: Ability } | null;
 }
@@ -59,9 +61,11 @@ function readDc(text: string): ActionRow['dc'] {
 export function actionRow(markdown: string): ActionRow | null {
   const text = markdown.replace(/[*_]/g, '');
   const parts = rollParts(text);
+  const attack = parts.find((p) => p.kind === 'attack') ?? null;
   const row: ActionRow = {
-    attack: parts.find((p) => p.kind === 'attack') ?? null,
+    attack,
     damage: parts.filter((p) => p.kind === 'damage'),
+    hit: attack === null ? null : damageOf(text, parts, attack),
     dc: readDc(text),
   };
   return row.attack === null && row.damage.length === 0 && row.dc === null ? null : row;

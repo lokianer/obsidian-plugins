@@ -3,15 +3,39 @@
 
 import { Notice } from 'obsidian';
 
+import { criticalOffer } from '../../dice/checks';
 import { parseWithEdge, rollFormula, rollLine } from '../../dice/formula';
 import { tableLine } from '../../dice/tables';
 import { cryptoRandom } from '../deck-view';
-import { DiceModal, diceEditorExtension, type InlineDeps, replaceInlineDice } from '../dice-inline';
+import {
+  DiceModal,
+  diceEditorExtension,
+  type FollowUp,
+  followUpButton,
+  type InlineDeps,
+  replaceInlineDice,
+} from '../dice-inline';
 import { PartyChecks } from '../dice-party';
 import { DiceTables } from '../dice-tables';
 import { DICE_VIEW, type DiceRecord, DiceView, remember } from '../dice-view';
 import { inlineMarkdown } from '../inline-markdown';
 import type { Context } from './context';
+
+/** How long a notice offering critical damage stays, long enough to reach its button. */
+const OFFER_TIME = 10_000;
+
+/** A roll's result as a notice, with the follow-up's button under it. */
+function rollNotice(text: string, followUp: FollowUp | undefined): void {
+  if (followUp === undefined) {
+    new Notice(text);
+    return;
+  }
+  const fragment = createFragment();
+  const box = fragment.createDiv({ cls: 'dnd5e-dice-notice' });
+  box.createDiv({ text });
+  const notice = new Notice(fragment, OFFER_TIME);
+  followUpButton(box, followUp, () => notice.hide());
+}
 
 /** Registers the dice; returns the party's checks, which the Battle tab's cards show too. */
 export function registerDice(ctx: Context): PartyChecks {
@@ -74,8 +98,13 @@ export function registerDice(ctx: Context): PartyChecks {
     for (const leaf of app.workspace.getLeavesOfType(DICE_VIEW)) {
       if (leaf.view instanceof DiceView) leaf.view.renderHistory();
     }
-    if (motion() === null) new Notice(`${check.label}: ${roll.text}`);
-    else new DiceModal(inline, { label: check.label, dc: null, roll }).open();
+    const offer = criticalOffer(check, roll);
+    const followUp: FollowUp | undefined =
+      offer === null
+        ? undefined
+        : { text: t('dice.rollCritical'), run: () => ctx.later.roll(offer, 'normal') };
+    if (motion() === null) rollNotice(`${check.label}: ${roll.text}`, followUp);
+    else new DiceModal(inline, { label: check.label, dc: null, roll }, followUp).open();
     log(record);
   };
 
@@ -85,6 +114,11 @@ export function registerDice(ctx: Context): PartyChecks {
     id: 'remove-dice-lines',
     name: t('log.removeDice'),
     callback: () => void ctx.sessionLog.removeLines('dice'),
+  });
+  plugin.addCommand({
+    id: 'remove-dice-lines-from-session',
+    name: t('log.removeDiceFrom'),
+    callback: () => void ctx.sessionLog.pickAndRemove('dice'),
   });
   plugin.addRibbonIcon('dices', t('command.openDice'), () => void openDice());
   return party;

@@ -284,16 +284,18 @@ const applyVitals = (c: Combatant, v: Vitals): Combatant => ({
  * Damage: temporary hit points first. Returns the fight and, when the combatant concentrates,
  * the DC of its Constitution save (10 or half the damage, whichever is higher). Damage to a
  * downed character is a failed death save (a stable one starts its saves again); a character
- * whose damage left over at 0 hit points reaches its maximum dies at once.
+ * whose damage left over at 0 hit points reaches its maximum dies at once. A critical hit on a
+ * downed character is two failed death saves.
  */
 export function damage(
   f: Fight,
   id: string,
   amount: number,
+  critical = false,
 ): { fight: Fight; concentrationDc: number | null } {
   const c = f.combatants.find((x) => x.id === id);
   if (c === undefined || amount <= 0) return { fight: f, concentrationDc: null };
-  const hit = applyVitals(c, takeDamage(vitals(c), amount));
+  const hit = applyVitals(c, takeDamage(vitals(c), amount, critical));
   // Down or defeated, concentration ends.
   const fight = change(f, id, () => ({ ...hit, concentration: hit.hp > 0 && c.concentration }));
   const dc = c.concentration && hit.hp > 0 ? Math.max(10, Math.floor(amount / 2)) : null;
@@ -382,4 +384,33 @@ export function adoptPlay(f: Fight, path: string, start: FightValues): Fight {
     };
   });
   return combatants.every((c, i) => c === f.combatants[i]) ? f : { ...f, combatants };
+}
+
+/**
+ * A fight read back from a note merged with a character note, field by field: a field whose row
+ * differs from `was` (the fight as the tab last wrote it) was edited by hand and stays; any other
+ * takes the note's value (its sheet may have changed it). A row `was` lacks stays as read. The
+ * fight itself when nothing differs.
+ */
+export function mergePlay(f: Fight, was: Fight | null, path: string, note: FightValues): Fight {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const combatants = f.combatants.map((c) => {
+    const old = was?.combatants.find((x) => x.id === c.id);
+    if (!ofNote(c, path) || old === undefined || !differs(c, note)) return c;
+    const rounds = new Map(c.conditions.map((k) => [k.name, k.rounds]));
+    return {
+      ...c,
+      hp: c.hp !== old.hp ? c.hp : note.hp,
+      temp: c.temp !== old.temp ? c.temp : note.temp,
+      conditions: !same(c.conditions, old.conditions)
+        ? c.conditions
+        : note.conditions.map(({ name }) => ({ name, rounds: rounds.get(name) ?? null })),
+      saves: !same(c.saves, old.saves) ? c.saves : { ...note.saves },
+    };
+  });
+  const changed = combatants.some((c, i) => {
+    const before = f.combatants[i];
+    return before !== undefined && c !== before && differs(before, c);
+  });
+  return changed ? { ...f, combatants } : f;
 }

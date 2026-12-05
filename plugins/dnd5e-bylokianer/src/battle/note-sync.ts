@@ -33,6 +33,21 @@ export class NoteSync {
     return true;
   }
 
+  /** The value the note was last written or seen with, or null when that is not known. */
+  known(path: string): string | null {
+    return this.notes.get(path)?.last ?? null;
+  }
+
+  /** Whether a value is a write still in flight (an echo), without letting it go. */
+  echo(path: string, key: string): boolean {
+    return (this.notes.get(path)?.flight ?? []).includes(key);
+  }
+
+  /** Whether any write to the note is still in flight. */
+  pending(path: string): boolean {
+    return (this.notes.get(path)?.flight.length ?? 0) > 0;
+  }
+
   /** A new fight: nothing is known about the notes any more, and no echo is awaited. */
   forget(): void {
     this.notes.clear();

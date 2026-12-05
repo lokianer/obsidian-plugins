@@ -300,7 +300,8 @@ function renderActionRow(
     const text = part.kind === 'attack' ? bonus : part.formula;
     if (roll === undefined) el.createSpan({ cls: 'dnd5e-sb-action-value', text });
     else {
-      checkButton(el, text, partCheck(part, who, name, t), roll, t).addClass('dnd5e-sb-row-roll');
+      const check = partCheck(part, who, name, t, row.hit);
+      checkButton(el, text, check, roll, t).addClass('dnd5e-sb-row-roll');
     }
   }
   if (row.dc !== null) {
