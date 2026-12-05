@@ -270,7 +270,7 @@ export interface MagicDef {
   attunement: boolean;
   /** Who may attune to it ("by a Wizard"). */
   attuneBy?: Text;
-  /** The armour or weapon it is made of: ids or categories; the first one the default. */
+  /** The armour or weapon it is made of: ids or categories; without `of`, only a single id is used. */
   base?: { kind: 'armor' | 'weapon'; ids: string[] };
   /** The bonus to AC (armour) or to attack and damage rolls (weapon). */
   plus?: number;

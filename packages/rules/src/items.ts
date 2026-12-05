@@ -93,6 +93,13 @@ export function itemName(entry: InventoryEntry, rules: Rules): Text {
   return name;
 }
 
+/** What Dexterity adds to an armour: all to light, at most its limit to medium, nothing to heavy (not even
+ * a penalty). */
+export function dexPart(armor: ArmorDef, dex: number): number {
+  if (armor.category === 'heavy') return 0;
+  return armor.dexMax === null ? dex : Math.min(dex, armor.dexMax);
+}
+
 /** The most magic items the character can attune to: 3, or the highest `attunement` grant. */
 export function attunementLimit(grants: readonly { grant: Grant }[]): number {
   return grants.reduce(
@@ -120,12 +127,14 @@ export interface InventoryEffects {
  * What the inventory puts on the sheet. A magic item counts while equipped and, when it requires
  * attunement, attuned within the limit (the first distinct ids in note order, one copy each);
  * armour and weapons count as their base whenever equipped, attuned or not. A magic armour's or
- * shield's grants count only while it is the one counted for AC.
+ * shield's grants count only while it is the one counted for AC: the body armour with the best
+ * total, `dex` (the Dexterity modifier) included.
  */
 export function inventoryEffects(
   character: Character,
   rules: Rules,
   grants: readonly { grant: Grant }[],
+  dex = 0,
 ): InventoryEffects {
   const max = attunementLimit(grants);
   const problems: string[] = [];
@@ -180,7 +189,7 @@ export function inventoryEffects(
     rows.reduce<{ row: Row; total: number } | null>((top, row) => {
       if (!row.equipped || row.armor === undefined) return top;
       if ((row.armor.category === 'shield') !== shield) return top;
-      const total = (shield ? 2 : row.armor.ac) + row.plus + row.ownAc;
+      const total = (shield ? 2 : row.armor.ac + dexPart(row.armor, dex)) + row.plus + row.ownAc;
       return top === null || total > top.total ? { row, total } : top;
     }, null)?.row;
   const body = best(false);
@@ -206,13 +215,16 @@ export function inventoryEffects(
 
   const items = rows.map((row, index): SheetItem => {
     const { entry } = row;
+    // A magic armour or weapon whose magic does not count (not attuned) is not counted, though
+    // its base is.
+    const magicCounts = row.magic === undefined || row.active;
     const counted =
       entry.item === undefined
         ? row.equipped && (entry.bonuses?.length ?? 0) > 0
         : row.armor !== undefined
-          ? row === body || row === shield
+          ? (row === body || row === shield) && magicCounts
           : row.weapon !== undefined
-            ? row.equipped
+            ? row.equipped && magicCounts
             : row.active && (row.magic?.grants.length ?? 0) > 0;
     return {
       index,

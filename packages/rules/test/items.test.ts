@@ -250,16 +250,49 @@ describe('magic weapons and armour', () => {
     ]);
   });
 
+  it('counts Dexterity when it picks the best body armour', () => {
+    const dex = (value: number, ...items: InventoryEntry[]) => {
+      const c = wren(...items);
+      c.bonuses = [{ to: 'dex', value, why: '' }];
+      return derive(c, srd).ac;
+    };
+    const chain = { item: 'chain-mail', equipped: true };
+    // Dex 18 (+4): studded leather +2 is 12 + 2 + 4.
+    const studded = dex(2, chain, { item: 'armor-plus-2', of: 'studded-leather', equipped: true });
+    expect(studded.total).toBe(18);
+    expect(studded.sources[0]).toEqual({ label: 'armor-plus-2', value: 14 });
+    // Dex 20 (+5): leather +3 is 11 + 3 + 5.
+    expect(dex(4, chain, { item: 'armor-plus-3', of: 'leather', equipped: true }).total).toBe(19);
+    // Medium armour adds at most 2: half plate 15 + 2 beats chain mail 16.
+    expect(dex(4, { item: 'half-plate', equipped: true }, chain).total).toBe(17);
+  });
+
+  it('counts a magic weapon or armour whose magic does not count as not counted', () => {
+    const sheet = derive(wren({ item: 'flame-tongue', of: 'longsword', equipped: true }), srd);
+    expect(sheet.attacks.map((a) => a.id)).toContain('longsword');
+    expect(sheet.items[2]?.counted).toBe(false);
+  });
+
   it("adds a magic armour's own AC bonus only while it is the armour counted", () => {
     const alone = derive(wren(worn('dwarven-plate', { of: 'plate' })), srd);
     expect(alone.ac.total).toBe(20);
     expect(alone.ac.sources).toContainEqual({ label: 'dwarven-plate', value: 2 });
+    // Dwarven half plate is 15 + 2 (Dex) + 2 = 19; plate +2 is 20 and wins, without the +2.
     const beside = derive(
+      wren(worn('dwarven-plate', { of: 'half-plate' }), {
+        item: 'armor-plus-2',
+        of: 'plate',
+        equipped: true,
+      }),
+      srd,
+    );
+    expect(beside.ac.total).toBe(20);
+    expect(beside.ac.sources).toEqual([{ label: 'armor-plus-2', value: 20 }]);
+    const chosen = derive(
       wren(worn('dwarven-plate', { of: 'half-plate' }), { item: 'plate', equipped: true }),
       srd,
     );
-    expect(beside.ac.total).toBe(18);
-    expect(beside.ac.sources).toEqual([{ label: 'plate', value: 18 }]);
+    expect(chosen.ac.total).toBe(19);
   });
 
   it('counts one shield, the best', () => {

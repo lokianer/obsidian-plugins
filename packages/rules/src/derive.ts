@@ -74,12 +74,16 @@ export function derive(character: Character, rules: Rules): Sheet {
   const { placed, classes, unknown } = collect(character, rules);
   const level = character.levels.length;
   const proficiency = proficiencyBonus(level);
-  const inventory = inventoryEffects(
-    character,
-    rules,
-    placed.flatMap((p) => p.feature.grants.map((grant) => ({ grant }))),
-  );
+  const featureGrants = placed.flatMap((p) => p.feature.grants.map((grant) => ({ grant })));
   const bonuses = activeBonuses(character);
+  // The body armour is picked with Dexterity: first the Dexterity without item grants; again if
+  // the items that count change it (no SRD armour does, but another item may).
+  const dexWith = (items: readonly { grant: Grant }[]) =>
+    modifier(scores(character, placed, items, bonuses).dex);
+  const before = dexWith([]);
+  let inventory = inventoryEffects(character, rules, featureGrants, before);
+  const after = dexWith(inventory.grants);
+  if (after !== before) inventory = inventoryEffects(character, rules, featureGrants, after);
   const score = scores(character, placed, inventory.grants, bonuses);
   const mod = Object.fromEntries(ABILITIES.map((a) => [a, modifier(score[a])])) as Record<
     Ability,

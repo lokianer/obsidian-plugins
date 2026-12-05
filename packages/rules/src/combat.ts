@@ -2,7 +2,7 @@
 
 import type { Attack, Value } from './character';
 import type { Context } from './derive';
-import type { InventoryEffects } from './items';
+import { dexPart, type InventoryEffects } from './items';
 
 const sum = (sources: Value['sources']): Value => ({
   total: sources.reduce((n, s) => n + s.value, 0),
@@ -18,13 +18,7 @@ export function armorClass(ctx: Context, armor: InventoryEffects): Value {
   const candidates: { sources: Value['sources']; shield: boolean }[] = [];
   if (armor.body !== null) {
     const body = armor.body.def;
-    // Heavy armour takes no Dexterity at all, not even a penalty.
-    const dex =
-      body.category === 'heavy'
-        ? 0
-        : body.dexMax === null
-          ? mod.dex
-          : Math.min(mod.dex, body.dexMax);
+    const dex = dexPart(body, mod.dex);
     const sources = [{ label: armor.body.label, value: body.ac + armor.body.plus }];
     if (dex !== 0) sources.push({ label: 'dex', value: dex });
     candidates.push({ sources, shield: true });
