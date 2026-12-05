@@ -15,6 +15,7 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian';
 
+import { CONDITIONS } from '../battle/conditions';
 import { type BattleEvent, battleEvents } from '../battle/log';
 import {
   addCondition,
@@ -22,7 +23,6 @@ import {
   adoptPlay,
   begin,
   type Combatant,
-  CONDITIONS,
   damage,
   deathSave,
   type Fight,
@@ -147,7 +147,11 @@ export class BattleView extends ItemView {
     this.render();
   }
 
-  /** The fight a table holds; rows the note does not list are looked up by name. */
+  /**
+   * The fight a table holds; rows the note does not list are looked up by name. A running fight
+   * takes in what its character notes hold now when they played since C4 (the note is then at
+   * least as current as the table); a fight saved before C4 keeps the table's values.
+   */
   private async setTable(path: string, table: Table | null): Promise<void> {
     this.picked = null;
     // A fight read from a note: what its character notes hold is not known.
@@ -165,7 +169,19 @@ export class BattleView extends ItemView {
       const found = await this.deps.source.fighter(baseName(row.id), path);
       if (found !== null) extras.set(row.id, found);
     }
-    this.fight = restore(table, fresh, extras);
+    const restored = restore(table, fresh, extras);
+    let fight = restored;
+    if (!this.ended) {
+      for (const c of restored.combatants) {
+        if (c.start === undefined || c.path === null || !this.deps.source.played(c.path)) continue;
+        const start = this.deps.source.play(c.path, c.maxHp);
+        if (start === null) continue;
+        this.sync.seen(c.path, noteKey(start, c.maxHp));
+        fight = adoptPlay(fight, c.path, start);
+      }
+    }
+    this.fight = fight;
+    if (fight !== restored) void this.deps.source.save(path, fight, false);
   }
 
   /** A combatant joins the running fight (from the Monster Manual); false when none runs. */
@@ -185,15 +201,15 @@ export class BattleView extends ItemView {
 
   /**
    * A change to the fight: shown at once, written to the encounter note, and the player characters
-   * it touched to their own notes. A fight started after one ended starts from the notes, so
-   * nothing is written for it.
+   * it touched to their own notes, each as the values that changed. A fight started after one
+   * ended starts from the notes, so nothing is written for it.
    */
   private apply(next: Fight, ended = false): void {
     const events = battleEvents(this.fight, next, ended, this.ended);
     if (this.path !== null && events.length > 0) this.deps.log?.(this.path, events);
     // Each against the value last written to its note, not the note's cache, which lags behind.
     const keys = new Map<string, string>();
-    const players = playerChanges(this.ended ? null : this.fight, next).filter((c) => {
+    const players = playerChanges(this.ended ? null : this.fight, next).filter(({ after: c }) => {
       const key = noteKey(c, c.maxHp);
       if (c.path === null || !this.sync.write(c.path, key)) return false;
       keys.set(c.path, key);
@@ -205,10 +221,10 @@ export class BattleView extends ItemView {
     if (this.path !== null) void this.deps.source.save(this.path, next, ended);
     if (players.length === 0) return;
     void this.deps.source.writePlayers(players).then(
-      (unchanged) => {
-        for (const path of unchanged) {
-          const key = keys.get(path);
-          if (key !== undefined) this.sync.unchanged(path, key);
+      (done) => {
+        for (const [path, { key, changed }] of done) {
+          const sent = keys.get(path);
+          if (sent !== undefined) this.sync.settled(path, sent, key, changed);
         }
       },
       () => {
@@ -236,10 +252,16 @@ export class BattleView extends ItemView {
     if (this.path !== null) void this.deps.source.save(this.path, next, false);
   }
 
+  /** A new fight, from the character notes as they are now, not as they were when shown. */
   private start(): void {
     this.picked = null;
-    // A new fight starts from the notes: what the last one wrote is no longer the baseline.
+    // What the last fight wrote is no longer the baseline.
     this.sync.forget();
+    this.fighters = this.fighters.map((f) => {
+      if (f.start === undefined || f.path === null) return f;
+      const start = this.deps.source.play(f.path, f.maxHp);
+      return start === null ? f : { ...f, start };
+    });
     this.apply(setUp(this.fighters, this.deps.random));
   }
 

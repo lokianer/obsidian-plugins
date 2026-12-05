@@ -6,10 +6,10 @@
 import { parseYaml, type Plugin, TFile } from 'obsidian';
 
 import { addMonsterEntry, type CombatantSpec, readEncounter, type Side } from '../battle/encounter';
-import type { Combatant, Fight, Fighter } from '../battle/fight';
+import type { Fight, Fighter, PlayerChange } from '../battle/fight';
 import { combatLines, readCombat, type Table, withCombat, withoutCombat } from '../battle/table';
 import { inCampaign, typeOf } from '../campaign/scope';
-import { characterStart, combatantPlay, playChange } from '../character/play-note';
+import { characterStart, fightChange, hasPlay, noteKey, playChange } from '../character/play-note';
 import { PARTY } from '../factions/discover';
 import { monsterName } from '../monsters/meta';
 import type { SrdMonster } from '../monsters/model';
@@ -49,15 +49,18 @@ export interface BattleSource {
    */
   fighter(name: string, encounter: string): Promise<Fighter | null>;
   /**
-   * Writes combatants' hit points, conditions and death saves to their character notes; resolves
-   * with the paths whose note did not change (no echo comes for those).
+   * Writes what a change did to combatants into their character notes: only the values that
+   * differ between before and after, against the note as it is when written. Resolves with each
+   * written note's `noteKey` afterwards and whether the write changed it.
    */
-  writePlayers(players: Combatant[]): Promise<string[]>;
+  writePlayers(changes: PlayerChange[]): Promise<Map<string, { key: string; changed: boolean }>>;
   /**
    * A character note's values now, for a running fight, its `hp` the maximum (else `max`); null
    * for a missing note or one that is not a character note.
    */
   play(path: string, max: number): NonNullable<Fighter['start']> | null;
+  /** Whether a character note holds any value a fight keeps (it played since C4). */
+  played(path: string): boolean;
 }
 
 const num = (v: unknown): number | null => {
@@ -170,28 +173,32 @@ export class BattleStore implements BattleSource {
     return this.fromNote(file, pc ? 'party' : 'enemy');
   }
 
-  async writePlayers(players: Combatant[]): Promise<string[]> {
+  async writePlayers(
+    changes: PlayerChange[],
+  ): Promise<Map<string, { key: string; changed: boolean }>> {
     const { vault, fileManager } = this.plugin.app;
-    const unchanged: string[] = [];
-    for (const c of players) {
-      if (c.path === null) continue;
-      const file = vault.getFileByPath(c.path);
-      let changed = false;
-      if (file !== null) {
-        await fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-          changed = playChange(fm, (s) => combatantPlay(s, c));
-        });
-      }
-      if (!changed) unchanged.push(c.path);
+    const done = new Map<string, { key: string; changed: boolean }>();
+    for (const { before, after } of changes) {
+      const file = after.path === null ? null : vault.getFileByPath(after.path);
+      if (file === null) continue;
+      await fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+        const changed = playChange(fm, (s) => fightChange(s, before, after));
+        const now = values(fm, after.maxHp);
+        if (now !== undefined) done.set(file.path, { key: noteKey(now, after.maxHp), changed });
+      });
     }
-    return unchanged;
+    return done;
   }
 
   play(path: string, max: number): NonNullable<Fighter['start']> | null {
     const file = this.plugin.app.vault.getFileByPath(path);
     if (file === null) return null;
-    const fm = this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-    return characterStart(fm, Math.max(1, num(fm?.hp) ?? max)) ?? null;
+    return values(this.plugin.app.metadataCache.getFileCache(file)?.frontmatter, max) ?? null;
+  }
+
+  played(path: string): boolean {
+    const file = this.plugin.app.vault.getFileByPath(path);
+    return file !== null && hasPlay(this.plugin.app.metadataCache.getFileCache(file)?.frontmatter);
   }
 
   private monster(name: string): SrdMonster | undefined {
@@ -262,6 +269,10 @@ export class BattleStore implements BattleSource {
     };
   }
 }
+
+/** A character note's values in a fight, its `hp` the maximum (else `max`). */
+const values = (fm: Record<string, unknown> | undefined, max: number) =>
+  characterStart(fm, Math.max(1, num(fm?.hp) ?? max));
 
 const plain = (name: string, side: Side): Fighter => ({
   name,

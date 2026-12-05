@@ -58,7 +58,7 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
       save: async (entry) => {
         let ok = false;
         await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-          ok = applyLevel(fm, entry, at, expected);
+          ok = applyLevel(fm, entry, at, expected, rules());
         });
         if (!ok) new Notice(t('levelUp.changed'));
       },
@@ -84,7 +84,7 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
     if (!sure) return;
     let ok = false;
     await app.fileManager.processFrontMatter(found.file, (fm: Record<string, unknown>) => {
-      ok = removeLastLevel(fm, count);
+      ok = removeLastLevel(fm, count, rules());
     });
     if (!ok) new Notice(t('levelUp.changed'));
   };
@@ -125,6 +125,7 @@ export function restDialog(ctx: Context, rules: () => Rules) {
         });
         if (result === 'unreadable') new Notice(t('rest.choicesKept'));
         if (result === 'not-built') new Notice(t('levelUp.changed'));
+        if (result === 'refused') new Notice(t('rest.refused', { name: file.basename }));
       },
     }).open();
   };

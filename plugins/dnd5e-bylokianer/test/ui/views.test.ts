@@ -1951,11 +1951,12 @@ describe('battle tab', () => {
             : null,
         ),
       fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
-      writePlayers: (players) => {
-        written.push(players.map((c) => c.id));
-        return failing ? Promise.reject(new Error('locked')) : Promise.resolve([]);
+      writePlayers: (changes) => {
+        written.push(changes.map((c) => c.after.id));
+        return failing ? Promise.reject(new Error('locked')) : Promise.resolve(new Map());
       },
       play: (path) => notes.get(path) ?? null,
+      played: (path) => notes.has(path),
     };
     const logged: BattleEvent[] = [];
     const rolledChecks: string[] = [];
@@ -2289,6 +2290,56 @@ describe('battle tab', () => {
     await click('.dnd5e-battle-start');
     await hurt();
     expect(written.length).toBe(4);
+  });
+
+  it('starts each fight from the notes as they are at Start, not when the tab opened (C1)', async () => {
+    const { el, click, type, notes, saves } = await open('en');
+    const dagny = () => saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    // A long evening: the sheet changed Dagny after the tab showed the encounter.
+    notes.set('Dagny.md', {
+      hp: 40,
+      temp: 0,
+      conditions: [{ name: 'poisoned', rounds: null }],
+      saves: { ok: 0, fail: 0 },
+    });
+    await click('.dnd5e-battle-start');
+    expect(dagny()).toMatchObject({ hp: 40, conditions: [{ name: 'poisoned', rounds: null }] });
+    row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+    type('.dnd5e-battle-amount', '5');
+    await click('.dnd5e-battle-damage');
+    await click('.dnd5e-battle-end');
+    // The fight wrote 35; a long rest on the sheet afterwards; the second fight starts from it.
+    notes.set('Dagny.md', { hp: 71, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } });
+    await click('.dnd5e-battle-start');
+    expect(dagny()).toMatchObject({ hp: 71, conditions: [] });
+  });
+
+  it("restores a fight with the character notes' values now, a fight before C4 as saved (I1)", async () => {
+    const running = [
+      '## Combat',
+      '',
+      'Round 2 · Turn: Dagny',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      '| 18 | [[Dagny]] | 3/71 | 15 | prone |',
+      '| 11 | Owlbear | 59/59 | 13 | |',
+      '| 11 | Thug 1 | 32/32 | 12 | |',
+      '| 11 | Thug 2 | 32/32 | 12 | |',
+    ].join('\n');
+    // Dagny's note holds play values: she drank a potion on her sheet while the tab was elsewhere.
+    const { el, view, notes, written } = await open('en', running);
+    notes.set('Dagny.md', { hp: 20, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } });
+    await view.show('Ambush.md');
+    const meta = () =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')]
+        .find((r) => r.dataset.id === 'Dagny')
+        ?.querySelector('.dnd5e-battle-meta span')?.textContent;
+    expect(meta()).toBe('HP 20/71');
+    expect(el.querySelector('.dnd5e-battle-round')?.textContent).toBe('Round 2');
+    expect(written).toEqual([]);
   });
 
   it('reads a running fight back and tracks a downed character in German', async () => {
@@ -3567,6 +3618,23 @@ describe('character sheet', () => {
           [SPELLS]: { level: 3, values: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'] },
         });
         expect(notices).toEqual([]);
+      });
+
+      it('writes nothing and says so when the rest is refused at write time (M3)', async () => {
+        const fm: Record<string, unknown> = { ...rested('Corin Vale'), hp_current: 10 };
+        const el = opener(fm)('long');
+        if (el === null) throw new Error('no dialog');
+        sleepForDetectMagic((key) =>
+          el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`),
+        );
+        // The Battle tab took Corin to 0 while the dialog was open.
+        fm.hp_current = 0;
+        const before = structuredClone(fm);
+        notices.length = 0;
+        click(el.querySelector('.dnd5e-rest-finish'));
+        await settle();
+        expect(fm).toEqual(before);
+        expect(notices).toEqual(['Corin Vale cannot rest: at 0 hit points or dead.']);
       });
 
       it('warns only when rest_choices cannot be read', async () => {

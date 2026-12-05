@@ -35,6 +35,7 @@ inventory:
   - { item: longsword, equipped: true }
 spent:
   hit_dice: { d10: 1 }
+  second-wind: 1
 exhaustion: 1
 heroic_inspiration: true
 rest_choices:

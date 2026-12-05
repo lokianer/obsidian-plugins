@@ -343,6 +343,15 @@ describe('writeRest', () => {
     expect(fm.rest_choices).toEqual({ [SPELLS]: 'shield' });
   });
 
+  it('writes nothing, no spell swap either, when the rest is refused at write time (M2)', () => {
+    const fm = party('Corin Vale');
+    // Down to 0 by the Battle tab while the dialog was open.
+    fm.hp_current = 0;
+    const before = structuredClone(fm);
+    expect(writeRest(fm, rules, long, { [SPELLS]: ['shield'] })).toBe('refused');
+    expect(fm).toEqual(before);
+  });
+
   it('writes nothing into a note that is not a built character', () => {
     const fm: Record<string, unknown> = { type: 'character', hp_current: 3 };
     expect(writeRest(fm, rules, long, {})).toBe('not-built');

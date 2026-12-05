@@ -3,9 +3,9 @@
 // rests). Each control hands a play change to the sheet, which writes it into the note; the sheet
 // redraws from the note, so nothing here keeps state of its own.
 
-import { canRest, exhaustionPenalty, type PlayState } from '@obsidian-plugins/rules';
+import { canRest, exhaustionPenalty, isDead, type PlayState } from '@obsidian-plugins/rules';
 
-import { CONDITIONS } from '../battle/fight';
+import { CONDITIONS, srdCondition } from '../battle/conditions';
 import type { StringKey, T } from '../i18n/strings';
 import { pill } from './ui/blocks';
 
@@ -96,9 +96,6 @@ export function counter(
   regain.addEventListener('click', () => set((now) => clamp(now - 1, 0, uses)));
 }
 
-/** Dead after three failed death saves or at exhaustion 6. */
-export const isDead = (s: PlayState): boolean => s.deathSaves.failure >= 3 || s.exhaustion >= 6;
-
 /**
  * The death saves under the hit points: at 0 hit points three success and three failure ticks
  * (a click sets the count; the third success clears the failures, as a rolled one does), and
@@ -148,10 +145,8 @@ export function deathSaves(
 
 /** A condition's display name: an SRD condition by its translation, any other as written. */
 function conditionName(t: T, id: string): string {
-  const key = id.toLowerCase();
-  return (CONDITIONS as readonly string[]).includes(key)
-    ? t(`battle.condition.${key as (typeof CONDITIONS)[number]}`)
-    : id;
+  const key = srdCondition(id);
+  return key === null ? id : t(`battle.condition.${key}`);
 }
 
 /**

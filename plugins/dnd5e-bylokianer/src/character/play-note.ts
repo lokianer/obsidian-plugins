@@ -2,8 +2,16 @@
 // key (only what changed, neutral values taken out), and mapped to and from a combatant of the
 // Battle tab. Pure; every writer calls `playChange` inside `processFrontMatter`.
 
-import { derive, type PlayState, type Rules, type Sheet, vitalsOf } from '@obsidian-plugins/rules';
+import {
+  canRest,
+  derive,
+  type PlayState,
+  type Rules,
+  type Sheet,
+  vitalsOf,
+} from '@obsidian-plugins/rules';
 
+import { srdCondition } from '../battle/conditions';
 import type { Condition } from '../battle/fight';
 import { typeOf } from '../campaign/scope';
 import { isRecord, readCharacter, readSnapshot, same } from './note';
@@ -241,17 +249,19 @@ export function restChoicesWritable(fm: Record<string, unknown>, keys: string[])
 /**
  * A rest in a built character's note, inside one `processFrontMatter`: the rest against the
  * character as the note stands now (a level added while the dialog was open counts), then the
- * changed Long Rest choices as snapshots at the note's current level. `not-built` writes nothing;
- * `unreadable` wrote the rest but kept `rest_choices` as it was.
+ * changed Long Rest choices as snapshots at the note's current level. `not-built` and `refused`
+ * (the character cannot rest now: 0 hit points or dead) write nothing; `unreadable` wrote the rest
+ * but kept `rest_choices` as it was.
  */
 export function writeRest(
   fm: Record<string, unknown>,
   rules: Rules,
   rest: (s: PlayState, sheet: Sheet) => PlayState,
   choices: Record<string, string[]>,
-): 'ok' | 'not-built' | 'unreadable' {
+): 'ok' | 'not-built' | 'refused' | 'unreadable' {
   const character = readCharacter(fm);
   if (character === null) return 'not-built';
+  if (!canRest(readPlay(fm).state)) return 'refused';
   const sheet = derive(character, rules);
   playChange(fm, (s) => rest(s, sheet));
   const keys = Object.keys(choices);
@@ -271,12 +281,28 @@ export interface FightValues {
 
 const EXHAUSTION = /^exhaustion (\d+)$/i;
 
-/** A fighter's start from the note: hit points at most the maximum, exhaustion as a condition. */
+/** The exhaustion level among a combatant's conditions (`exhaustion 2`), the last one counting. */
+export function exhaustionOf(conditions: readonly Condition[]): number {
+  let level = 0;
+  for (const { name } of conditions) {
+    const match = EXHAUSTION.exec(name);
+    if (match !== null) level = clamp(Number(match[1]), 0, 6);
+  }
+  return level;
+}
+
+/**
+ * A fighter's start from the note: hit points at most the maximum, exhaustion as a condition, an
+ * SRD condition by its id whatever its case, each once.
+ */
 export function fighterStart(state: PlayState, max: number): FightValues {
-  const names = [
-    ...state.conditions.filter((name) => !EXHAUSTION.test(name)),
-    ...(state.exhaustion > 0 ? [`exhaustion ${state.exhaustion}`] : []),
-  ];
+  const names: string[] = [];
+  for (const name of state.conditions) {
+    if (EXHAUSTION.test(name)) continue;
+    const id = srdCondition(name) ?? name;
+    if (!names.includes(id)) names.push(id);
+  }
+  if (state.exhaustion > 0) names.push(`exhaustion ${state.exhaustion}`);
   return {
     hp: vitalsOf(state, max).hp,
     temp: state.temp,
@@ -287,12 +313,9 @@ export function fighterStart(state: PlayState, max: number): FightValues {
 
 /** The fight's values in the note's state: conditions without rounds, `exhaustion <n>` apart. */
 export function combatantPlay(state: PlayState, c: FightValues): PlayState {
-  let exhaustion = 0;
   const conditions: string[] = [];
   for (const { name } of c.conditions) {
-    const match = EXHAUSTION.exec(name);
-    if (match !== null) exhaustion = clamp(Number(match[1]), 0, 6);
-    else if (!conditions.includes(name)) conditions.push(name);
+    if (!EXHAUSTION.test(name) && !conditions.includes(name)) conditions.push(name);
   }
   return {
     ...state,
@@ -300,7 +323,35 @@ export function combatantPlay(state: PlayState, c: FightValues): PlayState {
     temp: c.temp,
     conditions,
     deathSaves: { success: clamp(c.saves.ok, 0, 3), failure: clamp(c.saves.fail, 0, 3) },
-    exhaustion,
+    exhaustion: exhaustionOf(c.conditions),
+  };
+}
+
+/**
+ * A fight's change to a character as a change of the note's state: only the values that differ
+ * between `before` and `after` (as the note keeps them) are set, a condition added or removed one
+ * by one (SRD ones in any case); everything else stays as the note has it now.
+ */
+export function fightChange(state: PlayState, before: FightValues, after: FightValues): PlayState {
+  const was = combatantPlay(state, before);
+  const now = combatantPlay(state, after);
+  const id = (name: string) => srdCondition(name) ?? name;
+  const has = (list: readonly string[], name: string) => list.some((x) => id(x) === id(name));
+  const conditions = [
+    ...state.conditions.filter((name) => !has(was.conditions, name) || has(now.conditions, name)),
+    ...now.conditions.filter((name) => !has(was.conditions, name) && !has(state.conditions, name)),
+  ];
+  const pick = <T>(of: (s: PlayState) => T): T => (of(was) === of(now) ? of(state) : of(now));
+  return {
+    ...state,
+    hp: pick((s) => s.hp),
+    temp: pick((s) => s.temp),
+    conditions,
+    deathSaves: {
+      success: pick((s) => s.deathSaves.success),
+      failure: pick((s) => s.deathSaves.failure),
+    },
+    exhaustion: pick((s) => s.exhaustion),
   };
 }
 
@@ -310,6 +361,17 @@ export function characterStart(
   max: number,
 ): FightValues | undefined {
   return typeOf(fm) === 'character' ? fighterStart(readPlay(fm).state, max) : undefined;
+}
+
+/** The note's keys a fight writes. */
+const FIGHT_KEYS = ['hp_current', 'hp_temp', 'conditions', 'death_saves', 'exhaustion'];
+
+/**
+ * Whether a character note holds any value a fight keeps: written by a fight or the sheet since
+ * C4, so the note is at least as current as a fight table saved with it.
+ */
+export function hasPlay(fm: Record<string, unknown> | undefined): boolean {
+  return typeOf(fm) === 'character' && FIGHT_KEYS.some((k) => fm?.[k] != null);
 }
 
 /**

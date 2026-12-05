@@ -42,7 +42,7 @@ function stand(notes: Record<string, Record<string, unknown>>) {
   return { store, disk, cached, writes };
 }
 
-const combatant = (path: string, hp: number): Combatant => ({
+const combatant = (path: string, hp: number, more: Partial<Combatant> = {}): Combatant => ({
   name: 'Wren Ashdown',
   side: 'party',
   pc: true,
@@ -61,7 +61,11 @@ const combatant = (path: string, hp: number): Combatant => ({
   conditions: [],
   concentration: false,
   saves: { ok: 0, fail: 0 },
+  ...more,
 });
+
+/** A change of one combatant: its values before and after. */
+const change = (before: Combatant, after: Combatant) => ({ before, after });
 
 describe('the battle store and character notes (C4)', () => {
   it('starts a character note from its play state, decided by the note, not by pc', async () => {
@@ -83,11 +87,13 @@ describe('the battle store and character notes (C4)', () => {
     // The note on disk moved on; the cache still shows what is about to be written.
     disk.set('Wren.md', { type: 'character', hp: 39, hp_current: 25 });
     expect(cached.get('Wren.md')?.hp_current).toBe(31);
-    expect(await store.writePlayers([combatant('Wren.md', 31)])).toEqual([]);
+    const hit = change(combatant('Wren.md', 39), combatant('Wren.md', 31));
+    const done = await store.writePlayers([hit]);
+    expect(done.get('Wren.md')?.changed).toBe(true);
     expect(writes).toEqual(['Wren.md']);
     expect(disk.get('Wren.md')?.hp_current).toBe(31);
     // Writing what the note holds changes nothing and says so.
-    expect(await store.writePlayers([combatant('Wren.md', 31)])).toEqual(['Wren.md']);
+    expect((await store.writePlayers([hit])).get('Wren.md')?.changed).toBe(false);
   });
 
   it("reads a character note's values, its maximum the combatant's without hp", () => {
@@ -98,5 +104,48 @@ describe('the battle store and character notes (C4)', () => {
     expect(store.play('Wren.md', 39)?.hp).toBe(39);
     expect(store.play('Mira.md', 20)).toBeNull();
     expect(store.play('Gone.md', 20)).toBeNull();
+  });
+
+  it('writes only the fields the fight changed, against the note as it is (final review M4)', async () => {
+    const { store, disk } = stand({
+      'Wren.md': { type: 'character', hp: 39, hp_current: 31 },
+    });
+    // The sheet laid Wren prone and gave her 5 temporary hit points; the fight has not seen it.
+    disk.set('Wren.md', {
+      type: 'character',
+      hp: 39,
+      hp_current: 31,
+      hp_temp: 5,
+      conditions: ['prone'],
+    });
+    const done = await store.writePlayers([
+      change(combatant('Wren.md', 31), combatant('Wren.md', 26)),
+    ]);
+    expect(disk.get('Wren.md')).toMatchObject({
+      hp_current: 26,
+      hp_temp: 5,
+      conditions: ['prone'],
+    });
+    // The key of what the note holds now, so the view knows it differs from what it sent.
+    expect(done.get('Wren.md')).toEqual({
+      changed: true,
+      key: JSON.stringify([26, 5, 0, 0, ['prone']]),
+    });
+    // A condition the fight removed leaves the note; one it never had stays.
+    const poisoned = combatant('Wren.md', 26, { conditions: [{ name: 'poisoned', rounds: 2 }] });
+    disk.set('Wren.md', { type: 'character', hp: 39, conditions: ['poisoned', 'prone'] });
+    await store.writePlayers([change(poisoned, combatant('Wren.md', 26))]);
+    expect(disk.get('Wren.md')).toEqual({ type: 'character', hp: 39, conditions: ['prone'] });
+  });
+
+  it('tells whether a character note holds play values (a fight after C4)', () => {
+    const { store } = stand({
+      'Wren.md': { type: 'character', hp: 39, conditions: ['prone'] },
+      'Dagny.md': { type: 'character', hp: 71 },
+      'Mira.md': { type: 'npc', hp: 20, hp_current: 3 },
+    });
+    expect(store.played('Wren.md')).toBe(true);
+    expect(store.played('Dagny.md')).toBe(false);
+    expect(store.played('Mira.md')).toBe(false);
   });
 });

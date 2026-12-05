@@ -593,7 +593,9 @@ class it qualifies for, a multiclass needs the class's ability scores before the
 (average, roll or typed), what the level grants, every open choice with all allowed options, and
 "What changes" (hit points, Armor Class, slots, new features) before **Save level**. **Choose again**
 on a level opens the same dialog on that level's choices; a later level that rested on a changed
-choice is warned about, not blocked. **Remove** takes the last level off after asking. Where the 2024
+choice is warned about, not blocked. **Remove** takes the last level off after asking. A note with
+`hp_current` keeps its wounds through both: a new level raises `hp_current` by what the maximum
+rises, and a removed one leaves it at most at the new maximum. Where the 2024
 rules allow it (fighting style, Eldritch Invocations, known spells, cantrips ...) the dialog offers
 **Replace one (optional)**; the swap is stored as `replace: { <choice>: [old, new] }` in that level's
 entry. A wizard keeps a spellbook (six spells at level 1, two more per wizard level) and prepares
@@ -636,19 +638,25 @@ exhaustion and Heroic Inspiration; slots, resources, Hit Point Dice and rests ne
 
 **Short rest and Long rest** are dialogs on the sheet. A Short rest needs at least 1 hit point:
 spend Hit Point Dice (rolled in the dialog with the plugin's dice engine, each die plus the
-Constitution modifier, at least 1), and the resources that come back on a short rest do so (Second
-Wind, Action Surge; Rage, Channel Divinity, Wild Shape and Second Wind regain one use). A Long rest
+Constitution modifier, at least 1), and the resources that come back on a short rest do so (Action
+Surge; Rage, Channel Divinity, Wild Shape and Second Wind regain one use). A Long rest
 restores all hit points, all spent Hit Point Dice, slots, Pact Magic slots and resources, takes one
 level of exhaustion off and clears the temporary hit points (conditions stay); it also offers the changes the rules
 allow after one: swapping a prepared spell (cleric, druid, paladin, ranger, wizard from the book), a
 wizard's cantrip, a weapon mastery. These are saved as `rest_choices`, a snapshot per choice, so the
-level entries stay as they were taken. Heroic Inspiration stays through a rest (a human gains it).
+level entries stay as they were taken. Heroic Inspiration stays through a rest (a 2024 human gains
+it on a long rest). A rest that can no longer be taken when it is saved (the Battle tab took the
+character to 0 hit points meanwhile) writes nothing and says so.
 
-**The Battle tab writes the note.** The hit points of a character in a fight (a note with
-`type: character`) are written to `hp_current` as they change and, the other way, an edit of the
-note (the sheet, or by hand) is adopted into the running fight, so the tracker and the sheet never
-disagree. Start writes nothing, only what changed in the fight is written, and monsters and other
-notes are never touched. Exhaustion is the fight's condition `exhaustion <n>`, mapped both ways;
+**The Battle tab writes the note.** The hit points, temporary hit points, conditions, death saves
+and exhaustion of a character in a fight (a note with `type: character`) are written to
+`hp_current`, `hp_temp`, `conditions`, `death_saves` and `exhaustion` as they change (removing a
+condition in the tracker removes it from the note) and, the other way, an edit of the note (the
+sheet, or by hand) is adopted into the running fight, so the tracker and the sheet never disagree.
+Start writes nothing and takes each character from the note as it is then; a fight read back from
+its note takes in what the character notes hold now. Only the values a change touched are written,
+against the note as it is at that moment, so an edit on the sheet is never overwritten; monsters
+and other notes are never touched. Exhaustion is the fight's condition `exhaustion <n>`, mapped both ways;
 the rounds of a condition stay in the fight's `## Combat` table, not in the note.
 
 - **Show faction warnings** — every note the plugin could not read cleanly, with a **Fix** button

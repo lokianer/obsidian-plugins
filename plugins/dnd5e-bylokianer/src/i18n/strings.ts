@@ -875,6 +875,7 @@ export const en = {
   'rest.failed': 'The rest could not be saved: {reason}',
   'rest.choicesKept':
     'The rest was saved, the changed choices were not: rest_choices in the note cannot be read.',
+  'rest.refused': '{name} cannot rest: at 0 hit points or dead.',
 };
 
 export type StringKey = keyof typeof en;
@@ -1766,6 +1767,7 @@ export const de: Record<StringKey, string> = {
   'rest.failed': 'Die Rast konnte nicht gespeichert werden: {reason}',
   'rest.choicesKept':
     'Die Rast wurde gespeichert, die geänderten Auswahlen nicht: rest_choices in der Notiz ist nicht lesbar.',
+  'rest.refused': '{name} kann nicht rasten: bei 0 Trefferpunkten oder tot.',
 };
 
 export type T = (key: StringKey, vars?: Record<string, string | number>) => string;

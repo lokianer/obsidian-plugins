@@ -9,6 +9,7 @@ import {
   gainTemp,
   healVitals,
   hitDieHealing,
+  isDead,
   loadRules,
   logDeathSave,
   longRest,
@@ -186,6 +187,13 @@ describe('rests', () => {
     expect(canRest(state({ exhaustion: 6 }))).toBe(false);
   });
 
+  it('is dead at three failed death saves or exhaustion 6, the one predicate (final review M5)', () => {
+    expect(isDead(FRESH)).toBe(false);
+    expect(isDead(state({ deathSaves: { success: 0, failure: 2 }, exhaustion: 5 }))).toBe(false);
+    expect(isDead(state({ deathSaves: { success: 0, failure: 3 } }))).toBe(true);
+    expect(isDead(state({ exhaustion: 6 }))).toBe(true);
+  });
+
   it('does nothing at 0 hit points', () => {
     const down = state({ hp: 0, spent: { ...FRESH.spent, pact: 2 } });
     expect(shortRest(down, corin, [{ die: 10, healing: 7 }])).toBe(down);
@@ -248,6 +256,13 @@ describe('rests', () => {
     expect(longRest(FRESH, corin).inspiration).toBe(true);
     expect(longRest(FRESH, wren).inspiration).toBe(false);
     expect(longRest(state({ inspiration: true }), wren).inspiration).toBe(true);
+  });
+
+  it('gives Heroic Inspiration to a 2024 human only, not a 2014 one (final review M7)', () => {
+    const old = derive({ ...hero('human', 'soldier', [['fighter', 1]]), rules: '2014' }, srd);
+    expect(old.rules).toBe('2014');
+    expect(longRest(FRESH, old).inspiration).toBe(false);
+    expect(longRest(state({ inspiration: true }), old).inspiration).toBe(true);
   });
 });
 

@@ -90,6 +90,8 @@ export interface SheetFeature {
 }
 
 export interface Sheet {
+  /** The rule set the character is built under. */
+  rules: RuleSet;
   level: number;
   classes: { id: string; level: number; subclass: string | null }[];
   abilities: Record<Ability, { score: number; modifier: number }>;

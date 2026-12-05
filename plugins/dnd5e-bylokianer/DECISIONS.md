@@ -1159,13 +1159,33 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
 - **Write-through per combatant, only what changed in the fight** (Start writes nothing), and the
   Battle tab adopts a note's change into a running fight, so sheet and tracker never disagree. Only
   notes with `type: character` are written; monsters and NPC notes never.
+- **The Battle tab writes a diff** (final review): only the fields a change touched between the
+  combatant's previous and next values (a condition added or removed one by one), applied inside
+  `processFrontMatter` to the note as it is then, like the sheet's operations; an edit on the sheet
+  the fight has not seen yet is never overwritten. A write that leaves the note at other values
+  than it sent comes back as an outside change and is adopted.
+- **The notes are read at Start and on restore.** Start (also a second fight) takes the party from
+  the notes as they are then, not when the encounter was shown. A running fight read back from its
+  note takes in what a character note holds now when that note has a play key (it played since C4,
+  so it is at least as current as the table); a fight saved before C4 keeps the table's values.
+  An ended fight takes nothing in.
+- **Echo bookkeeping is bounded:** a new fight and an outside change drop every value in flight, so
+  an echo that never came cannot swallow a later real change.
+- **Dead** is one predicate in the rules (three failed death saves or exhaustion 6), shared by the
+  sheet and the tracker. An SRD condition from a note enters a fight by its id whatever its case.
+- **Levels keep the wounds:** a level added raises `hp_current` by what the maximum rises (SRD:
+  gaining a level raises the maximum; the character is not wounded by it); a removed level leaves
+  `hp_current` at most at the new maximum; a note without `hp_current` stays without it.
+- **A rest refused at write time** (0 hit points or dead by then) writes nothing, no swap either, and
+  a Notice says so.
 - **Long-rest changes are a snapshot** `rest_choices: { <choice key>: { level, values } }`, not a
   rewrite of the level entries (the increments keep when each choice was taken). It covers prepared
   spells (cleric, druid, paladin, ranger, wizard from the book), the wizard's cantrips and weapon
   mastery. A malformed `rest_choices` is reported and left untouched.
 - **Partial short-rest recovery** (Rage, both Channel Divinities, Wild Shape, Second Wind regain one
   use) as `shortRegain: 1` on the resource grant.
-- **Heroic Inspiration** is a toggle; a human (Resourceful) gains it on a long rest.
+- **Heroic Inspiration** is a toggle; a 2024 human (Resourceful) gains it on a long rest, a 2014
+  one does not (the shared SRD 5.2.1 species data would give it).
 - **Hit Point Dice are rolled in the rest dialog** with the plugin's dice engine (at least 1 per
   die), not on the dice stage.
 - **A hand-written note** gets hit points, conditions, death saves, exhaustion and inspiration;
@@ -1177,7 +1197,8 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
 - **Left out:** reduced maximum hit points; Arcane Recovery and Sorcerous Restoration as clicks (they
   are resources to spend and tick); converting sorcery points to slots and back; critical hits at 0
   hit points (two failed saves) in the hit points dialog; rolling death saves for the player;
-  concentration in the note (the fight tracks it, the note does not).
+  concentration in the note (the fight tracks it, the note does not); adopting a note's change
+  against the note's maximum now rather than the combatant's maximum from load (final review M6).
 
 ## 2026-12-05 · Catalogues K5: the Monster Manual (2025)
 

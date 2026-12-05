@@ -1,4 +1,4 @@
-import { derive, loadRules, restOptions, SRD_52 } from '@obsidian-plugins/rules';
+import { derive, loadRules, restOptions, shortRest, SRD_52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import { computedKeys, differs, readCharacter } from '../src/character/note';
@@ -242,6 +242,12 @@ describe('the character note', () => {
     ).toBeGreaterThanOrEqual(1);
     expect(sheets[1]!.pact?.count).toBeGreaterThanOrEqual(1);
     expect(sheets[2]!.hitDice.find((d) => d.die === 10)?.count).toBeGreaterThanOrEqual(1);
+    // Corin's spent Second Wind: one of his uses, and a short rest gives it back (Home.md, Rests).
+    expect(corin.spent.resources).toEqual({ 'second-wind': 1 });
+    expect(sheets[2]!.resources.find((r) => r.id === 'second-wind')?.uses).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(shortRest(corin, sheets[2]!, []).spent.resources).toEqual({});
 
     // Corin's long-rest snapshot is a set the rest dialog would offer: from his book, four spells.
     const corinCharacter = readCharacter(note('Corin Vale'))!;

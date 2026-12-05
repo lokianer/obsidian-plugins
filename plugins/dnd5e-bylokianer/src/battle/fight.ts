@@ -5,12 +5,13 @@
 import {
   gainTemp,
   healVitals,
+  isDead as deadIn,
   logDeathSave,
   takeDamage,
   type Vitals,
 } from '@obsidian-plugins/rules';
 
-import { type FightValues, noteKey } from '../character/play-note';
+import { exhaustionOf, type FightValues, noteKey } from '../character/play-note';
 import type { Side } from './encounter';
 
 /** A combatant before the fight: what the encounter note and the vault say about it. */
@@ -68,29 +69,17 @@ export interface Fight {
   combatants: Combatant[];
 }
 
-export const CONDITIONS = [
-  'blinded',
-  'charmed',
-  'deafened',
-  'frightened',
-  'grappled',
-  'incapacitated',
-  'invisible',
-  'paralyzed',
-  'petrified',
-  'poisoned',
-  'prone',
-  'restrained',
-  'stunned',
-  'unconscious',
-] as const;
-
 /** A monster or NPC at 0 hit points is out of the fight. */
 export const isDefeated = (c: Combatant): boolean => !c.pc && c.hp <= 0;
 /** A player character at 0 hit points is down, making death saves. */
 export const isDown = (c: Combatant): boolean => c.pc && c.hp <= 0;
-/** Dead after three failed death saves. */
-export const isDead = (c: Combatant): boolean => c.pc && c.saves.fail >= 3;
+/** A player character dead after three failed death saves or at exhaustion 6, as on the sheet. */
+export const isDead = (c: Combatant): boolean =>
+  c.pc &&
+  deadIn({
+    deathSaves: { success: c.saves.ok, failure: c.saves.fail },
+    exhaustion: exhaustionOf(c.conditions),
+  });
 
 /** Where a combatant starts: its note's values, or unhurt. */
 const starting = (f: Fighter): FightValues =>
@@ -351,21 +340,29 @@ const differs = (c: Combatant, v: FightValues): boolean =>
 /** A combatant from a character note: only these are written and take the note's changes in. */
 const ofNote = (c: Combatant, path: string): boolean => c.start !== undefined && c.path === path;
 
+/** A combatant from a character note before and after a change: what its note write is made of. */
+export interface PlayerChange {
+  before: Combatant;
+  after: Combatant;
+}
+
 /**
  * The combatants from a character note whose values a change touched: the ones to write, the
  * first of each note only. A fight just set up (no `prev`) touched none, and neither did a
  * combatant that just joined.
  */
-export function playerChanges(prev: Fight | null, next: Fight): Combatant[] {
+export function playerChanges(prev: Fight | null, next: Fight): PlayerChange[] {
   if (prev === null) return [];
   const before = new Map(prev.combatants.map((c) => [c.id, c]));
   const seen = new Set<string>();
-  return next.combatants.filter((c) => {
-    if (c.path === null || !ofNote(c, c.path) || seen.has(c.path)) return false;
+  const out: PlayerChange[] = [];
+  for (const c of next.combatants) {
+    if (c.path === null || !ofNote(c, c.path) || seen.has(c.path)) continue;
     seen.add(c.path);
     const was = before.get(c.id);
-    return was !== undefined && differs(was, c);
-  });
+    if (was !== undefined && differs(was, c)) out.push({ before: was, after: c });
+  }
+  return out;
 }
 
 /**

@@ -305,6 +305,7 @@ export function derive(character: Character, rules: Rules): Sheet {
   };
   const casting = spellcasting(context, classes);
   return {
+    rules: character.rules,
     level,
     classes,
     abilities,

@@ -105,11 +105,14 @@ export function withVitals(state: PlayState, v: Vitals): PlayState {
   return { ...state, hp: v.hp, temp: v.temp, deathSaves: v.deathSaves };
 }
 
-/** A rest needs at least 1 hit point, no third failed death save and exhaustion below 6. */
+/** Dead after three failed death saves or at exhaustion 6. */
+export function isDead(state: Pick<PlayState, 'deathSaves' | 'exhaustion'>): boolean {
+  return state.deathSaves.failure >= 3 || state.exhaustion >= 6;
+}
+
+/** A rest needs at least 1 hit point and a character that is not dead. */
 export function canRest(state: PlayState): boolean {
-  return (
-    (state.hp === null || state.hp >= 1) && state.deathSaves.failure < 3 && state.exhaustion < 6
-  );
+  return (state.hp === null || state.hp >= 1) && !isDead(state);
 }
 
 /** One hit point die on a Short Rest: the roll plus the Constitution modifier, at least 1. */
@@ -152,7 +155,7 @@ export function shortRest(
 
 /**
  * A Long Rest: full hit points, no temporary ones, nothing spent, fresh death saves, one level of
- * exhaustion less; a human (Resourceful) gains Heroic Inspiration. Conditions stay.
+ * exhaustion less; a 2024 human (Resourceful) gains Heroic Inspiration. Conditions stay.
  */
 export function longRest(state: PlayState, sheet: Sheet): PlayState {
   if (!canRest(state)) return state;
@@ -163,7 +166,9 @@ export function longRest(state: PlayState, sheet: Sheet): PlayState {
     spent: { slots: [], pact: 0, hitDice: {}, resources: {} },
     deathSaves: { success: 0, failure: 0 },
     exhaustion: Math.max(0, state.exhaustion - 1),
-    inspiration: state.inspiration || sheet.features.some((f) => f.id === 'human-resourceful'),
+    inspiration:
+      state.inspiration ||
+      (sheet.rules === '2024' && sheet.features.some((f) => f.id === 'human-resourceful')),
   };
 }
 
