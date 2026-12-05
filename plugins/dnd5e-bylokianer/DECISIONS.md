@@ -1178,3 +1178,33 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
   are resources to spend and tick); converting sorcery points to slots and back; critical hits at 0
   hit points (two failed saves) in the hit points dialog; rolling death saves for the player;
   concentration in the note (the fight tracks it, the note does not).
+
+## 2026-12-05 · Catalogues K5: the Monster Manual (2025)
+
+Plan `docs/superpowers/plans/2026-12-05-catalogue-k5-monster-manual-2025.md`.
+
+- **What ships:** 503 monsters under the book key `mm25` (2024 rules, titles "Monster Manual (2025)" /
+  "Monsterhandbuch (2025)"); the catalogue holds 1,209 monsters. All 503 index names are matched; the
+  sample block on page 8 is not a monster. 43 are legendary, 116 spellcasters.
+- **Calls, as decided** (the maintainer's "ok mach weiter" after the plan and its eight calls were
+  presented, 2026-12-05):
+  - Every 2025 monster is an `mm25` entry, because the plugin ships only SRD 5.1 monsters.
+  - No merge across rule sets: a 2014 and a 2024 monster of one name stay two entries.
+  - Initiative is a fact (`SrdMonster.initiative`); a 2024 monster joins a fight with its printed
+    initiative, others keep `modifier(dex)`.
+  - German names: the official SRD 5.2.1 names for 2024 books (names-only list, CC-BY), then SRD 5.1.
+    62 entries changed in a review fix, because a 2024 monster takes the official 2024 term.
+  - An extractor for the 2024 OCR with number checks; three blocks it missed (pages 90, 185, 200) and
+    four without a window were added by hand from page images instead of widening its anchor.
+  - The check script accepts a block whose only action-like section is its reactions.
+  - The library note is "Monster Manual (2025) - Monsters.md"; the book's text stays in it and in the
+    private work files, never in the repository.
+- **Numbers were checked against page images.** Printed-so oddities stay as printed: the Ancient White
+  Dragon's Cha 14 with +4, and five initiatives that do not fit Dexterity (Archmage, Performer Maestro,
+  Performer Legend, Swarm of Lemures, Thri-kreen Psion; the Archmage also so in SRD 5.2.1). Tests pin
+  these five values.
+- **The generated list is written in typed parts of 500**, because one literal of 1,209 entries is
+  too complex for TypeScript (TS2590).
+- Left out: Gear, Habitat, Treasure and lair text; the conversion appendix (2014 to 2025 names).
+  A habitat filter, treasure, gear, initiative on the card and the SRD 5.2.1 monsters with full text
+  are design ideas, not built.

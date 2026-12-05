@@ -16,16 +16,16 @@ plugin shows and suggests, the GM decides. Everything is plain Markdown and YAML
 The first seven are accepted in Obsidian (the last three on 2026-10-26); the character sheet is
 new and waits for its check.
 
-| Module                                                                                                                     | In this README                                                 |
-| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| ⚔️ **Factions:** factions as folders, relations −5 … +5, a colour-coded faction world, tensions, session log               | [Faction card](#the-faction-card), [world](#the-faction-world) |
-| 📜 **NPC builder:** 5e stat blocks in notes, New NPC with races, classes, archetypes and dice tables                       | [NPCs and stat blocks](#npcs-and-stat-blocks)                  |
-| ✨ **Spellbook:** the SRD's 319 spells and 569 from the books, EN/DE, own spells, a builder                                | [The spellbook](#the-spellbook)                                |
-| 🃏 **Deck of Many Things:** the SRD deck drawn by its rules, your own decks, a deck builder                                | [The Deck of Many Things](#the-deck-of-many-things)            |
-| 🐉 **Monster Manual:** the SRD's 334 monsters and 429 from the books, German traits and actions, your own monsters, import | [The Monster Manual](#the-monster-manual)                      |
-| 🛡️ **Battle tracker:** the fight kept in the encounter note, logged to the session, an encounter builder                   | [The battle tracker](#the-battle-tracker)                      |
-| 🎲 **Dice:** a stage modelled on Baldur's Gate 3, `dice:` in notes, rollable tables, stat block rolls                      | [Dice](#dice)                                                  |
-| 🧝 **Character sheet:** characters built from the SRD 5.2.1 rules, every number computed, every roll a button              | [The character sheet](#the-character-sheet)                    |
+| Module                                                                                                                       | In this README                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| ⚔️ **Factions:** factions as folders, relations −5 … +5, a colour-coded faction world, tensions, session log                 | [Faction card](#the-faction-card), [world](#the-faction-world) |
+| 📜 **NPC builder:** 5e stat blocks in notes, New NPC with races, classes, archetypes and dice tables                         | [NPCs and stat blocks](#npcs-and-stat-blocks)                  |
+| ✨ **Spellbook:** the SRD's 319 spells and 569 from the books, EN/DE, own spells, a builder                                  | [The spellbook](#the-spellbook)                                |
+| 🃏 **Deck of Many Things:** the SRD deck drawn by its rules, your own decks, a deck builder                                  | [The Deck of Many Things](#the-deck-of-many-things)            |
+| 🐉 **Monster Manual:** the SRD's 334 monsters and 1,209 from the books, German traits and actions, your own monsters, import | [The Monster Manual](#the-monster-manual)                      |
+| 🛡️ **Battle tracker:** the fight kept in the encounter note, logged to the session, an encounter builder                     | [The battle tracker](#the-battle-tracker)                      |
+| 🎲 **Dice:** a stage modelled on Baldur's Gate 3, `dice:` in notes, rollable tables, stat block rolls                        | [Dice](#dice)                                                  |
+| 🧝 **Character sheet:** characters built from the SRD 5.2.1 rules, every number computed, every roll a button                | [The character sheet](#the-character-sheet)                    |
 
 ## Screenshots
 
@@ -359,20 +359,23 @@ Master's Guide (2014), Tasha's Cauldron of Everything, Monsters of the Multivers
 Adventures in Faerûn (2024), and the 2014 books Volo's Guide to Monsters, Guildmasters' Guide to
 Ravnica, Acquisitions Incorporated, Explorer's Guide to Wildemount, Fizban's Treasury of Dragons and
 Bigby Presents: Glory of Giants (vehicles are left out; a reprint keeps one entry under the newest
-book): 715 entries with their facts (size, type, AC, hit points, speeds,
-the six abilities, challenge rating, legendary, spellcaster), an English and a German name, and a
+book), and the Monster Manual (2025), 2024 rules, whose 503 monsters are all catalogue entries (the
+plugin ships only the SRD 5.1's monsters): 1,209 entries with their facts (size, type, AC, hit points, speeds,
+the six abilities, challenge rating, initiative, legendary, spellcaster), an English and a German name, and a
 short summary in the plugin's own words in both languages. A catalogue card shows the stat block
 the facts allow — header, abilities and challenge — with the summary; the traits and actions come
 from a library note. Like the Spellbook, two more filters narrow the list (rule set and book),
 2024 rows carry a "2024" pill, and the encounter builder and Add to combat find catalogue monsters
 too (the Rule set setting decides which version a name means; the own monster comes first, and
 for a name in both rule sets the encounter builder writes the picked one's key, such as
-`fraif/drow-priestess-of-lolth`). Summoned spirits and companions (Tasha's) and a few DMG blocks
+`fraif/drow-priestess-of-lolth`; nothing is merged across rule sets). Initiative is a fact: a 2024
+monster joins a fight with its printed initiative, an older one with its Dexterity modifier. German
+names of 2024 books are the official SRD 5.2.1 ones where the monster is in it, else the SRD 5.1's. Summoned spirits and companions (Tasha's) and a few DMG blocks
 print no challenge rating: they show "CR —", can join a fight, and stay out of the encounter
 builder's budget.
 
 **Library notes** for monsters work like the Spellbook's: a `type: library` note with the book's
-key as `source:` (`mm14`, `dmg14`, `tce`, `mpmm`, `fraif`) holds one `##` section per monster,
+key as `source:` (`mm14`, `dmg14`, `tce`, `mpmm`, `fraif`, `mm25`) holds one `##` section per monster,
 named as its English name, with the stat block as a `dnd5e-statblock` (or `statblock`) block. The
 card then shows that full block in place of the short one.
 

@@ -61,6 +61,16 @@ All notable changes to this plugin are documented here. The format follows
   Wizard, Thorny to Thorny Vegepygmy, …) and merged under the new name. Spells list their older books in `reprints`, like
   monsters. Vehicles are not included.
 
+- **Monster Manual (2025)** (catalogues, phase K5): the Monster Manual gains the 503 monsters of the
+  2025 book (key `mm25`, 2024 rules, "Monster Manual (2025)" / "Monsterhandbuch (2025)"), 1,209 in
+  all. Every 2025 monster is an `mm25` entry, since the plugin ships only the SRD 5.1's monsters, and
+  nothing is merged across rule sets. Initiative is now a fact of a catalogue monster: a 2024 monster
+  joins a fight with its printed initiative (the Battle tab used the Dexterity modifier before). German
+  names of 2024 books are the official SRD 5.2.1 names where the monster is in it (a names-only list,
+  `scripts/catalogue/data/srd52-monster-names.json`), else the SRD 5.1's. The library note is
+  "Monster Manual (2025) - Monsters.md". A short extractor for the 2024 OCR, number checks and a
+  check script that accepts a block with only a reaction (the Shrieker Fungus) back the build.
+
 - **Character sheet** (character builder, phase C1): a character note with `levels` is a built
   character — its choices level by level, computed from the SRD 5.2.1 rules (12 classes and their
   subclasses, 9 species, 4 backgrounds, 17 feats, armour and weapons) by the new shared package

@@ -12,10 +12,10 @@ phase plans in `docs/superpowers/plans/` and each plugin's `DECISIONS.md`.
 
 ## Status
 
-| Plugin                                            | State                                                   | Released                                                                                                        |
-| ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C4 built       | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
-| [Daggerheart plugin](#daggerheart-plugin-planned) | Planned: research done, design not started, no code yet | —                                                                                                               |
+| Plugin                                            | State                                                     | Released                                                                                                        |
+| ------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C4, K4, K5 built | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
+| [Daggerheart plugin](#daggerheart-plugin-planned) | Planned: research done, design not started, no code yet   | —                                                                                                               |
 
 Neither plugin is in Obsidian's community directory yet.
 
@@ -173,7 +173,7 @@ the maintainer's own PDFs. Spec `docs/superpowers/specs/2026-11-20-catalogues-de
 names (EN/DE) and summaries in our own words in the plugin; full texts only in the GM's private
 library notes (`type: library`), made outside the repository. Books so far: PHB 2014, DMG 2014, MM
 2014, Xanathar's, Tasha's, Monsters of the Multiverse, PHB 2024 (Italian), Heroes of Faerûn
-(image-only), Adventures in Faerûn, and (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
+(image-only), Adventures in Faerûn, (K5) Monster Manual (2025), and (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
 Ravnica, Acquisitions Incorporated, Wildemount, Fizban's, Glory of Giants (image-only); The Book of
 Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes are still missing.
 
@@ -189,10 +189,10 @@ Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes 
       egw 16, ftd 7 own; Chaos Bolt and Shape Water moved from Xanathar's) and 277 monsters (vgm 6,
       ggr 78, ai 20, egw 29, ftd 73, bgg 71); 599 spells and 706 monsters in all; newest-wins reprints, `reprints` on spells. Plan
       `2026-12-04-catalogue-k4-more-books.md`.
-- [ ] **K5 — Monster Manual (2025)** (in progress since 2026-12-05): book key `mm25` (2024 rules),
-      an extractor for the 2024 OCR with number checks, initiative as a fact for 2024 monsters.
-      Cleaning about 500 blocks is under way outside the repository; build, library note, checks,
-      docs and the final review open. Plan `2026-12-05-catalogue-k5-monster-manual-2025.md`.
+- [ ] **K5 — Monster Manual (2025)** (built 2026-12-05, awaiting the check): 503 monsters under the
+      book key `mm25` (2024 rules), 1,209 in all; initiative as a fact for 2024 monsters, official SRD
+      5.2.1 German names, an extractor for the 2024 OCR, the library note. Plan
+      `2026-12-05-catalogue-k5-monster-manual-2025.md`.
 - [ ] Subclasses with the character builder (C6).
 
 ### Character builder
