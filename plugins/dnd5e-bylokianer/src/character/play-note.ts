@@ -2,11 +2,11 @@
 // key (only what changed, neutral values taken out), and mapped to and from a combatant of the
 // Battle tab. Pure; every writer calls `playChange` inside `processFrontMatter`.
 
-import { type PlayState, vitalsOf } from '@obsidian-plugins/rules';
+import { derive, type PlayState, type Rules, type Sheet, vitalsOf } from '@obsidian-plugins/rules';
 
 import type { Condition } from '../battle/fight';
 import { typeOf } from '../campaign/scope';
-import { isRecord, readSnapshot, same } from './note';
+import { isRecord, readCharacter, readSnapshot, same } from './note';
 
 /** A number, or a string that is one; undefined otherwise. */
 function numeric(v: unknown): number | undefined {
@@ -206,11 +206,10 @@ export function applyRestChoices(
   values: Record<string, string[]>,
   level: number,
 ): boolean {
-  const own = fm.rest_choices;
-  if (own !== undefined && own !== null && !isRecord(own)) return false;
-  const choices = isRecord(own) ? own : {};
   const keys = Object.keys(values);
-  if (keys.some((k) => choices[k] !== undefined && readSnapshot(choices[k]) === null)) return false;
+  if (!restChoicesWritable(fm, keys)) return false;
+  const own = fm.rest_choices;
+  const choices = isRecord(own) ? own : {};
   let changed = false;
   for (const key of keys) {
     const list = values[key]!;
@@ -226,6 +225,40 @@ export function applyRestChoices(
     changed = true;
   }
   return changed;
+}
+
+/**
+ * Whether `applyRestChoices` may write these keys: `rest_choices` is a map or missing, and no
+ * snapshot it would replace is malformed.
+ */
+export function restChoicesWritable(fm: Record<string, unknown>, keys: string[]): boolean {
+  const own = fm.rest_choices;
+  if (own === undefined || own === null) return true;
+  if (!isRecord(own)) return false;
+  return !keys.some((k) => own[k] !== undefined && readSnapshot(own[k]) === null);
+}
+
+/**
+ * A rest in a built character's note, inside one `processFrontMatter`: the rest against the
+ * character as the note stands now (a level added while the dialog was open counts), then the
+ * changed Long Rest choices as snapshots at the note's current level. `not-built` writes nothing;
+ * `unreadable` wrote the rest but kept `rest_choices` as it was.
+ */
+export function writeRest(
+  fm: Record<string, unknown>,
+  rules: Rules,
+  rest: (s: PlayState, sheet: Sheet) => PlayState,
+  choices: Record<string, string[]>,
+): 'ok' | 'not-built' | 'unreadable' {
+  const character = readCharacter(fm);
+  if (character === null) return 'not-built';
+  const sheet = derive(character, rules);
+  playChange(fm, (s) => rest(s, sheet));
+  const keys = Object.keys(choices);
+  if (keys.length === 0) return 'ok';
+  if (!restChoicesWritable(fm, keys)) return 'unreadable';
+  applyRestChoices(fm, choices, character.levels.length);
+  return 'ok';
 }
 
 /** What the Battle tab keeps of a player character. */

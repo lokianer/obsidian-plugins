@@ -10,7 +10,7 @@ import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
-import { applyRestChoices, playChange, readPlay } from '../../character/play-note';
+import { playChange, readPlay, writeRest } from '../../character/play-note';
 import { roll } from '../../dice/formula';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
@@ -93,11 +93,11 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
 }
 
 /**
- * The Short or Long rest dialog of a built character that can rest. Finish writes the rest and
- * then the changed Long Rest choices as snapshots at the current level, in one
+ * The Short or Long rest dialog of a built character that can rest. Finish writes the rest and the
+ * changed Long Rest choices with `writeRest`, against the note as it stands then, in one
  * `processFrontMatter`.
  */
-function restDialog(ctx: Context, rules: () => Rules) {
+export function restDialog(ctx: Context, rules: () => Rules) {
   const { t } = ctx;
   const { app } = ctx.plugin;
   return (path: string, kind: 'short' | 'long') => {
@@ -107,7 +107,6 @@ function restDialog(ctx: Context, rules: () => Rules) {
     if (file === null || character === null) return;
     const state = readPlay(fm).state;
     if (!canRest(state)) return;
-    const level = character.levels.length;
     new RestModal(app, {
       t,
       lang: ctx.lang(),
@@ -120,12 +119,12 @@ function restDialog(ctx: Context, rules: () => Rules) {
       kind,
       rollDie: (sides) => roll(`1d${sides}`, cryptoRandom)?.total ?? 1,
       save: async (change, choices) => {
-        let kept = true;
+        let result = 'ok' as ReturnType<typeof writeRest>;
         await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => {
-          playChange(front, change);
-          if (Object.keys(choices).length > 0) kept = applyRestChoices(front, choices, level);
+          result = writeRest(front, rules(), change, choices);
         });
-        if (!kept) new Notice(t('rest.choicesKept'));
+        if (result === 'unreadable') new Notice(t('rest.choicesKept'));
+        if (result === 'not-built') new Notice(t('levelUp.changed'));
       },
     }).open();
   };

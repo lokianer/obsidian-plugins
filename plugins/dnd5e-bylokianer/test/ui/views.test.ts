@@ -70,8 +70,10 @@ import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
 import { HitPointsModal } from '../../src/obsidian/hp-modal';
-import { playChange, readPlay } from '../../src/character/play-note';
+import { readPlay, writeRest } from '../../src/character/play-note';
 import { RestModal, type RestDeps } from '../../src/obsidian/rest';
+import { restDialog } from '../../src/obsidian/register/character';
+import type { Context } from '../../src/obsidian/register/context';
 import type { PlayState } from '@obsidian-plugins/rules';
 import { linkSpells } from '../../src/obsidian/spell-links';
 import { spellFinder } from '../../src/spells/links';
@@ -3292,6 +3294,26 @@ describe('character sheet', () => {
 
   describe('rests', () => {
     type Save = RestDeps['save'];
+    /** The play keys of a note, taken out so each test starts from a rested character. */
+    const PLAY_KEYS = [
+      'hp_current',
+      'hp_temp',
+      'spent',
+      'conditions',
+      'death_saves',
+      'exhaustion',
+      'heroic_inspiration',
+      'rest_choices',
+    ];
+    const rested = (name: string): Record<string, unknown> => {
+      const fm = structuredClone(front(name));
+      for (const key of PLAY_KEYS) delete fm[key];
+      return fm;
+    };
+    const click = (target: Element | null | undefined) => {
+      if (!target) throw new Error('nothing to click');
+      target.dispatchEvent(new MouseEvent('click'));
+    };
     const dialog = (
       name: string,
       kind: 'short' | 'long',
@@ -3299,14 +3321,15 @@ describe('character sheet', () => {
         edit?: (fm: Record<string, unknown>) => void;
         save?: Save;
         lang?: 'en' | 'de';
+        roll?: number;
       } = {},
     ) => {
-      const fm = structuredClone(front(name));
+      const fm = rested(name);
       options.edit?.(fm);
       const character = readCharacter(fm);
       if (character === null) throw new Error(`${name} is not built`);
       const lang = options.lang ?? 'en';
-      const rollDie = vi.fn(() => 6);
+      const rollDie = vi.fn(() => options.roll ?? 6);
       const save = vi.fn<Save>(options.save ?? (() => Promise.resolve()));
       const modal = new RestModal(app, {
         t: createT(lang),
@@ -3324,27 +3347,27 @@ describe('character sheet', () => {
       root.appendChild(modal.modalEl);
       modal.onOpen();
       const el = modal.contentEl;
-      const click = (target: Element | null | undefined) => {
-        if (!target) throw new Error('nothing to click');
-        target.dispatchEvent(new MouseEvent('click'));
-      };
       const finish = () => el.querySelector<HTMLButtonElement>('.dnd5e-rest-finish')!;
       const slot = (key: string) =>
         el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`);
-      /** The note after the change `save` was given, written the way the sheet writes it. */
+      /** The note after what `save` was given, written the way the sheet writes it. */
       const written = () => {
-        const change = save.mock.lastCall?.[0];
-        if (change === undefined) throw new Error('nothing saved');
+        const call = save.mock.lastCall;
+        if (call === undefined) throw new Error('nothing saved');
         const note = structuredClone(fm);
-        playChange(note, change);
+        expect(writeRest(note, rules, call[0], call[1])).toBe('ok');
         return note;
       };
-      return { el, fm, rollDie, save, click, finish, slot, written };
+      return { el, fm, rollDie, save, finish, slot, written };
     };
     const SPELLS = 'wizard-spellcasting/spells';
+    const sleepForDetectMagic = (slot: (key: string) => HTMLElement | null) => {
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="sleep"]'));
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="detect-magic"]'));
+    };
 
     it('rolls Hit Point Dice on a short rest', async () => {
-      const { el, rollDie, save, click, finish, written } = dialog('Corin Vale', 'short', {
+      const { el, rollDie, save, finish, written } = dialog('Corin Vale', 'short', {
         edit: (f) => (f.hp_current = 10),
       });
       expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 2 left', 'd6 · 1 left']);
@@ -3363,6 +3386,19 @@ describe('character sheet', () => {
       expect(note.hp_current).toBe(18);
     });
 
+    it('says when a die heals its minimum of 1', () => {
+      const { el } = dialog('Corin Vale', 'short', {
+        roll: 1,
+        edit: (f) => {
+          f.hp_current = 10;
+          f.abilities = { ...(f.abilities as object), con: 6 };
+        },
+      });
+      click(el.querySelector('.dnd5e-rest-roll'));
+      expect(texts(el, '.dnd5e-rest-line')).toEqual(['d10: 1 − 2 → 1 (minimum)']);
+      expect(texts(el, '.dnd5e-rest-total')).toEqual(['Healed: 1 hit points (10 → 11)']);
+    });
+
     it('disables Roll for a pool with nothing left', () => {
       const { el } = dialog('Corin Vale', 'short', {
         edit: (f) => (f.spent = { hit_dice: { d6: 1 } }),
@@ -3372,7 +3408,7 @@ describe('character sheet', () => {
     });
 
     it('changes prepared spells on a long rest', async () => {
-      const { el, save, click, finish, slot, written } = dialog('Corin Vale', 'long', {
+      const { el, save, finish, slot, written } = dialog('Corin Vale', 'long', {
         edit: (f) => (f.hp_current = 10),
       });
       expect(texts(el, '.dnd5e-rest-change .dnd5e-cb-section-head')).toEqual([
@@ -3408,6 +3444,9 @@ describe('character sheet', () => {
       const note = written();
       expect(note.hp_current).toBe(26);
       expect(note.heroic_inspiration).toBe(true);
+      expect(note.rest_choices).toEqual({
+        [SPELLS]: { level: 3, values: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'] },
+      });
     });
 
     it('lists what a long rest brings back', () => {
@@ -3433,7 +3472,7 @@ describe('character sheet', () => {
 
     it('gives Wren no changes and saves once on a double click', async () => {
       let done: () => void = () => undefined;
-      const { el, save, click, finish } = dialog('Wren Ashdown', 'long', {
+      const { el, save, finish } = dialog('Wren Ashdown', 'long', {
         save: () => new Promise<void>((resolve) => (done = resolve)),
       });
       expect(el.querySelector('.dnd5e-rest-change')).toBeNull();
@@ -3446,6 +3485,20 @@ describe('character sheet', () => {
       expect(save).toHaveBeenCalledTimes(1);
     });
 
+    it('takes no click while the rest is written', () => {
+      const short = dialog('Corin Vale', 'short', {
+        save: () => new Promise<void>(() => undefined),
+      });
+      click(short.finish());
+      const rolls = [...short.el.querySelectorAll<HTMLButtonElement>('.dnd5e-rest-roll')];
+      expect(rolls.map((b) => b.disabled)).toEqual([true, true]);
+      const long = dialog('Corin Vale', 'long', { save: () => new Promise<void>(() => undefined) });
+      click(long.finish());
+      const controls = [...long.el.querySelectorAll<HTMLButtonElement>('button, input')];
+      expect(controls.length).toBeGreaterThan(10);
+      expect(controls.every((c) => c.disabled)).toBe(true);
+    });
+
     it('speaks German', () => {
       const { el } = dialog('Corin Vale', 'short', { lang: 'de' });
       expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['W10 · 2 übrig', 'W6 · 1 übrig']);
@@ -3454,18 +3507,87 @@ describe('character sheet', () => {
       expect(el.textContent).not.toContain('Trefferwürfel');
     });
 
-    it('opens no rest at 0 hit points', async () => {
-      const spy = vi.spyOn(RestModal.prototype, 'open');
-      const { el, rest } = await open('Corin Vale', 'en', {
-        ...front('Corin Vale'),
-        hp_current: 0,
+    describe('from the sheet', () => {
+      const PATH = `${PARTY_DIR}/Corin Vale.md`;
+      /** `restDialog` over one note, with the RestModal it opens (or none). */
+      const opener = (fm: Record<string, unknown>) => {
+        const fake = {
+          vault: {
+            getFileByPath: (p: string) => (p === PATH ? { path: p, basename: 'Corin Vale' } : null),
+          },
+          metadataCache: { getFileCache: () => ({ frontmatter: fm }) },
+          fileManager: {
+            processFrontMatter: (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
+              fn(fm);
+              return Promise.resolve();
+            },
+          },
+        };
+        const ctx = { t, lang: () => 'en', plugin: { app: fake } } as unknown as Context;
+        const spy = vi.spyOn(RestModal.prototype, 'open');
+        const rest = restDialog(ctx, () => rules);
+        return (kind: 'short' | 'long') => {
+          spy.mockClear();
+          rest(PATH, kind);
+          const modal = spy.mock.contexts[0] as RestModal | undefined;
+          if (modal === undefined) return null;
+          modal.onOpen();
+          return modal.contentEl;
+        };
+      };
+      const settle = async () => {
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+      };
+
+      it('opens no rest at 0 hit points, the buttons disabled on the sheet', async () => {
+        const fm: Record<string, unknown> = { ...rested('Corin Vale'), hp_current: 0 };
+        const { el, rest } = await open('Corin Vale', 'en', fm);
+        const buttons = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')];
+        expect(buttons.map((b) => b.disabled)).toEqual([true, true]);
+        for (const b of buttons) click(b);
+        expect(rest).not.toHaveBeenCalled();
+        expect(opener(fm)('short')).toBeNull();
+        expect(opener(fm)('long')).toBeNull();
       });
-      const buttons = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')];
-      expect(buttons.map((b) => b.disabled)).toEqual([true, true]);
-      for (const b of buttons) b.dispatchEvent(new MouseEvent('click'));
-      expect(rest).not.toHaveBeenCalled();
-      expect(spy).not.toHaveBeenCalled();
-      spy.mockRestore();
+
+      it('opens the rest and writes it into the note', async () => {
+        const fm: Record<string, unknown> = { ...rested('Corin Vale'), hp_current: 10 };
+        const el = opener(fm)('long');
+        if (el === null) throw new Error('no dialog');
+        expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Finish long rest']);
+        sleepForDetectMagic((key) =>
+          el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`),
+        );
+        notices.length = 0;
+        click(el.querySelector('.dnd5e-rest-finish'));
+        await settle();
+        expect(fm.hp_current).toBe(26);
+        expect(fm.rest_choices).toEqual({
+          [SPELLS]: { level: 3, values: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'] },
+        });
+        expect(notices).toEqual([]);
+      });
+
+      it('warns only when rest_choices cannot be read', async () => {
+        const fm: Record<string, unknown> = {
+          ...rested('Corin Vale'),
+          hp_current: 10,
+          rest_choices: { [SPELLS]: 'x' },
+        };
+        const el = opener(fm)('long');
+        if (el === null) throw new Error('no dialog');
+        sleepForDetectMagic((key) =>
+          el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`),
+        );
+        notices.length = 0;
+        click(el.querySelector('.dnd5e-rest-finish'));
+        await settle();
+        expect(fm.hp_current).toBe(26);
+        expect(fm.rest_choices).toEqual({ [SPELLS]: 'x' });
+        expect(notices).toEqual([
+          'The rest was saved, the changed choices were not: rest_choices in the note cannot be read.',
+        ]);
+      });
     });
   });
 });

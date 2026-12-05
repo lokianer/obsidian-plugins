@@ -16,16 +16,19 @@ import {
   fighterStart,
   playChange,
   readPlay,
+  writeRest,
 } from '../src/character/play-note';
 import { loadExampleVault } from './fixture';
 
 const rules = loadRules([SRD_52]);
 
-function wren(): Record<string, unknown> {
-  const fm = loadExampleVault().find((n) => n.path.endsWith('Party/Wren Ashdown.md'))?.frontmatter;
-  if (fm === undefined) throw new Error('no Wren in the example vault');
+function party(name: string): Record<string, unknown> {
+  const fm = loadExampleVault().find((n) => n.path.endsWith(`Party/${name}.md`))?.frontmatter;
+  if (fm === undefined) throw new Error(`no ${name} in the example vault`);
   return structuredClone(fm);
 }
+
+const wren = () => party('Wren Ashdown');
 
 describe('readPlay', () => {
   it("reads Wren's example note: 31 hit points, nothing else", () => {
@@ -297,5 +300,44 @@ describe('the fight and the note', () => {
       combatantPlay(state, { hp: 0, temp: 0, conditions: [], saves: { ok: 5, fail: -1 } })
         .deathSaves,
     ).toEqual({ success: 3, failure: 0 });
+  });
+});
+
+describe('writeRest', () => {
+  const long = (s: PlayState, sheet: Parameters<typeof longRest>[1]) => longRest(s, sheet);
+  const SPELLS = 'wizard-spellcasting/spells';
+
+  it('writes the rest against the note as it stands now, a level added meanwhile included', () => {
+    const fm = party('Corin Vale');
+    fm.hp_current = 5;
+    const levels = fm.levels as unknown[];
+    levels.push({ class: 'fighter', hp: 'average', choices: {} });
+    const max = derive(readCharacter(fm)!, rules).hp.total;
+    expect(max).toBeGreaterThan(26);
+    expect(writeRest(fm, rules, long, { [SPELLS]: ['shield'] })).toBe('ok');
+    expect(fm.hp_current).toBe(max);
+    expect(fm.rest_choices).toEqual({ [SPELLS]: { level: 4, values: ['shield'] } });
+  });
+
+  it('is ok when the choices are already stored as they are', () => {
+    const fm = party('Corin Vale');
+    fm.rest_choices = { [SPELLS]: { level: 3, values: ['shield'] } };
+    expect(writeRest(fm, rules, long, { [SPELLS]: ['shield'] })).toBe('ok');
+    expect(writeRest(fm, rules, long, {})).toBe('ok');
+  });
+
+  it('writes the rest but not the choices over an unreadable rest_choices', () => {
+    const fm = party('Corin Vale');
+    fm.hp_current = 5;
+    fm.rest_choices = { [SPELLS]: 'shield' };
+    expect(writeRest(fm, rules, long, { [SPELLS]: ['shield'] })).toBe('unreadable');
+    expect(fm.hp_current).toBe(26);
+    expect(fm.rest_choices).toEqual({ [SPELLS]: 'shield' });
+  });
+
+  it('writes nothing into a note that is not a built character', () => {
+    const fm: Record<string, unknown> = { type: 'character', hp_current: 3 };
+    expect(writeRest(fm, rules, long, {})).toBe('not-built');
+    expect(fm).toEqual({ type: 'character', hp_current: 3 });
   });
 });

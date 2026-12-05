@@ -41,9 +41,15 @@ export interface RestDeps {
   kind: 'short' | 'long';
   /** One roll of a die with this many sides. */
   rollDie: (sides: number) => number;
-  /** Writes the rest and the changed Long Rest choices (by slot key); the dialog closes once done. */
-  save: (change: (s: PlayState) => PlayState, choices: Record<string, string[]>) => Promise<void>;
+  /**
+   * Writes the rest, run against the sheet as the note stands when it is written, and the changed
+   * Long Rest choices (by slot key); the dialog closes once done.
+   */
+  save: (rest: RestChange, choices: Record<string, string[]>) => Promise<void>;
 }
+
+/** A rest as a play change against a sheet. */
+export type RestChange = (s: PlayState, sheet: Sheet) => PlayState;
 
 interface Rolled {
   die: number;
@@ -140,11 +146,10 @@ export class RestModal extends Modal {
     return out;
   }
 
-  private change(): (s: PlayState) => PlayState {
-    const { sheet, kind } = this.deps;
-    if (kind === 'long') return (s) => longRest(s, sheet);
+  private change(): RestChange {
+    if (this.deps.kind === 'long') return longRest;
     const dice = this.rolls.map(({ die, healing }) => ({ die, healing }));
-    return (s) => shortRest(s, sheet, dice);
+    return (s, sheet) => shortRest(s, sheet, dice);
   }
 
   // ── drawing ────────────────────────────────────────────────────────────────────────────────
@@ -166,8 +171,14 @@ export class RestModal extends Modal {
       cls: 'mod-cta dnd5e-cb-create dnd5e-rest-finish',
       text: t(kind === 'short' ? 'rest.finishShort' : 'rest.finishLong'),
     });
-    finish.disabled = this.busy || problems.length > 0;
-    finish.addEventListener('click', () => void this.finish(finish));
+    finish.disabled = problems.length > 0;
+    finish.addEventListener('click', () => void this.finish());
+    // While the rest is written, nothing in the dialog takes a click.
+    if (this.busy) {
+      el.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach(
+        (control) => (control.disabled = true),
+      );
+    }
     el.scrollTop = scroll;
   }
 
@@ -195,7 +206,7 @@ export class RestModal extends Modal {
       });
       const roll = row.createEl('button', { cls: 'dnd5e-rest-roll', text: t('rest.roll') });
       roll.setAttr('aria-label', t('rest.rollDie', { die: this.dieName(die) }));
-      roll.disabled = left <= 0 || this.busy;
+      roll.disabled = left <= 0;
       roll.addEventListener('click', () => {
         if (roll.disabled) return;
         const n = rollDie(die);
@@ -206,14 +217,19 @@ export class RestModal extends Modal {
     const lines = el.createDiv({ cls: 'dnd5e-rest-lines' });
     const sign = con < 0 ? '−' : '+';
     for (const r of this.rolls) {
+      const sum = `${this.dieName(r.die)}: ${r.roll} ${sign} ${Math.abs(con)}`;
       lines.createDiv({
         cls: 'dnd5e-rest-line',
-        text: `${this.dieName(r.die)}: ${r.roll} ${sign} ${Math.abs(con)} = ${r.healing}`,
+        // Below 1 the die still heals 1: said outright, so the sum does not read as wrong.
+        text:
+          r.roll + con < 1
+            ? `${sum} → ${t('rest.minimum', { n: r.healing })}`
+            : `${sum} = ${r.healing}`,
       });
     }
     const max = sheet.hp.total;
     const from = vitalsOf(state, max).hp;
-    const to = vitalsOf(this.change()(state), max).hp;
+    const to = vitalsOf(this.change()(state, sheet), max).hp;
     const total = this.rolls.reduce((sum, r) => sum + r.healing, 0);
     el.createDiv({ cls: 'dnd5e-rest-total', text: t('rest.total', { n: total, from, to }) });
   }
@@ -305,11 +321,11 @@ export class RestModal extends Modal {
 
   // ── finishing ──────────────────────────────────────────────────────────────────────────────
 
-  private async finish(button: HTMLButtonElement): Promise<void> {
+  private async finish(): Promise<void> {
     const slots = this.slots();
     if (this.busy || this.problems(slots).length > 0) return;
     this.busy = true;
-    button.disabled = true;
+    this.draw();
     try {
       await this.deps.save(this.change(), this.choices(slots));
     } catch (error) {
