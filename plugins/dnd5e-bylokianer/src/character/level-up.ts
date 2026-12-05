@@ -16,6 +16,8 @@ import {
 } from '@obsidian-plugins/rules';
 
 import type { StringKey } from '../i18n/strings';
+import { isRecord, readCharacter } from './note';
+import { playChange } from './play-note';
 
 // ── shared with the level-1 draft ───────────────────────────────────────────────────────────
 
@@ -340,27 +342,78 @@ function written(entry: LevelEntry): Record<string, unknown> {
 }
 
 /**
- * Writes the entry at `at` into the frontmatter's `levels` (appends it at `expected + 1`). False,
- * changing nothing, when `levels` is not a list of `expected` entries: the note changed meanwhile.
+ * A change of the note's levels that keeps its hit points in step: a level added raises
+ * `hp_current` by what the maximum rises (gaining a level does not wound), and `hp_current` never
+ * stays above the new maximum. A note without `hp_current` is full and stays so.
+ */
+function keepingHitPoints(
+  fm: Record<string, unknown>,
+  rules: Rules,
+  added: boolean,
+  write: () => boolean,
+): boolean {
+  const max = () => {
+    const character = readCharacter(fm);
+    return character === null ? null : derive(character, rules).hp.total;
+  };
+  const before = max();
+  if (!write()) return false;
+  const after = max();
+  if (before !== null && after !== null) {
+    playChange(fm, (s) =>
+      s.hp === null
+        ? s
+        : { ...s, hp: Math.min(after, s.hp + (added ? Math.max(0, after - before) : 0)) },
+    );
+  }
+  return true;
+}
+
+/**
+ * Writes the entry at `at` into the frontmatter's `levels` (appends it at `expected + 1`), its
+ * hit points kept in step. False, changing nothing, when `levels` is not a list of `expected`
+ * entries: the note changed meanwhile.
  */
 export function applyLevel(
   fm: Record<string, unknown>,
   entry: LevelEntry,
   at: number,
   expected: number,
+  rules: Rules,
 ): boolean {
-  const levels = fm.levels;
-  if (!Array.isArray(levels) || levels.length !== expected || at < 1 || at > expected + 1) {
-    return false;
-  }
-  levels[at - 1] = written(entry);
-  return true;
+  return keepingHitPoints(fm, rules, at === expected + 1, () => {
+    const levels = fm.levels;
+    if (!Array.isArray(levels) || levels.length !== expected || at < 1 || at > expected + 1) {
+      return false;
+    }
+    levels[at - 1] = written(entry);
+    return true;
+  });
 }
 
-/** Takes the last entry out of `levels`, never the only one; same guard as `applyLevel`. */
-export function removeLastLevel(fm: Record<string, unknown>, expected: number): boolean {
-  const levels = fm.levels;
-  if (!Array.isArray(levels) || levels.length !== expected || expected < 2) return false;
-  levels.pop();
-  return true;
+/**
+ * Takes the last entry out of `levels`, never the only one, and the long-rest snapshots
+ * (`rest_choices`) of the level it removes (the key when none is left); `hp_current` at most the
+ * new maximum; same guard as `applyLevel`.
+ */
+export function removeLastLevel(
+  fm: Record<string, unknown>,
+  expected: number,
+  rules: Rules,
+): boolean {
+  return keepingHitPoints(fm, rules, false, () => {
+    const levels = fm.levels;
+    if (!Array.isArray(levels) || levels.length !== expected || expected < 2) return false;
+    levels.pop();
+    const rested = fm.rest_choices;
+    if (isRecord(rested)) {
+      for (const [key, value] of Object.entries(rested)) {
+        if (isRecord(value) && typeof value.level === 'number' && value.level > levels.length) {
+          delete rested[key];
+        }
+      }
+      if (Object.keys(rested).length === 0) delete fm.rest_choices;
+    }
+    return true;
+  });
 }

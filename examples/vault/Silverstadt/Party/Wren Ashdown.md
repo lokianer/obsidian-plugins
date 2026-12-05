@@ -45,6 +45,10 @@ levels:
 inventory:
   - { item: leather, equipped: true }
   - { item: dagger, equipped: true }
+hp_temp: 4
+spent:
+  slots: { 1: 1 }
+  bardic-inspiration: 1
 hp_current: 31
 class: bard
 subclass: college of lore

@@ -33,6 +33,15 @@ levels:
 inventory:
   - { item: chain-mail, equipped: true }
   - { item: longsword, equipped: true }
+spent:
+  hit_dice: { d10: 1 }
+  second-wind: 1
+exhaustion: 1
+heroic_inspiration: true
+rest_choices:
+  wizard-spellcasting/spells:
+    level: 3
+    values: [magic-missile, shield, detect-magic, mage-armor]
 hp_current: 26
 class: fighter 2 / wizard 1
 subclass: ''

@@ -8,6 +8,27 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Play state** (character builder, phase C4): the character sheet tracks hit points (a small
+  dialog: Damage, Heal, Temporary), conditions, death saves, exhaustion, Heroic Inspiration, spell
+  and Pact Magic slots, resources and Hit Point Dice, stored as `hp_current`, `hp_temp`, `spent`,
+  `conditions`, `death_saves`, `exhaustion` and `heroic_inspiration` (a neutral value removes its
+  key). Exhaustion lowers the sheet's d20 rolls and speed.
+- **Short rest and Long rest** dialogs on the sheet (rules in `packages/rules`): Hit Point Dice are
+  rolled in the dialog, resources come back by their rest (some regain one use on a short rest), and
+  a Long rest offers the swap of a prepared spell, a wizard's cantrip or a weapon mastery, saved as
+  `rest_choices`. A rest that can no longer be taken when it is saved (0 hit points meanwhile)
+  writes nothing and says so; Heroic Inspiration on a long rest is a 2024 human's only.
+- **Levels keep the wounds:** a new level raises `hp_current` by what the maximum rises, a removed
+  one leaves it at most at the new maximum.
+- **The Battle tab keeps the play state of characters in their notes:** a fight writes `hp_current`,
+  `hp_temp`, `conditions`, `death_saves` and `exhaustion` of a note with `type: character` (only
+  the values a change touched, against the note as it is then; a condition removed in the tracker
+  leaves the note) and adopts the note's change into a running fight. Start and a fight read back
+  from its note take the characters from their notes as they are then. Monsters are never written.
+- **Example vault:** Wren (temporary hit points, a slot and Bardic Inspiration spent), Sable (a pact
+  slot, poisoned), Corin (a d10, exhaustion, Heroic Inspiration, a long-rest spell snapshot) and the
+  hand-written Orrin Quill with `hp_current: 30`; three rows in `Home.md`.
+
 - **Text from an older print:** a card whose full text or stat block comes from the library note
   of an older print says so ("Full text from your library: Elemental Evil Player's Companion, an
   older print."), since the facts above it are the newest book's; the hint for a missing library
@@ -44,6 +65,16 @@ All notable changes to this plugin are documented here. The format follows
   are reprints under Monsters of the Multiverse, nine of them renamed there (Abjurer to Abjurer
   Wizard, Thorny to Thorny Vegepygmy, …) and merged under the new name. Spells list their older books in `reprints`, like
   monsters. Vehicles are not included.
+
+- **Monster Manual (2025)** (catalogues, phase K5): the Monster Manual gains the 503 monsters of the
+  2025 book (key `mm25`, 2024 rules, "Monster Manual (2025)" / "Monsterhandbuch (2025)"), 1,209 in
+  all. Every 2025 monster is an `mm25` entry, since the plugin ships only the SRD 5.1's monsters, and
+  nothing is merged across rule sets. Initiative is now a fact of a catalogue monster: a 2024 monster
+  joins a fight with its printed initiative (the Battle tab used the Dexterity modifier before). German
+  names of 2024 books are the official SRD 5.2.1 names where the monster is in it (a names-only list,
+  `scripts/catalogue/data/srd52-monster-names.json`), else the SRD 5.1's. The library note is
+  "Monster Manual (2025) - Monsters.md". A short extractor for the 2024 OCR, number checks and a
+  check script that accepts a block with only a reaction (the Shrieker Fungus) back the build.
 
 - **Character sheet** (character builder, phase C1): a character note with `levels` is a built
   character — its choices level by level, computed from the SRD 5.2.1 rules (12 classes and their

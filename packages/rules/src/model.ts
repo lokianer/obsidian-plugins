@@ -56,6 +56,8 @@ export type Grant =
       min?: number;
       die?: string | { byLevel: string[] };
       recharge: Recharge | { byLevel: Recharge[] };
+      /** Uses regained on a Short Rest, when the resource recharges on a Long Rest (Rage: 1). */
+      shortRegain?: number;
     }
   /** Half the proficiency bonus (rounded down) on ability checks without proficiency. */
   | { kind: 'half-proficiency'; to: 'checks' }
@@ -115,6 +117,11 @@ export interface Choice {
    * level in that class. Choices changed on a rest are not marked.
    */
   replace?: 'level';
+  /**
+   * After a Long Rest the character may change this choice: `any` the whole list, `one` a single
+   * value.
+   */
+  rest?: 'any' | 'one';
 }
 
 export interface Feature {

@@ -235,7 +235,7 @@ describe('applyLevel and removeLastLevel', () => {
     const sable = readCharacter(fm)!;
     const draft = fill(sable, levelDraft(sable, 6), 6);
     const entry = withLevel(sable, draft, 6, rules).levels[5]!;
-    expect(applyLevel(fm, entry, 6, 5)).toBe(true);
+    expect(applyLevel(fm, entry, 6, 5, rules)).toBe(true);
     expect(fm.levels).toHaveLength(6);
     expect((fm.levels as unknown[])[5]).toEqual({
       class: 'warlock',
@@ -243,7 +243,7 @@ describe('applyLevel and removeLastLevel', () => {
       choices: entry.choices,
     });
     expect(readCharacter(fm)!.levels[5]).toEqual(entry);
-    expect(removeLastLevel(fm, 6)).toBe(true);
+    expect(removeLastLevel(fm, 6, rules)).toBe(true);
     expect(fm.levels).toEqual(original);
   });
 
@@ -255,7 +255,7 @@ describe('applyLevel and removeLastLevel', () => {
       choices: {},
       replace: { [INVOCATIONS]: ['a', 'b'] as [string, string] },
     };
-    expect(applyLevel(fm, entry, 3, 5)).toBe(true);
+    expect(applyLevel(fm, entry, 3, 5, rules)).toBe(true);
     expect((fm.levels as unknown[])[2]).toEqual({
       class: 'warlock',
       hp: 5,
@@ -267,10 +267,45 @@ describe('applyLevel and removeLastLevel', () => {
     const fm = frontmatter('Sable Thorn');
     const before = structuredClone(fm);
     const entry = { class: 'warlock', hp: 'average' as const, choices: {} };
-    expect(applyLevel(fm, entry, 6, 4)).toBe(false);
-    expect(removeLastLevel(fm, 4)).toBe(false);
-    expect(applyLevel({ levels: 'warlock 5' }, entry, 1, 1)).toBe(false);
+    expect(applyLevel(fm, entry, 6, 4, rules)).toBe(false);
+    expect(removeLastLevel(fm, 4, rules)).toBe(false);
+    expect(applyLevel({ levels: 'warlock 5' }, entry, 1, 1, rules)).toBe(false);
     expect(fm).toEqual(before);
+  });
+
+  it('raises hp_current with the maximum on a new level, and clamps it when one is removed', () => {
+    const fm = frontmatter('Sable Thorn');
+    fm.hp_current = 30;
+    const sable = readCharacter(fm)!;
+    const max = derive(sable, rules).hp.total;
+    const entry = withLevel(sable, fill(sable, levelDraft(sable, 6), 6), 6, rules).levels[5]!;
+    expect(applyLevel(fm, entry, 6, 5, rules)).toBe(true);
+    const gain = derive(readCharacter(fm)!, rules).hp.total - max;
+    expect(gain).toBeGreaterThan(0);
+    expect(fm.hp_current).toBe(30 + gain);
+    // Back at full and the level taken out: at most the old maximum.
+    fm.hp_current = max + gain;
+    expect(removeLastLevel(fm, 6, rules)).toBe(true);
+    expect(fm.hp_current).toBe(max);
+    // A note without hp_current is full and stays without it.
+    delete fm.hp_current;
+    expect(applyLevel(fm, entry, 6, 5, rules)).toBe(true);
+    expect(fm).not.toHaveProperty('hp_current');
+  });
+
+  it('drops the long-rest snapshots above the new level (Review Focus 5)', () => {
+    const fm = frontmatter('Wren Ashdown');
+    fm.levels = (fm.levels as unknown[]).slice(0, 4);
+    fm.rest_choices = {
+      'bard-spellcasting/spells': { level: 3, values: ['sleep'] },
+      'bard-spellcasting/cantrips': { level: 4, values: ['mage-hand'] },
+    };
+    expect(removeLastLevel(fm, 4, rules)).toBe(true);
+    expect(fm.rest_choices).toEqual({
+      'bard-spellcasting/spells': { level: 3, values: ['sleep'] },
+    });
+    expect(removeLastLevel(fm, 3, rules)).toBe(true);
+    expect(fm).not.toHaveProperty('rest_choices');
   });
 });
 

@@ -430,3 +430,59 @@ describe('the wizard spellbook', () => {
     expect(choice('spells').from).toEqual({ book: 'wizard-spellcasting/spellbook' });
   });
 });
+
+describe('rest data', () => {
+  const features = SRD_52.classes.flatMap((c) => c.features);
+  const SHORT = /regain one (?:of its )?expended uses? when you finish a Short Rest/;
+  const LONG = /Whenever you finish a Long Rest, you can (?:change|replace|practice)/;
+
+  it('marks the resources that regain one use on a Short Rest', () => {
+    const marked = features.flatMap((f) =>
+      f.grants.flatMap((g) => (g.kind === 'resource' && g.shortRegain === 1 ? [g.id] : [])),
+    );
+    const expected = features.flatMap((f) =>
+      SHORT.test(f.text.en) ? f.grants.flatMap((g) => (g.kind === 'resource' ? [g.id] : [])) : [],
+    );
+    expect(marked.sort()).toEqual(expected.sort());
+    expect(marked.sort()).toEqual(
+      ['channel-divinity', 'channel-divinity', 'rage', 'second-wind', 'wild-shape'].sort(),
+    );
+    const others = features.flatMap((f) =>
+      f.grants.filter((g) => g.kind === 'resource' && g.shortRegain !== undefined),
+    );
+    expect(others).toHaveLength(marked.length);
+  });
+
+  it('marks the choices that change after a Long Rest', () => {
+    const withRest = features.flatMap((f) =>
+      f.choices.flatMap((c) => (c.rest === undefined ? [] : [{ f, key: `${f.id}/${c.id}` }])),
+    );
+    for (const { f } of withRest) expect(f.text.en).toMatch(LONG);
+    const rest = Object.fromEntries(
+      withRest.map(({ f, key }) => [key, f.choices.find((c) => `${f.id}/${c.id}` === key)!.rest]),
+    );
+    expect(rest).toEqual({
+      'cleric-spellcasting/spells': 'any',
+      'druid-spellcasting/spells': 'any',
+      'wizard-spellcasting/spells': 'any',
+      'wizard-spellcasting/cantrips': 'one',
+      'paladin-spellcasting/spells': 'one',
+      'ranger-spellcasting/spells': 'one',
+      'paladin-weapon-mastery/mastery': 'any',
+      'ranger-weapon-mastery/mastery': 'any',
+      'rogue-weapon-mastery/mastery': 'any',
+      'barbarian-weapon-mastery/mastery': 'one',
+      'fighter-weapon-mastery/mastery': 'one',
+    });
+    // Every class feature with that sentence has a marked choice, but Wild Shape's known forms.
+    const without = features.filter((f) => LONG.test(f.text.en) && !f.choices.some((c) => c.rest));
+    expect(without.map((f) => f.id)).toEqual(['druid-wild-shape']);
+  });
+
+  it('keeps the shared pools out of the resources', () => {
+    const ids = features.flatMap((f) =>
+      f.grants.flatMap((g) => (g.kind === 'resource' ? [g.id] : [])),
+    );
+    for (const id of ['slots', 'pact', 'hit_dice']) expect(ids).not.toContain(id);
+  });
+});

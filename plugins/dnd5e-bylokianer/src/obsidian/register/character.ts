@@ -4,12 +4,13 @@
 // numbers; writing only when a key differs keeps the change event from looping. The sheet opens
 // from a command or a character note's file menu.
 
-import { loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
+import { canRest, derive, loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
 import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
+import { playChange, readPlay, writeRest } from '../../character/play-note';
 import { roll } from '../../dice/formula';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
@@ -17,6 +18,7 @@ import { confirm } from '../confirm';
 import { cryptoRandom } from '../deck-view';
 import { LevelUpModal } from '../level-up';
 import { newNote } from '../new-note';
+import { RestModal } from '../rest';
 import { spellName } from '../../spells/meta';
 import { SRD_SPELLS } from '../../spells/srd-spells';
 import type { Context } from './context';
@@ -56,7 +58,7 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
       save: async (entry) => {
         let ok = false;
         await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-          ok = applyLevel(fm, entry, at, expected);
+          ok = applyLevel(fm, entry, at, expected, rules());
         });
         if (!ok) new Notice(t('levelUp.changed'));
       },
@@ -82,12 +84,51 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
     if (!sure) return;
     let ok = false;
     await app.fileManager.processFrontMatter(found.file, (fm: Record<string, unknown>) => {
-      ok = removeLastLevel(fm, count);
+      ok = removeLastLevel(fm, count, rules());
     });
     if (!ok) new Notice(t('levelUp.changed'));
   };
 
   return { built, levelUp, removeLevel };
+}
+
+/**
+ * The Short or Long rest dialog of a built character that can rest. Finish writes the rest and the
+ * changed Long Rest choices with `writeRest`, against the note as it stands then, in one
+ * `processFrontMatter`.
+ */
+export function restDialog(ctx: Context, rules: () => Rules) {
+  const { t } = ctx;
+  const { app } = ctx.plugin;
+  return (path: string, kind: 'short' | 'long') => {
+    const file = app.vault.getFileByPath(path);
+    const fm = file === null ? undefined : app.metadataCache.getFileCache(file)?.frontmatter;
+    const character = readCharacter(fm);
+    if (file === null || character === null) return;
+    const state = readPlay(fm).state;
+    if (!canRest(state)) return;
+    new RestModal(app, {
+      t,
+      lang: ctx.lang(),
+      rules: rules(),
+      spells: SRD_SPELLS,
+      name: file.basename,
+      sheet: derive(character, rules()),
+      state,
+      character,
+      kind,
+      rollDie: (sides) => roll(`1d${sides}`, cryptoRandom)?.total ?? 1,
+      save: async (change, choices) => {
+        let result = 'ok' as ReturnType<typeof writeRest>;
+        await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => {
+          result = writeRest(front, rules(), change, choices);
+        });
+        if (result === 'unreadable') new Notice(t('rest.choicesKept'));
+        if (result === 'not-built') new Notice(t('levelUp.changed'));
+        if (result === 'refused') new Notice(t('rest.refused', { name: file.basename }));
+      },
+    }).open();
+  };
 }
 
 export function registerCharacters(ctx: Context): void {
@@ -115,6 +156,8 @@ export function registerCharacters(ctx: Context): void {
       });
     }),
   );
+
+  const rest = restDialog(ctx, rules);
 
   plugin.registerView(
     CHARACTER_VIEW,
@@ -146,6 +189,20 @@ export function registerCharacters(ctx: Context): void {
         render,
         levelUp,
         removeLevel: (path, count) => void removeLevel(path, count),
+        play: (path, change) => {
+          const failed = () => new Notice(t('sheet.playFailed'));
+          const file = app.vault.getFileByPath(path);
+          if (file === null) {
+            failed();
+            return;
+          }
+          app.fileManager
+            .processFrontMatter(file, (fm: Record<string, unknown>) => {
+              playChange(fm, change);
+            })
+            .catch(failed);
+        },
+        rest,
       }),
   );
 

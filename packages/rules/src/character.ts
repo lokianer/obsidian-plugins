@@ -29,6 +29,11 @@ export interface Character {
   inventory: { item: string; equipped?: boolean; quantity?: number }[];
   /** What the engine does not model: `{ to: 'ac', value: 1, why: 'Ring of Protection' }`. */
   bonuses: { to: string; value: number; why: string }[];
+  /**
+   * What a choice marked `rest` holds after the last Long Rest, by `<feature id>/<choice id>`:
+   * the character level it was taken at and the whole list it holds from then on.
+   */
+  rested?: Record<string, { level: number; values: string[] }>;
 }
 
 /**
@@ -71,6 +76,8 @@ export interface Resource {
   uses: number;
   die: string | null;
   recharge: Recharge;
+  /** Uses regained on a Short Rest while `recharge` is `long`; 0 when none. */
+  shortRegain: number;
 }
 
 export interface SheetFeature {
@@ -83,6 +90,8 @@ export interface SheetFeature {
 }
 
 export interface Sheet {
+  /** The rule set the character is built under. */
+  rules: RuleSet;
   level: number;
   classes: { id: string; level: number; subclass: string | null }[];
   abilities: Record<Ability, { score: number; modifier: number }>;
@@ -103,6 +112,8 @@ export interface Sheet {
   slots: number[];
   pact: { level: number; count: number } | null;
   resources: Resource[];
+  /** Hit point dice: one pool per die size, largest first. */
+  hitDice: { die: number; count: number }[];
   /** Scaling values of the class tables: Sneak Attack, Martial Arts … */
   scales: { id: string; name: Text; value: number | string }[];
   features: SheetFeature[];

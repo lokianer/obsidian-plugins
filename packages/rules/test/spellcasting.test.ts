@@ -227,7 +227,14 @@ describe('resources', () => {
 
   it('counts uses from an ability, with a die and a recharge that change by level', () => {
     expect(derive(character('2024', ['full', 4]), casters(inspiration)).resources).toEqual([
-      { id: 'inspiration', name: { en: 'Inspiration' }, uses: 3, die: 'd6', recharge: 'long' },
+      {
+        id: 'inspiration',
+        name: { en: 'Inspiration' },
+        uses: 3,
+        die: 'd6',
+        recharge: 'long',
+        shortRegain: 0,
+      },
     ]);
     expect(derive(character('2024', ['full', 5]), casters(inspiration)).resources[0]).toMatchObject(
       { die: 'd8', recharge: 'short' },

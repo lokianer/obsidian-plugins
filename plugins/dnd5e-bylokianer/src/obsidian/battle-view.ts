@@ -15,13 +15,14 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian';
 
+import { CONDITIONS } from '../battle/conditions';
 import { type BattleEvent, battleEvents } from '../battle/log';
 import {
   addCondition,
   addFighter,
+  adoptPlay,
   begin,
   type Combatant,
-  CONDITIONS,
   damage,
   deathSave,
   type Fight,
@@ -32,6 +33,7 @@ import {
   isDown,
   nextTurn,
   nudge,
+  playerChanges,
   previousTurn,
   removeCombatant,
   removeCondition,
@@ -41,7 +43,9 @@ import {
   setTemp,
   setUp,
 } from '../battle/fight';
+import { NoteSync } from '../battle/note-sync';
 import { baseName, restore, type Table } from '../battle/table';
+import { noteKey } from '../character/play-note';
 import type { Check } from '../dice/checks';
 import type { StringKey, T } from '../i18n/strings';
 import { germanBlock, germanTexts } from '../monsters/meta';
@@ -91,6 +95,8 @@ export class BattleView extends ItemView {
   private rounds = '';
   private adding = { name: '', hp: '', ac: '' };
   private text: Component | null = null;
+  /** The character notes' values written and still to be seen back. */
+  private readonly sync = new NoteSync();
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -141,9 +147,15 @@ export class BattleView extends ItemView {
     this.render();
   }
 
-  /** The fight a table holds; rows the note does not list are looked up by name. */
+  /**
+   * The fight a table holds; rows the note does not list are looked up by name. A running fight
+   * takes in what its character notes hold now when they played since C4 (the note is then at
+   * least as current as the table); a fight saved before C4 keeps the table's values.
+   */
   private async setTable(path: string, table: Table | null): Promise<void> {
     this.picked = null;
+    // A fight read from a note: what its character notes hold is not known.
+    this.sync.forget();
     this.ended = table?.ended ?? false;
     if (table === null) {
       this.fight = null;
@@ -157,7 +169,19 @@ export class BattleView extends ItemView {
       const found = await this.deps.source.fighter(baseName(row.id), path);
       if (found !== null) extras.set(row.id, found);
     }
-    this.fight = restore(table, fresh, extras);
+    const restored = restore(table, fresh, extras);
+    let fight = restored;
+    if (!this.ended) {
+      for (const c of restored.combatants) {
+        if (c.start === undefined || c.path === null || !this.deps.source.played(c.path)) continue;
+        const start = this.deps.source.play(c.path, c.maxHp);
+        if (start === null) continue;
+        this.sync.seen(c.path, noteKey(start, c.maxHp));
+        fight = adoptPlay(fight, c.path, start);
+      }
+    }
+    this.fight = fight;
+    if (fight !== restored) void this.deps.source.save(path, fight, false);
   }
 
   /** A combatant joins the running fight (from the Monster Manual); false when none runs. */
@@ -175,18 +199,69 @@ export class BattleView extends ItemView {
     return this.deps.lang();
   }
 
-  /** A change to the fight: shown at once, written to the note. */
+  /**
+   * A change to the fight: shown at once, written to the encounter note, and the player characters
+   * it touched to their own notes, each as the values that changed. A fight started after one
+   * ended starts from the notes, so nothing is written for it.
+   */
   private apply(next: Fight, ended = false): void {
     const events = battleEvents(this.fight, next, ended, this.ended);
     if (this.path !== null && events.length > 0) this.deps.log?.(this.path, events);
+    // Each against the value last written to its note, not the note's cache, which lags behind.
+    const keys = new Map<string, string>();
+    const players = playerChanges(this.ended ? null : this.fight, next).filter(({ after: c }) => {
+      const key = noteKey(c, c.maxHp);
+      if (c.path === null || !this.sync.write(c.path, key)) return false;
+      keys.set(c.path, key);
+      return true;
+    });
     this.fight = next;
     this.ended = ended;
     this.render();
     if (this.path !== null) void this.deps.source.save(this.path, next, ended);
+    if (players.length === 0) return;
+    void this.deps.source.writePlayers(players).then(
+      (done) => {
+        for (const [path, { key, changed }] of done) {
+          const sent = keys.get(path);
+          if (sent !== undefined) this.sync.settled(path, sent, key, changed);
+        }
+      },
+      () => {
+        for (const [path, key] of keys) this.sync.failed(path, key);
+      },
+    );
   }
 
+  /**
+   * A character note changed: the echo of the tab's own write is let go; a change from outside
+   * (its sheet, a hand edit) is taken into the running fight. Only the encounter note is written,
+   * never the character's back.
+   */
+  adopt(path: string): void {
+    const f = this.fight;
+    const c = f?.combatants.find((x) => x.start !== undefined && x.path === path);
+    if (f === null || c === undefined) return;
+    const start = this.deps.source.play(path, c.maxHp);
+    // The echo of an own write is not a change; an ended fight takes nothing in.
+    if (start === null || !this.sync.seen(path, noteKey(start, c.maxHp)) || this.ended) return;
+    const next = adoptPlay(f, path, start);
+    if (next === f) return;
+    this.fight = next;
+    this.render();
+    if (this.path !== null) void this.deps.source.save(this.path, next, false);
+  }
+
+  /** A new fight, from the character notes as they are now, not as they were when shown. */
   private start(): void {
     this.picked = null;
+    // What the last fight wrote is no longer the baseline.
+    this.sync.forget();
+    this.fighters = this.fighters.map((f) => {
+      if (f.start === undefined || f.path === null) return f;
+      const start = this.deps.source.play(f.path, f.maxHp);
+      return start === null ? f : { ...f, start };
+    });
     this.apply(setUp(this.fighters, this.deps.random));
   }
 

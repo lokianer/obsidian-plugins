@@ -16,16 +16,16 @@ plugin shows and suggests, the GM decides. Everything is plain Markdown and YAML
 The first seven are accepted in Obsidian (the last three on 2026-10-26); the character sheet is
 new and waits for its check.
 
-| Module                                                                                                                     | In this README                                                 |
-| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| ⚔️ **Factions:** factions as folders, relations −5 … +5, a colour-coded faction world, tensions, session log               | [Faction card](#the-faction-card), [world](#the-faction-world) |
-| 📜 **NPC builder:** 5e stat blocks in notes, New NPC with races, classes, archetypes and dice tables                       | [NPCs and stat blocks](#npcs-and-stat-blocks)                  |
-| ✨ **Spellbook:** the SRD's 319 spells and 569 from the books, EN/DE, own spells, a builder                                | [The spellbook](#the-spellbook)                                |
-| 🃏 **Deck of Many Things:** the SRD deck drawn by its rules, your own decks, a deck builder                                | [The Deck of Many Things](#the-deck-of-many-things)            |
-| 🐉 **Monster Manual:** the SRD's 334 monsters and 429 from the books, German traits and actions, your own monsters, import | [The Monster Manual](#the-monster-manual)                      |
-| 🛡️ **Battle tracker:** the fight kept in the encounter note, logged to the session, an encounter builder                   | [The battle tracker](#the-battle-tracker)                      |
-| 🎲 **Dice:** a stage modelled on Baldur's Gate 3, `dice:` in notes, rollable tables, stat block rolls                      | [Dice](#dice)                                                  |
-| 🧝 **Character sheet:** characters built from the SRD 5.2.1 rules, every number computed, every roll a button              | [The character sheet](#the-character-sheet)                    |
+| Module                                                                                                                       | In this README                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| ⚔️ **Factions:** factions as folders, relations −5 … +5, a colour-coded faction world, tensions, session log                 | [Faction card](#the-faction-card), [world](#the-faction-world) |
+| 📜 **NPC builder:** 5e stat blocks in notes, New NPC with races, classes, archetypes and dice tables                         | [NPCs and stat blocks](#npcs-and-stat-blocks)                  |
+| ✨ **Spellbook:** the SRD's 319 spells and 569 from the books, EN/DE, own spells, a builder                                  | [The spellbook](#the-spellbook)                                |
+| 🃏 **Deck of Many Things:** the SRD deck drawn by its rules, your own decks, a deck builder                                  | [The Deck of Many Things](#the-deck-of-many-things)            |
+| 🐉 **Monster Manual:** the SRD's 334 monsters and 1,209 from the books, German traits and actions, your own monsters, import | [The Monster Manual](#the-monster-manual)                      |
+| 🛡️ **Battle tracker:** the fight kept in the encounter note, logged to the session, an encounter builder                     | [The battle tracker](#the-battle-tracker)                      |
+| 🎲 **Dice:** a stage modelled on Baldur's Gate 3, `dice:` in notes, rollable tables, stat block rolls                        | [Dice](#dice)                                                  |
+| 🧝 **Character sheet:** characters built from the SRD 5.2.1 rules, every number computed, every roll a button                | [The character sheet](#the-character-sheet)                    |
 
 ## Screenshots
 
@@ -359,20 +359,23 @@ Master's Guide (2014), Tasha's Cauldron of Everything, Monsters of the Multivers
 Adventures in Faerûn (2024), and the 2014 books Volo's Guide to Monsters, Guildmasters' Guide to
 Ravnica, Acquisitions Incorporated, Explorer's Guide to Wildemount, Fizban's Treasury of Dragons and
 Bigby Presents: Glory of Giants (vehicles are left out; a reprint keeps one entry under the newest
-book): 715 entries with their facts (size, type, AC, hit points, speeds,
-the six abilities, challenge rating, legendary, spellcaster), an English and a German name, and a
+book), and the Monster Manual (2025), 2024 rules, whose 503 monsters are all catalogue entries (the
+plugin ships only the SRD 5.1's monsters): 1,209 entries with their facts (size, type, AC, hit points, speeds,
+the six abilities, challenge rating, initiative, legendary, spellcaster), an English and a German name, and a
 short summary in the plugin's own words in both languages. A catalogue card shows the stat block
 the facts allow — header, abilities and challenge — with the summary; the traits and actions come
 from a library note. Like the Spellbook, two more filters narrow the list (rule set and book),
 2024 rows carry a "2024" pill, and the encounter builder and Add to combat find catalogue monsters
 too (the Rule set setting decides which version a name means; the own monster comes first, and
 for a name in both rule sets the encounter builder writes the picked one's key, such as
-`fraif/drow-priestess-of-lolth`). Summoned spirits and companions (Tasha's) and a few DMG blocks
+`fraif/drow-priestess-of-lolth`; nothing is merged across rule sets). Initiative is a fact: a 2024
+monster joins a fight with its printed initiative, an older one with its Dexterity modifier. German
+names of 2024 books are the official SRD 5.2.1 ones where the monster is in it, else the SRD 5.1's. Summoned spirits and companions (Tasha's) and a few DMG blocks
 print no challenge rating: they show "CR —", can join a fight, and stay out of the encounter
 builder's budget.
 
 **Library notes** for monsters work like the Spellbook's: a `type: library` note with the book's
-key as `source:` (`mm14`, `dmg14`, `tce`, `mpmm`, `fraif`) holds one `##` section per monster,
+key as `source:` (`mm14`, `dmg14`, `tce`, `mpmm`, `fraif`, `mm25`) holds one `##` section per monster,
 named as its English name, with the stat block as a `dnd5e-statblock` (or `statblock`) block. The
 card then shows that full block in place of the short one.
 
@@ -590,7 +593,9 @@ class it qualifies for, a multiclass needs the class's ability scores before the
 (average, roll or typed), what the level grants, every open choice with all allowed options, and
 "What changes" (hit points, Armor Class, slots, new features) before **Save level**. **Choose again**
 on a level opens the same dialog on that level's choices; a later level that rested on a changed
-choice is warned about, not blocked. **Remove** takes the last level off after asking. Where the 2024
+choice is warned about, not blocked. **Remove** takes the last level off after asking. A note with
+`hp_current` keeps its wounds through both: a new level raises `hp_current` by what the maximum
+rises, and a removed one leaves it at most at the new maximum. Where the 2024
 rules allow it (fighting style, Eldritch Invocations, known spells, cantrips ...) the dialog offers
 **Replace one (optional)**; the swap is stored as `replace: { <choice>: [old, new] }` in that level's
 entry. A wizard keeps a spellbook (six spells at level 1, two more per wizard level) and prepares
@@ -599,8 +604,60 @@ overwritten.
 
 The engine lives in the shared package `packages/rules`: armour class from armour, shield and
 unarmoured formulas; multiclass spell slots (2024 rounds half casters up, 2014 down) and pact
-slots apart; resources with their die and rest. Not yet: spending hit points, slots and resources (swapping a prepared spell after a long rest comes with C4), the books'
-subclasses and feats (phases C4–C7). Spells are chosen in the dialog and the rules' content has German names.
+slots apart; resources with their die and rest. Not yet: the books'
+subclasses and feats (phases C6, C7). Spells are chosen in the dialog and the rules' content has
+German names.
+
+**Play state.** The sheet's play strip tracks what changes at the table, all in plain frontmatter the
+plugin writes through `processFrontMatter` (a neutral value removes its key, so a fresh note stays
+clean; a note without `hp_current` is at full hit points):
+
+```yaml
+hp_current: 31 # of `hp`
+hp_temp: 4
+spent: # what is used up since the last rest
+  slots: { 1: 1 } # by spell level
+  pact: 1 # Pact Magic slots
+  hit_dice: { d10: 1 } # Hit Point Dice by die
+  bardic-inspiration: 1 # any resource, by id
+conditions: [poisoned]
+death_saves: { success: 1, failure: 2 } # only at 0 hit points
+exhaustion: 1 # 1-6
+heroic_inspiration: true
+rest_choices: # a long rest's swaps, as a snapshot of the choice
+  wizard-spellcasting/spells:
+    { level: 3, values: [magic-missile, shield, detect-magic, mage-armor] }
+```
+
+The hit points open a small dialog (amount, Damage, Heal or Temporary hit points); damage takes the
+temporary points first, and a character at 0 hit points shows the death saves as ticks to set by
+hand (they are not rolled for the player). Conditions are pills; exhaustion lowers the sheet's d20
+rolls by 2 per level and its speed by 5 feet per level. Slots, Pact Magic slots, resources and Hit
+Point Dice are dots to click. A hand-written note gets hit points, conditions, death saves,
+exhaustion and Heroic Inspiration; slots, resources, Hit Point Dice and rests need a built character.
+
+**Short rest and Long rest** are dialogs on the sheet. A Short rest needs at least 1 hit point:
+spend Hit Point Dice (rolled in the dialog with the plugin's dice engine, each die plus the
+Constitution modifier, at least 1), and the resources that come back on a short rest do so (Action
+Surge; Rage, Channel Divinity, Wild Shape and Second Wind regain one use). A Long rest
+restores all hit points, all spent Hit Point Dice, slots, Pact Magic slots and resources, takes one
+level of exhaustion off and clears the temporary hit points (conditions stay); it also offers the changes the rules
+allow after one: swapping a prepared spell (cleric, druid, paladin, ranger, wizard from the book), a
+wizard's cantrip, a weapon mastery. These are saved as `rest_choices`, a snapshot per choice, so the
+level entries stay as they were taken. Heroic Inspiration stays through a rest (a 2024 human gains
+it on a long rest). A rest that can no longer be taken when it is saved (the Battle tab took the
+character to 0 hit points meanwhile) writes nothing and says so.
+
+**The Battle tab writes the note.** The hit points, temporary hit points, conditions, death saves
+and exhaustion of a character in a fight (a note with `type: character`) are written to
+`hp_current`, `hp_temp`, `conditions`, `death_saves` and `exhaustion` as they change (removing a
+condition in the tracker removes it from the note) and, the other way, an edit of the note (the
+sheet, or by hand) is adopted into the running fight, so the tracker and the sheet never disagree.
+Start writes nothing and takes each character from the note as it is then; a fight read back from
+its note takes in what the character notes hold now. Only the values a change touched are written,
+against the note as it is at that moment, so an edit on the sheet is never overwritten; monsters
+and other notes are never touched. Exhaustion is the fight's condition `exhaustion <n>`, mapped both ways;
+the rounds of a condition stay in the fight's `## Combat` table, not in the note.
 
 - **Show faction warnings** — every note the plugin could not read cleanly, with a **Fix** button
   that opens the note's card on the broken entry.

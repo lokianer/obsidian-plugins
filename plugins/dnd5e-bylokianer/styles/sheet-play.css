@@ -1,0 +1,307 @@
+/* The character sheet in play: the hit-point tile as a button, the death-save ticks beside it,
+   the strip under the key tiles (conditions, exhaustion, Heroic Inspiration, rests), and the dots
+   that spend slots and uses. Every dot and tick is a 28 px tap target around a 16 px mark. */
+
+.dnd5e-cs-hp-edit {
+  cursor: pointer;
+}
+
+.dnd5e-cs-hp-edit:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dnd5e-cs-hp-edit:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 2px;
+}
+
+/* Death saves, beside the hit points: the name takes the room left so both sit on the right. */
+
+.dnd5e-cs-head > .dnd5e-cs-who {
+  flex: 1 1 auto;
+}
+
+.dnd5e-cs-death {
+  display: grid;
+  gap: var(--size-4-1);
+  font-size: 16px;
+}
+
+.dnd5e-cs-death-head {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dnd5e-cs-death-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.dnd5e-cs-death-label {
+  min-width: 7em;
+}
+
+.dnd5e-cs-status {
+  font-weight: var(--font-bold);
+}
+
+.dnd5e-cs-status.is-dead {
+  color: var(--text-error);
+}
+
+/* Dots and ticks: an unstyled button with a round mark. A spent dot and an unmarked tick are
+   hollow rings. */
+
+.dnd5e-cs .dnd5e-cs-dot,
+.dnd5e-cs .dnd5e-cs-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.dnd5e-cs .dnd5e-cs-dot:hover,
+.dnd5e-cs .dnd5e-cs-tick:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dnd5e-cs-dot::before,
+.dnd5e-cs-tick::before {
+  content: '';
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--text-accent);
+  border-radius: 50%;
+  background: var(--text-accent);
+}
+
+.dnd5e-cs-dot.is-spent::before {
+  background: transparent;
+}
+
+.dnd5e-cs-tick::before {
+  border-color: var(--text-faint);
+  background: transparent;
+}
+
+.is-success .dnd5e-cs-tick.is-marked::before {
+  border-color: var(--color-green);
+  background: var(--color-green);
+}
+
+.is-failure .dnd5e-cs-tick.is-marked::before {
+  border-color: var(--color-red);
+  background: var(--color-red);
+}
+
+.dnd5e-cs-uses {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.dnd5e-cs-resource-left {
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dnd5e-cs .dnd5e-cs-step {
+  min-width: 32px;
+  font-size: 16px;
+}
+
+.dnd5e-cs-hit-dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-size: 16px;
+}
+
+.dnd5e-cs-hit-dice-pools {
+  color: var(--text-muted);
+}
+
+/* The strip under the key tiles */
+
+.dnd5e-cs-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-4);
+  margin-bottom: var(--size-4-4);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  font-size: 16px;
+}
+
+.dnd5e-cs-play-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-width: 0;
+}
+
+.dnd5e-cs-play-label {
+  color: var(--text-muted);
+}
+
+.dnd5e-cs-play .dnd5e-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin: 0;
+  padding-right: var(--size-4-1);
+  font-size: 16px;
+}
+
+.dnd5e-cs .dnd5e-cs-condition-remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.dnd5e-cs .dnd5e-cs-condition-remove:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dnd5e-cs-condition-add {
+  max-width: 100%;
+  height: auto;
+  padding-block: var(--size-4-1);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.dnd5e-cs-exhaustion-level {
+  min-width: 1.2em;
+  font-weight: var(--font-bold);
+  text-align: center;
+}
+
+.dnd5e-cs-exhaustion-effect {
+  color: var(--text-muted);
+}
+
+.dnd5e-cs .dnd5e-cs-inspiration,
+.dnd5e-cs .dnd5e-cs-rest {
+  font-size: 16px;
+}
+
+.dnd5e-cs .dnd5e-cs-inspiration.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.dnd5e-cs-rests {
+  margin-left: auto;
+}
+
+.dnd5e-cs .dnd5e-cs-step:disabled,
+.dnd5e-cs .dnd5e-cs-rest:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* A d20 roll lowered by exhaustion. */
+.dnd5e-cs .is-lowered {
+  color: var(--text-warning);
+}
+
+/* The hit-point dialog */
+
+.dnd5e-hp-dialog .dnd5e-hp-amount {
+  width: 100%;
+  font-size: 16px;
+}
+
+.dnd5e-hp-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+}
+
+.dnd5e-hp-buttons button {
+  font-size: 16px;
+}
+
+/* The rest dialogs: one column; the Hit Point Dice pools with Roll, the lines rolled, the total,
+   what returns (the Level up dialog's before → after list), the Long Rest choices, Finish. */
+
+.modal.dnd5e-rest-dialog {
+  width: min(640px, 94vw);
+}
+
+.dnd5e-rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  font-size: 16px;
+}
+
+.dnd5e-rest-pools,
+.dnd5e-rest-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+}
+
+.dnd5e-rest-pool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-rest-roll {
+  font-size: 16px;
+}
+
+.dnd5e-rest-roll:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dnd5e-rest-line {
+  font-family: var(--font-monospace);
+}
+
+.dnd5e-rest-total {
+  font-weight: var(--font-semibold);
+}
+
+.dnd5e-rest-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-rest .dnd5e-rest-finish {
+  align-self: flex-end;
+}

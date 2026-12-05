@@ -2,6 +2,16 @@
 // points with temporary ones, death saves, conditions with durations and concentration. Every
 // action returns a new fight; nothing here reads the vault or the clock.
 
+import {
+  gainTemp,
+  healVitals,
+  isDead as deadIn,
+  logDeathSave,
+  takeDamage,
+  type Vitals,
+} from '@obsidian-plugins/rules';
+
+import { exhaustionOf, type FightValues, noteKey } from '../character/play-note';
 import type { Side } from './encounter';
 
 /** A combatant before the fight: what the encounter note and the vault say about it. */
@@ -24,6 +34,11 @@ export interface Fighter {
   xp: number | null;
   /** Fighters of one group share one initiative roll. */
   group: string | null;
+  /**
+   * A character note's values (`type: character`); without them it starts unhurt. Only a
+   * combatant with them is written to its note and takes the note's changes in.
+   */
+  start?: FightValues;
 }
 
 export interface Condition {
@@ -54,29 +69,27 @@ export interface Fight {
   combatants: Combatant[];
 }
 
-export const CONDITIONS = [
-  'blinded',
-  'charmed',
-  'deafened',
-  'frightened',
-  'grappled',
-  'incapacitated',
-  'invisible',
-  'paralyzed',
-  'petrified',
-  'poisoned',
-  'prone',
-  'restrained',
-  'stunned',
-  'unconscious',
-] as const;
-
 /** A monster or NPC at 0 hit points is out of the fight. */
 export const isDefeated = (c: Combatant): boolean => !c.pc && c.hp <= 0;
 /** A player character at 0 hit points is down, making death saves. */
 export const isDown = (c: Combatant): boolean => c.pc && c.hp <= 0;
-/** Dead after three failed death saves. */
-export const isDead = (c: Combatant): boolean => c.pc && c.saves.fail >= 3;
+/** A player character dead after three failed death saves or at exhaustion 6, as on the sheet. */
+export const isDead = (c: Combatant): boolean =>
+  c.pc &&
+  deadIn({
+    deathSaves: { success: c.saves.ok, failure: c.saves.fail },
+    exhaustion: exhaustionOf(c.conditions),
+  });
+
+/** Where a combatant starts: its note's values, or unhurt. */
+const starting = (f: Fighter): FightValues =>
+  f.start === undefined
+    ? { hp: f.maxHp, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } }
+    : {
+        ...f.start,
+        conditions: f.start.conditions.map((k) => ({ ...k })),
+        saves: { ...f.start.saves },
+      };
 
 const d20 = (random: () => number) => Math.min(20, Math.floor(random() * 20) + 1);
 
@@ -113,16 +126,7 @@ export function setUp(fighters: readonly Fighter[], random: () => number): Fight
       rolls.set(key, roll);
       init = roll;
     }
-    return {
-      ...f,
-      id,
-      init,
-      hp: f.maxHp,
-      temp: 0,
-      conditions: [],
-      concentration: false,
-      saves: { ok: 0, fail: 0 },
-    };
+    return { ...f, id, init, ...starting(f), concentration: false };
   });
   return { round: 0, turn: null, combatants: order(unique(combatants)) };
 }
@@ -191,16 +195,7 @@ export function addFighter(
   const used = new Set(f.combatants.map((c) => c.id));
   const base = id;
   for (let n = 2; used.has(id); n++) id = `${base} (${n})`;
-  const joining: Combatant = {
-    ...fighter,
-    id,
-    init,
-    hp: fighter.maxHp,
-    temp: 0,
-    conditions: [],
-    concentration: false,
-    saves: { ok: 0, fail: 0 },
-  };
+  const joining: Combatant = { ...fighter, id, init, ...starting(fighter), concentration: false };
   // A group member right after its group, anyone else before the first one it outranks.
   const last = f.combatants.findLastIndex((c) => members.includes(c));
   const at = last !== -1 ? last + 1 : f.combatants.findIndex((c) => compare(joining, c) < 0);
@@ -269,6 +264,22 @@ export function previousTurn(f: Fight): Fight {
   return f;
 }
 
+/** The combatant's hit points as the rules' vitals. */
+const vitals = (c: Combatant): Vitals => ({
+  hp: c.hp,
+  max: c.maxHp,
+  temp: c.temp,
+  deathSaves: { success: c.saves.ok, failure: c.saves.fail },
+});
+
+/** The vitals back on the combatant; a monster or NPC makes no death saves. */
+const applyVitals = (c: Combatant, v: Vitals): Combatant => ({
+  ...c,
+  hp: v.hp,
+  temp: v.temp,
+  saves: c.pc ? { ok: v.deathSaves.success, fail: v.deathSaves.failure } : c.saves,
+});
+
 /**
  * Damage: temporary hit points first. Returns the fight and, when the combatant concentrates,
  * the DC of its Constitution save (10 or half the damage, whichever is higher). Damage to a
@@ -282,58 +293,26 @@ export function damage(
 ): { fight: Fight; concentrationDc: number | null } {
   const c = f.combatants.find((x) => x.id === id);
   if (c === undefined || amount <= 0) return { fight: f, concentrationDc: null };
-  const fromTemp = Math.min(c.temp, amount);
-  const rest = amount - fromTemp;
-  const wasDown = isDown(c);
-  const hp = Math.max(0, c.hp - rest);
-  const massive = c.pc && !wasDown && rest - c.hp >= c.maxHp;
-  const fight = change(f, id, (x) => ({
-    ...x,
-    temp: x.temp - fromTemp,
-    hp,
-    saves: massive
-      ? { ok: 0, fail: 3 }
-      : wasDown
-        ? { ok: x.saves.ok >= 3 ? 0 : x.saves.ok, fail: Math.min(3, x.saves.fail + 1) }
-        : x.saves,
-    // Down or defeated, concentration ends.
-    concentration: hp > 0 && x.concentration,
-  }));
-  const dc = c.concentration && hp > 0 ? Math.max(10, Math.floor(amount / 2)) : null;
+  const hit = applyVitals(c, takeDamage(vitals(c), amount));
+  // Down or defeated, concentration ends.
+  const fight = change(f, id, () => ({ ...hit, concentration: hit.hp > 0 && c.concentration }));
+  const dc = c.concentration && hit.hp > 0 ? Math.max(10, Math.floor(amount / 2)) : null;
   return { fight, concentrationDc: dc };
 }
 
 /** Healing up to the maximum; a downed character is back up with fresh death saves; the dead stay. */
 export function heal(f: Fight, id: string, amount: number): Fight {
-  if (amount <= 0) return f;
-  return change(f, id, (c) =>
-    isDead(c)
-      ? c
-      : {
-          ...c,
-          hp: Math.min(c.maxHp, c.hp + amount),
-          saves: c.hp <= 0 ? { ok: 0, fail: 0 } : c.saves,
-        },
-  );
+  return change(f, id, (c) => applyVitals(c, healVitals(vitals(c), amount)));
 }
 
 /** Temporary hit points don't stack: the higher amount stays. */
 export function setTemp(f: Fight, id: string, amount: number): Fight {
-  return change(f, id, (c) => ({ ...c, temp: Math.max(c.temp, Math.max(0, amount)) }));
+  return change(f, id, (c) => applyVitals(c, gainTemp(vitals(c), Math.max(0, amount))));
 }
 
-/** A death save for a downed character; three successes stabilise it at 0. */
+/** A death save for a downed character; three successes stabilise it at 0 and clear the failures. */
 export function deathSave(f: Fight, id: string, success: boolean): Fight {
-  return change(f, id, (c) =>
-    isDown(c)
-      ? {
-          ...c,
-          saves: success
-            ? { ...c.saves, ok: Math.min(3, c.saves.ok + 1) }
-            : { ...c.saves, fail: Math.min(3, c.saves.fail + 1) },
-        }
-      : c,
-  );
+  return change(f, id, (c) => (isDown(c) ? applyVitals(c, logDeathSave(vitals(c), success)) : c));
 }
 
 /** Adds a condition, or changes its duration if the combatant has it already. */
@@ -352,4 +331,55 @@ export function removeCondition(f: Fight, id: string, name: string): Fight {
 
 export function setConcentration(f: Fight, id: string, on: boolean): Fight {
   return change(f, id, (c) => ({ ...c, concentration: on }));
+}
+
+/** Whether a combatant holds other values than these, as the note would read them. */
+const differs = (c: Combatant, v: FightValues): boolean =>
+  noteKey(c, c.maxHp) !== noteKey(v, c.maxHp);
+
+/** A combatant from a character note: only these are written and take the note's changes in. */
+const ofNote = (c: Combatant, path: string): boolean => c.start !== undefined && c.path === path;
+
+/** A combatant from a character note before and after a change: what its note write is made of. */
+export interface PlayerChange {
+  before: Combatant;
+  after: Combatant;
+}
+
+/**
+ * The combatants from a character note whose values a change touched: the ones to write, the
+ * first of each note only. A fight just set up (no `prev`) touched none, and neither did a
+ * combatant that just joined.
+ */
+export function playerChanges(prev: Fight | null, next: Fight): PlayerChange[] {
+  if (prev === null) return [];
+  const before = new Map(prev.combatants.map((c) => [c.id, c]));
+  const seen = new Set<string>();
+  const out: PlayerChange[] = [];
+  for (const c of next.combatants) {
+    if (c.path === null || !ofNote(c, c.path) || seen.has(c.path)) continue;
+    seen.add(c.path);
+    const was = before.get(c.id);
+    if (was !== undefined && differs(was, c)) out.push({ before: was, after: c });
+  }
+  return out;
+}
+
+/**
+ * A note's values taken into the fight by the combatants from that character note; a condition the
+ * note still lists keeps its rounds. The fight itself when nothing differs.
+ */
+export function adoptPlay(f: Fight, path: string, start: FightValues): Fight {
+  const combatants = f.combatants.map((c) => {
+    if (!ofNote(c, path) || !differs(c, start)) return c;
+    const rounds = new Map(c.conditions.map((k) => [k.name, k.rounds]));
+    return {
+      ...c,
+      hp: start.hp,
+      temp: start.temp,
+      conditions: start.conditions.map(({ name }) => ({ name, rounds: rounds.get(name) ?? null })),
+      saves: { ...start.saves },
+    };
+  });
+  return combatants.every((c, i) => c === f.combatants[i]) ? f : { ...f, combatants };
 }

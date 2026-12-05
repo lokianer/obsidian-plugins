@@ -12,10 +12,10 @@ phase plans in `docs/superpowers/plans/` and each plugin's `DECISIONS.md`.
 
 ## Status
 
-| Plugin                                            | State                                                   | Released                                                                                                        |
-| ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C3 built       | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
-| [Daggerheart plugin](#daggerheart-plugin-planned) | Planned: research done, design not started, no code yet | —                                                                                                               |
+| Plugin                                            | State                                                     | Released                                                                                                        |
+| ------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C4, K4, K5 built | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
+| [Daggerheart plugin](#daggerheart-plugin-planned) | Planned: research done, design not started, no code yet   | —                                                                                                               |
 
 Neither plugin is in Obsidian's community directory yet.
 
@@ -34,7 +34,8 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
 3. **dnd5e-byLokianer: character builder with a level-up database** (asked for on 2026-11-20).
    Design approved; C1 (engine, SRD 5.2.1 data, the sheet) and C1b (German SRD texts) built,
    C2 (the New character dialog) built 2026-11-21, C3 (level up, re-choosing a level, replacements,
-   multiclassing, the wizard's spellbook) built 2026-12-04; all awaiting the check in Obsidian; next C4. See
+   multiclassing, the wizard's spellbook) built 2026-12-04; all awaiting the check in Obsidian. C4 (play
+   state, rests) built 2026-12-05; the final review of the phase is open. See
    [Character builder](#character-builder).
 4. **dnd5e-byLokianer: code quality.** Reduce complexity, steps 2 and 3 (see
    [Code quality](#code-quality)); afterwards turn the lint limits into errors and tighten them.
@@ -172,7 +173,7 @@ the maintainer's own PDFs. Spec `docs/superpowers/specs/2026-11-20-catalogues-de
 names (EN/DE) and summaries in our own words in the plugin; full texts only in the GM's private
 library notes (`type: library`), made outside the repository. Books so far: PHB 2014, DMG 2014, MM
 2014, Xanathar's, Tasha's, Monsters of the Multiverse, PHB 2024 (Italian), Heroes of Faerûn
-(image-only), Adventures in Faerûn, and (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
+(image-only), Adventures in Faerûn, (K5) Monster Manual (2025), and (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
 Ravnica, Acquisitions Incorporated, Wildemount, Fizban's, Glory of Giants (image-only); The Book of
 Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes are still missing.
 
@@ -188,6 +189,10 @@ Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes 
       egw 16, ftd 7 own; Chaos Bolt and Shape Water moved from Xanathar's) and 277 monsters (vgm 6,
       ggr 78, ai 20, egw 29, ftd 73, bgg 71); 599 spells and 706 monsters in all; newest-wins reprints, `reprints` on spells. Plan
       `2026-12-04-catalogue-k4-more-books.md`.
+- [ ] **K5 — Monster Manual (2025)** (built 2026-12-05, awaiting the check): 503 monsters under the
+      book key `mm25` (2024 rules), 1,209 in all; initiative as a fact for 2024 monsters, official SRD
+      5.2.1 German names, an extractor for the 2024 OCR, the library note. Plan
+      `2026-12-05-catalogue-k5-monster-manual-2025.md`.
 - [ ] Subclasses with the character builder (C6).
 
 ### Character builder
@@ -215,8 +220,11 @@ character sheet in layout A (D&D Beyond style) to play from; multiclassing.
       (`replace: { <choice>: [old, new] }` per entry), multiclass prerequisites, the wizard's
       spellbook, the Spells tab by class; example character Corin Vale (fighter 2 / wizard 1) and
       Sable's swapped invocation. Plan `2026-12-04-character-c3-level-up.md`.
-- [ ] **C4 — play state** (hit points, slots,
-      resources, rests; the Battle tab writes `hp_current`). **C5 — inventory**. **C6 — the books'
+- [ ] **C4 — play state** (built 2026-12-05, awaiting the check; final review open): hit points, conditions, death saves,
+      exhaustion, Heroic Inspiration, slots and resources on the sheet; the Battle tab keeps hit
+      points in the character note; Short rest and Long rest dialogs, with the long-rest change of
+      prepared spells as `rest_choices`. Example characters Wren, Sable, Corin and Orrin carry play state. Plan `2026-12-05-character-c4-play-state.md`.
+- [ ] **C5 — inventory**. **C6 — the books'
       subclasses, feats and backgrounds** as data with summaries. **C7 — 2014 content and mixing
       rule sets** (option 1b). Order and scope per the spec §9.
 

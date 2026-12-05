@@ -54,6 +54,7 @@ import { type Edge, roll as rollDice, type Roll } from '../../src/dice/formula';
 import { rollableTables } from '../../src/dice/tables';
 import type { BattleSource } from '../../src/obsidian/battle-store';
 import type { Fight, Fighter } from '../../src/battle/fight';
+import type { FightValues } from '../../src/character/play-note';
 import { combatLines, readCombat } from '../../src/battle/table';
 import type { BattleEvent } from '../../src/battle/log';
 import { MonsterBuilderModal } from '../../src/obsidian/monster-builder';
@@ -68,6 +69,12 @@ import { derive, type LevelEntry, loadRules, SRD_52 } from '@obsidian-plugins/ru
 import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
+import { HitPointsModal } from '../../src/obsidian/hp-modal';
+import { readPlay, writeRest } from '../../src/character/play-note';
+import { RestModal, type RestDeps } from '../../src/obsidian/rest';
+import { restDialog } from '../../src/obsidian/register/character';
+import type { Context } from '../../src/obsidian/register/context';
+import type { PlayState } from '@obsidian-plugins/rules';
 import { linkSpells } from '../../src/obsidian/spell-links';
 import { spellFinder } from '../../src/spells/links';
 import type { SrdSpell } from '../../src/spells/model';
@@ -1906,7 +1913,14 @@ describe('battle tab', () => {
     ...more,
   });
   const fighters = [
-    fighter('Dagny', { side: 'party', pc: true, ac: 15, maxHp: 71, path: 'Dagny.md' }),
+    fighter('Dagny', {
+      side: 'party',
+      pc: true,
+      ac: 15,
+      maxHp: 71,
+      path: 'Dagny.md',
+      start: { hp: 71, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } },
+    }),
     fighter('Thug', { group: 'Thug', maxHp: 32 }),
     fighter('Thug', { group: 'Thug', maxHp: 32 }),
     fighter('Owlbear', { maxHp: 59, ac: 13, monster: 'owlbear', group: 'Owlbear', xp: 700 }),
@@ -1915,6 +1929,9 @@ describe('battle tab', () => {
   async function open(lang: 'en' | 'de', text = '') {
     let note = text;
     const saves: Fight[] = [];
+    const written: string[][] = [];
+    let failing = false;
+    const notes = new Map<string, FightValues>();
     const source: BattleSource = {
       encounters: () => Promise.resolve([{ path: 'Ambush.md', title: 'Ambush' }]),
       load: () => Promise.resolve({ fighters, table: readCombat(note) }),
@@ -1934,6 +1951,12 @@ describe('battle tab', () => {
             : null,
         ),
       fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
+      writePlayers: (changes) => {
+        written.push(changes.map((c) => c.after.id));
+        return failing ? Promise.reject(new Error('locked')) : Promise.resolve(new Map());
+      },
+      play: (path) => notes.get(path) ?? null,
+      played: (path) => notes.has(path),
     };
     const logged: BattleEvent[] = [];
     const rolledChecks: string[] = [];
@@ -1997,6 +2020,9 @@ describe('battle tab', () => {
       type,
       submit,
       view,
+      written,
+      notes,
+      fail: (on: boolean) => (failing = on),
     };
   }
 
@@ -2165,6 +2191,155 @@ describe('battle tab', () => {
     await click('.dnd5e-battle-condition', 'Grappled by the kraken (3)');
     expect(el.querySelector('.dnd5e-battle-condition.is-active')).toBeNull();
     expect(note()).toMatch(/\| \[\[Dagny\]\] \| 71\/71 \| 15 \| +\|/);
+  });
+
+  it("writes a party member's change to its note and takes the note's change in", async () => {
+    const { el, click, type, view, saves, written, notes } = await open('en');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    await click('.dnd5e-battle-start');
+    expect(written).toEqual([]);
+    row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+    type('.dnd5e-battle-amount', '7');
+    await click('.dnd5e-battle-damage');
+    expect(written).toEqual([['Dagny']]);
+    row('Thug 1')?.dispatchEvent(new MouseEvent('click'));
+    type('.dnd5e-battle-amount', '5');
+    await click('.dnd5e-battle-damage');
+    expect(written).toEqual([['Dagny']]);
+
+    const saved = saves.length;
+    // The note says what the fight says: nothing to take in.
+    notes.set('Dagny.md', { hp: 64, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } });
+    view.adopt('Dagny.md');
+    expect(saves.length).toBe(saved);
+    // The sheet healed Dagny and laid her prone.
+    notes.set('Dagny.md', {
+      hp: 70,
+      temp: 0,
+      conditions: [{ name: 'prone', rounds: null }],
+      saves: { ok: 0, fail: 0 },
+    });
+    view.adopt('Dagny.md');
+    expect(saves.length).toBe(saved + 1);
+    const dagny = saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny');
+    expect(dagny).toMatchObject({ hp: 70, conditions: [{ name: 'prone', rounds: null }] });
+    expect(row('Dagny')?.querySelector('.dnd5e-battle-meta span')?.textContent).toBe('HP 70/71');
+    expect(written).toEqual([['Dagny']]);
+  });
+
+  it('lets the echoes of quick writes go and keeps the newest values', async () => {
+    const { el, click, type, view, saves, written, notes } = await open('en');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    const dagny = () => saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny');
+    const values = (hp: number, fail: number) => ({
+      hp,
+      temp: 0,
+      conditions: [],
+      saves: { ok: 0, fail },
+    });
+    await click('.dnd5e-battle-start');
+    row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+    // Damage, then healed back at once: both are written.
+    type('.dnd5e-battle-amount', '7');
+    await click('.dnd5e-battle-damage');
+    type('.dnd5e-battle-amount', '7');
+    await click('.dnd5e-battle-heal');
+    expect(written).toEqual([['Dagny'], ['Dagny']]);
+    notes.set('Dagny.md', values(64, 0));
+    view.adopt('Dagny.md');
+    expect(dagny()?.hp).toBe(71);
+    // Down, three failed saves; the first echo arrives after the third.
+    type('.dnd5e-battle-amount', '71');
+    await click('.dnd5e-battle-damage');
+    for (let i = 0; i < 3; i++) await click('.dnd5e-battle-save-fail');
+    const saved = saves.length;
+    notes.set('Dagny.md', values(0, 1));
+    view.adopt('Dagny.md');
+    notes.set('Dagny.md', values(0, 2));
+    view.adopt('Dagny.md');
+    expect(saves.length).toBe(saved);
+    expect(dagny()?.saves.fail).toBe(3);
+    expect(written.length).toBe(6);
+  });
+
+  it('writes the first change of a new fight, and after a failed write', async () => {
+    const { el, click, type, written, fail } = await open('en');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    const hurt = async () => {
+      row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+      type('.dnd5e-battle-amount', '7');
+      await click('.dnd5e-battle-damage');
+    };
+    await click('.dnd5e-battle-start');
+    await hurt();
+    await click('.dnd5e-battle-end');
+    // Again: Dagny starts at 71 from her note; the same 7 damage is written again.
+    await click('.dnd5e-battle-start');
+    await hurt();
+    expect(written).toEqual([['Dagny'], ['Dagny']]);
+    // A write that fails is tried again with the same value in the next fight.
+    fail(true);
+    await click('.dnd5e-battle-end');
+    await click('.dnd5e-battle-start');
+    await hurt();
+    fail(false);
+    await click('.dnd5e-battle-end');
+    await click('.dnd5e-battle-start');
+    await hurt();
+    expect(written.length).toBe(4);
+  });
+
+  it('starts each fight from the notes as they are at Start, not when the tab opened (C1)', async () => {
+    const { el, click, type, notes, saves } = await open('en');
+    const dagny = () => saves[saves.length - 1]?.combatants.find((c) => c.id === 'Dagny');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    // A long evening: the sheet changed Dagny after the tab showed the encounter.
+    notes.set('Dagny.md', {
+      hp: 40,
+      temp: 0,
+      conditions: [{ name: 'poisoned', rounds: null }],
+      saves: { ok: 0, fail: 0 },
+    });
+    await click('.dnd5e-battle-start');
+    expect(dagny()).toMatchObject({ hp: 40, conditions: [{ name: 'poisoned', rounds: null }] });
+    row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+    type('.dnd5e-battle-amount', '5');
+    await click('.dnd5e-battle-damage');
+    await click('.dnd5e-battle-end');
+    // The fight wrote 35; a long rest on the sheet afterwards; the second fight starts from it.
+    notes.set('Dagny.md', { hp: 71, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } });
+    await click('.dnd5e-battle-start');
+    expect(dagny()).toMatchObject({ hp: 71, conditions: [] });
+  });
+
+  it("restores a fight with the character notes' values now, a fight before C4 as saved (I1)", async () => {
+    const running = [
+      '## Combat',
+      '',
+      'Round 2 · Turn: Dagny',
+      '',
+      '| Init | Combatant | HP | AC | Conditions |',
+      '| ---: | --- | ---: | ---: | --- |',
+      '| 18 | [[Dagny]] | 3/71 | 15 | prone |',
+      '| 11 | Owlbear | 59/59 | 13 | |',
+      '| 11 | Thug 1 | 32/32 | 12 | |',
+      '| 11 | Thug 2 | 32/32 | 12 | |',
+    ].join('\n');
+    // Dagny's note holds play values: she drank a potion on her sheet while the tab was elsewhere.
+    const { el, view, notes, written } = await open('en', running);
+    notes.set('Dagny.md', { hp: 20, temp: 0, conditions: [], saves: { ok: 0, fail: 0 } });
+    await view.show('Ambush.md');
+    const meta = () =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')]
+        .find((r) => r.dataset.id === 'Dagny')
+        ?.querySelector('.dnd5e-battle-meta span')?.textContent;
+    expect(meta()).toBe('HP 20/71');
+    expect(el.querySelector('.dnd5e-battle-round')?.textContent).toBe('Round 2');
+    expect(written).toEqual([]);
   });
 
   it('reads a running fight back and tracks a downed character in German', async () => {
@@ -2604,6 +2779,8 @@ describe('character sheet', () => {
     const openNote = vi.fn();
     const levelUp = vi.fn();
     const removeLevel = vi.fn();
+    const play = vi.fn<(path: string, change: (s: PlayState) => PlayState) => void>();
+    const rest = vi.fn();
     const path = `${PARTY_DIR}/${name}.md`;
     const view = new CharacterSheetView({} as WorkspaceLeaf, {
       t: createT(lang),
@@ -2622,11 +2799,32 @@ describe('character sheet', () => {
       render: (md, target) => target.setText(md),
       levelUp,
       removeLevel,
+      play,
+      rest,
     });
     root.appendChild(view.contentEl);
     await view.setState({ path }, { history: false });
     await view.onOpen();
-    return { view, el: view.contentEl, roll, openNote, levelUp, removeLevel };
+    /** The state the last play change gives, applied to the note's own state. */
+    const changed = () => {
+      const change = play.mock.lastCall?.[1];
+      if (change === undefined) throw new Error('no play change');
+      return change(readPlay(fm).state);
+    };
+    /** Every play change so far applied in turn, as the note sees clicks before a redraw. */
+    const all = () => play.mock.calls.reduce((s, [, change]) => change(s), readPlay(fm).state);
+    return {
+      view,
+      el: view.contentEl,
+      roll,
+      openNote,
+      levelUp,
+      removeLevel,
+      play,
+      rest,
+      changed,
+      all,
+    };
   };
   const tab = (el: HTMLElement, name: string) =>
     [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-tabs .dnd5e-pill')]
@@ -2739,7 +2937,7 @@ describe('character sheet', () => {
   it('shows a hand-written note with its own values', async () => {
     const { el } = await open('Orrin Quill');
     expect(texts(el, '.dnd5e-cs-tiles .dnd5e-tile-value').slice(0, 1)).toEqual(['14']);
-    expect(texts(el, '.dnd5e-cs-hp .dnd5e-tile-value')).toEqual(['39 / 39']);
+    expect(texts(el, '.dnd5e-cs-hp .dnd5e-tile-value')).toEqual(['30 / 39']);
     expect(texts(el, '.dnd5e-cs-hand-written')).toEqual([
       'Built with the character builder in a later version.',
     ]);
@@ -2847,6 +3045,619 @@ describe('character sheet', () => {
     expect(book?.querySelector('.dnd5e-section-head')?.textContent).toBe('Spellbook');
     expect(texts(book!, '.dnd5e-cs-spell')).toContain('Identify');
     expect(texts(groups[0]!, '.dnd5e-cs-spellbook')).toEqual([]);
+  });
+
+  describe('play state', () => {
+    const wren = (edit: (fm: Record<string, unknown>) => void) => {
+      const fm = structuredClone(front('Wren Ashdown'));
+      edit(fm);
+      return fm;
+    };
+    const click = (target: Element | null | undefined) => {
+      if (!target) throw new Error('nothing to click');
+      target.dispatchEvent(new MouseEvent('click'));
+    };
+
+    it('changes hit points in the dialog', async () => {
+      const spy = vi.spyOn(HitPointsModal.prototype, 'open').mockImplementation(() => undefined);
+      const { el, play, changed } = await open('Wren Ashdown');
+      expect(texts(el, '.dnd5e-cs-hp .dnd5e-tile-value')).toEqual(['31 / 39']);
+      click(el.querySelector('.dnd5e-cs-hp .dnd5e-tile'));
+      expect(spy).toHaveBeenCalledTimes(1);
+      const dialog = spy.mock.contexts[0] as HitPointsModal;
+      spy.mockRestore();
+      dialog.onOpen();
+      const input = dialog.contentEl.querySelector<HTMLInputElement>('input')!;
+      input.value = '5';
+      expect(texts(dialog.contentEl, 'button')).toEqual(['Damage', 'Heal', 'Temporary']);
+      click(dialog.contentEl.querySelector('.dnd5e-hp-damage'));
+      expect(play).toHaveBeenCalledTimes(1);
+      expect(changed().hp).toBe(30); // the 4 temporary hit points take 4 of the 5
+      expect(changed().temp).toBe(0);
+    });
+
+    it('takes damage on Enter, heals and gives temporary hit points', () => {
+      const calls: [string, number][] = [];
+      const dialog = new HitPointsModal(app, {
+        t,
+        title: 'Wren Ashdown',
+        submit: (kind, amount) => calls.push([kind, amount]),
+      });
+      dialog.onOpen();
+      const input = dialog.contentEl.querySelector<HTMLInputElement>('input')!;
+      input.value = '7';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      click(dialog.contentEl.querySelector('.dnd5e-hp-heal'));
+      click(dialog.contentEl.querySelector('.dnd5e-hp-temp'));
+      input.value = 'x';
+      click(dialog.contentEl.querySelector('.dnd5e-hp-damage'));
+      expect(calls).toEqual([
+        ['damage', 7],
+        ['heal', 7],
+        ['temp', 7],
+      ]);
+    });
+
+    it('spends and restores spell slots with the dots', async () => {
+      const fm = wren((f) => (f.spent = { slots: { 1: 2 } }));
+      const { el, changed } = await open('Wren Ashdown', 'en', fm);
+      tab(el, 'Spells');
+      const dots = [...el.querySelectorAll('.dnd5e-cs-slots')][0]!.querySelectorAll(
+        '.dnd5e-cs-slot',
+      );
+      expect([...dots].map((d) => d.classList.contains('is-spent'))).toEqual([
+        true,
+        true,
+        false,
+        false,
+      ]);
+      click(dots[1]);
+      expect(changed().spent.slots[0]).toBe(1);
+      click(dots[3]);
+      expect(changed().spent.slots[0]).toBe(4);
+    });
+
+    it('shows resources as dots, many uses as left / uses, and the hit point dice', async () => {
+      const fm = wren((f) => (f.spent = { 'bardic-inspiration': 1, hit_dice: { d8: 2 } }));
+      const { el, changed } = await open('Wren Ashdown', 'en', fm);
+      const bardic = [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-resource')].find((r) =>
+        r.textContent?.includes('Bardic Inspiration'),
+      )!;
+      const dots = [...bardic.querySelectorAll('.dnd5e-cs-dot')];
+      expect(dots.map((d) => d.classList.contains('is-spent'))).toEqual([true, false, false]);
+      click(dots[2]);
+      expect(changed().spent.resources['bardic-inspiration']).toBe(3);
+      expect(texts(el, '.dnd5e-cs-hit-dice-pools')).toEqual(['4 / 6 d8']);
+
+      const paladin = {
+        type: 'character',
+        rules: '2024',
+        species: 'human',
+        background: 'soldier',
+        abilities: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 14 },
+        levels: [1, 2, 3].map(() => ({ class: 'paladin', hp: 'average', choices: {} })),
+        spent: { 'lay-on-hands': 4 },
+      };
+      const other = await open('Wren Ashdown', 'en', paladin);
+      const lay = [...other.el.querySelectorAll<HTMLElement>('.dnd5e-cs-resource')].find((r) =>
+        r.textContent?.includes('Lay On Hands'),
+      )!;
+      expect(texts(lay, '.dnd5e-cs-resource-left')).toEqual(['11 / 15']);
+      expect(lay.querySelectorAll('.dnd5e-cs-dot')).toHaveLength(0);
+      click(lay.querySelector('.dnd5e-cs-spend'));
+      expect(other.changed().spent.resources['lay-on-hands']).toBe(5);
+      click(lay.querySelector('.dnd5e-cs-regain'));
+      expect(other.changed().spent.resources['lay-on-hands']).toBe(3);
+    });
+
+    it('shows death saves at 0 hit points, Dead at three failures', async () => {
+      const down = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.hp_current = 0)),
+      );
+      const ticks = down.el.querySelectorAll('.dnd5e-cs-death .dnd5e-cs-tick');
+      expect(ticks).toHaveLength(6);
+      click(ticks[1]);
+      expect(down.changed().deathSaves).toEqual({ success: 2, failure: 0 });
+      click(ticks[3]);
+      expect(down.changed().deathSaves).toEqual({ success: 0, failure: 1 });
+      expect(texts(down.el, '.dnd5e-cs-status')).toEqual([]);
+      expect(
+        [...down.el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')].map((b) => b.disabled),
+      ).toEqual([true, true]);
+
+      const dead = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 0;
+          f.death_saves = { failure: 3 };
+        }),
+      );
+      expect(texts(dead.el, '.dnd5e-cs-status')).toEqual(['Dead']);
+      expect(
+        [...dead.el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')].map((b) => b.disabled),
+      ).toEqual([true, true]);
+
+      const stable = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 0;
+          f.death_saves = { success: 3 };
+        }),
+      );
+      expect(texts(stable.el, '.dnd5e-cs-status')).toEqual(['Stable']);
+    });
+
+    it('rests from the strip', async () => {
+      const { el, rest } = await open('Wren Ashdown');
+      const buttons = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')];
+      expect(buttons.map((b) => [b.textContent, b.disabled])).toEqual([
+        ['Short rest', false],
+        ['Long rest', false],
+      ]);
+      click(buttons[1]);
+      expect(rest).toHaveBeenCalledWith('Silverstadt/Party/Wren Ashdown.md', 'long');
+    });
+
+    it('takes exhaustion off speed and d20 rolls', async () => {
+      const { el, roll, changed } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.exhaustion = 2)),
+      );
+      expect(texts(el, '.dnd5e-cs-tiles .dnd5e-tile-value')[2]).toBe('20 ft.');
+      const dex = el.querySelectorAll<HTMLElement>('.dnd5e-cs-ability-mod')[1];
+      // The box keeps the ability modifier; only the roll is lowered.
+      expect(dex?.textContent).toBe('+3');
+      expect(dex?.classList.contains('is-lowered')).toBe(true);
+      click(dex);
+      expect(roll).toHaveBeenLastCalledWith(
+        expect.objectContaining({ formula: 'd20-1' }),
+        'normal',
+      );
+      expect(texts(el, '.dnd5e-cs-exhaustion-level')).toEqual(['2']);
+      click(el.querySelector('.dnd5e-cs-exhaustion-more'));
+      expect(changed().exhaustion).toBe(3);
+      click(el.querySelector('.dnd5e-cs-exhaustion-less'));
+      expect(changed().exhaustion).toBe(1);
+    });
+
+    it('lowers the spell attack roll by exhaustion', async () => {
+      const { el } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.exhaustion = 2)),
+      );
+      expect(texts(el, '.dnd5e-cs-casting')[0]).toContain('spell attack +2');
+      tab(el, 'Spells');
+      expect(texts(el, '.dnd5e-cs-spells .dnd5e-tile-value')).toEqual(['14', '+2']);
+    });
+
+    it('counts quick clicks before the sheet redraws', async () => {
+      const more = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.exhaustion = 2)),
+      );
+      click(more.el.querySelector('.dnd5e-cs-exhaustion-more'));
+      click(more.el.querySelector('.dnd5e-cs-exhaustion-more'));
+      expect(more.all().exhaustion).toBe(4);
+
+      const dot = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.spent = { slots: { 1: 2 } })),
+      );
+      tab(dot.el, 'Spells');
+      const first = dot.el
+        .querySelectorAll('.dnd5e-cs-slots')[0]!
+        .querySelectorAll('.dnd5e-cs-slot');
+      click(first[2]);
+      click(first[2]);
+      expect(dot.all().spent.slots[0]).toBe(2);
+
+      const paladin = {
+        type: 'character',
+        rules: '2024',
+        species: 'human',
+        background: 'soldier',
+        abilities: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 14 },
+        levels: [1, 2, 3].map(() => ({ class: 'paladin', hp: 'average', choices: {} })),
+        spent: { 'lay-on-hands': 4 },
+      };
+      const lay = await open('Wren Ashdown', 'en', paladin);
+      const spend = lay.el.querySelector('.dnd5e-cs-spend');
+      click(spend);
+      click(spend);
+      expect(lay.all().spent.resources['lay-on-hands']).toBe(6);
+
+      const down = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 0;
+          f.death_saves = { success: 1, failure: 2 };
+        }),
+      );
+      const ticks = down.el.querySelectorAll('.dnd5e-cs-death .dnd5e-cs-tick');
+      click(ticks[1]);
+      click(ticks[2]);
+      // The third success makes the character stable and clears the failures.
+      expect(down.all().deathSaves).toEqual({ success: 3, failure: 0 });
+    });
+
+    it('adds and removes conditions and toggles Heroic Inspiration', async () => {
+      const { el, changed } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => (f.conditions = ['poisoned'])),
+      );
+      expect(texts(el, '.dnd5e-cs-condition-name')).toEqual(['Poisoned']);
+      click(el.querySelector('.dnd5e-cs-condition-remove'));
+      expect(changed().conditions).toEqual([]);
+      const select = el.querySelector<HTMLSelectElement>('.dnd5e-cs-condition-add')!;
+      expect([...select.options].map((o) => o.value)).not.toContain('poisoned');
+      select.value = 'prone';
+      select.dispatchEvent(new Event('change'));
+      expect(changed().conditions).toEqual(['poisoned', 'prone']);
+      const inspiration = el.querySelector<HTMLButtonElement>('.dnd5e-cs-inspiration')!;
+      expect(inspiration.getAttribute('aria-pressed')).toBe('false');
+      click(inspiration);
+      expect(changed().inspiration).toBe(true);
+    });
+
+    it('names keys it cannot read', async () => {
+      const { el } = await open(
+        'Wren Ashdown',
+        'en',
+        wren((f) => {
+          f.hp_current = 'lots';
+          f.spent = 'some';
+        }),
+      );
+      expect(texts(el, '.dnd5e-cs-warning')).toEqual(['Could not read: hp_current, spent']);
+    });
+
+    it('gives a hand-written note the strip without rests', async () => {
+      const { el, changed } = await open('Orrin Quill');
+      expect(el.querySelector('.dnd5e-cs-play')).not.toBeNull();
+      expect(el.querySelectorAll('.dnd5e-cs-rest')).toHaveLength(0);
+      expect(el.querySelector('.dnd5e-cs-inspiration')).not.toBeNull();
+      click(el.querySelector('.dnd5e-cs-exhaustion-more'));
+      expect(changed().exhaustion).toBe(1);
+      const down = await open('Orrin Quill', 'en', { ...front('Orrin Quill'), hp_current: 0 });
+      expect(down.el.querySelectorAll('.dnd5e-cs-death .dnd5e-cs-tick')).toHaveLength(6);
+    });
+
+    it('speaks German', async () => {
+      const { el } = await open('Wren Ashdown', 'de');
+      const strip = el.querySelector('.dnd5e-cs-play')?.textContent ?? '';
+      expect(texts(el, '.dnd5e-cs-rest')).toEqual(['Kurze Rast', 'Lange Rast']);
+      expect(strip).toContain('Erschöpfung');
+      expect(strip).toContain('Heldische Inspiration');
+      expect(texts(el, '.dnd5e-cs-hit-dice')[0]).toContain('Trefferpunktewürfel');
+      const down = await open('Wren Ashdown', 'de', { ...front('Wren Ashdown'), hp_current: 0 });
+      expect(texts(down.el, '.dnd5e-cs-death-label')).toEqual(['Erfolge', 'Misserfolge']);
+    });
+  });
+
+  describe('rests', () => {
+    type Save = RestDeps['save'];
+    /** The play keys of a note, taken out so each test starts from a rested character. */
+    const PLAY_KEYS = [
+      'hp_current',
+      'hp_temp',
+      'spent',
+      'conditions',
+      'death_saves',
+      'exhaustion',
+      'heroic_inspiration',
+      'rest_choices',
+    ];
+    const rested = (name: string): Record<string, unknown> => {
+      const fm = structuredClone(front(name));
+      for (const key of PLAY_KEYS) delete fm[key];
+      return fm;
+    };
+    const click = (target: Element | null | undefined) => {
+      if (!target) throw new Error('nothing to click');
+      target.dispatchEvent(new MouseEvent('click'));
+    };
+    const dialog = (
+      name: string,
+      kind: 'short' | 'long',
+      options: {
+        edit?: (fm: Record<string, unknown>) => void;
+        save?: Save;
+        lang?: 'en' | 'de';
+        roll?: number;
+      } = {},
+    ) => {
+      const fm = rested(name);
+      options.edit?.(fm);
+      const character = readCharacter(fm);
+      if (character === null) throw new Error(`${name} is not built`);
+      const lang = options.lang ?? 'en';
+      const rollDie = vi.fn(() => options.roll ?? 6);
+      const save = vi.fn<Save>(options.save ?? (() => Promise.resolve()));
+      const modal = new RestModal(app, {
+        t: createT(lang),
+        lang,
+        rules,
+        spells: SRD_SPELLS,
+        name,
+        sheet: derive(character, rules),
+        state: readPlay(fm).state,
+        character,
+        kind,
+        rollDie,
+        save,
+      });
+      root.appendChild(modal.modalEl);
+      modal.onOpen();
+      const el = modal.contentEl;
+      const finish = () => el.querySelector<HTMLButtonElement>('.dnd5e-rest-finish')!;
+      const slot = (key: string) =>
+        el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`);
+      /** The note after what `save` was given, written the way the sheet writes it. */
+      const written = () => {
+        const call = save.mock.lastCall;
+        if (call === undefined) throw new Error('nothing saved');
+        const note = structuredClone(fm);
+        expect(writeRest(note, rules, call[0], call[1])).toBe('ok');
+        return note;
+      };
+      return { el, fm, rollDie, save, finish, slot, written };
+    };
+    const SPELLS = 'wizard-spellcasting/spells';
+    const sleepForDetectMagic = (slot: (key: string) => HTMLElement | null) => {
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="sleep"]'));
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="detect-magic"]'));
+    };
+
+    it('rolls Hit Point Dice on a short rest', async () => {
+      const { el, rollDie, save, finish, written } = dialog('Corin Vale', 'short', {
+        edit: (f) => (f.hp_current = 10),
+      });
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 2 left', 'd6 · 1 left']);
+      click(el.querySelector('.dnd5e-rest-pool .dnd5e-rest-roll'));
+      expect(rollDie).toHaveBeenCalledWith(10);
+      expect(texts(el, '.dnd5e-rest-line')).toEqual(['d10: 6 + 2 = 8']);
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 1 left', 'd6 · 1 left']);
+      expect(texts(el, '.dnd5e-rest-total')).toEqual(['Healed: 8 hit points (10 → 18)']);
+      expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Finish short rest']);
+      click(finish());
+      await Promise.resolve();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save.mock.lastCall?.[1]).toEqual({});
+      const note = written();
+      expect(note.spent).toEqual({ hit_dice: { d10: 1 } });
+      expect(note.hp_current).toBe(18);
+    });
+
+    it('says when a die heals its minimum of 1', () => {
+      const { el } = dialog('Corin Vale', 'short', {
+        roll: 1,
+        edit: (f) => {
+          f.hp_current = 10;
+          f.abilities = { ...(f.abilities as object), con: 6 };
+        },
+      });
+      click(el.querySelector('.dnd5e-rest-roll'));
+      expect(texts(el, '.dnd5e-rest-line')).toEqual(['d10: 1 − 2 → 1 (minimum)']);
+      expect(texts(el, '.dnd5e-rest-total')).toEqual(['Healed: 1 hit points (10 → 11)']);
+    });
+
+    it('disables Roll for a pool with nothing left', () => {
+      const { el } = dialog('Corin Vale', 'short', {
+        edit: (f) => (f.spent = { hit_dice: { d6: 1 } }),
+      });
+      const rolls = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-rest-roll')];
+      expect(rolls.map((b) => b.disabled)).toEqual([false, true]);
+    });
+
+    it('changes prepared spells on a long rest', async () => {
+      const { el, save, finish, slot, written } = dialog('Corin Vale', 'long', {
+        edit: (f) => (f.hp_current = 10),
+      });
+      expect(texts(el, '.dnd5e-rest-change .dnd5e-cb-section-head')).toEqual([
+        'Change prepared spells',
+        'Weapon mastery',
+      ]);
+      expect(slot(SPELLS)?.dataset.chosen).toBe('4');
+      expect(
+        slot('wizard-spellcasting/cantrips')?.querySelector('.dnd5e-lu-replace'),
+      ).not.toBeNull();
+      expect(slot('fighter-weapon-mastery/mastery')).not.toBeNull();
+      expect(finish().disabled).toBe(false);
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="sleep"]'));
+      expect(finish().disabled).toBe(true);
+      expect(texts(el, '.dnd5e-cb-problems li')).toEqual(['Choose 1 more: Spellcasting · Spells']);
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="detect-magic"]'));
+      expect(finish().disabled).toBe(false);
+      // A half-chosen cantrip swap holds Finish back until it is taken back.
+      const cantrip = () =>
+        slot('wizard-spellcasting/cantrips')?.querySelector(
+          '.dnd5e-lu-replace-old .dnd5e-pill[data-id="light"]',
+        );
+      click(cantrip());
+      expect(finish().disabled).toBe(true);
+      click(cantrip());
+      expect(finish().disabled).toBe(false);
+      click(finish());
+      await Promise.resolve();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save.mock.lastCall?.[1]).toEqual({
+        [SPELLS]: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'],
+      });
+      const note = written();
+      expect(note.hp_current).toBe(26);
+      expect(note.heroic_inspiration).toBe(true);
+      expect(note.rest_choices).toEqual({
+        [SPELLS]: { level: 3, values: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'] },
+      });
+    });
+
+    it('lists what a long rest brings back', () => {
+      const { el } = dialog('Corin Vale', 'long', {
+        edit: (f) => {
+          f.hp_current = 10;
+          f.exhaustion = 2;
+          f.spent = { hit_dice: { d10: 1 }, slots: { 1: 2 } };
+        },
+      });
+      const rows = [...el.querySelectorAll('.dnd5e-rest-return')].map((r) => [
+        r.querySelector('.dnd5e-lu-change-name')?.textContent,
+        r.querySelector('.dnd5e-lu-change-value')?.textContent,
+      ]);
+      expect(rows).toEqual([
+        ['Hit points', '10 → 26'],
+        ['Hit Point Dice', '2 → 3'],
+        ['Spell slots', '0 → 2'],
+        ['Exhaustion', '2 → 1'],
+        ['Heroic Inspiration', 'gained'],
+      ]);
+    });
+
+    it('gives Wren no changes and saves once on a double click', async () => {
+      let done: () => void = () => undefined;
+      const { el, save, finish } = dialog('Wren Ashdown', 'long', {
+        save: () => new Promise<void>((resolve) => (done = resolve)),
+      });
+      expect(el.querySelector('.dnd5e-rest-change')).toBeNull();
+      expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Finish long rest']);
+      click(finish());
+      click(finish());
+      expect(save).toHaveBeenCalledTimes(1);
+      done();
+      await Promise.resolve();
+      expect(save).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes no click while the rest is written', () => {
+      const short = dialog('Corin Vale', 'short', {
+        save: () => new Promise<void>(() => undefined),
+      });
+      click(short.finish());
+      const rolls = [...short.el.querySelectorAll<HTMLButtonElement>('.dnd5e-rest-roll')];
+      expect(rolls.map((b) => b.disabled)).toEqual([true, true]);
+      const long = dialog('Corin Vale', 'long', { save: () => new Promise<void>(() => undefined) });
+      click(long.finish());
+      const controls = [...long.el.querySelectorAll<HTMLButtonElement>('button, input')];
+      expect(controls.length).toBeGreaterThan(10);
+      expect(controls.every((c) => c.disabled)).toBe(true);
+    });
+
+    it('speaks German', () => {
+      const { el } = dialog('Corin Vale', 'short', { lang: 'de' });
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['W10 · 2 übrig', 'W6 · 1 übrig']);
+      expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Kurze Rast beenden']);
+      expect(el.textContent).toContain('Trefferpunktewürfel');
+      expect(el.textContent).not.toContain('Trefferwürfel');
+    });
+
+    describe('from the sheet', () => {
+      const PATH = `${PARTY_DIR}/Corin Vale.md`;
+      /** `restDialog` over one note, with the RestModal it opens (or none). */
+      const opener = (fm: Record<string, unknown>) => {
+        const fake = {
+          vault: {
+            getFileByPath: (p: string) => (p === PATH ? { path: p, basename: 'Corin Vale' } : null),
+          },
+          metadataCache: { getFileCache: () => ({ frontmatter: fm }) },
+          fileManager: {
+            processFrontMatter: (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
+              fn(fm);
+              return Promise.resolve();
+            },
+          },
+        };
+        const ctx = { t, lang: () => 'en', plugin: { app: fake } } as unknown as Context;
+        const spy = vi.spyOn(RestModal.prototype, 'open');
+        const rest = restDialog(ctx, () => rules);
+        return (kind: 'short' | 'long') => {
+          spy.mockClear();
+          rest(PATH, kind);
+          const modal = spy.mock.contexts[0] as RestModal | undefined;
+          if (modal === undefined) return null;
+          modal.onOpen();
+          return modal.contentEl;
+        };
+      };
+      const settle = async () => {
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+      };
+
+      it('opens no rest at 0 hit points, the buttons disabled on the sheet', async () => {
+        const fm: Record<string, unknown> = { ...rested('Corin Vale'), hp_current: 0 };
+        const { el, rest } = await open('Corin Vale', 'en', fm);
+        const buttons = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')];
+        expect(buttons.map((b) => b.disabled)).toEqual([true, true]);
+        for (const b of buttons) click(b);
+        expect(rest).not.toHaveBeenCalled();
+        expect(opener(fm)('short')).toBeNull();
+        expect(opener(fm)('long')).toBeNull();
+      });
+
+      it('opens the rest and writes it into the note', async () => {
+        const fm: Record<string, unknown> = { ...rested('Corin Vale'), hp_current: 10 };
+        const el = opener(fm)('long');
+        if (el === null) throw new Error('no dialog');
+        expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Finish long rest']);
+        sleepForDetectMagic((key) =>
+          el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`),
+        );
+        notices.length = 0;
+        click(el.querySelector('.dnd5e-rest-finish'));
+        await settle();
+        expect(fm.hp_current).toBe(26);
+        expect(fm.rest_choices).toEqual({
+          [SPELLS]: { level: 3, values: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'] },
+        });
+        expect(notices).toEqual([]);
+      });
+
+      it('writes nothing and says so when the rest is refused at write time (M3)', async () => {
+        const fm: Record<string, unknown> = { ...rested('Corin Vale'), hp_current: 10 };
+        const el = opener(fm)('long');
+        if (el === null) throw new Error('no dialog');
+        sleepForDetectMagic((key) =>
+          el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`),
+        );
+        // The Battle tab took Corin to 0 while the dialog was open.
+        fm.hp_current = 0;
+        const before = structuredClone(fm);
+        notices.length = 0;
+        click(el.querySelector('.dnd5e-rest-finish'));
+        await settle();
+        expect(fm).toEqual(before);
+        expect(notices).toEqual(['Corin Vale cannot rest: at 0 hit points or dead.']);
+      });
+
+      it('warns only when rest_choices cannot be read', async () => {
+        const fm: Record<string, unknown> = {
+          ...rested('Corin Vale'),
+          hp_current: 10,
+          rest_choices: { [SPELLS]: 'x' },
+        };
+        const el = opener(fm)('long');
+        if (el === null) throw new Error('no dialog');
+        sleepForDetectMagic((key) =>
+          el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`),
+        );
+        notices.length = 0;
+        click(el.querySelector('.dnd5e-rest-finish'));
+        await settle();
+        expect(fm.hp_current).toBe(26);
+        expect(fm.rest_choices).toEqual({ [SPELLS]: 'x' });
+        expect(notices).toEqual([
+          'The rest was saved, the changed choices were not: rest_choices in the note cannot be read.',
+        ]);
+      });
+    });
   });
 });
 

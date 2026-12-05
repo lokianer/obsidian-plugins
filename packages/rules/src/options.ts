@@ -49,6 +49,11 @@ export interface ChoiceSlot {
   spells?: { list: string; maxLevel: number; taken: string[]; from?: string[] };
   /** For ability points: the most points one ability may take. */
   each?: number;
+  /**
+   * Set on the slots of `restOptions`: what a Long Rest lets the character change, `any` the whole
+   * list (`wanted` the count now), `one` a single value (`replace`, `wanted` 0).
+   */
+  rest?: 'any' | 'one';
 }
 
 const ABILITY_NAMES: Record<Ability, Text> = {
@@ -63,6 +68,23 @@ const ABILITY_NAMES: Record<Ability, Text> = {
 type Option = ChoiceSlot['options'][number];
 
 export function levelOptions(character: Character, rules: Rules, at: number | null): ChoiceSlot[] {
+  return slotsAt(character, rules, at, false);
+}
+
+/**
+ * Every choice the character has that a Long Rest lets it change, as of its current level: what it
+ * holds now, and for spells the class's highest slot level and a wizard's book now.
+ */
+export function restOptions(character: Character, rules: Rules): ChoiceSlot[] {
+  return slotsAt(character, rules, character.levels.length, true);
+}
+
+function slotsAt(
+  character: Character,
+  rules: Rules,
+  at: number | null,
+  rest: boolean,
+): ChoiceSlot[] {
   const { placed } = collect(character, rules);
   const sheet = derive(character, rules);
   const level = character.levels.length;
@@ -91,6 +113,7 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
   for (const p of placed) {
     for (const choice of p.feature.choices) {
       const key = `${p.feature.id}/${choice.id}`;
+      if (rest && choice.rest === undefined) continue;
       const growing = growingValues(character, p.owner, p.feature, choice);
       const steps =
         choice.replace === 'level' && at !== null
@@ -100,7 +123,14 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
       let wanted: number;
       let chosen: string[];
       let replace: ChoiceSlot['replace'];
-      if (growing === null) {
+      if (rest) {
+        chosen = heldValues(character, p.owner, p.feature, choice, p.at);
+        if (choice.rest === 'any') wanted = amount(choice.count, p.owner);
+        else {
+          wanted = 0;
+          replace = { held: chosen, chosen: null };
+        }
+      } else if (growing === null) {
         if (p.at === at) {
           wanted = amount(choice.count, p.owner);
           chosen = p.choices[key] ?? [];
@@ -139,6 +169,7 @@ export function levelOptions(character: Character, rules: Rules, at: number | nu
         chosen,
         options: [],
         ...(replace === undefined ? {} : { replace }),
+        ...(rest ? { rest: choice.rest } : {}),
       };
       const from = choice.from;
       if ('abilities' in from && from.each !== undefined) slot.each = from.each;
