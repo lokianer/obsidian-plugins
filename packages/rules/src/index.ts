@@ -15,6 +15,7 @@ export {
   inventoryEffects,
   type ItemKind,
   itemName,
+  matchingBase,
   needsAttunement,
   searchCatalogue,
 } from './items';

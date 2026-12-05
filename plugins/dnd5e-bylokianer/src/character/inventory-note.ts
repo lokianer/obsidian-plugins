@@ -370,6 +370,12 @@ export const addEntry =
     }))(b);
   };
 
+/** Adds several entries in one operation (a pack's contents): all of them, or none when not written. */
+export const addEntries =
+  (entries: readonly InventoryEntry[]): Change =>
+  (b) =>
+    entries.reduce((state, entry) => addEntry(entry)(state), b);
+
 /** Steps an entry's quantity by `delta`, to at least 1. */
 export const stepQuantity = (ref: EntryRef, delta: number): Change =>
   update(ref, (e) => ({ ...e, quantity: Math.max(1, (e.quantity ?? 1) + delta) }));

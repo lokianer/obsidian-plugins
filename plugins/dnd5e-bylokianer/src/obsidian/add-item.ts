@@ -2,7 +2,8 @@
 // English and German names, filter pills, at most 100 results beside the picked item's details:
 // what it is, its text, what a magic item is made of, the quantity, Add) and an own item (name,
 // text, quantity, bonuses). A pack is added as its contents. The dialog stays open after Add, so
-// several items go in one sitting; each Add hands the entry over to be written into the note.
+// several items go in one sitting; each Add hands its entries over to be written into the note in
+// one operation.
 
 import {
   type ArmorDef,
@@ -14,6 +15,7 @@ import {
   type ItemDef,
   type ItemKind,
   local,
+  matchingBase,
   type Rules,
   searchCatalogue,
   type ToolDef,
@@ -33,8 +35,8 @@ export interface AddItemDeps {
   rules: Rules;
   /** Renders an item's Markdown text, owned by `component`. */
   render: (markdown: string, target: HTMLElement, component: Component) => void;
-  /** Writes one entry into the note; rejects when it could not. */
-  add: (entry: InventoryEntry) => Promise<void>;
+  /** Writes the entries into the note in one operation; rejects when it could not. */
+  add: (entries: InventoryEntry[]) => Promise<void>;
 }
 
 /** The most results drawn at once. */
@@ -87,7 +89,7 @@ export class AddItemModal extends Modal {
   private query = '';
   private kind: ItemKind | 'all' = 'all';
   private picked: CatalogueEntry | null = null;
-  /** The base picked for the picked magic item. */
+  /** The base picked for the picked magic item; empty while none is chosen. */
   private of = '';
   private quantity = 1;
   private own = { name: '', text: '', quantity: 1, bonuses: [] as { to: string; value: string }[] };
@@ -99,6 +101,8 @@ export class AddItemModal extends Modal {
   private listEl!: HTMLElement;
   private detailsEl!: HTMLElement;
   private texts: Component | null = null;
+  /** Set once closed, so a write that ends later draws nothing. */
+  private closed = false;
 
   constructor(
     app: App,
@@ -135,6 +139,7 @@ export class AddItemModal extends Modal {
   }
 
   onClose(): void {
+    this.closed = true;
     this.texts?.unload();
     this.texts = null;
     this.contentEl.empty();
@@ -205,7 +210,8 @@ export class AddItemModal extends Modal {
 
   private pick(entry: CatalogueEntry): void {
     this.picked = entry;
-    this.of = entry.bases?.[0]?.id ?? '';
+    // The base the search named (`longsword +1`), else none: the player chooses.
+    this.of = matchingBase(entry, this.query) ?? '';
     this.quantity = 1;
     this.added = '';
     for (const row of this.listEl.querySelectorAll<HTMLElement>('.dnd5e-ai-result')) {
@@ -254,24 +260,34 @@ export class AddItemModal extends Modal {
     if (pack) el.createDiv({ cls: 'dnd5e-cb-hint', text: t('addItem.pack') });
 
     const form = el.createDiv({ cls: 'dnd5e-ai-form' });
-    const bases = entry.bases ?? [];
-    if (bases.length > 1) {
+    const choose = (entry.bases?.length ?? 0) > 1;
+    const ready = () => !choose || this.of !== '';
+    let add: HTMLButtonElement | null = null;
+    if (choose) {
       const label = form.createEl('label', { cls: 'dnd5e-ai-of' });
       label.createSpan({ text: t('addItem.madeOf') });
       const select = label.createEl('select', { cls: 'dropdown' });
+      select.createEl('option', { text: t('addItem.choose'), value: '' });
+      const bases = [...entry.bases!].sort((a, b) =>
+        local(a.name, lang).localeCompare(local(b.name, lang), lang),
+      );
       for (const b of bases) select.createEl('option', { text: local(b.name, lang), value: b.id });
       select.value = this.of;
-      select.addEventListener('change', () => (this.of = select.value));
+      select.addEventListener('change', () => {
+        this.of = select.value;
+        if (add !== null) add.disabled = this.busy || !ready();
+      });
     }
     this.quantityField(form, this.quantity, (n) => (this.quantity = n));
-    const add = this.addButton(form, () => this.picked !== null);
+    add = this.addButton(form, ready);
     add.addEventListener('click', () => {
+      if (!ready()) return;
       const name = (e: InventoryEntry) => local(itemName(e, rules), lang);
       const entries = this.entries(entry);
       const what = pack ? local(entry.name, lang) : name(entries[0]!);
-      void this.run(entries, this.quantity > 1 ? `${what} × ${this.quantity}` : what).then(() =>
-        this.drawDetails(),
-      );
+      void this.run(entries, this.quantity > 1 ? `${what} × ${this.quantity}` : what).then(() => {
+        if (!this.closed) this.drawDetails();
+      });
     });
     this.addedLine(el);
   }
@@ -355,7 +371,7 @@ export class AddItemModal extends Modal {
       if (list.length > 0) entry.bonuses = list;
       void this.run([entry], entry.name!).then((ok) => {
         if (ok) this.own = { name: '', text: '', quantity: 1, bonuses: [] };
-        this.drawBody();
+        if (!this.closed) this.drawBody();
       });
     });
     this.addedLine(form);
@@ -393,7 +409,7 @@ export class AddItemModal extends Modal {
     }
   }
 
-  /** Adds the entries in turn; true, and `what` is shown as added, when every one was written. */
+  /** Adds the entries in one write; true, and `what` is shown as added, when it was written. */
   private async run(entries: InventoryEntry[], what: string): Promise<boolean> {
     if (this.busy) return false;
     this.busy = true;
@@ -402,7 +418,7 @@ export class AddItemModal extends Modal {
     });
     let ok = true;
     try {
-      for (const entry of entries) await this.deps.add(entry);
+      await this.deps.add(entries);
     } catch {
       // The write said why already.
       ok = false;

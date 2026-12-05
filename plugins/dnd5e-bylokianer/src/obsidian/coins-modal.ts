@@ -1,7 +1,8 @@
 // The Coins dialog of the character sheet: a number field per coin with what the note holds, then
 // Gain and Spend for all the fields at once. Coins are never changed into others: spending more of
 // a coin than the note holds is refused here, and again where the change is written. The dialog
-// stays open, so a purchase and its change go in one sitting.
+// stays open, so a purchase and its change go in one sitting; after each write it shows the coins
+// the note holds then.
 
 import type { Coin } from '@obsidian-plugins/rules';
 import { type App, Modal } from 'obsidian';
@@ -12,8 +13,16 @@ export interface CoinsDeps {
   t: T;
   /** The coins the note holds as the dialog opens. */
   coins: Partial<Record<Coin, number>>;
-  /** Adds `delta` to the note's coins; true when it was written. */
-  change: (delta: Partial<Record<Coin, number>>) => Promise<boolean>;
+  /**
+   * Adds `delta` to the note's coins: whether it was written, and the coins the note holds after the
+   * write (null when they cannot be read).
+   */
+  change: (delta: Partial<Record<Coin, number>>) => Promise<CoinsResult>;
+}
+
+export interface CoinsResult {
+  written: boolean;
+  coins: Partial<Record<Coin, number>> | null;
 }
 
 const COINS: readonly Coin[] = ['cp', 'sp', 'ep', 'gp', 'pp'];
@@ -125,15 +134,16 @@ export class CoinsModal extends Modal {
     const delta = Object.fromEntries(coins.map((c) => [c, sign * amounts[c]!]));
     this.busy = true;
     this.update();
-    let ok = false;
+    let result: CoinsResult = { written: false, coins: null };
     try {
-      ok = await this.deps.change(delta);
+      result = await this.deps.change(delta);
     } catch {
-      ok = false;
+      // The write said why already.
     }
     this.busy = false;
-    if (ok) {
-      for (const c of coins) this.held[c] = (this.held[c] ?? 0) + delta[c]!;
+    // What the note holds as the write found it, so the numbers stay true to the note.
+    if (result.coins !== null) this.held = { ...result.coins };
+    if (result.written) {
       for (const input of this.fields.values()) input.value = '';
       this.status(t(sign > 0 ? 'coins.gained' : 'coins.spent', { coins: this.list(amounts) }));
     } else {

@@ -357,6 +357,30 @@ export function catalogue(rules: Rules): CatalogueEntry[] {
 const fold = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').toLowerCase();
 
+/** The query's words, folded. */
+const queryWords = (query: string) =>
+  fold(query)
+    .split(/\s+/)
+    .filter((w) => w !== '');
+
+/** A name in English and German, folded, to search in. */
+const folded = (t: Text) => fold(`${t.en} ${t.de ?? ''}`);
+
+/**
+ * The base a query asks for: the first (in data order) whose name holds every query word the
+ * item's own name does not (`longsword +1` of Weapon, +1 is `longsword`); undefined when the item's
+ * own name holds them all, or no base does.
+ */
+export function matchingBase(entry: CatalogueEntry, query: string): string | undefined {
+  const own = folded(entry.name);
+  const rest = queryWords(query).filter((w) => !own.includes(w));
+  if (rest.length === 0) return undefined;
+  return entry.bases?.find((b) => {
+    const name = folded(b.name);
+    return rest.every((w) => name.includes(w));
+  })?.id;
+}
+
 /**
  * The entries of `kind` whose English or German name holds every word of the query, then the magic
  * items that match with their base's name (`longsword +1`); in German each part sorted by the
@@ -368,18 +392,15 @@ export function searchCatalogue(
   kind: ItemKind | 'all',
   lang: 'en' | 'de',
 ): CatalogueEntry[] {
-  const words = fold(query)
-    .split(/\s+/)
-    .filter((w) => w !== '');
-  const names = (t: Text) => fold(`${t.en} ${t.de ?? ''}`);
+  const words = queryWords(query);
   const holds = (text: string) => words.every((w) => text.includes(w));
   const named: CatalogueEntry[] = [];
   const byBase: CatalogueEntry[] = [];
   for (const e of list) {
     if (kind !== 'all' && e.kind !== kind) continue;
-    const own = names(e.name);
+    const own = folded(e.name);
     if (holds(own)) named.push(e);
-    else if ((e.bases ?? []).some((b) => holds(`${own} ${names(b.name)}`))) byBase.push(e);
+    else if ((e.bases ?? []).some((b) => holds(`${own} ${folded(b.name)}`))) byBase.push(e);
   }
   if (lang === 'en') return [...named, ...byBase];
   const de = (a: CatalogueEntry, b: CatalogueEntry) =>

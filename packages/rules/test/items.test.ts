@@ -13,6 +13,7 @@ import {
   itemName,
   loadRules,
   needsAttunement,
+  matchingBase,
   searchCatalogue,
   SRD_52,
 } from '../src/index';
@@ -503,6 +504,17 @@ describe('the catalogue', () => {
       'flame-tongue',
     ]);
     expect(ids(searchCatalogue(list, 'langschwert', 'all', 'de'))[0]).toBe('longsword');
+  });
+
+  it('names the base a query asks for, and none when the query names only the item', () => {
+    const entry = (id: string) => list.find((e) => e.id === id)!;
+    expect(matchingBase(entry('weapon-plus-1'), 'longsword +1')).toBe('longsword');
+    expect(matchingBase(entry('weapon-plus-1'), 'LANGSCHWERT')).toBe('longsword');
+    expect(matchingBase(entry('flame-tongue'), 'flame tongue scimitar')).toBe('scimitar');
+    expect(matchingBase(entry('weapon-plus-1'), 'weapon +1')).toBeUndefined();
+    expect(matchingBase(entry('weapon-plus-1'), '')).toBeUndefined();
+    expect(matchingBase(entry('armor-plus-1'), 'longsword')).toBeUndefined();
+    expect(matchingBase(entry('ring-of-protection'), 'ring')).toBeUndefined();
   });
 
   it('sorts by the German name in German', () => {

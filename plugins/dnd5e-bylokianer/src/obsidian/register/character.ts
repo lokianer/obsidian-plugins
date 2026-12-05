@@ -4,13 +4,21 @@
 // numbers; writing only when a key differs keeps the change event from looping. The sheet opens
 // from a command or a character note's file menu.
 
-import { canRest, derive, loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
+import {
+  canRest,
+  type Coin,
+  derive,
+  loadRules,
+  local,
+  type Rules,
+  SRD_52,
+} from '@obsidian-plugins/rules';
 import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
 import {
-  addEntry,
+  addEntries,
   type Belongings,
   inventoryChange,
   readInventory,
@@ -22,7 +30,7 @@ import { roll } from '../../dice/formula';
 import { AddItemModal } from '../add-item';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
-import { CoinsModal } from '../coins-modal';
+import { CoinsModal, type CoinsResult } from '../coins-modal';
 import { confirm } from '../confirm';
 import { cryptoRandom } from '../deck-view';
 import { LevelUpModal } from '../level-up';
@@ -174,6 +182,25 @@ export function inventoryWriter(ctx: Context) {
   };
 }
 
+/**
+ * The Coins dialog's change: `stepCoins` against the note at `path` as it stands, handing back
+ * whether it was written and the coins the note holds then (null when the note's coins cannot be
+ * read).
+ */
+export function coinsChange(write: ReturnType<typeof inventoryWriter>, path: string) {
+  return async (delta: Partial<Record<Coin, number>>): Promise<CoinsResult> => {
+    let coins: Partial<Record<Coin, number>> | null = null;
+    let same = false;
+    const written = await write(path, (b) => {
+      const next = stepCoins(delta)(b);
+      same = next === b;
+      coins = next.coins;
+      return next;
+    });
+    return { written, coins: written || same ? coins : null };
+  };
+}
+
 /** The Add item and Coins dialogs of the note at `path`, each change written with `write`. */
 function inventoryDialogs(
   ctx: Context,
@@ -190,8 +217,8 @@ function inventoryDialogs(
         lang: ctx.lang(),
         rules: rules(),
         render,
-        add: async (entry) => {
-          if (!(await write(path, addEntry(entry)))) throw new Error('not written');
+        add: async (entries) => {
+          if (!(await write(path, addEntries(entries)))) throw new Error('not written');
         },
       }).open(),
     coins: (path: string) => {
@@ -200,7 +227,7 @@ function inventoryDialogs(
       new CoinsModal(app, {
         t,
         coins: readInventory(app.metadataCache.getFileCache(file)?.frontmatter).state.coins,
-        change: (delta) => write(path, stepCoins(delta)),
+        change: coinsChange(write, path),
       }).open();
     },
   };
