@@ -178,14 +178,27 @@ describe('Library', () => {
 describe('a failing read', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('reports unreadable notes in one console error per scan', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn');
+    const s = stand({ 'a.md': spell(1), 'b.md': spell(2), 'c.md': spell(3) });
+    s.failing.add('a.md');
+    s.failing.add('b.md');
+    const own = new OwnSpells(s.plugin);
+    await own.ensureLoaded();
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(String(error.mock.calls[0]?.[0])).toContain('2');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('skips the note that cannot be read and lists the others', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const s = stand({ 'a.md': spell(1), 'b.md': spell(2) });
     s.failing.add('a.md');
     const own = new OwnSpells(s.plugin);
     await own.ensureLoaded();
     expect(own.list.map((x) => x.path)).toEqual(['b.md']);
-    expect(String(warn.mock.calls[0])).toContain('a.md');
+    expect(JSON.stringify(error.mock.calls[0])).toContain('a.md');
     // Later changes still arrive.
     s.fire('changed', s.file('a.md'));
     await s.settle();
@@ -193,7 +206,7 @@ describe('a failing read', () => {
   });
 
   it('keeps the entry when a later read fails, and reads the note again next time', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const s = stand({ 'a.md': spell(1) });
     const own = new OwnSpells(s.plugin);
     await own.ensureLoaded();
@@ -208,7 +221,7 @@ describe('a failing read', () => {
   });
 
   it('retries a scan that failed on the next use', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const s = stand({ 'a.md': spell(1) });
     s.broken.listings = 1;
     const own = new OwnSpells(s.plugin);

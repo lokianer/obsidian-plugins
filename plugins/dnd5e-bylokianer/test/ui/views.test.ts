@@ -776,6 +776,30 @@ describe('popover', () => {
     expect(root.textContent).toContain('The Gutter Court');
   });
 
+  it('leaves no document listener after close, even before the deferred one ran', () => {
+    vi.useFakeTimers();
+    const add = vi.spyOn(root.ownerDocument, 'addEventListener');
+    const remove = vi.spyOn(root.ownerDocument, 'removeEventListener');
+    const popover = new ValuePopover(root, {
+      app: frozenApp,
+      t,
+      stepNames: () => [],
+      openCard: () => {},
+      offerLog: () => {},
+    });
+    popover.open({ subject: BENCH, target: ORDER, at: { x: 0, y: 0 } }, frozenWorld, 'public');
+    popover.close();
+    vi.runAllTimers();
+    const count = (spy: typeof add, type: string) =>
+      spy.mock.calls.filter((c) => c[0] === type).length;
+    // The deferred pointerdown listener must never be added after the popover closed.
+    expect(count(add, 'pointerdown')).toBe(0);
+    expect(count(add, 'keydown')).toBe(count(remove, 'keydown'));
+    add.mockRestore();
+    remove.mockRestore();
+    vi.useRealTimers();
+  });
+
   const shapeOf = (subject: string, target: string, mode: 'public' | 'true') => {
     const popover = new ValuePopover(root, {
       app: frozenApp,

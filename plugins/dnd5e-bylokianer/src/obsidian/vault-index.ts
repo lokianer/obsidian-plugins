@@ -69,7 +69,7 @@ export abstract class VaultIndex<T> {
     // A failed scan is forgotten, so the next use or reload tries again.
     this.scan = this.scanAll(run).catch((error: unknown) => {
       if (run !== this.scans) return this.scan ?? undefined;
-      console.warn('dnd5e: scanning the vault failed', error);
+      console.error('dnd5e: scanning the vault failed', error);
       this.pending = null;
       this.scan = null;
       return undefined;
@@ -79,9 +79,13 @@ export abstract class VaultIndex<T> {
 
   private async scanAll(run: number): Promise<void> {
     const entries: [string, T][] = [];
+    const unreadable: string[] = [];
     for (const file of this.plugin.app.vault.getMarkdownFiles()) {
-      const value = await this.safeRead(file);
+      const value = await this.safeRead(file, unreadable);
       if (value !== null && value !== undefined) entries.push([file.path, value]);
+    }
+    if (unreadable.length > 0) {
+      console.error(`dnd5e: could not read ${unreadable.length} notes`, unreadable);
     }
     if (run !== this.scans) return this.scan ?? undefined;
     const touched = this.pending ?? new Set<string>();
@@ -90,12 +94,16 @@ export abstract class VaultIndex<T> {
     await Promise.all([...touched].map((path) => this.refresh(path)));
   }
 
-  /** The note's value; undefined when it cannot be read or parsed (skipped, as before). */
-  private async safeRead(file: TFile): Promise<T | null | undefined> {
+  /**
+   * The note's value; undefined when it cannot be read or parsed (skipped, as before). A scan
+   * passes a list that collects the paths for one report; a single refresh logs its own error.
+   */
+  private async safeRead(file: TFile, unreadable?: string[]): Promise<T | null | undefined> {
     try {
       return await this.read(file);
     } catch (error) {
-      console.warn(`dnd5e: skipped ${file.path}`, error);
+      if (unreadable) unreadable.push(file.path);
+      else console.error(`dnd5e: could not read ${file.path}`, error);
       return undefined;
     }
   }

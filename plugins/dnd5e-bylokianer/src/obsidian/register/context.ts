@@ -16,6 +16,7 @@ import { NoteStatblocks } from '../note-statblocks';
 import { SessionLog } from '../session-log';
 import type { Settings } from '../settings';
 import { TENSION_VIEW, TensionView } from '../tension-view';
+import { waitForIndex } from '../wait-for-index';
 import { WorldCache } from '../world-cache';
 
 /** Filled in by the module that owns each; until then a call does nothing. */
@@ -107,14 +108,6 @@ export function createContext(
       await leaf.setViewState({ type, active: true });
       await workspace.revealLeaf(leaf);
     },
-    indexed: (path) =>
-      new Promise<void>((resolve) => {
-        const ref = app.metadataCache.on('changed', (file) => {
-          if (file.path !== path) return;
-          app.metadataCache.offref(ref);
-          resolve();
-        });
-        window.setTimeout(resolve, 2000);
-      }),
+    indexed: (path) => waitForIndex(app.metadataCache, path, 2000),
   };
 }

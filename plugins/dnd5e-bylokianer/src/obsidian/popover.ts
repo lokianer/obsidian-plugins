@@ -64,6 +64,9 @@ function nameOf(world: FactionWorld, id: string): string {
 export class ValuePopover {
   private el: HTMLElement | null = null;
   private target: PopoverTarget | null = null;
+  /** The document the listeners sit on, and the timer that adds the deferred one. */
+  private doc: Document | null = null;
+  private outsideTimer: number | null = null;
   private readonly onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape') this.close();
   };
@@ -82,9 +85,14 @@ export class ValuePopover {
     this.el = this.container.createDiv({ cls: 'dnd5e-popover' });
     this.render(world, mode);
     this.place(target.at);
-    activeDocument.addEventListener('keydown', this.onKey);
+    const doc = this.container.ownerDocument;
+    this.doc = doc;
+    doc.addEventListener('keydown', this.onKey);
     // Registered after this click has finished, so the click that opened it does not close it.
-    window.setTimeout(() => activeDocument.addEventListener('pointerdown', this.onOutside), 0);
+    this.outsideTimer = window.setTimeout(() => {
+      this.outsideTimer = null;
+      doc.addEventListener('pointerdown', this.onOutside);
+    }, 0);
   }
 
   /** Redraws with fresh data after the world changed, if open. */
@@ -109,8 +117,11 @@ export class ValuePopover {
     this.el?.remove();
     this.el = null;
     this.target = null;
-    activeDocument.removeEventListener('keydown', this.onKey);
-    activeDocument.removeEventListener('pointerdown', this.onOutside);
+    if (this.outsideTimer !== null) window.clearTimeout(this.outsideTimer);
+    this.outsideTimer = null;
+    this.doc?.removeEventListener('keydown', this.onKey);
+    this.doc?.removeEventListener('pointerdown', this.onOutside);
+    this.doc = null;
   }
 
   private place(at: { x: number; y: number }): void {
