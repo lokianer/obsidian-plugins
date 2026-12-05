@@ -107,10 +107,9 @@ export function problems(e, window) {
 		need(e.hp === 0 || Number(block.hp) === e.hp, 'yaml hp ≠ hp');
 		need(e.cr === '—' || String(block.cr) === String(e.cr), 'yaml cr ≠ cr');
 		need(JSON.stringify(block.stats) === JSON.stringify(e.stats), 'yaml stats ≠ stats');
-		need(
-			summoned || (Array.isArray(block.actions) && block.actions.length > 0),
-			'yaml has no actions',
-		);
+		// A block with only a reaction (a shrieking fungus) has no actions and is still whole.
+		const acts = (key) => Array.isArray(block[key]) && block[key].length > 0;
+		need(summoned || acts('actions') || acts('reactions'), 'yaml has no actions');
 		need(
 			!e.legendary || Array.isArray(block.legendary_actions),
 			'legendary without legendary_actions',

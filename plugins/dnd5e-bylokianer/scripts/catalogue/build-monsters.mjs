@@ -34,6 +34,8 @@ const FACTS = [
 	'initiative',
 ];
 const MOVES = ['fly', 'swim', 'burrow', 'climb'];
+/** Entries per typed part of the generated list. */
+const PART = 500;
 
 export const slug = (name) =>
 	name
@@ -169,6 +171,10 @@ function toSource() {
 			yaml: minimalYaml(m),
 		}))
 		.sort((a, b) => a.index.localeCompare(b.index));
+	// One literal of more than about a thousand entries is too complex for TypeScript (TS2590), so
+	// the list is written in typed parts.
+	const parts = [];
+	for (let i = 0; i < all.length; i += PART) parts.push(all.slice(i, i + PART));
 	const out = `// The monster catalogue: facts, names and summaries in our own words for the monsters of the
 // books in \`src/catalogue/books.ts\` that are not in the SRD, each with a stat block made from the
 // facts alone (no traits or actions; the full block comes from the GM's library note). Generated
@@ -176,7 +182,8 @@ function toSource() {
 
 import type { SrdMonster } from '../monsters/model';
 
-export const CATALOGUE_MONSTERS: readonly SrdMonster[] = ${JSON.stringify(all, null, 2)};
+${parts.map((p, i) => `const PART_${i}: readonly SrdMonster[] = ${JSON.stringify(p, null, 2)};\n`).join('\n')}
+export const CATALOGUE_MONSTERS: readonly SrdMonster[] = [${parts.map((_, i) => `...PART_${i}`).join(', ')}];
 `;
 	writeFileSync(new URL('../../src/catalogue/monsters.ts', here), out);
 	console.log(`src/catalogue/monsters.ts: ${all.length} monsters from ${books.join(', ')}`);

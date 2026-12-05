@@ -214,4 +214,17 @@ describe('problems: consistency', () => {
     const e = entry({ hp: 66, initiative: 9, note: 'HP and initiative printed so (page 42)' });
     expect(problems(e, '')).toEqual([]);
   });
+
+  it('accepts a block whose only action-like section is its reactions', () => {
+    const reactionsOnly = [
+      ...yaml(65).split('\n').slice(0, 5),
+      'reactions:',
+      '  - name: Hiss',
+      '    desc: It hisses at a creature nearby.',
+    ].join('\n');
+    expect(problems(entry({ yaml: reactionsOnly }), '')).toEqual([]);
+    expect(problems(entry({ yaml: yaml(65).split('\n').slice(0, 5).join('\n') }), '')).toContain(
+      'yaml has no actions',
+    );
+  });
 });

@@ -181,7 +181,16 @@ describe('the monster catalogue', () => {
   });
 
   it('holds no SRD monster in a 2014 book and no German name of another SRD monster', () => {
+    // SRD 5.2.1 renamed these SRD 5.1 monsters; its German text keeps their German names.
+    const renamed: Record<string, string> = {
+      seahorse: 'sea horse',
+      'giant seahorse': 'giant sea horse',
+      'venomous snake': 'poisonous snake',
+      'giant venomous snake': 'giant poisonous snake',
+      'swarm of venomous snakes': 'swarm of poisonous snakes',
+    };
     const deOf = new Map(SRD_MONSTERS.map((m) => [m.name.toLowerCase(), monsterName(m, 'de')]));
+    for (const [now, before] of Object.entries(renamed)) deOf.set(now, deOf.get(before) ?? '');
     const srdByDe = new Set(SRD_MONSTERS.map((m) => monsterName(m, 'de').toLowerCase()));
     const wrong = CATALOGUE_MONSTERS.filter((m) => {
       const same = deOf.get(m.name.toLowerCase());
@@ -214,12 +223,24 @@ describe('the monster catalogue', () => {
   });
 
   it('prints an initiative for every 2025 monster that is its Dexterity modifier plus 0, PB or 2 x PB', () => {
-    const wrong = CATALOGUE_MONSTERS.filter((m) => m.source === 'mm25').filter((m) => {
-      const block = parseStatblock(parseYaml(m.yaml));
-      const pb = proficiencyBonus(m.cr) ?? 0;
-      const diff = (m.initiative ?? NaN) - modifier(block.stats?.[1] ?? 10);
-      return !Number.isInteger(m.initiative) || ![0, pb, 2 * pb].includes(diff);
-    });
+    // The book prints these so; each was checked against its page image.
+    const printedSo = [
+      'mm25/archmage',
+      'mm25/performer-legend',
+      'mm25/performer-maestro',
+      'mm25/swarm-of-lemures',
+      'mm25/thri-kreen-psion',
+    ];
+    const mm25 = CATALOGUE_MONSTERS.filter((m) => m.source === 'mm25');
+    expect(mm25.filter((m) => !Number.isInteger(m.initiative))).toEqual([]);
+    const wrong = mm25
+      .filter((m) => !printedSo.includes(m.index))
+      .filter((m) => {
+        const block = parseStatblock(parseYaml(m.yaml));
+        const pb = proficiencyBonus(m.cr) ?? 0;
+        const diff = (m.initiative ?? NaN) - modifier(block.stats?.[1] ?? 10);
+        return !Number.isInteger(m.initiative) || ![0, pb, 2 * pb].includes(diff);
+      });
     expect(wrong.map((m) => m.index)).toEqual([]);
   });
 });
