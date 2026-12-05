@@ -8554,7 +8554,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/adult-black-dragon',
     name: 'Adult Black Dragon',
-    nameDe: 'Ausgewachsener Schwarzer Drache',
+    nameDe: 'Ausgewachsener schwarzer Drache',
     cr: '14',
     type: 'dragon',
     size: 'Huge',
@@ -8575,7 +8575,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/adult-blue-dragon',
     name: 'Adult Blue Dragon',
-    nameDe: 'Ausgewachsener Blauer Drache',
+    nameDe: 'Ausgewachsener blauer Drache',
     cr: '16',
     type: 'dragon',
     size: 'Huge',
@@ -8680,7 +8680,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/adult-green-dragon',
     name: 'Adult Green Dragon',
-    nameDe: 'Ausgewachsener Grüner Drache',
+    nameDe: 'Ausgewachsener grüner Drache',
     cr: '15',
     type: 'dragon',
     size: 'Huge',
@@ -8701,7 +8701,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/adult-red-dragon',
     name: 'Adult Red Dragon',
-    nameDe: 'Ausgewachsener Roter Drache',
+    nameDe: 'Ausgewachsener roter Drache',
     cr: '17',
     type: 'dragon',
     size: 'Huge',
@@ -8743,7 +8743,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/adult-white-dragon',
     name: 'Adult White Dragon',
-    nameDe: 'Ausgewachsener Weißer Drache',
+    nameDe: 'Ausgewachsener weißer Drache',
     cr: '13',
     type: 'dragon',
     size: 'Huge',
@@ -8806,7 +8806,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/ancient-black-dragon',
     name: 'Ancient Black Dragon',
-    nameDe: 'Uralter Schwarzer Drache',
+    nameDe: 'Uralter schwarzer Drache',
     cr: '21',
     type: 'dragon',
     size: 'Gargantuan',
@@ -8827,7 +8827,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/ancient-blue-dragon',
     name: 'Ancient Blue Dragon',
-    nameDe: 'Uralter Blauer Drache',
+    nameDe: 'Uralter blauer Drache',
     cr: '23',
     type: 'dragon',
     size: 'Gargantuan',
@@ -8932,7 +8932,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/ancient-green-dragon',
     name: 'Ancient Green Dragon',
-    nameDe: 'Uralter Grüner Drache',
+    nameDe: 'Uralter grüner Drache',
     cr: '22',
     type: 'dragon',
     size: 'Gargantuan',
@@ -8953,7 +8953,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/ancient-red-dragon',
     name: 'Ancient Red Dragon',
-    nameDe: 'Uralter Roter Drache',
+    nameDe: 'Uralter roter Drache',
     cr: '24',
     type: 'dragon',
     size: 'Gargantuan',
@@ -8995,7 +8995,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/ancient-white-dragon',
     name: 'Ancient White Dragon',
-    nameDe: 'Uralter Weißer Drache',
+    nameDe: 'Uralter weißer Drache',
     cr: '20',
     type: 'dragon',
     size: 'Gargantuan',
@@ -9310,7 +9310,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/awakened-shrub',
     name: 'Awakened Shrub',
-    nameDe: 'Erweckter Strauch',
+    nameDe: 'Erwachter Busch',
     cr: '0',
     type: 'plant',
     size: 'Small',
@@ -9331,7 +9331,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/awakened-tree',
     name: 'Awakened Tree',
-    nameDe: 'Erweckter Baum',
+    nameDe: 'Erwachter Baum',
     cr: '2',
     type: 'plant',
     size: 'Huge',
@@ -9583,7 +9583,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/barbed-devil',
     name: 'Barbed Devil',
-    nameDe: 'Dornenteufel',
+    nameDe: 'Klingenteufel',
     cr: '5',
     type: 'fiend',
     size: 'Medium',
@@ -9835,7 +9835,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/black-pudding',
     name: 'Black Pudding',
-    nameDe: 'Schwarzer Pudding',
+    nameDe: 'Schwarzer Blob',
     cr: '4',
     type: 'ooze',
     size: 'Large',
@@ -9856,7 +9856,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/blink-dog',
     name: 'Blink Dog',
-    nameDe: 'Blinkhund',
+    nameDe: 'Flimmerhund',
     cr: '1/4',
     type: 'fey',
     size: 'Medium',
@@ -9961,7 +9961,7 @@ const PART_0: readonly SrdMonster[] = [
   {
     index: 'mm25/boar',
     name: 'Boar',
-    nameDe: 'Wildschwein',
+    nameDe: 'Eber',
     cr: '1/4',
     type: 'beast',
     size: 'Medium',
@@ -10153,7 +10153,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/bulette',
     name: 'Bulette',
-    nameDe: 'Bulette',
+    nameDe: 'Landhai',
     cr: '5',
     type: 'monstrosity',
     size: 'Large',
@@ -10510,7 +10510,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/cockatrice',
     name: 'Cockatrice',
-    nameDe: 'Kokatrize',
+    nameDe: 'Schreckhahn',
     cr: '1/2',
     type: 'monstrosity',
     size: 'Small',
@@ -10615,7 +10615,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/copper-dragon-wyrmling',
     name: 'Copper Dragon Wyrmling',
-    nameDe: 'Kupfer Drachennestling',
+    nameDe: 'Kupferdrachennestling',
     cr: '1',
     type: 'dragon',
     size: 'Medium',
@@ -10846,7 +10846,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/darkmantle',
     name: 'Darkmantle',
-    nameDe: 'Dunkelmantel',
+    nameDe: 'Düstermantel',
     cr: '1/2',
     type: 'aberration',
     size: 'Small',
@@ -10993,7 +10993,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/deer',
     name: 'Deer',
-    nameDe: 'Hirsch',
+    nameDe: 'Reh',
     cr: '0',
     type: 'beast',
     size: 'Medium',
@@ -11119,7 +11119,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/djinni',
     name: 'Djinni',
-    nameDe: 'Dschinn',
+    nameDe: 'Dschinni',
     cr: '11',
     type: 'elemental',
     size: 'Large',
@@ -11245,7 +11245,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/drider',
     name: 'Drider',
-    nameDe: 'Drider',
+    nameDe: 'Drinne',
     cr: '6',
     type: 'monstrosity',
     size: 'Large',
@@ -11308,7 +11308,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/dust-mephit',
     name: 'Dust Mephit',
-    nameDe: 'Staubmephit',
+    nameDe: 'Staub-Mephit',
     cr: '1/2',
     type: 'elemental',
     size: 'Small',
@@ -11539,7 +11539,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/ettercap',
     name: 'Ettercap',
-    nameDe: 'Ettercap',
+    nameDe: 'Atterkopp',
     cr: '2',
     type: 'monstrosity',
     size: 'Medium',
@@ -11938,7 +11938,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/ghast',
     name: 'Ghast',
-    nameDe: 'Ghast',
+    nameDe: 'Grul',
     cr: '2',
     type: 'undead',
     size: 'Medium',
@@ -12106,7 +12106,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/giant-boar',
     name: 'Giant Boar',
-    nameDe: 'Riesenwildschwein',
+    nameDe: 'Rieseneber',
     cr: '2',
     type: 'beast',
     size: 'Large',
@@ -12337,7 +12337,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/giant-lizard',
     name: 'Giant Lizard',
-    nameDe: 'Riesenechse',
+    nameDe: 'Rieseneidechse',
     cr: '1/4',
     type: 'beast',
     size: 'Large',
@@ -12358,7 +12358,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/giant-octopus',
     name: 'Giant Octopus',
-    nameDe: 'Riesenkrake',
+    nameDe: 'Riesenoktopus',
     cr: '1',
     type: 'beast',
     size: 'Large',
@@ -12631,7 +12631,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/giant-wolf-spider',
     name: 'Giant Wolf Spider',
-    nameDe: 'Riesenwolfspinne',
+    nameDe: 'Riesenwolfsspinne',
     cr: '1/4',
     type: 'beast',
     size: 'Medium',
@@ -12652,7 +12652,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/gibbering-mouther',
     name: 'Gibbering Mouther',
-    nameDe: 'Brabbelnder Schlinger',
+    nameDe: 'Plapperndes Hundertmaul',
     cr: '2',
     type: 'aberration',
     size: 'Medium',
@@ -13114,7 +13114,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/gray-ooze',
     name: 'Gray Ooze',
-    nameDe: 'Grauer Schleim',
+    nameDe: 'Grauschlick',
     cr: '1/2',
     type: 'ooze',
     size: 'Medium',
@@ -13576,7 +13576,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/hippogriff',
     name: 'Hippogriff',
-    nameDe: 'Hippogreif',
+    nameDe: 'Pferdegreif',
     cr: '1',
     type: 'monstrosity',
     size: 'Large',
@@ -13828,7 +13828,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/ice-mephit',
     name: 'Ice Mephit',
-    nameDe: 'Eismephit',
+    nameDe: 'Eis-Mephit',
     cr: '1/2',
     type: 'elemental',
     size: 'Small',
@@ -13849,7 +13849,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/imp',
     name: 'Imp',
-    nameDe: 'Imp',
+    nameDe: 'Teufelchen',
     cr: '1',
     type: 'fiend',
     size: 'Tiny',
@@ -14101,7 +14101,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/kraken',
     name: 'Kraken',
-    nameDe: 'Kraken',
+    nameDe: 'Krake',
     cr: '23',
     type: 'monstrosity',
     size: 'Gargantuan',
@@ -14290,7 +14290,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/lich',
     name: 'Lich',
-    nameDe: 'Leichnam',
+    nameDe: 'Lich',
     cr: '21',
     type: 'undead',
     size: 'Medium',
@@ -14332,7 +14332,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/lizard',
     name: 'Lizard',
-    nameDe: 'Echse',
+    nameDe: 'Eidechse',
     cr: '0',
     type: 'beast',
     size: 'Tiny',
@@ -14437,7 +14437,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/magma-mephit',
     name: 'Magma Mephit',
-    nameDe: 'Magmamephit',
+    nameDe: 'Magma-Mephit',
     cr: '1/2',
     type: 'elemental',
     size: 'Small',
@@ -14605,7 +14605,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/mastiff',
     name: 'Mastiff',
-    nameDe: 'Mastiff',
+    nameDe: 'Dogge',
     cr: '1/8',
     type: 'beast',
     size: 'Medium',
@@ -14689,7 +14689,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/merrow',
     name: 'Merrow',
-    nameDe: 'Merrow',
+    nameDe: 'Seeoger',
     cr: '2',
     type: 'monstrosity',
     size: 'Large',
@@ -14815,7 +14815,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/minotaur-skeleton',
     name: 'Minotaur Skeleton',
-    nameDe: 'Minotaurenskelett',
+    nameDe: 'Minotaurus-Skelett',
     cr: '2',
     type: 'undead',
     size: 'Large',
@@ -15193,7 +15193,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/noble',
     name: 'Noble',
-    nameDe: 'Adliger',
+    nameDe: 'Adeliger',
     cr: '1/8',
     type: 'humanoid',
     size: 'Medium',
@@ -15298,7 +15298,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/octopus',
     name: 'Octopus',
-    nameDe: 'Krake',
+    nameDe: 'Oktopus',
     cr: '0',
     type: 'beast',
     size: 'Small',
@@ -15718,7 +15718,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/pit-fiend',
     name: 'Pit Fiend',
-    nameDe: 'Grubenunhold',
+    nameDe: 'Höllenschlundteufel',
     cr: '20',
     type: 'fiend',
     size: 'Large',
@@ -16348,7 +16348,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/roper',
     name: 'Roper',
-    nameDe: 'Roper',
+    nameDe: 'Seiler',
     cr: '5',
     type: 'aberration',
     size: 'Large',
@@ -16621,7 +16621,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/scout',
     name: 'Scout',
-    nameDe: 'Kundschafter',
+    nameDe: 'Späher',
     cr: '1/2',
     type: 'humanoid',
     size: 'Medium',
@@ -16768,7 +16768,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/shambling-mound',
     name: 'Shambling Mound',
-    nameDe: 'Schlurfender Hügel',
+    nameDe: 'Modernder Schlurfer',
     cr: '5',
     type: 'plant',
     size: 'Large',
@@ -16831,7 +16831,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/silver-dragon-wyrmling',
     name: 'Silver Dragon Wyrmling',
-    nameDe: 'Silber Drachennestling',
+    nameDe: 'Silberdrachennestling',
     cr: '2',
     type: 'dragon',
     size: 'Medium',
@@ -16957,7 +16957,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/specter',
     name: 'Specter',
-    nameDe: 'Gespenst',
+    nameDe: 'Schreckgespenst',
     cr: '1',
     type: 'undead',
     size: 'Medium',
@@ -17125,7 +17125,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/sprite',
     name: 'Sprite',
-    nameDe: 'Sprite',
+    nameDe: 'Feengeist',
     cr: '1/4',
     type: 'fey',
     size: 'Tiny',
@@ -17188,7 +17188,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/steam-mephit',
     name: 'Steam Mephit',
-    nameDe: 'Dampfmephit',
+    nameDe: 'Dampf-Mephit',
     cr: '1/4',
     type: 'elemental',
     size: 'Small',
@@ -17209,7 +17209,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/stirge',
     name: 'Stirge',
-    nameDe: 'Stirge',
+    nameDe: 'Blutmücke',
     cr: '1/8',
     type: 'monstrosity',
     size: 'Tiny',
@@ -17545,7 +17545,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/tarrasque',
     name: 'Tarrasque',
-    nameDe: 'Tarrasque',
+    nameDe: 'Tarraske',
     cr: '30',
     type: 'monstrosity',
     size: 'Gargantuan',
@@ -18133,7 +18133,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/warhorse',
     name: 'Warhorse',
-    nameDe: 'Schlachtross',
+    nameDe: 'Streitross',
     cr: '1/2',
     type: 'beast',
     size: 'Large',
@@ -18154,7 +18154,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/warhorse-skeleton',
     name: 'Warhorse Skeleton',
-    nameDe: 'Schlachtrossskelett',
+    nameDe: 'Streitross-Skelett',
     cr: '1/2',
     type: 'undead',
     size: 'Large',
@@ -18427,7 +18427,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/wight',
     name: 'Wight',
-    nameDe: 'Grabunhold',
+    nameDe: 'Gruftschrecken',
     cr: '3',
     type: 'undead',
     size: 'Medium',
@@ -18658,7 +18658,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/young-black-dragon',
     name: 'Young Black Dragon',
-    nameDe: 'Junger Schwarzer Drache',
+    nameDe: 'Junger schwarzer Drache',
     cr: '7',
     type: 'dragon',
     size: 'Large',
@@ -18679,7 +18679,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/young-blue-dragon',
     name: 'Young Blue Dragon',
-    nameDe: 'Junger Blauer Drache',
+    nameDe: 'Junger blauer Drache',
     cr: '9',
     type: 'dragon',
     size: 'Large',
@@ -18784,7 +18784,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/young-green-dragon',
     name: 'Young Green Dragon',
-    nameDe: 'Junger Grüner Drache',
+    nameDe: 'Junger grüner Drache',
     cr: '8',
     type: 'dragon',
     size: 'Large',
@@ -18805,7 +18805,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/young-red-dragon',
     name: 'Young Red Dragon',
-    nameDe: 'Junger Roter Drache',
+    nameDe: 'Junger roter Drache',
     cr: '10',
     type: 'dragon',
     size: 'Large',
@@ -18868,7 +18868,7 @@ const PART_1: readonly SrdMonster[] = [
   {
     index: 'mm25/young-white-dragon',
     name: 'Young White Dragon',
-    nameDe: 'Junger Weißer Drache',
+    nameDe: 'Junger weißer Drache',
     cr: '6',
     type: 'dragon',
     size: 'Large',

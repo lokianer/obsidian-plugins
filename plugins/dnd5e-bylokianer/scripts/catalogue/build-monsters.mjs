@@ -83,8 +83,16 @@ const complete = (e) =>
 function fromWork(workDir, books) {
 	const norm = join(workDir, 'norm');
 	const srd = srdNames();
-	/** A newer version of an SRD monster keeps the SRD's German name. */
-	const nameDe = (e) => srd.get(fold(e.name)) ?? e.nameDe;
+	const srd52 = new Map(
+		JSON.parse(readFileSync(new URL('srd52-monster-names.json', dataDir), 'utf8')).map(
+			({ en, de }) => [fold(en), de],
+		),
+	);
+	/** An SRD monster keeps the German name of the SRD of its book's rule set (5.2.1 for 2024). */
+	const nameDe = (e, book) =>
+		(RULES[book] === '2024' ? srd52.get(fold(e.name)) : undefined) ??
+		srd.get(fold(e.name)) ??
+		e.nameDe;
 	for (const book of books) {
 		const entries = readdirSync(norm)
 			.filter((f) => f.startsWith(`${book}-m-`) && /-m-\d+\.json$/.test(f))
@@ -104,7 +112,7 @@ function fromWork(workDir, books) {
 					['index', `${book}/${slug(e.name)}`],
 					...FACTS.map((k) => [
 						k,
-						k === 'nameDe' ? nameDe(e) : k === 'cr' && summoned(e) ? NO_CR : e[k],
+						k === 'nameDe' ? nameDe(e, book) : k === 'cr' && summoned(e) ? NO_CR : e[k],
 					]),
 				]),
 			)
