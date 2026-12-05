@@ -8,7 +8,7 @@ export function linkSpells(
   find: (text: string) => SpellMatch[],
   open: (index: string) => void,
 ): void {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const walker = activeDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if (node.parentElement?.closest('a, strong') === null) nodes.push(node as Text);

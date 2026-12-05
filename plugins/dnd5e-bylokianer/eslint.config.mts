@@ -32,6 +32,8 @@ export default defineConfig(
   {
     files: ['src/**/*.ts'],
     rules: {
+      // Off in the recommended config since 0.5.0; CLAUDE.md requires sentence case for UI text.
+      'obsidianmd/ui/sentence-case': 'error',
       // Complexity and function length are errors since 2026-12-05 (code quality phase Q2: every
       // function is at or below them). New code splits into named parts instead of raising them.
       complexity: ['error', 18],

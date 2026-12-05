@@ -94,10 +94,11 @@ export class ValuePopover {
       this.close();
       return;
     }
+    const active = activeDocument.activeElement;
     if (
-      this.el.contains(activeDocument.activeElement) &&
-      activeDocument.activeElement instanceof HTMLInputElement &&
-      activeDocument.activeElement.type === 'text'
+      this.el.contains(active) &&
+      active?.instanceOf(HTMLInputElement) &&
+      active.type === 'text'
     ) {
       return;
     }

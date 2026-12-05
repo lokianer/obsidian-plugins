@@ -13,7 +13,9 @@ export function inlineMarkdown(app: App, component: Component): RenderText {
       el.append(...Array.from((paragraph ?? box).childNodes));
     });
     el.addEventListener('click', (event) => {
-      const link = event.target instanceof Element ? event.target.closest('a.internal-link') : null;
+      const link = event.targetNode?.instanceOf(Element)
+        ? event.targetNode.closest('a.internal-link')
+        : null;
       const href = link?.getAttribute('data-href');
       if (href === null || href === undefined) return;
       // The stage would take the click as "roll again" or "close".

@@ -86,7 +86,9 @@ export class CardRenderer extends Component {
     // Links rendered from Markdown (a reason, a field like `leader: "[[Isolde Ferrant]]"`) open
     // their note, Ctrl/Cmd in a new tab, as they do in a note.
     el.addEventListener('click', (event) => {
-      const link = event.target instanceof Element ? event.target.closest('a.internal-link') : null;
+      const link = event.targetNode?.instanceOf(Element)
+        ? event.targetNode.closest('a.internal-link')
+        : null;
       const href = link?.getAttribute('data-href');
       if (href === null || href === undefined) return;
       event.preventDefault();
@@ -524,7 +526,8 @@ export class CardRenderer extends Component {
         value.addClass('is-editable');
         value.addEventListener('click', (event) => {
           // A click on a link opens it (handled above); anywhere else in the value edits it.
-          if (event.target instanceof Element && event.target.closest('a') !== null) return;
+          if (event.targetNode?.instanceOf(Element) && event.targetNode.closest('a') !== null)
+            return;
           this.inlineEdit(
             value,
             scalarText(field.value),

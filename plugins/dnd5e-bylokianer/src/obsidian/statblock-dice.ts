@@ -118,7 +118,7 @@ export function linkEntryDice(
   roll: RollCheck,
   t: T,
 ): void {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const walker = activeDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const nodes: { node: Text; at: number }[] = [];
   let text = '';
   for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {

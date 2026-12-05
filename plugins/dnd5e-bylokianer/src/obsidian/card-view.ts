@@ -140,7 +140,11 @@ export class CardManager {
       if (old.signature === signature) return;
       // Only a text field being typed in holds the rebuild back; a slider does not.
       const active = activeDocument.activeElement;
-      if (old.el.contains(active) && active instanceof HTMLInputElement && active.type === 'text') {
+      if (
+        old.el.contains(active) &&
+        active?.instanceOf(HTMLInputElement) &&
+        active.type === 'text'
+      ) {
         old.pending = true;
         return;
       }
@@ -181,7 +185,7 @@ export class CardManager {
       window.setTimeout(() => {
         const active = activeDocument.activeElement;
         const typing =
-          el.contains(active) && active instanceof HTMLInputElement && active.type === 'text';
+          el.contains(active) && active?.instanceOf(HTMLInputElement) && active.type === 'text';
         if (mount.pending && !typing) {
           mount.pending = false;
           mount.signature = '';

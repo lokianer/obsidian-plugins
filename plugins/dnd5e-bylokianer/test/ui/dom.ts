@@ -91,11 +91,22 @@ const helpers = {
   hide(this: HTMLElement) {
     this.setCssProps({ display: 'none' });
   },
+  instanceOf(this: Node, type: abstract new () => unknown) {
+    return this instanceof type;
+  },
 };
 
 for (const [name, fn] of Object.entries(helpers)) {
   Object.defineProperty(Node.prototype, name, { value: fn, configurable: true, writable: true });
 }
+
+// `UIEvent.targetNode`: the event's target as a node, which Obsidian adds to the browser's events.
+Object.defineProperty(Event.prototype, 'targetNode', {
+  get(this: Event) {
+    return this.target instanceof Node ? this.target : null;
+  },
+  configurable: true,
+});
 
 const globals: Record<string, unknown> = {
   createDiv: (info?: Info) => createEl.call(document.createDocumentFragment(), 'div', info),
