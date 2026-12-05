@@ -31,8 +31,16 @@ function party(name: string): Record<string, unknown> {
 const wren = () => party('Wren Ashdown');
 
 describe('readPlay', () => {
-  it("reads Wren's example note: 31 hit points, nothing else", () => {
-    expect(readPlay(wren())).toEqual({ state: { ...FRESH, hp: 31 }, problems: [] });
+  it("reads Wren's example note: 31 hit points, 4 temporary, a slot and an inspiration spent", () => {
+    expect(readPlay(wren())).toEqual({
+      state: {
+        ...FRESH,
+        hp: 31,
+        temp: 4,
+        spent: { ...FRESH.spent, slots: [1], resources: { 'bardic-inspiration': 1 } },
+      },
+      problems: [],
+    });
   });
 
   it('reads a note without play keys as fresh, at full hit points', () => {

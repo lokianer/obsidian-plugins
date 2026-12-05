@@ -1,7 +1,8 @@
-import { derive, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { derive, loadRules, restOptions, SRD_52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import { computedKeys, differs, readCharacter } from '../src/character/note';
+import { readPlay } from '../src/character/play-note';
 import { loadExampleVault } from './fixture';
 
 const rules = loadRules([SRD_52]);
@@ -205,5 +206,57 @@ describe('the character note', () => {
     const fm = wren();
     (fm.levels as Record<string, unknown>[]).push({ class: 'wizard', hp: 'average' });
     expect(keys(fm).class).toBe('bard 6 / wizard 1');
+  });
+
+  it('gives the party notes a play state that reads cleanly and fits each character', () => {
+    const note = (name: string) => {
+      const fm = loadExampleVault().find((n) => n.path.endsWith(`Party/${name}.md`))?.frontmatter;
+      if (fm === undefined) throw new Error(`no ${name} in the example vault`);
+      return fm;
+    };
+    for (const name of ['Wren Ashdown', 'Sable Thorn', 'Corin Vale']) {
+      const fm = note(name);
+      const character = readCharacter(fm)!;
+      expect(derive(character, rules)).toMatchObject({ missing: [], unknown: [] });
+      expect(differs(fm, keys(fm))).toBe(false);
+      expect(readPlay(fm).problems).toEqual([]);
+    }
+
+    const wren = readPlay(note('Wren Ashdown')).state;
+    expect(wren).toMatchObject({ hp: 31, temp: 4 });
+    expect(wren.spent).toMatchObject({ slots: [1], resources: { 'bardic-inspiration': 1 } });
+    const sable = readPlay(note('Sable Thorn')).state;
+    expect(sable.spent.pact).toBe(1);
+    expect(sable.conditions).toEqual(['poisoned']);
+    const corin = readPlay(note('Corin Vale')).state;
+    expect(corin).toMatchObject({ exhaustion: 1, inspiration: true });
+    expect(corin.spent.hitDice).toEqual({ 10: 1 });
+
+    // Every spent count is within what the character has.
+    const sheets = ['Wren Ashdown', 'Sable Thorn', 'Corin Vale'].map((name) =>
+      derive(readCharacter(note(name))!, rules),
+    );
+    expect(sheets[0]!.hitDice.find((d) => d.die === 8)?.count).toBeGreaterThanOrEqual(0);
+    expect(
+      sheets[0]!.resources.find((r) => r.id === 'bardic-inspiration')?.uses,
+    ).toBeGreaterThanOrEqual(1);
+    expect(sheets[1]!.pact?.count).toBeGreaterThanOrEqual(1);
+    expect(sheets[2]!.hitDice.find((d) => d.die === 10)?.count).toBeGreaterThanOrEqual(1);
+
+    // Corin's long-rest snapshot is a set the rest dialog would offer: from his book, four spells.
+    const corinCharacter = readCharacter(note('Corin Vale'))!;
+    const slot = restOptions(corinCharacter, rules).find(
+      (o) => o.key === 'wizard-spellcasting/spells',
+    );
+    expect(corinCharacter.rested?.['wizard-spellcasting/spells']?.level).toBe(3);
+    const held = corinCharacter.rested!['wizard-spellcasting/spells']!.values;
+    expect(held).toHaveLength(slot!.wanted);
+    expect(held.every((id) => slot!.spells!.from!.includes(id))).toBe(true);
+    expect(slot!.chosen).toEqual(held);
+
+    // Orrin is hand-written: his hit points are all the play state he has.
+    const orrin = note('Orrin Quill');
+    expect(readCharacter(orrin)).toBeNull();
+    expect(readPlay(orrin)).toMatchObject({ problems: [], state: { hp: 30 } });
   });
 });

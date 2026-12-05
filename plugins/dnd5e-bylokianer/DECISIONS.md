@@ -1142,3 +1142,39 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
   (C6), long-rest swaps and play state (C4), inventory and packages (C5), and mixing rule sets (C7).
   Known gaps: a later level whose slot vanished after a re-choice is not reported until a second
   subclass exists, and the stale-write Notice and the Remove confirmation are untested wiring.
+
+## 2026-12-05 · Character builder C4: play state and rests
+
+- **Keys.** `hp_current`, `hp_temp`, `spent: { slots: { <spell level>: n }, pact: n, hit_dice:
+{ d<N>: n }, <resource id>: n }`, `conditions`, `death_saves: { success, failure }`, `exhaustion`,
+  `heroic_inspiration`, `rest_choices`. English keys, plain values a reader without the plugin
+  understands.
+- **Neutral values leave the note** (`hp_temp: 0`, empty `spent` or `conditions`, death saves 0/0,
+  `exhaustion: 0`, `heroic_inspiration: false`); `hp_current` stays once written, as a number. A note
+  without it is at full hit points.
+- **Maximum hit points** is the `hp` key, computed or hand-written.
+- **Exhaustion** is its own key (1 to 6); in a fight it is the condition `exhaustion <n>`, mapped both
+  ways. The sheet takes 2 per level off its d20 rolls and 5 feet per level off its speed.
+- **No durations in the note.** The rounds of a condition stay in the fight's `## Combat` table.
+- **Write-through per combatant, only what changed in the fight** (Start writes nothing), and the
+  Battle tab adopts a note's change into a running fight, so sheet and tracker never disagree. Only
+  notes with `type: character` are written; monsters and NPC notes never.
+- **Long-rest changes are a snapshot** `rest_choices: { <choice key>: { level, values } }`, not a
+  rewrite of the level entries (the increments keep when each choice was taken). It covers prepared
+  spells (cleric, druid, paladin, ranger, wizard from the book), the wizard's cantrips and weapon
+  mastery. A malformed `rest_choices` is reported and left untouched.
+- **Partial short-rest recovery** (Rage, both Channel Divinities, Wild Shape, Second Wind regain one
+  use) as `shortRegain: 1` on the resource grant.
+- **Heroic Inspiration** is a toggle; a human (Resourceful) gains it on a long rest.
+- **Hit Point Dice are rolled in the rest dialog** with the plugin's dice engine (at least 1 per
+  die), not on the dice stage.
+- **A hand-written note** gets hit points, conditions, death saves, exhaustion and inspiration;
+  slots, resources, Hit Point Dice and rests only on built characters.
+- **Hit points change in a small dialog** (amount, Damage, Heal, Temporary); death saves are ticks
+  on the sheet, not rolled.
+- **German terms** follow the official German SRD 5.2.1 data: Trefferpunktewürfel, Misserfolge,
+  Heldische Inspiration.
+- **Left out:** reduced maximum hit points; Arcane Recovery and Sorcerous Restoration as clicks (they
+  are resources to spend and tick); converting sorcery points to slots and back; critical hits at 0
+  hit points (two failed saves) in the hit points dialog; rolling death saves for the player;
+  concentration in the note (the fight tracks it, the note does not).

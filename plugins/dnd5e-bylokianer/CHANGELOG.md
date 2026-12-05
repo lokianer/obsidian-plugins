@@ -8,6 +8,22 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Play state** (character builder, phase C4): the character sheet tracks hit points (a small
+  dialog: Damage, Heal, Temporary), conditions, death saves, exhaustion, Heroic Inspiration, spell
+  and Pact Magic slots, resources and Hit Point Dice, stored as `hp_current`, `hp_temp`, `spent`,
+  `conditions`, `death_saves`, `exhaustion` and `heroic_inspiration` (a neutral value removes its
+  key). Exhaustion lowers the sheet's d20 rolls and speed.
+- **Short rest and Long rest** dialogs on the sheet (rules in `packages/rules`): Hit Point Dice are
+  rolled in the dialog, resources come back by their rest (some regain one use on a short rest), and
+  a Long rest offers the swap of a prepared spell, a wizard's cantrip or a weapon mastery, saved as
+  `rest_choices`.
+- **The Battle tab keeps the hit points of characters in their notes:** a fight writes `hp_current`
+  of a note with `type: character` and adopts the note's change into a running fight. Monsters are
+  never written.
+- **Example vault:** Wren (temporary hit points, a slot and Bardic Inspiration spent), Sable (a pact
+  slot, poisoned), Corin (a d10, exhaustion, Heroic Inspiration, a long-rest spell snapshot) and the
+  hand-written Orrin Quill with `hp_current: 30`; three rows in `Home.md`.
+
 - **Text from an older print:** a card whose full text or stat block comes from the library note
   of an older print says so ("Full text from your library: Elemental Evil Player's Companion, an
   older print."), since the facts above it are the newest book's; the hint for a missing library

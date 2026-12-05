@@ -48,6 +48,8 @@ inventory:
   - { item: leather, equipped: true }
   - { item: dagger, equipped: true }
   - { item: sickle, equipped: true }
+spent: { pact: 1 }
+conditions: [poisoned]
 hp_current: 38
 class: warlock
 subclass: fiend patron

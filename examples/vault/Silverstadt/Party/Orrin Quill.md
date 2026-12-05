@@ -7,6 +7,7 @@ subclass: college of lore
 level: 6
 ac: 14
 hp: 39
+hp_current: 30
 initiative: 3
 passive_perception: 15
 saves: { dex: 6, cha: 7 }

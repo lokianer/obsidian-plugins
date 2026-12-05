@@ -2886,7 +2886,7 @@ describe('character sheet', () => {
   it('shows a hand-written note with its own values', async () => {
     const { el } = await open('Orrin Quill');
     expect(texts(el, '.dnd5e-cs-tiles .dnd5e-tile-value').slice(0, 1)).toEqual(['14']);
-    expect(texts(el, '.dnd5e-cs-hp .dnd5e-tile-value')).toEqual(['39 / 39']);
+    expect(texts(el, '.dnd5e-cs-hp .dnd5e-tile-value')).toEqual(['30 / 39']);
     expect(texts(el, '.dnd5e-cs-hand-written')).toEqual([
       'Built with the character builder in a later version.',
     ]);
@@ -3021,7 +3021,8 @@ describe('character sheet', () => {
       expect(texts(dialog.contentEl, 'button')).toEqual(['Damage', 'Heal', 'Temporary']);
       click(dialog.contentEl.querySelector('.dnd5e-hp-damage'));
       expect(play).toHaveBeenCalledTimes(1);
-      expect(changed().hp).toBe(26);
+      expect(changed().hp).toBe(30); // the 4 temporary hit points take 4 of the 5
+      expect(changed().temp).toBe(0);
     });
 
     it('takes damage on Enter, heals and gives temporary hit points', () => {

@@ -599,8 +599,54 @@ overwritten.
 
 The engine lives in the shared package `packages/rules`: armour class from armour, shield and
 unarmoured formulas; multiclass spell slots (2024 rounds half casters up, 2014 down) and pact
-slots apart; resources with their die and rest. Not yet: spending hit points, slots and resources (swapping a prepared spell after a long rest comes with C4), the books'
-subclasses and feats (phases C4–C7). Spells are chosen in the dialog and the rules' content has German names.
+slots apart; resources with their die and rest. Not yet: the books'
+subclasses and feats (phases C6, C7). Spells are chosen in the dialog and the rules' content has
+German names.
+
+**Play state.** The sheet's play strip tracks what changes at the table, all in plain frontmatter the
+plugin writes through `processFrontMatter` (a neutral value removes its key, so a fresh note stays
+clean; a note without `hp_current` is at full hit points):
+
+```yaml
+hp_current: 31 # of `hp`
+hp_temp: 4
+spent: # what is used up since the last rest
+  slots: { 1: 1 } # by spell level
+  pact: 1 # Pact Magic slots
+  hit_dice: { d10: 1 } # Hit Point Dice by die
+  bardic-inspiration: 1 # any resource, by id
+conditions: [poisoned]
+death_saves: { success: 1, failure: 2 } # only at 0 hit points
+exhaustion: 1 # 1-6
+heroic_inspiration: true
+rest_choices: # a long rest's swaps, as a snapshot of the choice
+  wizard-spellcasting/spells:
+    { level: 3, values: [magic-missile, shield, detect-magic, mage-armor] }
+```
+
+The hit points open a small dialog (amount, Damage, Heal or Temporary hit points); damage takes the
+temporary points first, and a character at 0 hit points shows the death saves as ticks to set by
+hand (they are not rolled for the player). Conditions are pills; exhaustion lowers the sheet's d20
+rolls by 2 per level and its speed by 5 feet per level. Slots, Pact Magic slots, resources and Hit
+Point Dice are dots to click. A hand-written note gets hit points, conditions, death saves,
+exhaustion and Heroic Inspiration; slots, resources, Hit Point Dice and rests need a built character.
+
+**Short rest and Long rest** are dialogs on the sheet. A Short rest needs at least 1 hit point:
+spend Hit Point Dice (rolled in the dialog with the plugin's dice engine, each die plus the
+Constitution modifier, at least 1), and the resources that come back on a short rest do so (Second
+Wind, Action Surge; Rage, Channel Divinity, Wild Shape and Second Wind regain one use). A Long rest
+restores all hit points, all spent Hit Point Dice, slots, Pact Magic slots and resources, takes one
+level of exhaustion off and clears the temporary hit points (conditions stay); it also offers the changes the rules
+allow after one: swapping a prepared spell (cleric, druid, paladin, ranger, wizard from the book), a
+wizard's cantrip, a weapon mastery. These are saved as `rest_choices`, a snapshot per choice, so the
+level entries stay as they were taken. Heroic Inspiration stays through a rest (a human gains it).
+
+**The Battle tab writes the note.** The hit points of a character in a fight (a note with
+`type: character`) are written to `hp_current` as they change and, the other way, an edit of the
+note (the sheet, or by hand) is adopted into the running fight, so the tracker and the sheet never
+disagree. Start writes nothing, only what changed in the fight is written, and monsters and other
+notes are never touched. Exhaustion is the fight's condition `exhaustion <n>`, mapped both ways;
+the rounds of a condition stay in the fight's `## Combat` table, not in the note.
 
 - **Show faction warnings** — every note the plugin could not read cleanly, with a **Fix** button
   that opens the note's card on the broken entry.
