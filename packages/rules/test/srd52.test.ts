@@ -9,6 +9,7 @@ import {
   type Grant,
   loadRules,
   SRD_52,
+  type StartingOption,
   type Text,
 } from '../src/index';
 
@@ -723,5 +724,113 @@ describe('magic items (C5)', () => {
     const thief = rules.subclass('rogue/thief');
     const device = thief?.features.find((f) => f.id === 'thief-use-magic-device');
     expect(device?.grants).toContainEqual({ kind: 'attunement', max: 4 });
+  });
+});
+
+describe('starting equipment (C5)', () => {
+  type Expected = StartingOption['items'][number];
+  /** Lower case, without apostrophes. */
+  const fold = (s: string) => s.replace(/[’']/g, '').toLowerCase();
+  /** Names printed differently from the record they stand for. */
+  const ALIAS: Record<string, string> = {
+    'druidic focus (quarterstaff)': 'druidic-focus-wooden-staff',
+    'arcane focus (quarterstaff)': 'arcane-focus-staff',
+    'travelers clothes': 'clothes-travelers',
+  };
+  /** The "of your choice" items: the record's `choose`. */
+  const CHOOSE: [RegExp, StartingOption['items'][number]['choose']][] = [
+    [/^musical instrument of your choice$/, 'musical-instrument'],
+    [/^gaming set \(same as above\)$/, 'gaming-set'],
+    [/^artisans tools or musical instrument chosen/, ['artisans-tools', 'musical-instrument']],
+    [/^holy symbol$/, 'holy-symbol'],
+  ];
+  const records = () => [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools, ...SRD_52.items];
+  /** The id of a printed name: as printed, singular, or without its parenthesis (`Book (prayers)`). */
+  const idOf = (name: string): string | undefined => {
+    const wanted = [
+      name,
+      name.replace(/es$/, ''),
+      name.replace(/s$/, ''),
+      name.replace(/ \(.*\)$/, ''),
+    ];
+    for (const w of wanted) {
+      const found = ALIAS[w] ?? records().find((r) => fold(r.name.en) === w)?.id;
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  /** The options a "Choose A or B: (A) …; or (B) …" text prints, item by item. */
+  const printed = (text: string): StartingOption[] =>
+    text
+      .replace(/^.*?Choose A[^:]*:\s*/, '')
+      .replace(/\s*\|\s*$/, '')
+      .split(/;\s*(?:or\s+)?(?=\([A-C]\))/)
+      .map((option) => {
+        const out: StartingOption = { items: [], gp: 0 };
+        for (const raw of option.replace(/^\([A-C]\)\s*/, '').split(/,\s*(?:and\s+)?/)) {
+          const part = fold(raw.trim());
+          const gp = /^(\d+) gp$/.exec(part);
+          if (gp !== null) {
+            out.gp = Number(gp[1]);
+            continue;
+          }
+          const sheets = /^(.*) \((\d+) sheets\)$/.exec(part);
+          const counted = /^(\d+) (.*)$/.exec(part);
+          const [name, quantity] =
+            sheets !== null
+              ? [sheets[1]!, Number(sheets[2])]
+              : counted !== null
+                ? [counted[2]!, Number(counted[1])]
+                : [part, 1];
+          const choose = CHOOSE.find(([re]) => re.test(name))?.[1];
+          const entry: Expected =
+            choose !== undefined
+              ? { choose, quantity }
+              : { item: idOf(name) ?? `?${name}`, quantity };
+          out.items.push(entry);
+        }
+        return out;
+      });
+  const startingText = (classId: string) => {
+    const core = rules.class(classId)?.features.find((f) => f.id === `${classId}-core`);
+    const row = core?.text.en.split('\n').find((l) => l.includes('Starting Equipment')) ?? '';
+    return row.slice(row.indexOf('Choose'));
+  };
+
+  it('gives every class and background its options as printed', () => {
+    for (const c of SRD_52.classes) {
+      expect(c.equipment, c.id).toEqual(printed(startingText(c.id)));
+    }
+    for (const b of SRD_52.backgrounds) {
+      const text = b.features.find((f) => f.id === `${b.id}-equipment`)?.text.en ?? '';
+      expect(b.equipment, b.id).toEqual(printed(text));
+    }
+  });
+
+  it('gives the barbarian a greataxe, four handaxes, a pack and 15 GP, or 75 GP', () => {
+    expect(rules.class('barbarian')?.equipment).toEqual([
+      {
+        items: [
+          { item: 'greataxe', quantity: 1 },
+          { item: 'handaxe', quantity: 4 },
+          { item: 'explorers-pack', quantity: 1 },
+        ],
+        gp: 15,
+      },
+      { items: [], gp: 75 },
+    ]);
+    expect(rules.class('bard')?.equipment?.[0]?.items).toContainEqual({
+      choose: 'musical-instrument',
+      quantity: 1,
+    });
+    expect(rules.class('fighter')?.equipment?.map((o) => o.gp)).toEqual([4, 11, 155]);
+  });
+
+  it('has the wizard’s spellbook as an item', () => {
+    expect(rules.item('spellbook')).toMatchObject({
+      category: 'gear',
+      weight: 3,
+      name: { en: 'Spellbook', de: 'Zauberbuch' },
+    });
   });
 });

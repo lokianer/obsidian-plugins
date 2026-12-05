@@ -128,6 +128,36 @@
   overflow-wrap: anywhere;
 }
 
+/* One side (class, background): its text, the option pills, what the taken option holds. */
+.dnd5e-cb-equip-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-cb-option-items {
+  margin: 0;
+  padding-left: var(--size-4-5);
+  font-size: 16px;
+  color: var(--text-normal);
+}
+
+.dnd5e-cb-option-items li + li {
+  margin-top: var(--size-2-2);
+}
+
+.dnd5e-cb-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-cb-pick select {
+  font-size: 16px;
+  max-width: 100%;
+}
+
 /* The preview is the sheet's head, tiles and ability column inside the builder's card. */
 .dnd5e-cb-preview.dnd5e-cs {
   padding: var(--size-4-5);

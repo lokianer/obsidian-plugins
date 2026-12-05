@@ -72,6 +72,26 @@ describe('the data check', () => {
     expect(checkRules(loadRules([data]))).toEqual(["item fixture-pack: unknown content 'nope'"]);
   });
 
+  it('reports starting equipment naming an unknown item or a count below one', () => {
+    const data = copy();
+    data.classes[0]!.equipment = [
+      {
+        items: [
+          { item: 'nope', quantity: 1 },
+          { choose: 'musical-instrument', quantity: 0 },
+        ],
+        gp: 5,
+      },
+    ];
+    data.backgrounds[0]!.equipment = [{ items: [{ quantity: 1 }], gp: -1 }];
+    expect(checkRules(loadRules([data]))).toEqual([
+      "class tester equipment A: unknown item 'nope'",
+      'class tester equipment A: quantity 0',
+      'background fixture-bg equipment A: neither item nor choose',
+      'background fixture-bg equipment A: gp -1',
+    ]);
+  });
+
   it('reports a magic item with an unknown base, a plus out of range or an unknown grant', () => {
     const data = copy();
     data.items.push(

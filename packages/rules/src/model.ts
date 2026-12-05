@@ -152,6 +152,18 @@ export interface Feature {
 
 export type FeatCategory = 'origin' | 'general' | 'fighting-style' | 'epic-boon';
 
+/** What an item of a starting option lets the player choose: a tool of a category, or a holy symbol's form. */
+export type StartingChoose = ToolDef['category'] | 'holy-symbol';
+
+/**
+ * One option of a class's or background's starting equipment (A, B, …), as printed: its items (a
+ * fixed armour, weapon, tool or item id, or one the player chooses) and its gold.
+ */
+export interface StartingOption {
+  items: { item?: string; choose?: StartingChoose | StartingChoose[]; quantity: number }[];
+  gp: number;
+}
+
 export interface ClassDef {
   id: string;
   rules: RuleSet;
@@ -170,6 +182,8 @@ export interface ClassDef {
     grants: Grant[];
     choices?: Choice[];
   };
+  /** Its starting equipment options (2024). */
+  equipment?: StartingOption[];
 }
 
 export interface SubclassDef {
@@ -200,6 +214,8 @@ export interface BackgroundDef {
   /** Its origin feat (2024), or '' . */
   feat: string;
   features: Feature[];
+  /** Its starting equipment options (2024). */
+  equipment?: StartingOption[];
 }
 
 export interface FeatDef {

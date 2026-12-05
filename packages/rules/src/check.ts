@@ -2,7 +2,7 @@
 // every level table complete. Returns readable problems; none means the data is sound. Pure.
 
 import type { Rules } from './data';
-import type { Feature, Grant, Text } from './model';
+import type { Feature, Grant, StartingOption, Text } from './model';
 
 const byLevelProblem = (where: string, value: unknown): string | null =>
   typeof value === 'object' &&
@@ -227,7 +227,20 @@ export function checkRules(rules: Rules): string[] {
     }
   }
 
+  /** A starting option names known items, at least one of each, and no negative gold. */
+  const equipmentProblems = (where: string, options: readonly StartingOption[] = []) =>
+    options.flatMap(({ items, gp }, i) => {
+      const at = `${where} equipment ${String.fromCharCode(65 + i)}`;
+      const out = items.flatMap(({ item, choose, quantity }) => [
+        ...(item === undefined && choose === undefined ? [`${at}: neither item nor choose`] : []),
+        ...(item !== undefined && !carried.has(item) ? [`${at}: unknown item '${item}'`] : []),
+        ...(Number.isInteger(quantity) && quantity >= 1 ? [] : [`${at}: quantity ${quantity}`]),
+      ]);
+      return gp >= 0 ? out : [...out, `${at}: gp ${gp}`];
+    });
+
   for (const c of data.classes) {
+    found.push(...equipmentProblems(`class ${c.id}`, c.equipment));
     for (const f of c.features) found.push(...featureProblems(`class ${c.id}`, f, rules));
     for (const g of c.multiclass.grants) {
       found.push(...grantProblems(`class ${c.id} multiclass`, g, rules));
@@ -252,6 +265,7 @@ export function checkRules(rules: Rules): string[] {
     if (b.feat !== '' && rules.feat(b.feat) === undefined) {
       found.push(`background ${b.id}: unknown feat '${b.feat}'`);
     }
+    found.push(...equipmentProblems(`background ${b.id}`, b.equipment));
     for (const f of b.features) found.push(...featureProblems(`background ${b.id}`, f, rules));
   }
   for (const f of data.creation) found.push(...featureProblems('creation', f, rules));

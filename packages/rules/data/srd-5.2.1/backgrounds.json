@@ -77,6 +77,37 @@
 				"grants": [],
 				"choices": []
 			}
+		],
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "calligraphers-supplies",
+						"quantity": 1
+					},
+					{
+						"item": "book",
+						"quantity": 1
+					},
+					{
+						"choose": "holy-symbol",
+						"quantity": 1
+					},
+					{
+						"item": "parchment",
+						"quantity": 10
+					},
+					{
+						"item": "robe",
+						"quantity": 1
+					}
+				],
+				"gp": 8
+			},
+			{
+				"items": [],
+				"gp": 50
+			}
 		]
 	},
 	{
@@ -157,6 +188,37 @@
 				"grants": [],
 				"choices": []
 			}
+		],
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "dagger",
+						"quantity": 2
+					},
+					{
+						"item": "thieves-tools",
+						"quantity": 1
+					},
+					{
+						"item": "crowbar",
+						"quantity": 1
+					},
+					{
+						"item": "pouch",
+						"quantity": 2
+					},
+					{
+						"item": "clothes-travelers",
+						"quantity": 1
+					}
+				],
+				"gp": 16
+			},
+			{
+				"items": [],
+				"gp": 50
+			}
 		]
 	},
 	{
@@ -236,6 +298,37 @@
 				},
 				"grants": [],
 				"choices": []
+			}
+		],
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "quarterstaff",
+						"quantity": 1
+					},
+					{
+						"item": "calligraphers-supplies",
+						"quantity": 1
+					},
+					{
+						"item": "book",
+						"quantity": 1
+					},
+					{
+						"item": "parchment",
+						"quantity": 8
+					},
+					{
+						"item": "robe",
+						"quantity": 1
+					}
+				],
+				"gp": 8
+			},
+			{
+				"items": [],
+				"gp": 50
 			}
 		]
 	},
@@ -329,6 +422,45 @@
 				},
 				"grants": [],
 				"choices": []
+			}
+		],
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "spear",
+						"quantity": 1
+					},
+					{
+						"item": "shortbow",
+						"quantity": 1
+					},
+					{
+						"item": "arrows",
+						"quantity": 20
+					},
+					{
+						"choose": "gaming-set",
+						"quantity": 1
+					},
+					{
+						"item": "healers-kit",
+						"quantity": 1
+					},
+					{
+						"item": "quiver",
+						"quantity": 1
+					},
+					{
+						"item": "clothes-travelers",
+						"quantity": 1
+					}
+				],
+				"gp": 14
+			},
+			{
+				"items": [],
+				"gp": 50
 			}
 		]
 	}

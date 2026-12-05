@@ -41,7 +41,7 @@ import { type DraftDeck, ownCards, ownDeckText } from '../../src/deck/own';
 import { DeckBuilderModal } from '../../src/obsidian/deck-builder';
 import { SpellBuilderModal } from '../../src/obsidian/spell-builder';
 import { CharacterBuilderModal } from '../../src/obsidian/character-builder';
-import { type CharacterDraft, toCharacter } from '../../src/character/draft';
+import { type CharacterDraft, characterNoteText, toCharacter } from '../../src/character/draft';
 import type { SpellDraft } from '../../src/spells/draft';
 import { type DeckSource, STANDARD } from '../../src/obsidian/deck-store';
 import { DeckView } from '../../src/obsidian/deck-view';
@@ -4247,7 +4247,14 @@ describe('character builder', () => {
         click(next);
       }
     };
-    return { modal, el, created, click, tileOf, slots, create, fillSlots };
+    /** Takes a starting equipment option ('A', 'B', …) of the class or background. */
+    const option = (side: 'class' | 'background', letter: string) =>
+      click(
+        [...el.querySelectorAll(`.dnd5e-cb-equip-${side} .dnd5e-cb-option`)].find(
+          (p) => p.textContent === `Option ${letter}`,
+        ),
+      );
+    return { modal, el, created, click, tileOf, slots, create, fillSlots, option };
   }
 
   function start(
@@ -4271,20 +4278,23 @@ describe('character builder', () => {
   ) {
     const b = start(createDep, openDep);
     b.fillSlots();
+    b.option('class', 'B');
+    b.option('background', 'B');
     return b;
   }
 
   it('is disabled until everything is chosen, then creates a draft whose numbers match the preview', async () => {
-    const { el, created, click, create, fillSlots } = start();
+    const { el, created, click, create, fillSlots, option } = start();
     expect(create()?.disabled).toBe(true);
     expect(texts(el, '.dnd5e-cb-problems li').every((p) => p?.startsWith('Wähle noch'))).toBe(true);
     expect(texts(el, '.dnd5e-cb-problems li').length).toBeGreaterThan(0);
     fillSlots();
-    click(
-      [...el.querySelectorAll('.dnd5e-cb-weapons .dnd5e-pill')].find(
-        (p) => p.textContent === 'Langschwert',
-      ),
-    );
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual([
+      'Wähle noch die Startausrüstung: Kämpfer',
+      'Wähle noch die Startausrüstung: Soldat',
+    ]);
+    option('class', 'A');
+    option('background', 'B');
     expect(texts(el, '.dnd5e-cb-problems li')).toEqual([]);
     expect(create()?.disabled).toBe(false);
     click(create());
@@ -4299,8 +4309,49 @@ describe('character builder', () => {
     expect(shown('RK')).toBe(String(sheet.ac.total));
     expect(shown('Trefferpunkte')).toBe(String(sheet.hp.total));
     expect(sheet.hp.total).toBeGreaterThan(0);
-    expect(draft.weapons).toEqual(['longsword']);
+    expect(draft.equipment).toEqual({ class: 0, background: 1, picks: {} });
+    expect(sheet.ac.total).toBe(16);
+    expect(characterNoteText(draft, rules)).toContain('coins: { gp: 54 }');
     expect(draft.name).toBe('Brin Holt');
+  });
+
+  it('offers the options of the class and the background, with a pick for "of your choice"', () => {
+    const { el, click, option, tileOf } = start();
+    const options = (side: string) => texts(el, `.dnd5e-cb-equip-${side} .dnd5e-cb-option`);
+    expect(options('class')).toEqual(['Option A', 'Option B', 'Option C']);
+    expect(options('background')).toEqual(['Option A', 'Option B']);
+    expect(el.querySelector('.dnd5e-cb-armor, .dnd5e-cb-shield, .dnd5e-cb-weapons')).toBeNull();
+    // The starting text stays beside the options.
+    expect(el.querySelector('.dnd5e-cb-equip-class .dnd5e-cb-equip-text')?.textContent).toContain(
+      '155 GM',
+    );
+
+    option('background', 'A');
+    const items = () => texts(el, '.dnd5e-cb-equip-background .dnd5e-cb-option-items li');
+    expect(items()).toContain('20 × Pfeile');
+    expect(items()).toContain('14 GM');
+    const pick = () =>
+      el.querySelector<HTMLSelectElement>('.dnd5e-cb-equip-background .dnd5e-cb-pick select');
+    expect([...(pick()?.options ?? [])].map((o) => o.value)).toEqual([
+      '',
+      'dice-set',
+      'dragonchess-set',
+      'playing-cards-set',
+      'three-dragon-ante-set',
+    ]);
+    expect(texts(el, '.dnd5e-cb-problems li')).toContain('Wähle noch: Spielset (Startausrüstung)');
+    pick()!.value = 'dice-set';
+    pick()!.dispatchEvent(new Event('change'));
+    expect(pick()?.value).toBe('dice-set');
+    expect(texts(el, '.dnd5e-cb-problems li')).not.toContain(
+      'Wähle noch: Spielset (Startausrüstung)',
+    );
+
+    // Another class starts its equipment over; the background's stays.
+    click(tileOf('class', 'Barde'));
+    expect(options('class')).toEqual(['Option A', 'Option B']);
+    expect(el.querySelector('.dnd5e-cb-equip-class .dnd5e-cb-option.is-active')).toBeNull();
+    expect(pick()?.value).toBe('dice-set');
   });
 
   it('speaks German in the step heads and the options', () => {
