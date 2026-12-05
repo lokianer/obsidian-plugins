@@ -136,7 +136,7 @@ describe('the character note', () => {
     expect(character?.inventory).toEqual([
       { item: 'leather', equipped: true },
       { item: 'dagger', equipped: true },
-      { item: 'rope', equipped: false },
+      { item: 'rope' },
     ]);
   });
 

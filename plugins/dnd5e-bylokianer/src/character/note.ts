@@ -12,8 +12,8 @@ import {
   type Sheet,
 } from '@obsidian-plugins/rules';
 
-export const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+import { readInventory } from './inventory-note';
+import { isRecord, same } from './lenient';
 
 /** `{ key: [a, b] }`, a single value read as a one-item list; anything else skipped. */
 function readChoices(v: unknown): Record<string, string[]> {
@@ -86,21 +86,7 @@ export function readCharacter(fm: Record<string, unknown> | undefined): Characte
   const abilities = Object.fromEntries(
     ABILITIES.map((a) => [a, typeof scores[a] === 'number' ? scores[a] : 10]),
   ) as Record<Ability, number>;
-  const inventory = (Array.isArray(fm.inventory) ? fm.inventory : []).flatMap(
-    (v): Character['inventory'] => {
-      if (typeof v === 'string') return [{ item: v, equipped: false }];
-      if (!isRecord(v) || typeof v.item !== 'string') return [];
-      const entry: Character['inventory'][number] = { item: v.item, equipped: v.equipped === true };
-      if (typeof v.quantity === 'number') entry.quantity = v.quantity;
-      return [entry];
-    },
-  );
-  const bonuses = (Array.isArray(fm.bonuses) ? fm.bonuses : []).flatMap(
-    (v): Character['bonuses'] =>
-      isRecord(v) && typeof v.to === 'string' && typeof v.value === 'number'
-        ? [{ to: v.to, value: v.value, why: typeof v.why === 'string' ? v.why : '' }]
-        : [],
-  );
+  const { items: inventory, bonuses } = readInventory(fm).state;
   // No readable level: a hand-written note (`levels: []`, `- fighter 5`), left alone.
   const levels = fm.levels.flatMap((v) => readLevel(v) ?? []);
   if (levels.length === 0) return null;
@@ -152,18 +138,6 @@ export function computedKeys(character: Character, rules: Rules): Record<string,
     saves: proficient(Object.entries(sheet.saves), (s) => s.proficient),
     skills: proficient(Object.entries(sheet.skills), (s) => s.rank >= 1),
   };
-}
-
-/** Deep equality of frontmatter values. */
-export function same(a: unknown, b: unknown): boolean {
-  if (isRecord(a) && isRecord(b)) {
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((k) => same(a[k], b[k]));
-  }
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((x, i) => same(x, b[i]));
-  }
-  return a === b;
 }
 
 /** Whether writing these keys would change the note. */
