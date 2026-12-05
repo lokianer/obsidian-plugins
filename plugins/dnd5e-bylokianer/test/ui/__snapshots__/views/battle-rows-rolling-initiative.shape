@@ -1,0 +1,64 @@
+── Owlbear
+div.dnd5e-battle-row.is-enemy [data-id=Owlbear] [role=button] [tabindex=0]
+  div.dnd5e-battle-init
+    input [aria-label=Initiative] [inputmode=numeric] [type=number] value="11"
+    button.clickable-icon.dnd5e-battle-roll [aria-label=Roll initiative] [data-icon=dices]
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Owlbear"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 100%;]
+    div.dnd5e-battle-meta
+      span "HP 59/59"
+      span "AC 13"
+    div.dnd5e-battle-chips
+  div.dnd5e-battle-moves
+    button.clickable-icon [aria-label=Move up] [data-icon=chevron-up]
+    button.clickable-icon [aria-label=Move down] [data-icon=chevron-down]
+── Thug 1
+div.dnd5e-battle-row.is-enemy [data-id=Thug 1] [role=button] [tabindex=0]
+  div.dnd5e-battle-init
+    input [aria-label=Initiative] [inputmode=numeric] [type=number] value="11"
+    button.clickable-icon.dnd5e-battle-roll [aria-label=Roll initiative] [data-icon=dices]
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Thug 1"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 100%;]
+    div.dnd5e-battle-meta
+      span "HP 32/32"
+      span "AC 12"
+    div.dnd5e-battle-chips
+  div.dnd5e-battle-moves
+    button.clickable-icon [aria-label=Move up] [data-icon=chevron-up]
+    button.clickable-icon [aria-label=Move down] [data-icon=chevron-down]
+── Thug 2
+div.dnd5e-battle-row.is-enemy [data-id=Thug 2] [role=button] [tabindex=0]
+  div.dnd5e-battle-init
+    input [aria-label=Initiative] [inputmode=numeric] [type=number] value="11"
+    button.clickable-icon.dnd5e-battle-roll [aria-label=Roll initiative] [data-icon=dices]
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Thug 2"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 100%;]
+    div.dnd5e-battle-meta
+      span "HP 32/32"
+      span "AC 12"
+    div.dnd5e-battle-chips
+  div.dnd5e-battle-moves
+    button.clickable-icon [aria-label=Move up] [data-icon=chevron-up]
+    button.clickable-icon [aria-label=Move down] [data-icon=chevron-down]
+── Dagny
+div.dnd5e-battle-row.is-party [data-id=Dagny] [role=button] [tabindex=0]
+  div.dnd5e-battle-init
+    input [aria-label=Initiative] [inputmode=numeric] [type=number] value=""
+    button.clickable-icon.dnd5e-battle-roll [aria-label=Roll initiative] [data-icon=dices]
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Dagny"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 100%;]
+    div.dnd5e-battle-meta
+      span "HP 71/71"
+      span "AC 15"
+    div.dnd5e-battle-chips
+  div.dnd5e-battle-moves
+    button.clickable-icon [aria-label=Move up] [data-icon=chevron-up]
+    button.clickable-icon [aria-label=Move down] [data-icon=chevron-down]

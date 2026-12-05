@@ -73,6 +73,24 @@ export function readExampleNote(path: string): string {
   return readFileSync(existsSync(fixture) ? fixture : join(vaultRoot, ...path.split('/')), 'utf8');
 }
 
+// The characterisation tests (code quality Q2) read a frozen copy of some example notes, taken on
+// 2026-12-05, so that new example notes or edits to them do not change what those tests pin.
+// Never edit these copies to follow the example vault; a test that needs another note gets its own.
+const frozenRoot = join(import.meta.dirname, 'fixtures/frozen');
+
+let frozen: NoteInput[] | undefined;
+
+/** Every note of the frozen copy, with vault-relative POSIX paths, sorted. */
+export function loadFrozenVault(): NoteInput[] {
+  frozen ??= notesUnder(frozenRoot).sort((a, b) => (a.path < b.path ? -1 : 1));
+  return frozen;
+}
+
+/** The text of one note of the frozen copy, by its vault path. */
+export function readFrozenNote(path: string): string {
+  return readFileSync(join(frozenRoot, ...path.split('/')), 'utf8');
+}
+
 /** The same world with every secret relation gone: Public views must not tell them apart. */
 export function withoutSecrets(world: FactionWorld): FactionWorld {
   return {

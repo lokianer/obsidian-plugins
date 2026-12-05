@@ -1,0 +1,39 @@
+{
+  "actions": {
+    "add": [
+      "@85",
+      "+ "  - name: N"",
+      "+ "    desc: D"",
+    ],
+  },
+  "bonus_actions": {
+    "add": [
+      "@88",
+      "+ "bonus_actions:"",
+      "+ "  - name: N"",
+      "+ "    desc: D"",
+    ],
+  },
+  "legendary_actions": {
+    "add": [
+      "@88",
+      "+ "legendary_actions:"",
+      "+ "  - name: N"",
+      "+ "    desc: D"",
+    ],
+  },
+  "reactions": {
+    "add": [
+      "@88",
+      "+ "  - name: N"",
+      "+ "    desc: D"",
+    ],
+  },
+  "traits": {
+    "add": [
+      "@80",
+      "+ "  - name: N"",
+      "+ "    desc: D"",
+    ],
+  },
+}

@@ -2,7 +2,7 @@
 // every level table complete. Returns readable problems; none means the data is sound. Pure.
 
 import type { Rules } from './data';
-import type { Feature, Grant, StartingOption, Text } from './model';
+import type { Choice, Feature, Grant, MagicDef, StartingOption, Text } from './model';
 
 const byLevelProblem = (where: string, value: unknown): string | null =>
   typeof value === 'object' &&
@@ -79,35 +79,45 @@ function featureProblems(owner: string, feature: Feature, rules: Rules): string[
   const found: string[] = [];
   if (feature.text.en.trim() === '') found.push(`${where}: no text`);
   for (const grant of feature.grants) found.push(...grantProblems(where, grant, rules));
-  for (const choice of feature.choices) {
-    const at = `${where}/${choice.id}`;
-    const count = byLevelProblem(at, choice.count);
-    if (count !== null) found.push(count);
-    const from = choice.from;
-    if ('subclasses' in from && rules.class(from.subclasses) === undefined) {
-      found.push(`${at}: unknown class '${from.subclasses}'`);
+  for (const choice of feature.choices) found.push(...choiceProblems(owner, where, choice, rules));
+  return found;
+}
+
+/** A choice's count table and what it chooses from: a known class, spellbook, skills, options. */
+function choiceProblems(owner: string, where: string, choice: Choice, rules: Rules): string[] {
+  const at = `${where}/${choice.id}`;
+  const found: string[] = [];
+  const count = byLevelProblem(at, choice.count);
+  if (count !== null) found.push(count);
+  const from = choice.from;
+  if ('subclasses' in from && rules.class(from.subclasses) === undefined) {
+    found.push(`${at}: unknown class '${from.subclasses}'`);
+  }
+  if ('book' in from) {
+    const own = rules.class(owner.replace(/^class /, ''));
+    const book = own?.features.some((f) =>
+      f.choices.some((c) => c.gives === 'spellbook' && `${f.id}/${c.id}` === from.book),
+    );
+    if (!book) found.push(`${at}: unknown spellbook '${from.book}'`);
+  }
+  if ('skills' in from && Array.isArray(from.skills)) {
+    for (const id of from.skills) {
+      if (rules.skill(id) === undefined) found.push(`${at}: unknown skill '${id}'`);
     }
-    if ('book' in from) {
-      const own = rules.class(owner.replace(/^class /, ''));
-      const book = own?.features.some((f) =>
-        f.choices.some((c) => c.gives === 'spellbook' && `${f.id}/${c.id}` === from.book),
-      );
-      if (!book) found.push(`${at}: unknown spellbook '${from.book}'`);
-    }
-    if ('skills' in from && Array.isArray(from.skills)) {
-      for (const id of from.skills) {
-        if (rules.skill(id) === undefined) found.push(`${at}: unknown skill '${id}'`);
-      }
-    }
-    if ('options' in from) {
-      const ids = new Set(from.options.map((o) => o.id));
-      for (const option of from.options) {
-        found.push(...featureProblems(at, option, rules));
-        const needed = option.requires?.option;
-        if (needed !== undefined && (needed === option.id || !ids.has(needed))) {
-          found.push(`${at} ${option.id}: requires unknown option '${needed}'`);
-        }
-      }
+  }
+  if ('options' in from) found.push(...optionProblems(at, from.options, rules));
+  return found;
+}
+
+/** Each option as a feature, and a prerequisite naming no other option of the same choice. */
+function optionProblems(at: string, options: readonly Feature[], rules: Rules): string[] {
+  const found: string[] = [];
+  const ids = new Set(options.map((o) => o.id));
+  for (const option of options) {
+    found.push(...featureProblems(at, option, rules));
+    const needed = option.requires?.option;
+    if (needed !== undefined && (needed === option.id || !ids.has(needed))) {
+      found.push(`${at} ${option.id}: requires unknown option '${needed}'`);
     }
   }
   return found;
@@ -162,29 +172,32 @@ export function germanProblems(text: Text): string[] {
   return found;
 }
 
-export function checkRules(rules: Rules): string[] {
-  const found: string[] = [];
-  const { data } = rules;
-  const unique = (kind: string, list: readonly { id: string }[]) => {
+/** Every id must be unique within its kind. */
+function uniqueIds({ data }: Rules, found: string[]): void {
+  const lists: [string, readonly { id: string }[]][] = [
+    ['class', data.classes],
+    ['subclass', data.subclasses],
+    ['species', data.species],
+    ['background', data.backgrounds],
+    ['feat', data.feats],
+    ['armor', data.armor],
+    ['weapon', data.weapons],
+    ['skill', data.skills],
+    ['tool', data.tools],
+    ['language', data.languages],
+    ['item', data.items],
+  ];
+  for (const [kind, list] of lists) {
     const seen = new Set<string>();
     for (const { id } of list) {
       if (seen.has(id)) found.push(`duplicate ${kind} id '${id}'`);
       seen.add(id);
     }
-  };
-  unique('class', data.classes);
-  unique('subclass', data.subclasses);
-  unique('species', data.species);
-  unique('background', data.backgrounds);
-  unique('feat', data.feats);
-  unique('armor', data.armor);
-  unique('weapon', data.weapons);
-  unique('skill', data.skills);
-  unique('tool', data.tools);
-  unique('language', data.languages);
-  unique('item', data.items);
+  }
+}
 
-  // Armour, weapons, tools and items share one id space: an inventory entry names any of them.
+/** Armour, weapons, tools and items share one id space: an inventory entry names any of them. */
+function sharedIds({ data }: Rules, found: string[]): void {
   const carried = new Map<string, string>();
   for (const [kind, list] of [
     ['armor', data.armor],
@@ -198,7 +211,21 @@ export function checkRules(rules: Rules): string[] {
     if (kind !== undefined && kind !== 'item') found.push(`item id '${id}' is also a ${kind} id`);
     carried.set(id, 'item');
   }
-  const bases = {
+}
+
+/** Every id an inventory entry or a starting option may name. */
+const carriedIds = ({ data }: Rules): Set<string> =>
+  new Set([...data.armor, ...data.weapons, ...data.tools, ...data.items].map(({ id }) => id));
+
+/** What a magic item may be made of: armour or weapon ids, or their kinds. */
+interface Bases {
+  armor: Set<string>;
+  weapon: Set<string>;
+}
+
+function itemChecks(rules: Rules, found: string[], carried: ReadonlySet<string>): void {
+  const { data } = rules;
+  const bases: Bases = {
     armor: new Set([...data.armor.map((a) => a.id), 'light', 'medium', 'heavy', 'shield']),
     weapon: new Set([...data.weapons.map((w) => w.id), 'simple', 'martial', 'any']),
   };
@@ -210,41 +237,55 @@ export function checkRules(rules: Rules): string[] {
     if (item.weapon !== undefined && rules.weapon(item.weapon) === undefined) {
       found.push(`${where}: unknown weapon '${item.weapon}'`);
     }
-    const magic = item.magic;
-    if (magic !== undefined) {
-      const base = magic.base;
-      for (const id of base?.ids ?? []) {
-        if (!bases[base!.kind].has(id)) found.push(`${where}: unknown ${base!.kind} base '${id}'`);
-      }
-      const plus = magic.plus;
-      if (plus !== undefined && (!Number.isInteger(plus) || plus < 1 || plus > 3)) {
-        found.push(`${where}: plus ${plus} is not 1 to 3`);
-      }
-      for (const grant of magic.grants) {
-        if (GRANT_KINDS.has(grant.kind)) found.push(...grantProblems(where, grant, rules));
-        else found.push(`${where}: unknown grant kind '${grant.kind}'`);
-      }
-    }
+    if (item.magic !== undefined) found.push(...magicProblems(where, item.magic, rules, bases));
     if (item.text?.de !== undefined) {
       found.push(...germanProblems(item.text).map((p) => `${where}: ${p}`));
     }
   }
+}
 
-  /** A starting option names known items, at least one of each, and no negative gold. */
-  const equipmentProblems = (where: string, options: readonly StartingOption[] = []) =>
-    options.flatMap(({ items, gp }, i) => {
-      const at = `${where} equipment ${String.fromCharCode(65 + i)}`;
-      const out = items.flatMap(({ item, choose, quantity }) => [
-        ...(item === undefined && choose === undefined ? [`${at}: neither item nor choose`] : []),
-        ...(item !== undefined && !carried.has(item) ? [`${at}: unknown item '${item}'`] : []),
-        ...(Number.isInteger(quantity) && quantity >= 1 ? [] : [`${at}: quantity ${quantity}`]),
-      ]);
-      return gp >= 0 ? out : [...out, `${at}: gp ${gp}`];
-    });
+/** A magic item's base, its plus (1 to 3) and its grants. */
+function magicProblems(where: string, magic: MagicDef, rules: Rules, bases: Bases): string[] {
+  const found: string[] = [];
+  const base = magic.base;
+  for (const id of base?.ids ?? []) {
+    if (!bases[base!.kind].has(id)) found.push(`${where}: unknown ${base!.kind} base '${id}'`);
+  }
+  const plus = magic.plus;
+  if (plus !== undefined && (!Number.isInteger(plus) || plus < 1 || plus > 3)) {
+    found.push(`${where}: plus ${plus} is not 1 to 3`);
+  }
+  for (const grant of magic.grants) {
+    if (GRANT_KINDS.has(grant.kind)) found.push(...grantProblems(where, grant, rules));
+    else found.push(`${where}: unknown grant kind '${grant.kind}'`);
+  }
+  return found;
+}
 
-  for (const c of data.classes) {
-    found.push(...equipmentProblems(`class ${c.id}`, c.equipment));
-    for (const f of c.features) found.push(...featureProblems(`class ${c.id}`, f, rules));
+/** A starting option names known items, at least one of each, and no negative gold. */
+const equipmentProblems = (
+  where: string,
+  carried: ReadonlySet<string>,
+  options: readonly StartingOption[] = [],
+): string[] =>
+  options.flatMap(({ items, gp }, i) => {
+    const at = `${where} equipment ${String.fromCharCode(65 + i)}`;
+    const out = items.flatMap(({ item, choose, quantity }) => [
+      ...(item === undefined && choose === undefined ? [`${at}: neither item nor choose`] : []),
+      ...(item !== undefined && !carried.has(item) ? [`${at}: unknown item '${item}'`] : []),
+      ...(Number.isInteger(quantity) && quantity >= 1 ? [] : [`${at}: quantity ${quantity}`]),
+    ]);
+    return gp >= 0 ? out : [...out, `${at}: gp ${gp}`];
+  });
+
+/** Each feature of a list with its owner's name. */
+const featuresProblems = (owner: string, features: readonly Feature[], rules: Rules): string[] =>
+  features.flatMap((f) => featureProblems(owner, f, rules));
+
+function classChecks(rules: Rules, found: string[], carried: ReadonlySet<string>): void {
+  for (const c of rules.data.classes) {
+    found.push(...equipmentProblems(`class ${c.id}`, carried, c.equipment));
+    found.push(...featuresProblems(`class ${c.id}`, c.features, rules));
     for (const g of c.multiclass.grants) {
       found.push(...grantProblems(`class ${c.id} multiclass`, g, rules));
     }
@@ -255,26 +296,63 @@ export function checkRules(rules: Rules): string[] {
     );
     if (!asks) found.push(`class ${c.id}: no subclass choice at level ${c.subclassLevel}`);
   }
-  for (const s of data.subclasses) {
+}
+
+function subclassChecks(rules: Rules, found: string[]): void {
+  for (const s of rules.data.subclasses) {
     if (rules.class(s.class) === undefined) {
       found.push(`subclass ${s.id}: unknown class '${s.class}'`);
     }
-    for (const f of s.features) found.push(...featureProblems(`subclass ${s.id}`, f, rules));
+    found.push(...featuresProblems(`subclass ${s.id}`, s.features, rules));
   }
-  for (const s of data.species) {
-    for (const f of s.features) found.push(...featureProblems(`species ${s.id}`, f, rules));
+}
+
+function speciesChecks(rules: Rules, found: string[]): void {
+  for (const s of rules.data.species) {
+    found.push(...featuresProblems(`species ${s.id}`, s.features, rules));
   }
-  for (const b of data.backgrounds) {
+}
+
+function backgroundChecks(rules: Rules, found: string[], carried: ReadonlySet<string>): void {
+  for (const b of rules.data.backgrounds) {
     if (b.feat !== '' && rules.feat(b.feat) === undefined) {
       found.push(`background ${b.id}: unknown feat '${b.feat}'`);
     }
-    found.push(...equipmentProblems(`background ${b.id}`, b.equipment));
-    for (const f of b.features) found.push(...featureProblems(`background ${b.id}`, f, rules));
+    found.push(...equipmentProblems(`background ${b.id}`, carried, b.equipment));
+    found.push(...featuresProblems(`background ${b.id}`, b.features, rules));
   }
-  for (const f of data.creation) found.push(...featureProblems('creation', f, rules));
-  for (const feat of data.feats) {
-    for (const f of feat.features) found.push(...featureProblems(`feat ${feat.id}`, f, rules));
+}
+
+function creationChecks(rules: Rules, found: string[]): void {
+  found.push(...featuresProblems('creation', rules.data.creation, rules));
+}
+
+function featChecks(rules: Rules, found: string[]): void {
+  for (const feat of rules.data.feats) {
+    found.push(...featuresProblems(`feat ${feat.id}`, feat.features, rules));
   }
-  emptyGerman(data, '', found);
+}
+
+/** A check of one kind of data; `carried` holds every id an inventory entry may name. */
+type DataCheck = (rules: Rules, found: string[], carried: ReadonlySet<string>) => void;
+
+/** One check per kind of data, in the order their problems are reported. */
+const DATA_CHECKS: readonly DataCheck[] = [
+  uniqueIds,
+  sharedIds,
+  itemChecks,
+  classChecks,
+  subclassChecks,
+  speciesChecks,
+  backgroundChecks,
+  creationChecks,
+  featChecks,
+  (rules, found) => emptyGerman(rules.data, '', found),
+];
+
+export function checkRules(rules: Rules): string[] {
+  const found: string[] = [];
+  const carried = carriedIds(rules);
+  for (const check of DATA_CHECKS) check(rules, found, carried);
   return found;
 }

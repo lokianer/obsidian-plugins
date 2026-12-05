@@ -1,0 +1,8 @@
+div.dnd5e-npc-preview
+  div.dnd5e-npc-card
+    div.dnd5e-npc-card-eyebrow.dnd5e-section-head "Preview"
+    div.dnd5e-npc-card-name "Hoot"
+    div.dnd5e-npc-card-sub "Owlfolk · 40 years"
+    div.dnd5e-npc-card-tags
+      span.dnd5e-pill "The Gutter Court"
+      span.dnd5e-pill "Bell-ringer"

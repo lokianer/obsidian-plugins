@@ -3,6 +3,7 @@
 // A file may hold one monster, a list, or a wrapper (`{ "monster": [...] }`, `{ "results": [...] }`).
 // The plugin ships none of these; it only reads what the GM brings. Pure.
 
+import { fillFields, type FieldReaders } from '../fields';
 import { parseStatblock, type Entry, type Statblock } from '../npc/statblock';
 
 type Data = Record<string, unknown>;
@@ -55,6 +56,15 @@ function speedText(s: unknown): string | null {
 }
 
 const blank = (): Statblock => parseStatblock({});
+
+type Bonus = Statblock['saves'][number];
+
+/** One reader per stat block field: a table row is the whole rule for that field. */
+type Fields<T> = FieldReaders<T, [Data]>;
+
+/** The fields a table reads from `o`, without the others. */
+const readFields = <T extends object>(o: Data, fields: Fields<T>): Partial<T> =>
+  fillFields<Partial<T>, [Data]>({}, fields, o);
 
 // ── 5etools ──────────────────────────────────────────────────────────────────────────────────
 
@@ -128,79 +138,90 @@ const toolsEntries = (list: unknown): Entry[] =>
     ? list.filter(isData).map((e) => ({ name: untag(str(e.name)), desc: entryText(e.entries) }))
     : [];
 
-function fromTools(o: Data): Statblock {
-  const b = blank();
-  const type = isData(o.type) ? o.type : { type: o.type };
-  const tags = Array.isArray(type.tags) ? type.tags.map(named).join(', ') : '';
-  const align = Array.isArray(o.alignment)
-    ? o.alignment.map((a) => ALIGN[str(a)] ?? str(a)).join(' ')
-    : null;
-  const ac: unknown = Array.isArray(o.ac) ? (o.ac as unknown[])[0] : o.ac;
-  const hp = isData(o.hp) ? o.hp : {};
-  const bonus = (v: unknown) =>
-    isData(v)
-      ? Object.entries(v).flatMap(([k, n]) => {
-          const value = num(n);
-          return value === null ? [] : [{ key: k.replace(/ /g, '_'), bonus: value }];
-        })
-      : [];
-  const senses = [
-    join(o.senses),
-    num(o.passive) === null ? null : `passive Perception ${num(o.passive)}`,
-  ]
+const toolsType = (o: Data): Data => (isData(o.type) ? o.type : { type: o.type });
+
+const toolsAc = (o: Data): unknown => (Array.isArray(o.ac) ? (o.ac as unknown[])[0] : o.ac);
+
+const toolsHp = (o: Data): Data => (isData(o.hp) ? o.hp : {});
+
+/** A map of bonuses as a list (5etools `save` and `skill`, Open5e `skills`): `{ "int": "+8" }` → `[{ key: 'int', bonus: 8 }]`. */
+const bonusList = (v: unknown): Bonus[] =>
+  isData(v)
+    ? Object.entries(v).flatMap(([k, n]) => {
+        const value = num(n);
+        return value === null ? [] : [{ key: k.replace(/ /g, '_'), bonus: value }];
+      })
+    : [];
+
+function toolsSenses(o: Data): string {
+  return [join(o.senses), num(o.passive) === null ? null : `passive Perception ${num(o.passive)}`]
     .filter(Boolean)
     .join(', ');
-  const spellcasting = Array.isArray(o.spellcasting)
-    ? o.spellcasting.filter(isData).map((s) => ({
-        name: untag(str(s.name) || 'Spellcasting'),
-        desc: [
-          entryText(s.headerEntries),
-          ...Object.entries(isData(s.spells) ? s.spells : {}).map(([level, v]) => {
-            const list =
-              isData(v) && Array.isArray(v.spells)
-                ? v.spells.map((x) => untag(str(x))).join(', ')
-                : '';
-            return `- ${level === '0' ? 'Cantrips (at will)' : `Level ${level}`}: ${list}`;
-          }),
-          ...(Array.isArray(s.will)
-            ? [`- At will: ${s.will.map((x) => untag(str(x))).join(', ')}`]
-            : []),
-        ]
-          .filter(Boolean)
-          .join('\n'),
-      }))
-    : [];
-  return {
-    ...b,
-    name: str(o.name) || null,
-    size: SIZES[str(Array.isArray(o.size) ? o.size[0] : o.size)] ?? (str(o.size) || null),
-    type: str(type.type) || null,
-    subtype: tags || null,
-    alignment: align,
-    ac: isData(ac) ? num(ac.ac) : num(ac),
-    acClass:
-      isData(ac) && Array.isArray(ac.from) ? ac.from.map((x) => untag(str(x))).join(', ') : null,
-    hp: num(hp.average),
-    hitDice: str(hp.formula) || null,
-    speed: speedText(o.speed),
-    stats: stats(o, ['str', 'dex', 'con', 'int', 'wis', 'cha']),
-    saves: bonus(o.save),
-    skills: bonus(o.skill),
-    damageVulnerabilities: join(o.vulnerable),
-    damageResistances: join(o.resist),
-    damageImmunities: join(o.immune),
-    conditionImmunities: join(o.conditionImmune),
-    senses: senses || null,
-    languages: join(o.languages),
-    cr: cr(o.cr),
-    traits: [...toolsEntries(o.trait), ...spellcasting],
-    actions: toolsEntries(o.action),
-    bonusActions: toolsEntries(o.bonus),
-    reactions: toolsEntries(o.reaction),
-    legendaryDescription: Array.isArray(o.legendaryHeader) ? entryText(o.legendaryHeader) : null,
-    legendaryActions: toolsEntries(o.legendary),
-  };
 }
+
+function toolsSpellcasting(o: Data): Entry[] {
+  if (!Array.isArray(o.spellcasting)) return [];
+  return o.spellcasting.filter(isData).map((s) => ({
+    name: untag(str(s.name) || 'Spellcasting'),
+    desc: [
+      entryText(s.headerEntries),
+      ...Object.entries(isData(s.spells) ? s.spells : {}).map(([level, v]) => {
+        const list =
+          isData(v) && Array.isArray(v.spells) ? v.spells.map((x) => untag(str(x))).join(', ') : '';
+        return `- ${level === '0' ? 'Cantrips (at will)' : `Level ${level}`}: ${list}`;
+      }),
+      ...(Array.isArray(s.will)
+        ? [`- At will: ${s.will.map((x) => untag(str(x))).join(', ')}`]
+        : []),
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  }));
+}
+
+const TOOLS_FIELDS: Fields<Statblock> = {
+  name: (o) => str(o.name) || null,
+  size: (o) => SIZES[str(Array.isArray(o.size) ? o.size[0] : o.size)] ?? (str(o.size) || null),
+  type: (o) => str(toolsType(o).type) || null,
+  subtype: (o) => {
+    const { tags } = toolsType(o);
+    return (Array.isArray(tags) ? tags.map(named).join(', ') : '') || null;
+  },
+  alignment: (o) =>
+    Array.isArray(o.alignment) ? o.alignment.map((a) => ALIGN[str(a)] ?? str(a)).join(' ') : null,
+  ac: (o) => {
+    const ac = toolsAc(o);
+    return isData(ac) ? num(ac.ac) : num(ac);
+  },
+  acClass: (o) => {
+    const ac = toolsAc(o);
+    return isData(ac) && Array.isArray(ac.from)
+      ? ac.from.map((x) => untag(str(x))).join(', ')
+      : null;
+  },
+  hp: (o) => num(toolsHp(o).average),
+  hitDice: (o) => str(toolsHp(o).formula) || null,
+  speed: (o) => speedText(o.speed),
+  stats: (o) => stats(o, ['str', 'dex', 'con', 'int', 'wis', 'cha']),
+  saves: (o) => bonusList(o.save),
+  skills: (o) => bonusList(o.skill),
+  damageVulnerabilities: (o) => join(o.vulnerable),
+  damageResistances: (o) => join(o.resist),
+  damageImmunities: (o) => join(o.immune),
+  conditionImmunities: (o) => join(o.conditionImmune),
+  senses: (o) => toolsSenses(o) || null,
+  languages: (o) => join(o.languages),
+  cr: (o) => cr(o.cr),
+  traits: (o) => [...toolsEntries(o.trait), ...toolsSpellcasting(o)],
+  actions: (o) => toolsEntries(o.action),
+  bonusActions: (o) => toolsEntries(o.bonus),
+  reactions: (o) => toolsEntries(o.reaction),
+  legendaryDescription: (o) =>
+    Array.isArray(o.legendaryHeader) ? entryText(o.legendaryHeader) : null,
+  legendaryActions: (o) => toolsEntries(o.legendary),
+};
+
+const fromTools = (o: Data): Statblock => ({ ...blank(), ...readFields(o, TOOLS_FIELDS) });
 
 // ── 5e-bits and Open5e ───────────────────────────────────────────────────────────────────────
 
@@ -209,11 +230,19 @@ const plainEntries = (list: unknown): Entry[] =>
     ? list.filter(isData).map((e) => ({ name: str(e.name), desc: str(e.desc).trim() }))
     : [];
 
-function fromSrdApi(o: Data): Statblock {
-  const b = blank();
-  const acList = Array.isArray(o.armor_class) ? o.armor_class.filter(isData) : [];
-  const saves = [];
-  const skills = [];
+const SRD_ABILITIES = [
+  'strength',
+  'dexterity',
+  'constitution',
+  'intelligence',
+  'wisdom',
+  'charisma',
+] as const;
+
+/** Saves and skills: 5e-bits' `proficiencies` list, and Open5e's `<ability>_save` and `skills`. */
+function srdApiBonuses(o: Data): { saves: Bonus[]; skills: Bonus[] } {
+  const saves: Bonus[] = [];
+  const skills: Bonus[] = [];
   for (const p of Array.isArray(o.proficiencies) ? o.proficiencies.filter(isData) : []) {
     const [kind, what = ''] = named(p.proficiency).split(': ');
     const bonus = num(p.value);
@@ -221,62 +250,61 @@ function fromSrdApi(o: Data): Statblock {
     if (kind === 'Saving Throw') saves.push({ key: what.toLowerCase(), bonus });
     if (kind === 'Skill') skills.push({ key: what.toLowerCase().replace(/ /g, '_'), bonus });
   }
-  // Open5e writes saves and skills as their own fields.
-  for (const a of ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']) {
+  for (const a of SRD_ABILITIES) {
     const bonus = num(o[`${a}_save`]);
     if (bonus !== null && o[`${a}_save`] !== null) saves.push({ key: a.slice(0, 3), bonus });
   }
-  if (isData(o.skills)) {
-    for (const [k, v] of Object.entries(o.skills)) {
-      const bonus = num(v);
-      if (bonus !== null) skills.push({ key: k.replace(/ /g, '_'), bonus });
-    }
-  }
-  const sensesData = isData(o.senses) ? o.senses : null;
-  const senses = sensesData
-    ? Object.entries(sensesData)
-        .map(([k, v]) =>
-          k === 'passive_perception' ? `passive Perception ${str(v)}` : `${k} ${str(v)}`,
-        )
-        .join(', ')
-    : str(o.senses);
-  return {
-    ...b,
-    name: str(o.name) || null,
-    size: str(o.size) || null,
-    type: str(o.type) || null,
-    subtype: str(o.subtype) || null,
-    alignment: str(o.alignment) || null,
-    ac: acList.length > 0 ? num(acList[0]?.value) : num(o.armor_class),
-    acClass: acList.length > 0 ? null : str(o.armor_desc) || null,
-    hp: num(o.hit_points),
-    hitDice: str(o.hit_points_roll ?? o.hit_dice) || null,
-    speed: speedText(o.speed),
-    stats: stats(o, [
-      'strength',
-      'dexterity',
-      'constitution',
-      'intelligence',
-      'wisdom',
-      'charisma',
-    ]),
-    saves,
-    skills,
-    damageVulnerabilities: join(o.damage_vulnerabilities, '; '),
-    damageResistances: join(o.damage_resistances, '; '),
-    damageImmunities: join(o.damage_immunities, '; '),
-    conditionImmunities: join(o.condition_immunities, '; ')?.toLowerCase() ?? null,
-    senses: senses || null,
-    languages: str(o.languages) || null,
-    cr: cr(o.challenge_rating),
-    traits: plainEntries(o.special_abilities),
-    actions: plainEntries(o.actions),
-    bonusActions: plainEntries(o.bonus_actions),
-    reactions: plainEntries(o.reactions),
-    legendaryDescription: str(o.legendary_desc) || null,
-    legendaryActions: plainEntries(o.legendary_actions),
-  };
+  skills.push(...bonusList(o.skills));
+  return { saves, skills };
 }
+
+function srdApiSenses(o: Data): string {
+  if (!isData(o.senses)) return str(o.senses);
+  return Object.entries(o.senses)
+    .map(([k, v]) =>
+      k === 'passive_perception' ? `passive Perception ${str(v)}` : `${k} ${str(v)}`,
+    )
+    .join(', ');
+}
+
+const srdApiAcList = (o: Data): Data[] =>
+  Array.isArray(o.armor_class) ? o.armor_class.filter(isData) : [];
+
+const SRD_API_FIELDS: Fields<Statblock> = {
+  name: (o) => str(o.name) || null,
+  size: (o) => str(o.size) || null,
+  type: (o) => str(o.type) || null,
+  subtype: (o) => str(o.subtype) || null,
+  alignment: (o) => str(o.alignment) || null,
+  ac: (o) => {
+    const list = srdApiAcList(o);
+    return list.length > 0 ? num(list[0]?.value) : num(o.armor_class);
+  },
+  acClass: (o) => (srdApiAcList(o).length > 0 ? null : str(o.armor_desc) || null),
+  hp: (o) => num(o.hit_points),
+  hitDice: (o) => str(o.hit_points_roll ?? o.hit_dice) || null,
+  speed: (o) => speedText(o.speed),
+  stats: (o) => stats(o, SRD_ABILITIES),
+  damageVulnerabilities: (o) => join(o.damage_vulnerabilities, '; '),
+  damageResistances: (o) => join(o.damage_resistances, '; '),
+  damageImmunities: (o) => join(o.damage_immunities, '; '),
+  conditionImmunities: (o) => join(o.condition_immunities, '; ')?.toLowerCase() ?? null,
+  senses: (o) => srdApiSenses(o) || null,
+  languages: (o) => str(o.languages) || null,
+  cr: (o) => cr(o.challenge_rating),
+  traits: (o) => plainEntries(o.special_abilities),
+  actions: (o) => plainEntries(o.actions),
+  bonusActions: (o) => plainEntries(o.bonus_actions),
+  reactions: (o) => plainEntries(o.reactions),
+  legendaryDescription: (o) => str(o.legendary_desc) || null,
+  legendaryActions: (o) => plainEntries(o.legendary_actions),
+};
+
+const fromSrdApi = (o: Data): Statblock => ({
+  ...blank(),
+  ...readFields(o, SRD_API_FIELDS),
+  ...srdApiBonuses(o),
+});
 
 // ── any file ─────────────────────────────────────────────────────────────────────────────────
 

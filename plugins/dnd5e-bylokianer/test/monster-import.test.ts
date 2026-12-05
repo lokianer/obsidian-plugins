@@ -205,3 +205,154 @@ describe('monster import', () => {
     ).toBe('Ranged Weapon Attack: -1 to hit. Hit: 3 (1d6) damage, DC 12 or prone.');
   });
 });
+
+const ODD_OPEN5E = {
+  name: 'Odd Ooze',
+  size: 'Small',
+  type: 'ooze',
+  subtype: '',
+  armor_class: 12,
+  hit_points: 20,
+  strength: 8,
+  dexterity: 10,
+  constitution: 12,
+  intelligence: 1,
+  wisdom: 6,
+  charisma: 1,
+  strength_save: null,
+  dexterity_save: 0,
+  senses: 'blindsight 60 ft.',
+  extra_unknown: { a: 1 },
+};
+
+const ODD_TOOLS = {
+  name: 'Odd Tools',
+  size: 'M',
+  type: 'humanoid',
+  ac: 15,
+  str: 10,
+  dex: 10,
+  con: 10,
+  int: 10,
+  wis: 10,
+  cha: 10,
+  spellcasting: [{ name: 'Mage', will: ['{@spell light}', 'mage hand'] }],
+  hp: 'broken',
+};
+
+const WRONG_TYPES = {
+  name: 'Wrong Types',
+  strength: 10,
+  armor_class: 'x',
+  hit_points: [],
+  senses: 7,
+  proficiencies: [
+    { proficiency: 3, value: 'x' },
+    'junk',
+    { proficiency: { name: 'Skill: Stealth' }, value: '4' },
+  ],
+  special_abilities: 'none',
+  actions: [{ name: 3, desc: null }, 'junk'],
+  damage_resistances: [{ name: 'fire' }, 5, ''],
+  condition_immunities: 'Charmed',
+  legendary_desc: 4,
+};
+
+const WRONG_TOOLS = {
+  name: 'Wrong Tools',
+  str: 10,
+  dex: 10,
+  con: 10,
+  int: 10,
+  wis: 10,
+  cha: 10,
+  ac: [],
+  hp: { average: 'x' },
+  size: [],
+  type: 5,
+  alignment: 'N',
+  save: 'x',
+  skill: { 'sleight of hand': '+3', bad: 'x' },
+  senses: 'dark',
+  passive: 'x',
+  spellcasting: [{ spells: { 0: { spells: ['a'] }, 1: 'x' } }, 'junk'],
+  trait: [{ name: 'T', entries: 'plain' }, 3],
+  legendaryHeader: 'x',
+};
+
+const TOOLS_BASE = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+
+const MORE_MONSTERS = {
+  'tools: ac number, hp empty, will-only spellcasting': {
+    ...TOOLS_BASE,
+    name: 'Tools A',
+    ac: 15,
+    hp: {},
+    spellcasting: [{ name: 'Mage', will: ['{@spell light}', 'mage hand'] }],
+  },
+  'tools: ac list of numbers, no alignment, spells and header': {
+    ...TOOLS_BASE,
+    name: 'Tools B',
+    ac: [14, { ac: 12 }],
+    hp: { average: 9 },
+    spellcasting: [
+      { headerEntries: ['Casts.'], spells: { 0: { spells: ['a'] }, 3: { spells: ['b', 'c'] } } },
+    ],
+  },
+  'tools: wrong typed fields': {
+    ...TOOLS_BASE,
+    name: 'Tools C',
+    hp: {},
+    ac: [],
+    size: [],
+    type: 5,
+    alignment: 'N',
+    save: 'x',
+    skill: { 'sleight of hand': '+3', bad: 'x' },
+    senses: 'dark',
+    passive: 'x',
+    spellcasting: [{ spells: { 0: { spells: ['a'] }, 1: 'x' } }, 'junk'],
+    trait: [{ name: 'T', entries: 'plain' }, 3],
+    legendaryHeader: 'x',
+    extra: 1,
+  },
+  'srd: hit_points_roll null falls back to hit_dice': {
+    name: 'Srd A',
+    strength: 10,
+    hit_points: 5,
+    hit_points_roll: null,
+    hit_dice: '2d8',
+  },
+  'srd: both rolls missing, ac object list, senses object': {
+    name: 'Srd B',
+    strength: 10,
+    armor_class: [{ value: 'x' }, 'junk'],
+    senses: { darkvision: '60 ft.', passive_perception: 12 },
+  },
+};
+
+describe('monster import characterisation', () => {
+  it.each([
+    ['5etools', TOOLS],
+    ['Open5e', OPEN5E],
+    ['5e-bits', BITS],
+    ['odd 5etools', ODD_TOOLS],
+    ['odd Open5e', ODD_OPEN5E],
+    ['wrong types, SRD API', WRONG_TYPES],
+    ['wrong types, 5etools', WRONG_TOOLS],
+  ])('reads %s unchanged', (_, data) => {
+    expect(monstersFrom(data)).toMatchSnapshot();
+  });
+
+  it.each(Object.entries(MORE_MONSTERS))('reads %s unchanged', (_, data) => {
+    expect(monstersFrom(data)).toMatchSnapshot();
+  });
+
+  it('reads null and zero saves, a numeric armor class and an empty subtype', () => {
+    const [o] = monstersFrom(ODD_OPEN5E);
+    expect(o?.saves).toEqual([{ key: 'dex', bonus: 0 }]);
+    expect(o?.subtype).toBeNull();
+    expect(o?.acClass).toBeNull();
+    expect(o?.ac).toBe(12);
+  });
+});

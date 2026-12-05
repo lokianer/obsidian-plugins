@@ -28,11 +28,14 @@ export function bodyStart(lines: readonly string[]): number {
 const HEADING = /^#{1,6}\s/;
 const LOG_HEADING = /^##\s+log\s*$/i;
 
-/** A section by its heading: the heading line and the line after its end (next heading or end). */
-export function section(
-  lines: readonly string[],
-  heading: RegExp,
-): { heading: number; end: number } | null {
+/** A section of a note: its heading line and the line after its end (next heading or end). */
+export interface Section {
+  heading: number;
+  end: number;
+}
+
+/** A section by its heading. */
+export function section(lines: readonly string[], heading: RegExp): Section | null {
   for (let i = bodyStart(lines); i < lines.length; i++) {
     if (heading.test(lines[i]?.trim() ?? '')) {
       let end = i + 1;
@@ -44,8 +47,26 @@ export function section(
 }
 
 /** The `## Log` section. */
-export function logSection(lines: readonly string[]): { heading: number; end: number } | null {
+export function logSection(lines: readonly string[]): Section | null {
   return section(lines, LOG_HEADING);
+}
+
+/** The line after a section's last non-empty line (right after the heading when it is empty). */
+export function contentEnd(lines: readonly string[], at: Section): number {
+  let last = at.end - 1;
+  while (last > at.heading && (lines[last]?.trim() ?? '') === '') last--;
+  return last + 1;
+}
+
+/**
+ * Appends `block` (a heading and what follows it) at the end of the note, after a blank line
+ * unless the note ends in one. A final newline stays final: the block goes before the empty last
+ * element it leaves.
+ */
+export function appendAtEnd(lines: string[], block: readonly string[]): void {
+  const at = lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
+  const lead = at > 0 && lines[at - 1]?.trim() !== '' ? [''] : [];
+  lines.splice(at, 0, ...lead, ...block);
 }
 
 /** Whether line `i` lies in a `> [!gm]` callout (it and the lines above it start with `>`). */

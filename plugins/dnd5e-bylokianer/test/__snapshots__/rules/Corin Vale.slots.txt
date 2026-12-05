@@ -1,0 +1,60 @@
+── creation
+{"key":"human-skillful/skill","at":null,"feature":"human-skillful","choice":"skill","wanted":1}
+  chosen: acrobatics
+  options: acrobatics animal-handling arcana deception insight investigation medicine nature performance persuasion religion sleight-of-hand stealth survival
+{"key":"human-versatile/feat","at":null,"feature":"human-versatile","choice":"feat","wanted":1}
+  chosen: alert
+  options: alert magic-initiate skilled
+{"key":"origin-languages/languages","at":null,"feature":"origin-languages","choice":"languages","wanted":2}
+  chosen: elvish dwarvish
+  options: common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+{"key":"soldier-ability-scores/abilities","at":null,"feature":"soldier-ability-scores","choice":"abilities","wanted":3,"each":2}
+  chosen: str str con
+  options: str dex con
+{"key":"soldier-proficiencies/tool","at":null,"feature":"soldier-proficiencies","choice":"tool","wanted":1}
+  chosen: dice-set
+  options: dice-set dragonchess-set playing-cards-set three-dragon-ante-set
+── 1
+{"key":"fighter-core/skills","at":1,"feature":"fighter-core","choice":"skills","wanted":2}
+  chosen: history perception
+  options: animal-handling history insight persuasion perception survival
+{"key":"fighter-fighting-style/fighting-style","at":1,"feature":"fighter-fighting-style","choice":"fighting-style","wanted":1}
+  chosen: defense
+  options: archery defense two-weapon-fighting
+{"key":"fighter-weapon-mastery/mastery","at":1,"feature":"fighter-weapon-mastery","choice":"mastery","wanted":3}
+  chosen: longsword greatsword handaxe
+  options: club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options: blowgun hand-crossbow heavy-crossbow longbow musket pistol
+── 2
+{"key":"fighter-fighting-style/fighting-style","at":2,"feature":"fighter-fighting-style","choice":"fighting-style","wanted":0,"swap":["defense","great-weapon-fighting"]}
+  chosen:
+  options: archery great-weapon-fighting two-weapon-fighting
+  held: defense
+── 3
+{"key":"wizard-spellcasting/cantrips","at":3,"feature":"wizard-spellcasting","choice":"cantrips","wanted":3,"spells":{"list":"wizard","maxLevel":0}}
+  chosen: fire-bolt mage-hand light
+  options:
+  taken: magic-missile shield sleep detect-magic mage-armor find-familiar
+{"key":"wizard-spellcasting/spellbook","at":3,"feature":"wizard-spellcasting","choice":"spellbook","wanted":6,"spells":{"list":"wizard","maxLevel":1}}
+  chosen: magic-missile shield sleep detect-magic mage-armor find-familiar
+  options:
+  taken: fire-bolt mage-hand light
+{"key":"wizard-spellcasting/spells","at":3,"feature":"wizard-spellcasting","choice":"spells","wanted":4,"spells":{"list":"wizard","maxLevel":1,"from":["magic-missile","shield","sleep","detect-magic","mage-armor","find-familiar"]}}
+  chosen: magic-missile shield sleep mage-armor
+  options:
+  taken: detect-magic
+── rest
+{"key":"fighter-weapon-mastery/mastery","at":3,"feature":"fighter-weapon-mastery","choice":"mastery","wanted":0,"rest":"one","swap":null}
+  chosen: longsword greatsword handaxe
+  options: club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options: blowgun hand-crossbow heavy-crossbow longbow musket pistol
+  held: longsword greatsword handaxe
+{"key":"wizard-spellcasting/cantrips","at":3,"feature":"wizard-spellcasting","choice":"cantrips","wanted":0,"rest":"one","swap":null,"spells":{"list":"wizard","maxLevel":0}}
+  chosen: fire-bolt mage-hand light
+  options:
+  held: fire-bolt mage-hand light
+  taken: magic-missile shield sleep detect-magic mage-armor find-familiar
+{"key":"wizard-spellcasting/spells","at":3,"feature":"wizard-spellcasting","choice":"spells","wanted":4,"rest":"any","spells":{"list":"wizard","maxLevel":1,"from":["magic-missile","shield","sleep","detect-magic","mage-armor","find-familiar"]}}
+  chosen: magic-missile shield detect-magic mage-armor
+  options:
+  taken:

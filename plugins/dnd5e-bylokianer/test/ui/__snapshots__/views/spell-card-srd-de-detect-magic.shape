@@ -1,0 +1,39 @@
+div.dnd5e-spells-card [style=--dnd5e-school: var(--color-cyan); --dnd5e-school-rgb: var(--color-cyan-rgb);]
+  div.dnd5e-spells-card-bar
+    button.clickable-icon.dnd5e-spells-back [aria-label=Back to the list] [data-icon=arrow-left]
+    span.dnd5e-spells-school "Erkenntnismagie"
+    div.dnd5e-spells-spacer
+    div.dnd5e-world-segmented
+      button "EN"
+      button.is-active "DE"
+  div.dnd5e-spells-card-name "Magie entdecken"
+  div.dnd5e-spells-card-other "Detect Magic"
+  div.dnd5e-spells-card-level "Erkenntnismagie des 1. Grades (Ritual)"
+  div.dnd5e-spells-tiles.dnd5e-tiles
+    div.dnd5e-tile
+      div.dnd5e-tile-value "1 Aktion"
+      div.dnd5e-tile-label "Casting time"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "Selbst (9-m-Radius)"
+      div.dnd5e-tile-label "Range"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "V, G"
+      div.dnd5e-tile-label "Components"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "Konzentration, bis zu 10 Minuten"
+      div.dnd5e-tile-label "Duration"
+  div.dnd5e-spells-badges
+    span.dnd5e-pill.dnd5e-spells-badge "Concentration"
+    span.dnd5e-pill.dnd5e-spells-badge "Ritual"
+  div.dnd5e-spells-text.markdown-rendered
+    p "‹data text›"
+  div.dnd5e-section-head "Classes"
+  div.dnd5e-spells-classes
+    span.dnd5e-pill "Barde"
+    span.dnd5e-pill "Kleriker"
+    span.dnd5e-pill "Druide"
+    span.dnd5e-pill "Paladin"
+    span.dnd5e-pill "Waldläufer"
+    span.dnd5e-pill "Zauberer"
+    span.dnd5e-pill "Magier"
+  div.dnd5e-spells-source "SRD 5.1 · CC-BY-4.0"

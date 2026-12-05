@@ -5,6 +5,7 @@
 
 import type { Character } from './character';
 import type { Rules } from './data';
+import { pushNew } from './lists';
 import type { Choice, Feature } from './model';
 
 export interface Placed {
@@ -235,65 +236,70 @@ export function bookValues(
   return [];
 }
 
-export function collect(character: Character, rules: Rules): Collected {
-  const placed: Placed[] = [];
-  const unknown: string[] = [];
-  const miss = (id: string) => {
-    if (!unknown.includes(id)) unknown.push(id);
-  };
+/** What `collect` gathers while it places features. */
+interface Placing {
+  character: Character;
+  rules: Rules;
+  placed: Placed[];
+  unknown: string[];
+}
 
-  /** Places a feature and, through its choices, the feats and options chosen in it. */
-  const place = (p: Placed) => {
-    placed.push(p);
-    for (const choice of p.feature.choices) {
-      const from = choice.from;
-      const { steps } = heldSteps(character, p.owner, p.feature, choice, p.at);
-      const held = steps[steps.length - 1]?.held ?? [];
-      for (const { value, entry } of held) {
-        const q: Placed = { ...p, choices: entry.choices, at: entry.at };
-        if (choice.gives === 'feat') {
-          const feat = rules.feat(value);
-          if (feat === undefined) miss(value);
-          else for (const f of feat.features) place({ ...q, feature: f, from: feat.id });
-        } else if (choice.gives === 'option' && 'options' in from) {
-          const option = from.options.find((o) => o.id === value);
-          if (option === undefined) miss(value);
-          else place({ ...q, feature: option });
-        }
-      }
+const miss = (s: Placing, id: string) => pushNew(s.unknown, id);
+
+/** Places a feature and, through its choices, the feats and options chosen in it. */
+function place(s: Placing, p: Placed): void {
+  s.placed.push(p);
+  for (const choice of p.feature.choices) placeChoice(s, p, choice);
+}
+
+/** Places the feats or options a choice of `p` holds after the last level entry. */
+function placeChoice(s: Placing, p: Placed, choice: Choice): void {
+  const from = choice.from;
+  const { steps } = heldSteps(s.character, p.owner, p.feature, choice, p.at);
+  const held = steps[steps.length - 1]?.held ?? [];
+  for (const { value, entry } of held) {
+    const q: Placed = { ...p, choices: entry.choices, at: entry.at };
+    if (choice.gives === 'feat') {
+      const feat = s.rules.feat(value);
+      if (feat === undefined) miss(s, value);
+      else for (const f of feat.features) place(s, { ...q, feature: f, from: feat.id });
+    } else if (choice.gives === 'option' && 'options' in from) {
+      const option = from.options.find((o) => o.id === value);
+      if (option === undefined) miss(s, value);
+      else place(s, { ...q, feature: option });
     }
-  };
+  }
+}
 
+/** The species', the creation features', the background's and its origin feat's features. */
+function placeOrigin(s: Placing): void {
+  const { character, rules } = s;
+  const atCreation = (feature: Feature, from: string) =>
+    place(s, { feature, from, choices: character.choices, at: null, owner: null });
   const level = character.levels.length;
   const species = rules.species(character.species);
-  if (species === undefined) miss(character.species);
+  if (species === undefined) miss(s, character.species);
   for (const f of species?.features ?? []) {
-    if (f.level <= Math.max(1, level)) {
-      place({ feature: f, from: species!.id, choices: character.choices, at: null, owner: null });
-    }
+    if (f.level <= Math.max(1, level)) atCreation(f, species!.id);
   }
-  for (const f of rules.data.creation) {
-    place({ feature: f, from: 'creation', choices: character.choices, at: null, owner: null });
-  }
+  for (const f of rules.data.creation) atCreation(f, 'creation');
   const background = rules.background(character.background);
-  if (background === undefined) miss(character.background);
-  for (const f of background?.features ?? []) {
-    place({ feature: f, from: background!.id, choices: character.choices, at: null, owner: null });
-  }
+  if (background === undefined) miss(s, character.background);
+  for (const f of background?.features ?? []) atCreation(f, background!.id);
   if (background !== undefined && background.feat !== '') {
     const feat = rules.feat(background.feat);
-    if (feat === undefined) miss(background.feat);
-    for (const f of feat?.features ?? []) {
-      place({ feature: f, from: feat!.id, choices: character.choices, at: null, owner: null });
-    }
+    if (feat === undefined) miss(s, background.feat);
+    for (const f of feat?.features ?? []) atCreation(f, feat!.id);
   }
+}
 
-  // Classes, level by level; where each class reached each of its levels.
+/** Classes, level by level; returns where each class reached each of its levels. */
+function placeClasses(s: Placing): Map<string, number[]> {
   const reached = new Map<string, number[]>();
-  character.levels.forEach((entry, i) => {
-    const cls = rules.class(entry.class);
+  s.character.levels.forEach((entry, i) => {
+    const cls = s.rules.class(entry.class);
     if (cls === undefined) {
-      miss(entry.class);
+      miss(s, entry.class);
       return;
     }
     const levels = reached.get(cls.id) ?? [];
@@ -312,32 +318,48 @@ export function collect(character: Character, rules: Rules): Collected {
               choices: cls.multiclass.choices ?? [],
             }
           : f;
-      place({ feature, from: cls.id, choices: entry.choices, at: i + 1, owner: cls.id });
+      place(s, { feature, from: cls.id, choices: entry.choices, at: i + 1, owner: cls.id });
     }
   });
+  return reached;
+}
 
-  // Subclasses: chosen in a class feature; their features at the levels the class reached.
+/** The subclass chosen in a class feature of class `id`; an unknown or foreign one is missed. */
+function subclassOf(s: Placing, id: string): string | null {
+  let subclass: string | null = null;
+  for (const p of s.placed) {
+    if (p.owner !== id) continue;
+    for (const choice of p.feature.choices) {
+      if (choice.gives !== 'subclass') continue;
+      const value = p.choices[key(p.feature, choice.id)]?.[0];
+      if (value === undefined) continue;
+      if (s.rules.subclass(value)?.class === id) subclass = value;
+      else miss(s, value);
+    }
+  }
+  return subclass;
+}
+
+/** Subclasses: chosen in a class feature; their features at the levels the class reached. */
+function placeSubclasses(s: Placing, reached: Map<string, number[]>): Collected['classes'] {
   const classes: Collected['classes'] = [];
   for (const [id, levels] of reached) {
-    let subclass: string | null = null;
-    for (const p of placed) {
-      if (p.owner !== id) continue;
-      for (const choice of p.feature.choices) {
-        if (choice.gives !== 'subclass') continue;
-        const value = p.choices[key(p.feature, choice.id)]?.[0];
-        if (value === undefined) continue;
-        if (rules.subclass(value)?.class === id) subclass = value;
-        else miss(value);
-      }
-    }
+    const subclass = subclassOf(s, id);
     classes.push({ id, level: levels.length, subclass });
-    const def = subclass === null ? undefined : rules.subclass(subclass);
+    const def = subclass === null ? undefined : s.rules.subclass(subclass);
     for (const f of def?.features ?? []) {
       const index = levels[f.level - 1];
       if (index === undefined) continue;
-      const entry = character.levels[index]!;
-      place({ feature: f, from: def!.id, choices: entry.choices, at: index + 1, owner: id });
+      const entry = s.character.levels[index]!;
+      place(s, { feature: f, from: def!.id, choices: entry.choices, at: index + 1, owner: id });
     }
   }
-  return { placed, classes, unknown };
+  return classes;
+}
+
+export function collect(character: Character, rules: Rules): Collected {
+  const s: Placing = { character, rules, placed: [], unknown: [] };
+  placeOrigin(s);
+  const classes = placeSubclasses(s, placeClasses(s));
+  return { placed: s.placed, classes, unknown: s.unknown };
 }

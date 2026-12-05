@@ -36,6 +36,18 @@ function bodyStart(lines: readonly string[]): number {
 /** Where the Draws heading is, or -1. */
 const drawsAt = (lines: readonly string[]): number => lines.findIndex((l) => DRAWS.test(l));
 
+/** The bullets under the Draws heading, without their dash, up to the next heading. */
+function readDraws(lines: readonly string[]): string[] {
+  const draws: string[] = [];
+  const at = drawsAt(lines);
+  if (at === -1) return draws;
+  for (let j = at + 1; j < lines.length && !HEADING.test(lines[j] ?? ''); j++) {
+    const match = BULLET.exec(lines[j] ?? '');
+    if (match !== null) draws.push(match[1] ?? '');
+  }
+  return draws;
+}
+
 export function parseDeckNote(text: string): DeckNote {
   const lines = text.split(/\r?\n/);
   const cards: NoteCard[] = [];
@@ -59,15 +71,7 @@ export function parseDeckNote(text: string): DeckNote {
       out: match[1] !== ' ',
     });
   }
-  const draws: string[] = [];
-  const at = drawsAt(lines);
-  if (at !== -1) {
-    for (let j = at + 1; j < lines.length && !HEADING.test(lines[j] ?? ''); j++) {
-      const match = BULLET.exec(lines[j] ?? '');
-      if (match !== null) draws.push(match[1] ?? '');
-    }
-  }
-  return { cards, draws };
+  return { cards, draws: readDraws(lines) };
 }
 
 /** A new standard deck note: every card of the deck open, an empty Draws list. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import fixture from '../data/fixture/fixture.json';
 import { type Character, derive, loadRules, type RulesData, srd52 } from '../src/index';
-import { heldValues } from '../src/collect';
+import { collect, heldValues } from '../src/collect';
 
 const rules = loadRules([fixture as RulesData]);
 
@@ -37,6 +37,9 @@ function tester(): Character {
 }
 
 describe('derive', () => {
+  it('derives the fixture tester unchanged', () =>
+    expect(derive(tester(), rules)).toMatchSnapshot());
+
   it('adds the background and the ASI to the scores', () => {
     const sheet = derive(tester(), rules);
     expect(sheet.abilities.str).toEqual({ score: 19, modifier: 4 });
@@ -606,5 +609,82 @@ describe('changes after a long rest', () => {
     const missing = derive(corin(['magic-missile', 'shield', 'sleep', 'web']), srd).missing;
     expect(missing).toContain(`level 3: ${PREP}`);
     expect(missing).not.toContain(`rest ${PREP}`);
+  });
+});
+
+describe('speed, manual bonuses and unknown ids (pinned in code quality Q2)', () => {
+  const srd = loadRules([srd52()]);
+  const levels = (cls: string, n: number): Character['levels'] =>
+    Array.from({ length: n }, (_, i) => ({
+      class: cls,
+      hp: i === 0 ? ('max' as const) : ('average' as const),
+      choices: {},
+    }));
+  const human = (cls: string, n: number, inventory: Character['inventory'] = []): Character => ({
+    rules: '2024',
+    species: 'human',
+    background: 'soldier',
+    abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    choices: {},
+    levels: levels(cls, n),
+    inventory,
+    bonuses: [],
+  });
+  const wearing = (item: string) => [{ item, equipped: true }];
+  const speed = (c: Character) => derive(c, srd).speed;
+
+  it('adds a no-armor speed grant only without body armour and shield', () => {
+    expect(speed(human('monk', 1))).toBe(30);
+    expect(speed(human('monk', 2))).toBe(40);
+    expect(speed(human('monk', 2, wearing('shield')))).toBe(30);
+    expect(speed(human('monk', 2, wearing('leather')))).toBe(30);
+  });
+
+  it('adds a no-heavy-armor speed grant in light or medium armour, not in heavy', () => {
+    expect(speed(human('barbarian', 4))).toBe(30);
+    expect(speed(human('barbarian', 5))).toBe(40);
+    expect(speed(human('barbarian', 5, wearing('shield')))).toBe(40);
+    expect(speed(human('barbarian', 5, wearing('scale-mail')))).toBe(40);
+    expect(speed(human('barbarian', 5, wearing('chain-mail')))).toBe(30);
+  });
+
+  it('adds manual bonuses to initiative, hit points and speed, and reports an unknown target once', () => {
+    const plain = derive(human('fighter', 1), srd);
+    const c = human('fighter', 1);
+    c.bonuses = [
+      { to: 'initiative', value: 2, why: 'x' },
+      { to: 'hp', value: 5, why: 'y' },
+      { to: 'speed', value: 5, why: 'z' },
+      { to: 'nowhere', value: 1, why: '' },
+      { to: 'nowhere', value: 2, why: '' },
+    ];
+    const sheet = derive(c, srd);
+    expect(sheet.initiative.total).toBe(plain.initiative.total + 2);
+    expect(sheet.initiative.sources).toEqual([
+      ...plain.initiative.sources,
+      { label: 'bonus', value: 2 },
+    ]);
+    expect(sheet.hp.total).toBe(plain.hp.total + 5);
+    expect(sheet.hp.sources).toEqual([...plain.hp.sources, { label: 'bonus', value: 5 }]);
+    expect(sheet.speed).toBe(plain.speed + 5);
+    expect(sheet.missing.filter((m) => m.startsWith('bonus '))).toEqual(['bonus nowhere']);
+  });
+
+  it('lists unknown ids in the order it meets them: origin, classes, subclasses', () => {
+    const c: Character = {
+      ...human('nope-class', 1),
+      species: 'nope-species',
+      background: 'nope-background',
+    };
+    c.levels.push(...levels('fighter', 4));
+    c.levels[3]!.choices = { 'fighter-subclass/subclass': ['wizard/evoker'] };
+    c.levels[4]!.choices = { 'fighter-asi-4/feat': ['nope-feat'] };
+    expect(collect(c, srd).unknown).toEqual([
+      'nope-species',
+      'nope-background',
+      'nope-class',
+      'nope-feat',
+      'wizard/evoker',
+    ]);
   });
 });

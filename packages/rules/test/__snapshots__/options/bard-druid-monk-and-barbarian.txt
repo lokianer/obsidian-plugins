@@ -1,0 +1,75 @@
+build orc criminal str=14 dex=14 con=14 int=14 wis=14 cha=14 classes=bard×2,druid×2,monk×2,barbarian×2,bard,druid
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC criminal-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen dex con int
+  options + dex con int
+L1 bard-core/skills [skill] wanted=3 options=13
+  chosen acrobatics animal-handling arcana
+  options + acrobatics animal-handling arcana insight intimidation investigation medicine nature perception performance persuasion religion survival
+L1 bard-core/tools [tool] wanted=3 options=10
+  chosen bagpipes drum dulcimer
+  options + bagpipes drum dulcimer flute horn lute lyre pan-flute shawm viol
+L1 bard-spellcasting/cantrips [spell replace:level list=bard] wanted=2 max=0 pool=8
+  chosen bard-0-1-0 bard-0-1-1
+  pool + bard-0-1-0 bard-0-1-1 bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3 bard-1-2-0 bard-2-9-0
+L1 bard-spellcasting/spells [spell replace:level list=bard] wanted=4 max=1 pool=8
+  chosen bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3
+L2 bard-spellcasting/cantrips wanted=0 swap=none max=0 held=2 pool=8
+  held + bard-0-1-0 bard-0-1-1
+L2 bard-spellcasting/spells wanted=1 swap=none max=1 held=4 pool=8
+  chosen bard-1-2-0
+  held + bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3
+L2 bard-expertise/expertise [expertise] wanted=2 options=8
+  chosen acrobatics animal-handling
+  options + acrobatics animal-handling arcana athletics deception history sleight-of-hand stealth
+L3 druid-spellcasting/cantrips [spell replace:level list=druid] wanted=2 max=0 pool=8
+  chosen druid-0-3-0 druid-0-3-1
+  pool + druid-0-3-0 druid-0-3-1 druid-1-3-0 druid-1-3-1 druid-1-3-2 druid-1-3-3 druid-1-4-0 druid-2-10-0
+L3 druid-spellcasting/spells [spell list=druid] wanted=4 max=1 pool=8
+  chosen druid-1-3-0 druid-1-3-1 druid-1-3-2 druid-1-3-3
+L3 druid-primal-order/primal-order [option] wanted=1 options=2
+  chosen druid-magician
+  options + druid-magician druid-warden
+L3 druid-magician/cantrip [spell list=druid] wanted=1 max=0 pool=8
+  chosen druid-0-3-0
+L4 druid-spellcasting/cantrips wanted=0 swap=none max=0 held=2 pool=8
+  held + druid-0-3-0 druid-0-3-1
+L4 druid-spellcasting/spells wanted=1 max=1 pool=8
+  chosen druid-1-4-0
+L7 barbarian-weapon-mastery/mastery [mastery] wanted=2 options=38
+  chosen club dagger
+  options + club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options + blowgun hand-crossbow heavy-crossbow longbow musket pistol
+L9 = bard-spellcasting/cantrips
+L9 bard-spellcasting/spells wanted=1 swap=none max=2 held=5 pool=8
+  chosen bard-2-9-0
+  held + bard-1-2-0
+L9 bard-subclass/subclass [subclass] wanted=1 options=1
+  chosen bard/college-of-lore
+  options + bard/college-of-lore
+L9 lore-bonus-proficiencies/skills [skill] wanted=3 options=13
+  chosen athletics deception history
+  options + athletics deception history insight intimidation investigation medicine nature perception performance persuasion religion survival
+L10 = druid-spellcasting/cantrips
+L10 druid-spellcasting/spells wanted=1 max=2 pool=8
+  chosen druid-2-10-0
+L10 druid-subclass/subclass [subclass] wanted=1 options=1
+  chosen druid/circle-of-the-land
+  options + druid/circle-of-the-land
+── rest
+L10 druid-spellcasting/spells [spell rest=any list=druid] wanted=6 max=2 pool=8
+  chosen druid-1-3-0 druid-1-3-1 druid-1-3-2 druid-1-3-3 druid-1-4-0 druid-2-10-0
+L10 barbarian-weapon-mastery/mastery [mastery rest=one] wanted=0 swap=none options=38 held=2
+  chosen club dagger
+  held + club dagger
+── after a rest
+L10 druid-spellcasting/spells wanted=6 max=2 pool=8
+  chosen druid-1-3-0-rested druid-1-3-1-rested druid-1-3-2-rested druid-1-3-3-rested druid-1-4-0-rested druid-2-10-0-rested
+  pool + druid-1-3-0-rested druid-1-3-1-rested druid-1-3-2-rested druid-1-3-3-rested druid-1-4-0-rested druid-2-10-0-rested
+  pool - druid-1-3-0 druid-1-3-1 druid-1-3-2 druid-1-3-3 druid-1-4-0 druid-2-10-0
+L10 barbarian-weapon-mastery/mastery wanted=0 swap=none options=38 held=2
+  chosen greatclub handaxe
+  held + greatclub handaxe
+  held - club dagger

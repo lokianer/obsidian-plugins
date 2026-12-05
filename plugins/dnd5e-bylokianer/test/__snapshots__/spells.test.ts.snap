@@ -1,0 +1,544 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parseSpellJson characterisation > reads 5e-bits unchanged 1`] = `
+{
+  "draft": {
+    "attack": "ranged",
+    "casting": "1 action",
+    "classes": [
+      "wizard",
+    ],
+    "components": [
+      "V",
+      "S",
+      "M",
+    ],
+    "concentration": true,
+    "damage": [
+      "cold",
+    ],
+    "duration": "Concentration, up to 1 minute",
+    "higher": "More.",
+    "level": 1,
+    "material": "a needle",
+    "name": "Frost Needle",
+    "range": "60 feet",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "One.
+
+Two.",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads Open5e unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [
+      "bard",
+      "wizard",
+    ],
+    "components": [
+      "V",
+      "S",
+      "M",
+    ],
+    "concentration": true,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "Brighter.",
+    "level": 2,
+    "material": "",
+    "name": "Glow",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "illusion",
+    "text": "Light.",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads attack number unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads attack unknown unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads classes object unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads components number unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads components object unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads concentration and ritual wrong unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads damage number unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads desc number unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads extra fields unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 3,
+    "material": "",
+    "name": "E",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads level null unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads level out of range and fraction unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads level string unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads own shape unchanged 1`] = `
+{
+  "draft": {
+    "attack": "melee",
+    "casting": "1 action",
+    "classes": [
+      "cleric",
+    ],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [
+      "fire",
+      "cold",
+    ],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 0,
+    "material": "",
+    "name": "Spark",
+    "range": "",
+    "ritual": true,
+    "save": "dex",
+    "school": "evocation",
+    "text": "Zap.",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads partial unchanged 1`] = `
+{
+  "ok": false,
+  "reason": "shape",
+}
+`;
+
+exports[`parseSpellJson characterisation > reads save number unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads save object unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": "wis",
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads school number unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads school unknown unchanged 1`] = `
+{
+  "draft": {
+    "attack": null,
+    "casting": "1 action",
+    "classes": [],
+    "components": [
+      "V",
+      "S",
+    ],
+    "concentration": false,
+    "damage": [],
+    "duration": "Instantaneous",
+    "higher": "",
+    "level": 1,
+    "material": "",
+    "name": "N",
+    "range": "",
+    "ritual": false,
+    "save": null,
+    "school": "evocation",
+    "text": "",
+  },
+  "ok": true,
+}
+`;
+
+exports[`parseSpellJson characterisation > reads wrong types unchanged 1`] = `
+{
+  "ok": false,
+  "reason": "shape",
+}
+`;

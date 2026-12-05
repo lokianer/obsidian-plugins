@@ -107,3 +107,55 @@ const globals: Record<string, unknown> = {
 for (const [name, value] of Object.entries(globals)) {
   Object.defineProperty(window, name, { value, configurable: true, writable: true });
 }
+
+const FIELDS = ['input', 'select', 'textarea'];
+
+/** What a form control holds now, beyond its attributes: its value, a ticked box, a picked option. */
+function state(node: Element, show: (text: string) => string): string[] {
+  const out: string[] = [];
+  if (FIELDS.includes(node.localName)) {
+    out.push(`value=${JSON.stringify(show((node as HTMLInputElement).value))}`);
+  }
+  if (node.localName === 'input' && (node as HTMLInputElement).checked) out.push(':checked');
+  if (node.localName === 'option' && (node as HTMLOptionElement).selected) out.push(':selected');
+  return out;
+}
+
+const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
+
+/** The trimmed text of a text node; '' for anything else or blank text. */
+const textOf = (node: Node) =>
+  node.nodeType === Node.TEXT_NODE ? (node.textContent ?? '').trim() : '';
+
+/**
+ * The DOM below an element as text for snapshots, without `innerHTML`: one line per element,
+ * indented two spaces per depth — `tag.classes` (sorted), `[name=value]` per other attribute
+ * (sorted), the state of a form control (`value=…`, `:checked`, `:selected`). An element's only
+ * text stays on its line; text beside child elements gets a line of its own, in document order.
+ * `show` maps every text and value before it is written (to hide data texts, say).
+ */
+export function domShape(el: Element, show: (text: string) => string = (s) => s): string {
+  const lines: string[] = [];
+  const walk = (node: Element, depth: number) => {
+    const classes = [...node.classList].sort().map((c) => `.${c}`);
+    const attrs = [...node.attributes]
+      .filter((a) => a.name !== 'class')
+      .map((a) => `[${a.name}=${a.value}]`)
+      .sort();
+    const head = [node.localName + classes.join(''), ...attrs, ...state(node, show)];
+    const kids = [...node.childNodes].filter((c) => isElement(c) || textOf(c) !== '');
+    const [only] = kids;
+    if (kids.length === 1 && only !== undefined && !isElement(only)) {
+      head.push(JSON.stringify(show(textOf(only))));
+      lines.push('  '.repeat(depth) + head.join(' '));
+      return;
+    }
+    lines.push('  '.repeat(depth) + head.join(' '));
+    for (const kid of kids) {
+      if (isElement(kid)) walk(kid, depth + 1);
+      else lines.push(`${'  '.repeat(depth + 1)}${JSON.stringify(show(textOf(kid)))}`);
+    }
+  };
+  walk(el, 0);
+  return lines.join('\n');
+}

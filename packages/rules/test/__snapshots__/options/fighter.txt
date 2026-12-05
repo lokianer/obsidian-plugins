@@ -1,0 +1,145 @@
+build goliath acolyte str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=fighter×20
+LC goliath-giant-ancestry/ancestry [option] wanted=1 options=6
+  chosen goliath-ancestry-clouds-jaunt
+  options + goliath-ancestry-clouds-jaunt goliath-ancestry-fires-burn goliath-ancestry-frosts-chill goliath-ancestry-hills-tumble goliath-ancestry-stones-endurance goliath-ancestry-storms-thunder
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC acolyte-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen int wis cha
+  options + int wis cha
+L1 fighter-core/skills [skill] wanted=2 options=8
+  chosen acrobatics animal-handling
+  options + acrobatics animal-handling athletics history intimidation persuasion perception survival
+L1 fighter-fighting-style/fighting-style [feat replace:level] wanted=1 options=3
+  chosen archery
+  options + archery great-weapon-fighting two-weapon-fighting
+L1 fighter-weapon-mastery/mastery [mastery] wanted=3 options=35
+  chosen club dagger greatclub
+  options + club dagger greatclub mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip blowgun hand-crossbow
+  options + heavy-crossbow longbow musket pistol
+L2 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options - archery
+  held + archery
+L3 fighter-fighting-style/fighting-style wanted=0 swap=archery>defense options=3 held=1
+  options + defense
+L3 fighter-subclass/subclass [subclass] wanted=1 options=1
+  chosen fighter/champion
+  options + fighter/champion
+L4 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options - defense
+  held + defense
+  held - archery
+L4 fighter-weapon-mastery/mastery wanted=1 options=33
+  chosen handaxe
+  options + handaxe
+  options - club dagger greatclub
+L4 fighter-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 = fighter-fighting-style/fighting-style
+L6 fighter-fighting-style/fighting-style wanted=0 swap=defense>archery options=3 held=1
+  options + archery
+L6 fighter-asi-6/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L6 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L7 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options - archery
+  held + archery
+  held - defense
+L7 champion-additional-fighting-style/fighting-style [feat] wanted=1 options=3
+  chosen defense
+  options + defense great-weapon-fighting two-weapon-fighting
+L8 = fighter-fighting-style/fighting-style
+L8 fighter-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 fighter-fighting-style/fighting-style wanted=0 swap=archery>great-weapon-fighting options=2 held=1
+L10 fighter-fighting-style/fighting-style wanted=0 swap=none options=1 held=1
+  options - great-weapon-fighting
+  held + great-weapon-fighting
+  held - archery
+L10 fighter-weapon-mastery/mastery wanted=1 options=33
+  chosen javelin
+  options + javelin
+  options - handaxe
+L11 = fighter-fighting-style/fighting-style
+L12 fighter-fighting-style/fighting-style wanted=0 swap=great-weapon-fighting>archery options=2 held=1
+  options + archery
+L12 fighter-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options + great-weapon-fighting
+  options - archery
+  held + archery
+  held - great-weapon-fighting
+L14 = fighter-fighting-style/fighting-style
+L14 fighter-asi-14/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L14 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L15 fighter-fighting-style/fighting-style wanted=0 swap=archery>great-weapon-fighting options=2 held=1
+L16 fighter-fighting-style/fighting-style wanted=0 swap=none options=1 held=1
+  options - great-weapon-fighting
+  held + great-weapon-fighting
+  held - archery
+L16 fighter-weapon-mastery/mastery wanted=1 options=33
+  chosen light-hammer
+  options + light-hammer
+  options - javelin
+L16 fighter-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 = fighter-fighting-style/fighting-style
+L18 fighter-fighting-style/fighting-style wanted=0 swap=great-weapon-fighting>archery options=2 held=1
+  options + archery
+L19 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options + great-weapon-fighting
+  options - archery
+  held + archery
+  held - great-weapon-fighting
+L19 fighter-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = fighter-fighting-style/fighting-style
+── rest
+L20 fighter-weapon-mastery/mastery [mastery rest=one] wanted=0 swap=none options=38 held=6
+  chosen club dagger greatclub handaxe javelin light-hammer
+  options + club dagger greatclub handaxe javelin
+  held + club dagger greatclub handaxe javelin light-hammer
+── after a rest
+L20 fighter-weapon-mastery/mastery wanted=0 swap=none options=38 held=6
+  chosen mace quarterstaff sickle spear dart light-crossbow
+  held + mace quarterstaff sickle spear dart light-crossbow
+  held - club dagger greatclub handaxe javelin light-hammer
+── a level-1 copy
+LC goliath-giant-ancestry/ancestry wanted=1 options=6
+  chosen goliath-ancestry-clouds-jaunt
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC acolyte-ability-scores/abilities wanted=3 options=3
+  chosen int wis cha
+L1 fighter-core/skills wanted=2 options=8
+  chosen acrobatics animal-handling
+L1 fighter-fighting-style/fighting-style wanted=1 options=4
+  chosen archery
+  options + defense
+L1 fighter-weapon-mastery/mastery wanted=3 options=38
+  chosen club dagger greatclub
+  options + handaxe javelin light-hammer

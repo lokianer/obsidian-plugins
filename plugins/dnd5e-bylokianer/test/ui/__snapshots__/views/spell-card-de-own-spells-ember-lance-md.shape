@@ -1,0 +1,29 @@
+div.dnd5e-spells-card [style=--dnd5e-school: var(--color-red); --dnd5e-school-rgb: var(--color-red-rgb);]
+  div.dnd5e-spells-card-bar
+    button.clickable-icon.dnd5e-spells-back [aria-label=Back to the list] [data-icon=arrow-left]
+    span.dnd5e-spells-school "Hervorrufung"
+    div.dnd5e-spells-spacer
+    button.clickable-icon.dnd5e-spells-note [aria-label=Open the spell’s note] [data-icon=file-text]
+    div.dnd5e-world-segmented
+      button "EN"
+      button.is-active "DE"
+  div.dnd5e-spells-card-name "Ember Lance"
+  div.dnd5e-spells-card-level "Hervorrufung des 2. Grades"
+  div.dnd5e-spells-tiles.dnd5e-tiles
+    div.dnd5e-tile
+      div.dnd5e-tile-value "1 Aktion"
+      div.dnd5e-tile-label "Casting time"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "18 m"
+      div.dnd5e-tile-label "Range"
+    div.dnd5e-tile
+      div.dnd5e-tile-value
+      div.dnd5e-tile-label "Components"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "Unmittelbar"
+      div.dnd5e-tile-label "Duration"
+  div.dnd5e-spells-text.markdown-rendered
+    p "A lance of embers."
+  div.dnd5e-section-head "Classes"
+  div.dnd5e-spells-classes
+  div.dnd5e-spells-source "Own spell · Spells/Ember Lance.md"

@@ -1,0 +1,81 @@
+build dragonborn acolyte str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=barbarian×20
+LC dragonborn-draconic-ancestry/ancestry [option] wanted=1 options=10
+  chosen dragonborn-ancestry-black
+  options + dragonborn-ancestry-black dragonborn-ancestry-blue dragonborn-ancestry-brass dragonborn-ancestry-bronze dragonborn-ancestry-copper dragonborn-ancestry-gold dragonborn-ancestry-green dragonborn-ancestry-red dragonborn-ancestry-silver dragonborn-ancestry-white
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC acolyte-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen int wis cha
+  options + int wis cha
+L1 barbarian-core/skills [skill] wanted=2 options=5
+  chosen animal-handling athletics
+  options + animal-handling athletics nature perception survival
+L1 barbarian-weapon-mastery/mastery [mastery] wanted=2 options=36
+  chosen club dagger
+  options + club dagger javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip blowgun hand-crossbow
+  options + heavy-crossbow longbow musket pistol
+L3 barbarian-subclass/subclass [subclass] wanted=1 options=1
+  chosen barbarian/path-of-the-berserker
+  options + barbarian/path-of-the-berserker
+L3 barbarian-primal-knowledge/skill [skill] wanted=1 options=4
+  chosen intimidation
+  options + intimidation nature perception survival
+L4 barbarian-weapon-mastery/mastery wanted=1 options=35
+  chosen greatclub
+  options + greatclub
+  options - club dagger
+L4 barbarian-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L8 barbarian-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L10 barbarian-weapon-mastery/mastery wanted=1 options=35
+  chosen handaxe
+  options + handaxe
+  options - greatclub
+L12 barbarian-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L16 barbarian-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L19 barbarian-epic-boon-19/epic-boon [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+── rest
+L20 barbarian-weapon-mastery/mastery [mastery rest=one] wanted=0 swap=none options=38 held=4
+  chosen club dagger greatclub handaxe
+  options + club dagger greatclub
+  held + club dagger greatclub handaxe
+── after a rest
+L20 barbarian-weapon-mastery/mastery wanted=0 swap=none options=38 held=4
+  chosen javelin light-hammer mace quarterstaff
+  held + javelin light-hammer mace quarterstaff
+  held - club dagger greatclub handaxe
+── a level-1 copy
+LC dragonborn-draconic-ancestry/ancestry wanted=1 options=10
+  chosen dragonborn-ancestry-black
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC acolyte-ability-scores/abilities wanted=3 options=3
+  chosen int wis cha
+L1 barbarian-core/skills wanted=2 options=6
+  chosen animal-handling athletics
+  options + intimidation
+L1 barbarian-weapon-mastery/mastery wanted=2 options=38
+  chosen club dagger
+  options + greatclub handaxe

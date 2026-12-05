@@ -1,9 +1,10 @@
 #!/bin/sh
 # Refuse a commit whose staged files are not formatted with Prettier (see CLAUDE.md).
 # -z keeps paths raw: without it git quotes non-ASCII names (an en dash) and Prettier misses them.
+# -n 40 keeps each batch under the Windows command line limit (8191 chars through pnpm.cmd).
 [ -z "$(git diff --cached --name-only --diff-filter=ACMR)" ] && exit 0
 git diff --cached --name-only -z --diff-filter=ACMR |
-  xargs -0 pnpm exec prettier --check --ignore-unknown --log-level warn || {
+  xargs -0 -n 40 pnpm exec prettier --check --ignore-unknown --log-level warn || {
   echo "pre-commit: run 'pnpm format' and stage the result." >&2
   exit 1
 }

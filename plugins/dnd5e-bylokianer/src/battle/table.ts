@@ -87,41 +87,56 @@ export function withCombat(text: string, body: readonly string[]): string {
   return lines.join('\n');
 }
 
-function readRow(line: string): Row | null {
-  const [init = '', name = '', hp = '', ac = '', conds = ''] = tableCells(line);
-  const hpMatch = /^(-?\d+)\s*\/\s*(\d+)(?:\s*\+\s*(\d+))?/.exec(hp);
-  if (hpMatch === null) return null;
-  const id = name.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/, '$1').trim();
-  const conditions: Condition[] = [];
-  let concentration = false;
-  let saves = { ok: 0, fail: 0 };
-  for (const part of conds
+interface Conditions {
+  conditions: Condition[];
+  concentration: boolean;
+  saves: { ok: number; fail: number };
+}
+
+/** The conditions cell: names with optional rounds, `concentration`, `defeated`, `dead`, `down ✓✗`. */
+function readConditions(cell: string): Conditions {
+  const out: Conditions = { conditions: [], concentration: false, saves: { ok: 0, fail: 0 } };
+  for (const part of cell
     .split(',')
     .map((p) => p.trim())
     .filter(Boolean)) {
-    if (part === 'concentration') concentration = true;
+    if (part === 'concentration') out.concentration = true;
     else if (part === 'defeated') continue;
-    else if (part === 'dead') saves = { ok: 0, fail: 3 };
+    else if (part === 'dead') out.saves = { ok: 0, fail: 3 };
     else if (part.startsWith('down')) {
-      saves = { ok: (part.match(/✓/g) ?? []).length, fail: (part.match(/✗/g) ?? []).length };
+      out.saves = { ok: (part.match(/✓/g) ?? []).length, fail: (part.match(/✗/g) ?? []).length };
     } else {
       const m = /^(.*?)\s*\((\d+)\)$/.exec(part);
-      conditions.push(
+      out.conditions.push(
         m === null ? { name: part, rounds: null } : { name: m[1] ?? part, rounds: Number(m[2]) },
       );
     }
   }
-  const n = Number(init);
+  return out;
+}
+
+/** The hit points cell `5/20 +3`, or null when it is none. */
+function readHp(cell: string): { hp: number; maxHp: number; temp: number } | null {
+  const m = /^(-?\d+)\s*\/\s*(\d+)(?:\s*\+\s*(\d+))?/.exec(cell);
+  if (m === null) return null;
+  return { hp: Number(m[1]), maxHp: Number(m[2]), temp: m[3] === undefined ? 0 : Number(m[3]) };
+}
+
+function readInit(cell: string): number | null {
+  const n = Number(cell);
+  return cell === '' || cell === '—' || !Number.isFinite(n) ? null : n;
+}
+
+function readRow(line: string): Row | null {
+  const [init = '', name = '', hp = '', ac = '', conds = ''] = tableCells(line);
+  const points = readHp(hp);
+  if (points === null) return null;
   return {
-    init: init === '' || init === '—' || !Number.isFinite(n) ? null : n,
-    id,
-    hp: Number(hpMatch[1]),
-    maxHp: Number(hpMatch[2]),
-    temp: hpMatch[3] === undefined ? 0 : Number(hpMatch[3]),
+    init: readInit(init),
+    id: name.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/, '$1').trim(),
+    ...points,
     ac: ac === '—' || ac === '' ? null : Number(ac),
-    conditions,
-    concentration,
-    saves,
+    ...readConditions(conds),
   };
 }
 

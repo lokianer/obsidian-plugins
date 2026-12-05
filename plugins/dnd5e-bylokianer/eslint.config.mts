@@ -30,15 +30,14 @@ export default defineConfig(
   },
   ...obsidianmd.configs.recommended,
   {
-    // obsidianmd/regex-lookbehind catches `(?<=` only; iOS before 16.4 cannot parse `(?<!` either,
-    // and one such literal stops the whole plugin from loading there.
     files: ['src/**/*.ts'],
     rules: {
-      // Complexity limits (asked for 2026-10-26): warnings, so the functions above them stay a
-      // visible to-do list (steps 2 and 3 of reducing complexity, HANDOFF.md) and new code does not
-      // grow past them unnoticed. Tighten once the list is empty.
-      complexity: ['warn', 20],
-      'max-lines-per-function': ['warn', { max: 150, skipBlankLines: true, skipComments: true }],
+      // Complexity and function length are errors since 2026-12-05 (code quality phase Q2: every
+      // function is at or below them). New code splits into named parts instead of raising them.
+      complexity: ['error', 18],
+      'max-lines-per-function': ['error', { max: 120, skipBlankLines: true, skipComments: true }],
+      // obsidianmd/regex-lookbehind catches `(?<=` only; iOS before 16.4 cannot parse `(?<!`
+      // either, and one such literal stops the whole plugin from loading there.
       'no-restricted-syntax': [
         'error',
         {
@@ -66,6 +65,8 @@ export default defineConfig(
       'obsidianmd/hardcoded-config-path': 'off',
       // Popout windows, the reason for window.setTimeout, do not exist in Node.
       'obsidianmd/prefer-window-timers': 'off',
+      // Test data holds verbatim SRD and note text, not UI copy.
+      'obsidianmd/ui/sentence-case': 'off',
     },
   },
   {

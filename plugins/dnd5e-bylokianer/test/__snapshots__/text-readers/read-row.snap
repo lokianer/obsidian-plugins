@@ -1,0 +1,376 @@
+{
+  ""\t| 5 | Goblin | 3/7 | 12 | |\t"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""|  | Goblin | 3/7 |  | |"": [
+    {
+      "ac": null,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": null,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| +4 | Goblin | 3/7 + 12abc | 13 | |"": [
+    {
+      "ac": 13,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 4,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 12,
+    },
+  ],
+  ""| -2 | Goblin | 3 / 7 +0 | 13 | |"": [
+    {
+      "ac": 13,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": -2,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 12 | Goblin | -3/7 | 13 | |"": [
+    {
+      "ac": 13,
+      "concentration": false,
+      "conditions": [],
+      "hp": -3,
+      "id": "Goblin",
+      "init": 12,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 12.5 | Goblin | 3/7 | 13 | |"": [
+    {
+      "ac": 13,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 12.5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 1e1 | Goblin | 3/7 | 1e1 | |"": [
+    {
+      "ac": 10,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 10,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Gob\\|lin | 3/7 | 12 | a\\|b (2) |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [
+        {
+          "name": "a|b",
+          "rounds": 2,
+        },
+      ],
+      "hp": 3,
+      "id": "Gob|lin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | Concentration, Defeated, Dead, Down ✓ |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [
+        {
+          "name": "Concentration",
+          "rounds": null,
+        },
+        {
+          "name": "Defeated",
+          "rounds": null,
+        },
+        {
+          "name": "Dead",
+          "rounds": null,
+        },
+        {
+          "name": "Down ✓",
+          "rounds": null,
+        },
+      ],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | charmed ( 2 ), frightened (x), (3) |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [
+        {
+          "name": "charmed ( 2 )",
+          "rounds": null,
+        },
+        {
+          "name": "frightened (x)",
+          "rounds": null,
+        },
+        {
+          "name": "",
+          "rounds": 3,
+        },
+      ],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | down, down ✓, down ✗✗✗✗, dead, concentration, concentration |"": [
+    {
+      "ac": 12,
+      "concentration": true,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 3,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | downed, deadly, defeated (1) |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [
+        {
+          "name": "deadly",
+          "rounds": null,
+        },
+        {
+          "name": "defeated",
+          "rounds": 1,
+        },
+      ],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | prone,,  , stunned (2) ,  ,restrained(4)|"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [
+        {
+          "name": "prone",
+          "rounds": null,
+        },
+        {
+          "name": "stunned",
+          "rounds": 2,
+        },
+        {
+          "name": "restrained",
+          "rounds": 4,
+        },
+      ],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | vergiftet (3), betäubt |\r"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [
+        {
+          "name": "vergiftet",
+          "rounds": 3,
+        },
+        {
+          "name": "betäubt",
+          "rounds": null,
+        },
+      ],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7 | 12 | | extra | cells |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7"": [
+    {
+      "ac": null,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | 3/7x | 12 | |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Goblin",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | Goblin | x/7 | 12 | |"": [],
+  ""| 5 | Goblin"": [],
+  ""| 5 | Hexe Ärgerlich ß | 3/7 | 12 | |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Hexe Ärgerlich ß",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | [[Gob]] [[Lin]] | 3/7 | 12 | |"": [
+    {
+      "ac": 12,
+      "concentration": false,
+      "conditions": [],
+      "hp": 3,
+      "id": "Gob [[Lin]]",
+      "init": 5,
+      "maxHp": 7,
+      "saves": {
+        "fail": 0,
+        "ok": 0,
+      },
+      "temp": 0,
+    },
+  ],
+  ""| 5 | [[Goblin|Grunt]] 2 | 3/7 | 12 | |"": [],
+  ""|---|---|---|---|---|"": [],
+}

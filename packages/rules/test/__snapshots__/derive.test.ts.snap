@@ -1,0 +1,422 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`derive > derives the fixture tester unchanged 1`] = `
+{
+  "abilities": {
+    "cha": {
+      "modifier": -1,
+      "score": 8,
+    },
+    "con": {
+      "modifier": 2,
+      "score": 14,
+    },
+    "dex": {
+      "modifier": 2,
+      "score": 14,
+    },
+    "int": {
+      "modifier": 1,
+      "score": 12,
+    },
+    "str": {
+      "modifier": 4,
+      "score": 19,
+    },
+    "wis": {
+      "modifier": 0,
+      "score": 10,
+    },
+  },
+  "ac": {
+    "sources": [
+      {
+        "label": "base",
+        "value": 10,
+      },
+      {
+        "label": "dex",
+        "value": 2,
+      },
+    ],
+    "total": 12,
+  },
+  "attacks": [],
+  "attunement": {
+    "max": 3,
+    "used": 0,
+  },
+  "classes": [
+    {
+      "id": "tester",
+      "level": 4,
+      "subclass": null,
+    },
+  ],
+  "features": [
+    {
+      "from": "fixture-folk",
+      "id": "fixture-folk-sight",
+      "level": 1,
+      "name": {
+        "en": "Darkvision",
+      },
+      "text": {
+        "en": "Sees in the dark.",
+      },
+    },
+    {
+      "from": "fixture-bg",
+      "id": "fixture-bg-abilities",
+      "level": 1,
+      "name": {
+        "en": "Ability scores",
+      },
+      "text": {
+        "en": "+2 and +1, or +1 three times.",
+      },
+    },
+    {
+      "from": "fixture-bg",
+      "id": "fixture-bg-skills",
+      "level": 1,
+      "name": {
+        "en": "Skills",
+      },
+      "text": {
+        "en": "Insight and Arcana.",
+      },
+    },
+    {
+      "from": "fixture-feat",
+      "id": "quick",
+      "level": 1,
+      "name": {
+        "en": "Quick",
+      },
+      "text": {
+        "en": "Add your proficiency bonus to initiative.",
+      },
+    },
+    {
+      "from": "tester",
+      "id": "tester-core",
+      "level": 1,
+      "name": {
+        "en": "Tester proficiencies",
+      },
+      "text": {
+        "en": "What every tester knows.",
+      },
+    },
+    {
+      "from": "tester",
+      "id": "tester-expertise",
+      "level": 2,
+      "name": {
+        "en": "Expertise",
+      },
+      "text": {
+        "en": "Double proficiency in one skill.",
+      },
+    },
+    {
+      "from": "tester",
+      "id": "tester-jack",
+      "level": 2,
+      "name": {
+        "en": "Jack of tests",
+      },
+      "text": {
+        "en": "Half proficiency on other checks.",
+      },
+    },
+    {
+      "from": "tester",
+      "id": "tester-subclass",
+      "level": 3,
+      "name": {
+        "en": "Tester subclass",
+      },
+      "text": {
+        "en": "Choose a path.",
+      },
+    },
+    {
+      "from": "tester",
+      "id": "tester-asi",
+      "level": 4,
+      "name": {
+        "en": "Ability Score Improvement",
+      },
+      "text": {
+        "en": "Take a general feat.",
+      },
+    },
+    {
+      "from": "ability-score-improvement",
+      "id": "asi",
+      "level": 1,
+      "name": {
+        "en": "Ability Score Improvement",
+      },
+      "text": {
+        "en": "+2 to one score or +1 to two.",
+      },
+    },
+  ],
+  "hitDice": [
+    {
+      "count": 4,
+      "die": 10,
+    },
+  ],
+  "hp": {
+    "sources": [
+      {
+        "label": "level-1",
+        "value": 10,
+      },
+      {
+        "label": "level-2",
+        "value": 6,
+      },
+      {
+        "label": "level-3",
+        "value": 6,
+      },
+      {
+        "label": "level-4",
+        "value": 6,
+      },
+      {
+        "label": "con",
+        "value": 8,
+      },
+    ],
+    "total": 36,
+  },
+  "initiative": {
+    "sources": [
+      {
+        "label": "dex",
+        "value": 2,
+      },
+      {
+        "label": "fixture-feat",
+        "value": 2,
+      },
+    ],
+    "total": 4,
+  },
+  "items": [],
+  "level": 4,
+  "masteries": [],
+  "missing": [
+    "level 3: tester-subclass/subclass",
+  ],
+  "pact": null,
+  "passive": {
+    "insight": 12,
+    "investigation": 11,
+    "perception": 12,
+  },
+  "proficiencies": {
+    "armor": [
+      "light",
+      "medium",
+      "shield",
+    ],
+    "language": [],
+    "tool": [],
+    "weapon": [
+      "simple",
+    ],
+  },
+  "proficiency": 2,
+  "resistances": [],
+  "resources": [],
+  "rules": "2024",
+  "saves": {
+    "cha": {
+      "proficient": false,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1,
+        },
+      ],
+      "total": -1,
+    },
+    "con": {
+      "proficient": true,
+      "sources": [
+        {
+          "label": "con",
+          "value": 2,
+        },
+        {
+          "label": "proficiency",
+          "value": 2,
+        },
+      ],
+      "total": 4,
+    },
+    "dex": {
+      "proficient": false,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 2,
+        },
+      ],
+      "total": 2,
+    },
+    "int": {
+      "proficient": false,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1,
+        },
+      ],
+      "total": 1,
+    },
+    "str": {
+      "proficient": true,
+      "sources": [
+        {
+          "label": "str",
+          "value": 4,
+        },
+        {
+          "label": "proficiency",
+          "value": 2,
+        },
+      ],
+      "total": 6,
+    },
+    "wis": {
+      "proficient": false,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0,
+        },
+      ],
+      "total": 0,
+    },
+  },
+  "scales": [],
+  "senses": [
+    {
+      "id": "darkvision",
+      "range": 60,
+    },
+  ],
+  "skills": {
+    "acrobatics": {
+      "rank": 0.5,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 2,
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1,
+        },
+      ],
+      "total": 3,
+    },
+    "arcana": {
+      "rank": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1,
+        },
+        {
+          "label": "proficiency",
+          "value": 2,
+        },
+      ],
+      "total": 3,
+    },
+    "athletics": {
+      "rank": 2,
+      "sources": [
+        {
+          "label": "str",
+          "value": 4,
+        },
+        {
+          "label": "expertise",
+          "value": 4,
+        },
+      ],
+      "total": 8,
+    },
+    "insight": {
+      "rank": 1,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0,
+        },
+        {
+          "label": "proficiency",
+          "value": 2,
+        },
+      ],
+      "total": 2,
+    },
+    "perception": {
+      "rank": 1,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0,
+        },
+        {
+          "label": "proficiency",
+          "value": 2,
+        },
+      ],
+      "total": 2,
+    },
+    "persuasion": {
+      "rank": 0.5,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1,
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1,
+        },
+      ],
+      "total": 0,
+    },
+    "stealth": {
+      "rank": 0.5,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 2,
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1,
+        },
+      ],
+      "total": 3,
+    },
+  },
+  "slots": [],
+  "speed": 30,
+  "spellcasting": [],
+  "unknown": [],
+}
+`;

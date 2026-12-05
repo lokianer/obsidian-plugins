@@ -1,0 +1,205 @@
+build elf soldier str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=wizard×20
+LC elf-elven-lineage/lineage [option] wanted=1 options=3
+  chosen elf-lineage-drow
+  options + elf-lineage-drow elf-lineage-high-elf elf-lineage-wood-elf
+LC elf-keen-senses/skill [skill] wanted=1 options=3
+  chosen insight
+  options + insight perception survival
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC soldier-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen str dex con
+  options + str dex con
+LC soldier-proficiencies/tool [tool] wanted=1 options=4
+  chosen dice-set
+  options + dice-set dragonchess-set playing-cards-set three-dragon-ante-set
+L1 wizard-core/skills [skill] wanted=2 options=6
+  chosen arcana history
+  options + arcana history investigation medicine nature religion
+L1 wizard-spellcasting/cantrips [spell list=wizard] wanted=3 max=0 pool=49
+  chosen wizard-0-1-0 wizard-0-1-1 wizard-0-1-2
+  pool + wizard-0-1-0 wizard-0-1-1 wizard-0-1-2 wizard-0-10-0 wizard-0-4-0 wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5 wizard-1-2-0 wizard-1-2-1 wizard-2-3-0 wizard-2-3-1 wizard-2-4-0 wizard-2-4-1 wizard-3-5-0 wizard-3-5-1 wizard-3-6-0
+  pool + wizard-3-6-1 wizard-4-7-0 wizard-4-7-1 wizard-4-8-0 wizard-4-8-1 wizard-5-10-0 wizard-5-10-1 wizard-5-9-0 wizard-5-9-1 wizard-6-11-0 wizard-6-11-1 wizard-6-12-0 wizard-6-12-1 wizard-7-13-0 wizard-7-13-1 wizard-7-14-0 wizard-7-14-1 wizard-8-15-0 wizard-8-15-1
+  pool + wizard-8-16-0 wizard-8-16-1 wizard-9-17-0 wizard-9-17-1 wizard-9-18-0 wizard-9-18-1 wizard-9-19-0 wizard-9-19-1 wizard-9-20-0 wizard-9-20-1
+L1 wizard-spellcasting/spellbook [spellbook list=wizard] wanted=6 max=1 pool=49
+  chosen wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5
+L1 wizard-spellcasting/spells [spell list=wizard] wanted=4 max=1 pool=25 from=6
+  chosen wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3
+  pool + wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5 wizard-1-2-0 wizard-1-2-1 wizard-2-3-0 wizard-2-3-1 wizard-2-4-0 wizard-2-4-1 wizard-3-5-0 wizard-3-5-1 wizard-3-6-0 wizard-3-6-1 wizard-4-7-0 wizard-4-7-1 wizard-4-8-0 wizard-4-8-1
+  pool + wizard-5-10-0 wizard-5-10-1 wizard-5-9-0 wizard-5-9-1 wizard-6-11-0
+  from + wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5
+L2 wizard-spellcasting/spellbook wanted=2 max=1 pool=49
+  chosen wizard-1-2-0 wizard-1-2-1
+L2 wizard-spellcasting/spells wanted=1 max=1 pool=25 from=8
+  chosen wizard-1-1-4
+  from + wizard-1-2-0 wizard-1-2-1
+L2 wizard-scholar/expertise [expertise] wanted=1 options=2
+  chosen arcana
+  options + arcana history
+L3 wizard-spellcasting/spellbook wanted=2 max=2 pool=49
+  chosen wizard-2-3-0 wizard-2-3-1
+L3 wizard-spellcasting/spells wanted=1 max=2 pool=25 from=10
+  chosen wizard-1-1-5
+  from + wizard-2-3-0 wizard-2-3-1
+L3 wizard-subclass/subclass [subclass] wanted=1 options=1
+  chosen wizard/evoker
+  options + wizard/evoker
+L4 wizard-spellcasting/cantrips wanted=1 max=0 pool=49
+  chosen wizard-0-4-0
+L4 wizard-spellcasting/spellbook wanted=2 max=2 pool=49
+  chosen wizard-2-4-0 wizard-2-4-1
+L4 wizard-spellcasting/spells wanted=1 max=2 pool=25 from=12
+  chosen wizard-1-2-0
+  from + wizard-2-4-0 wizard-2-4-1
+L4 wizard-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 wizard-spellcasting/spellbook wanted=2 max=3 pool=49
+  chosen wizard-3-5-0 wizard-3-5-1
+L5 wizard-spellcasting/spells wanted=2 max=3 pool=25 from=14
+  chosen wizard-1-2-1 wizard-2-3-0
+  from + wizard-3-5-0 wizard-3-5-1
+L6 wizard-spellcasting/spellbook wanted=2 max=3 pool=49
+  chosen wizard-3-6-0 wizard-3-6-1
+L6 wizard-spellcasting/spells wanted=1 max=3 pool=25 from=16
+  chosen wizard-2-3-1
+  from + wizard-3-6-0 wizard-3-6-1
+L7 wizard-spellcasting/spellbook wanted=2 max=4 pool=49
+  chosen wizard-4-7-0 wizard-4-7-1
+L7 wizard-spellcasting/spells wanted=1 max=4 pool=25 from=18
+  chosen wizard-2-4-0
+  from + wizard-4-7-0 wizard-4-7-1
+L8 wizard-spellcasting/spellbook wanted=2 max=4 pool=49
+  chosen wizard-4-8-0 wizard-4-8-1
+L8 wizard-spellcasting/spells wanted=1 max=4 pool=25 from=20
+  chosen wizard-2-4-1
+  from + wizard-4-8-0 wizard-4-8-1
+L8 wizard-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 wizard-spellcasting/spellbook wanted=2 max=5 pool=49
+  chosen wizard-5-9-0 wizard-5-9-1
+L9 wizard-spellcasting/spells wanted=2 max=5 pool=25 from=22
+  chosen wizard-3-5-0 wizard-3-5-1
+  from + wizard-5-9-0 wizard-5-9-1
+L10 wizard-spellcasting/cantrips wanted=1 max=0 pool=49
+  chosen wizard-0-10-0
+L10 wizard-spellcasting/spellbook wanted=2 max=5 pool=49
+  chosen wizard-5-10-0 wizard-5-10-1
+L10 wizard-spellcasting/spells wanted=1 max=5 pool=25 from=24
+  chosen wizard-3-6-0
+  from + wizard-5-10-0 wizard-5-10-1
+L11 wizard-spellcasting/spellbook wanted=2 max=6 pool=49
+  chosen wizard-6-11-0 wizard-6-11-1
+L11 wizard-spellcasting/spells wanted=1 max=6 pool=25 from=26
+  chosen wizard-3-6-1
+  from + wizard-6-11-0 wizard-6-11-1
+L12 wizard-spellcasting/spellbook wanted=2 max=6 pool=49
+  chosen wizard-6-12-0 wizard-6-12-1
+L12 wizard-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 wizard-spellcasting/spellbook wanted=2 max=7 pool=49
+  chosen wizard-7-13-0 wizard-7-13-1
+L13 wizard-spellcasting/spells wanted=1 max=7 pool=25 from=30
+  chosen wizard-4-7-0
+  from + wizard-6-12-0 wizard-6-12-1 wizard-7-13-0 wizard-7-13-1
+L14 wizard-spellcasting/spellbook wanted=2 max=7 pool=49
+  chosen wizard-7-14-0 wizard-7-14-1
+L14 wizard-spellcasting/spells wanted=1 max=7 pool=25 from=32
+  chosen wizard-4-7-1
+  from + wizard-7-14-0 wizard-7-14-1
+L15 wizard-spellcasting/spellbook wanted=2 max=8 pool=49
+  chosen wizard-8-15-0 wizard-8-15-1
+L15 wizard-spellcasting/spells wanted=1 max=8 pool=25 from=34
+  chosen wizard-4-8-0
+  from + wizard-8-15-0 wizard-8-15-1
+L16 wizard-spellcasting/spellbook wanted=2 max=8 pool=49
+  chosen wizard-8-16-0 wizard-8-16-1
+L16 wizard-spellcasting/spells wanted=2 max=8 pool=25 from=36
+  chosen wizard-4-8-1 wizard-5-9-0
+  from + wizard-8-16-0 wizard-8-16-1
+L16 wizard-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 wizard-spellcasting/spellbook wanted=2 max=9 pool=49
+  chosen wizard-9-17-0 wizard-9-17-1
+L17 wizard-spellcasting/spells wanted=1 max=9 pool=25 from=38
+  chosen wizard-5-9-1
+  from + wizard-9-17-0 wizard-9-17-1
+L18 wizard-spellcasting/spellbook wanted=2 max=9 pool=49
+  chosen wizard-9-18-0 wizard-9-18-1
+L18 wizard-spellcasting/spells wanted=1 max=9 pool=25 from=40
+  chosen wizard-5-10-0
+  from + wizard-9-18-0 wizard-9-18-1
+L19 wizard-spellcasting/spellbook wanted=2 max=9 pool=49
+  chosen wizard-9-19-0 wizard-9-19-1
+L19 wizard-spellcasting/spells wanted=1 max=9 pool=25 from=42
+  chosen wizard-5-10-1
+  from + wizard-9-19-0 wizard-9-19-1
+L19 wizard-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 wizard-spellcasting/spellbook wanted=2 max=9 pool=49
+  chosen wizard-9-20-0 wizard-9-20-1
+L20 wizard-spellcasting/spells wanted=1 max=9 pool=25 from=44
+  chosen wizard-6-11-0
+  from + wizard-9-20-0 wizard-9-20-1
+── rest
+L20 wizard-spellcasting/cantrips [spell rest=one list=wizard] wanted=0 swap=none max=0 held=5 pool=49
+  chosen wizard-0-1-0 wizard-0-1-1 wizard-0-1-2 wizard-0-4-0 wizard-0-10-0
+  held + wizard-0-1-0 wizard-0-1-1 wizard-0-1-2 wizard-0-4-0 wizard-0-10-0
+L20 wizard-spellcasting/spells [spell rest=any list=wizard] wanted=25 max=9 pool=25 from=44
+  chosen wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5 wizard-1-2-0 wizard-1-2-1 wizard-2-3-0 wizard-2-3-1 wizard-2-4-0 wizard-2-4-1 wizard-3-5-0 wizard-3-5-1 wizard-3-6-0 wizard-3-6-1 wizard-4-7-0 wizard-4-7-1 wizard-4-8-0 wizard-4-8-1
+  chosen wizard-5-9-0 wizard-5-9-1 wizard-5-10-0 wizard-5-10-1 wizard-6-11-0
+── after a rest
+L20 wizard-spellcasting/cantrips wanted=0 swap=none max=0 held=5 pool=49
+  chosen wizard-0-1-0-rested wizard-0-1-1-rested wizard-0-1-2-rested wizard-0-4-0-rested wizard-0-10-0-rested
+  held + wizard-0-1-0-rested wizard-0-1-1-rested wizard-0-1-2-rested wizard-0-4-0-rested wizard-0-10-0-rested
+  held - wizard-0-1-0 wizard-0-1-1 wizard-0-1-2 wizard-0-4-0 wizard-0-10-0
+  pool + wizard-0-1-0-rested wizard-0-1-1-rested wizard-0-1-2-rested wizard-0-10-0-rested wizard-0-4-0-rested
+  pool - wizard-0-1-0 wizard-0-1-1 wizard-0-1-2 wizard-0-10-0 wizard-0-4-0
+L20 wizard-spellcasting/spells wanted=25 max=9 pool=25 from=44
+  chosen wizard-1-1-0-rested wizard-1-1-1-rested wizard-1-1-2-rested wizard-1-1-3-rested wizard-1-1-4-rested wizard-1-1-5-rested wizard-1-2-0-rested wizard-1-2-1-rested wizard-2-3-0-rested wizard-2-3-1-rested wizard-2-4-0-rested wizard-2-4-1-rested wizard-3-5-0-rested
+  chosen wizard-3-5-1-rested wizard-3-6-0-rested wizard-3-6-1-rested wizard-4-7-0-rested wizard-4-7-1-rested wizard-4-8-0-rested wizard-4-8-1-rested wizard-5-9-0-rested wizard-5-9-1-rested wizard-5-10-0-rested wizard-5-10-1-rested wizard-6-11-0-rested
+  pool + wizard-1-1-0-rested wizard-1-1-1-rested wizard-1-1-2-rested wizard-1-1-3-rested wizard-1-1-4-rested wizard-1-1-5-rested wizard-1-2-0-rested wizard-1-2-1-rested wizard-2-3-0-rested wizard-2-3-1-rested wizard-2-4-0-rested wizard-2-4-1-rested wizard-3-5-0-rested
+  pool + wizard-3-5-1-rested wizard-3-6-0-rested wizard-3-6-1-rested wizard-4-7-0-rested wizard-4-7-1-rested wizard-4-8-0-rested wizard-4-8-1-rested wizard-5-10-0-rested wizard-5-10-1-rested wizard-5-9-0-rested wizard-5-9-1-rested wizard-6-11-0-rested
+  pool - wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5 wizard-1-2-0 wizard-1-2-1 wizard-2-3-0 wizard-2-3-1 wizard-2-4-0 wizard-2-4-1 wizard-3-5-0 wizard-3-5-1 wizard-3-6-0 wizard-3-6-1 wizard-4-7-0 wizard-4-7-1 wizard-4-8-0 wizard-4-8-1
+  pool - wizard-5-10-0 wizard-5-10-1 wizard-5-9-0 wizard-5-9-1 wizard-6-11-0
+── a level-1 copy
+LC elf-elven-lineage/lineage wanted=1 options=3
+  chosen elf-lineage-drow
+LC elf-keen-senses/skill wanted=1 options=3
+  chosen insight
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC soldier-ability-scores/abilities wanted=3 options=3
+  chosen str dex con
+LC soldier-proficiencies/tool wanted=1 options=4
+  chosen dice-set
+L1 wizard-core/skills wanted=2 options=6
+  chosen arcana history
+L1 wizard-spellcasting/cantrips wanted=3 max=0 pool=9
+  chosen wizard-0-1-0 wizard-0-1-1 wizard-0-1-2
+  pool - wizard-0-10-0 wizard-0-4-0 wizard-1-2-0 wizard-1-2-1 wizard-2-3-0 wizard-2-3-1 wizard-2-4-0 wizard-2-4-1 wizard-3-5-0 wizard-3-5-1 wizard-3-6-0 wizard-3-6-1 wizard-4-7-0 wizard-4-7-1 wizard-4-8-0 wizard-4-8-1 wizard-5-10-0 wizard-5-10-1 wizard-5-9-0 wizard-5-9-1
+  pool - wizard-6-11-0 wizard-6-11-1 wizard-6-12-0 wizard-6-12-1 wizard-7-13-0 wizard-7-13-1 wizard-7-14-0 wizard-7-14-1 wizard-8-15-0 wizard-8-15-1 wizard-8-16-0 wizard-8-16-1 wizard-9-17-0 wizard-9-17-1 wizard-9-18-0 wizard-9-18-1 wizard-9-19-0 wizard-9-19-1 wizard-9-20-0
+  pool - wizard-9-20-1
+L1 wizard-spellcasting/spellbook wanted=6 max=1 pool=9
+  chosen wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3 wizard-1-1-4 wizard-1-1-5
+L1 wizard-spellcasting/spells wanted=4 max=1 pool=4 from=6
+  chosen wizard-1-1-0 wizard-1-1-1 wizard-1-1-2 wizard-1-1-3
+  pool - wizard-1-1-4 wizard-1-1-5 wizard-1-2-0 wizard-1-2-1 wizard-2-3-0 wizard-2-3-1 wizard-2-4-0 wizard-2-4-1 wizard-3-5-0 wizard-3-5-1 wizard-3-6-0 wizard-3-6-1 wizard-4-7-0 wizard-4-7-1 wizard-4-8-0 wizard-4-8-1 wizard-5-10-0 wizard-5-10-1 wizard-5-9-0 wizard-5-9-1
+  pool - wizard-6-11-0

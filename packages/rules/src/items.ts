@@ -5,6 +5,7 @@ import { ABILITIES } from './basics';
 import type { Bonus, Character, InventoryEntry, SheetItem } from './character';
 import type { Placed } from './collect';
 import type { Rules } from './data';
+import { pushNew } from './lists';
 import type { ArmorDef, Coin, Grant, ItemDef, Text, ToolDef, WeaponDef } from './model';
 
 /** What a manual bonus may go to; any other target is reported as `bonus <to>`. */
@@ -150,12 +151,12 @@ function attunements(
     if (entry.attuned !== true || !needsAttunement(entry, rules)) return false;
     const key = entry.item ?? `own:${entry.name ?? ''}`;
     if (keys.includes(key)) {
-      if (!problems.includes(`attunement ${key}`)) problems.push(`attunement ${key}`);
+      pushNew(problems, `attunement ${key}`);
       return false;
     }
     keys.push(key);
     if (keys.length <= max) return true;
-    if (!problems.includes('attunement')) problems.push('attunement');
+    pushNew(problems, 'attunement');
     return false;
   });
   return { bound, keys, problems };
@@ -183,6 +184,73 @@ export interface InventoryEffects {
   items: SheetItem[];
 }
 
+/** Kept in the note, but only an own item has a name and bonuses, only a magic item a base. */
+function entryProblems(
+  entry: InventoryEntry,
+  magic: ItemDef['magic'],
+  report: (code: string) => void,
+): void {
+  if (entry.item === undefined) return;
+  if (entry.name !== undefined) report(`item ${entry.item}: extra name`);
+  if (entry.bonuses !== undefined) report(`item ${entry.item}: extra bonuses`);
+  if (entry.of !== undefined && magic === undefined) report(`item ${entry.item}: extra of`);
+}
+
+/** The armour and the weapon an entry is: by a plain id, by a magic item's usable base, or both. */
+function gearOf(
+  entry: InventoryEntry,
+  def: ItemDef | undefined,
+  base: ReturnType<typeof baseOf>,
+  rules: Rules,
+): { armor: ArmorDef | undefined; weapon: WeaponDef | undefined } {
+  // A plain armour or weapon id, or a magic item's usable base.
+  const plain = def === undefined ? entry.item : undefined;
+  const armor =
+    plain !== undefined
+      ? rules.armor(plain)
+      : base != null && 'armor' in base
+        ? base.armor
+        : undefined;
+  // A plain weapon id, a magic weapon's usable base, or the weapon an item also is (a staff).
+  const also = def?.weapon === undefined ? undefined : rules.weapon(def.weapon);
+  const weapon =
+    plain !== undefined
+      ? rules.weapon(plain)
+      : base != null && 'weapon' in base
+        ? base.weapon
+        : also;
+  return { armor, weapon };
+}
+
+/** One inventory entry as `inventoryEffects` reads it; `bound` whether it is attuned within the limit. */
+function rowOf(
+  entry: InventoryEntry,
+  bound: boolean,
+  rules: Rules,
+  report: (code: string) => void,
+) {
+  const def = entry.item === undefined ? undefined : rules.item(entry.item);
+  const magic = def?.magic;
+  const needs = needsAttunement(entry, rules);
+  entryProblems(entry, magic, report);
+  const base = def === undefined ? undefined : baseOf(entry, def, rules);
+  if (def?.magic !== undefined && base === null) report(`item ${def.id}: of`);
+  const { armor, weapon } = gearOf(entry, def, base, rules);
+  const equipped = entry.equipped === true;
+  // Its magic counts: equipped, attuned when it must be, made of something usable.
+  const active = magic !== undefined && equipped && base !== null && (!needs || bound);
+  const plus = active ? (magic.plus ?? 0) : 0;
+  const ownAc = active
+    ? magic.grants.reduce(
+        (n, g) => (g.kind === 'ac-bonus' && g.when !== 'unarmored' ? n + g.value : n),
+        0,
+      )
+    : 0;
+  return { entry, def, magic, needs, bound, armor, weapon, equipped, active, plus, ownAc };
+}
+
+type Row = ReturnType<typeof rowOf>;
+
 /**
  * What the inventory puts on the sheet. A magic item counts while equipped and, when it requires
  * attunement, attuned within the limit (the first distinct ids in note order, one copy each; an
@@ -200,51 +268,10 @@ export function inventoryEffects(
   const max = attunementLimit(grants);
   const attuned = attunements(character.inventory, rules, max);
   const problems: string[] = [];
-  const report = (code: string) => {
-    if (!problems.includes(code)) problems.push(code);
-  };
-  const rows = character.inventory.map((entry, index) => {
-    const def = entry.item === undefined ? undefined : rules.item(entry.item);
-    const magic = def?.magic;
-    const needs = needsAttunement(entry, rules);
-    const bound = attuned.bound[index] === true;
-    if (entry.item !== undefined) {
-      // Kept in the note, but only an own item has a name and bonuses, only a magic item a base.
-      if (entry.name !== undefined) report(`item ${entry.item}: extra name`);
-      if (entry.bonuses !== undefined) report(`item ${entry.item}: extra bonuses`);
-      if (entry.of !== undefined && magic === undefined) report(`item ${entry.item}: extra of`);
-    }
-    const base = def === undefined ? undefined : baseOf(entry, def, rules);
-    if (def?.magic !== undefined && base === null) report(`item ${def.id}: of`);
-    // A plain armour or weapon id, or a magic item's usable base.
-    const plain = def === undefined ? entry.item : undefined;
-    const armor =
-      plain !== undefined
-        ? rules.armor(plain)
-        : base != null && 'armor' in base
-          ? base.armor
-          : undefined;
-    // A plain weapon id, a magic weapon's usable base, or the weapon an item also is (a staff).
-    const also = def?.weapon === undefined ? undefined : rules.weapon(def.weapon);
-    const weapon =
-      plain !== undefined
-        ? rules.weapon(plain)
-        : base != null && 'weapon' in base
-          ? base.weapon
-          : also;
-    const equipped = entry.equipped === true;
-    // Its magic counts: equipped, attuned when it must be, made of something usable.
-    const active = magic !== undefined && equipped && base !== null && (!needs || bound);
-    const plus = active ? (magic.plus ?? 0) : 0;
-    const ownAc = active
-      ? magic.grants.reduce(
-          (n, g) => (g.kind === 'ac-bonus' && g.when !== 'unarmored' ? n + g.value : n),
-          0,
-        )
-      : 0;
-    return { entry, def, magic, needs, bound, armor, weapon, equipped, active, plus, ownAc };
-  });
-  type Row = (typeof rows)[number];
+  const report = (code: string) => pushNew(problems, code);
+  const rows = character.inventory.map((entry, index) =>
+    rowOf(entry, attuned.bound[index] === true, rules, report),
+  );
 
   const best = (shield: boolean) =>
     rows.reduce<{ row: Row; total: number } | null>((top, row) => {

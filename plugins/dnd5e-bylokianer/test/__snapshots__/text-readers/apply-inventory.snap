@@ -1,0 +1,788 @@
+{
+  "bonuses not a list / add own": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "bonuses not a list / add rope": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "bonuses not a list / bonuses": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses not a list / bonuses in item": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "bonuses not a list / coins": [
+    "changed",
+    "keys=bonuses,coins",
+    "coins={"cp":4,"gp":9}",
+  ],
+  "bonuses not a list / coins all": [
+    "changed",
+    "keys=bonuses,coins",
+    "coins={"cp":1,"sp":2,"ep":3,"gp":4,"pp":5}",
+  ],
+  "bonuses not a list / coins zero": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses not a list / defaults": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "bonuses not a list / equipped": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "bonuses not a list / everything": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses not a list / reorder": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "bonuses not a list / same": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses string / add own": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "bonuses string / add rope": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "bonuses string / bonuses": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses string / bonuses in item": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "bonuses string / coins": [
+    "changed",
+    "keys=bonuses,coins",
+    "coins={"cp":4,"gp":9}",
+  ],
+  "bonuses string / coins all": [
+    "changed",
+    "keys=bonuses,coins",
+    "coins={"cp":1,"sp":2,"ep":3,"gp":4,"pp":5}",
+  ],
+  "bonuses string / coins zero": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses string / defaults": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "bonuses string / equipped": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "bonuses string / everything": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "bonuses string / reorder": [
+    "changed",
+    "keys=bonuses,inventory",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "bonuses string / same": [
+    "unchanged",
+    "keys=bonuses",
+  ],
+  "coins list / add own": [
+    "changed",
+    "keys=coins,inventory",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "coins list / add rope": [
+    "changed",
+    "keys=coins,inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "coins list / bonuses": [
+    "changed",
+    "keys=coins,bonuses",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "coins list / bonuses in item": [
+    "changed",
+    "keys=coins,inventory",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "coins list / coins": [
+    "unchanged",
+    "keys=coins",
+  ],
+  "coins list / coins all": [
+    "unchanged",
+    "keys=coins",
+  ],
+  "coins list / coins zero": [
+    "unchanged",
+    "keys=coins",
+  ],
+  "coins list / defaults": [
+    "changed",
+    "keys=coins,inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "coins list / equipped": [
+    "changed",
+    "keys=coins,inventory",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "coins list / everything": [
+    "unchanged",
+    "keys=coins",
+  ],
+  "coins list / reorder": [
+    "changed",
+    "keys=coins,inventory",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "coins list / same": [
+    "unchanged",
+    "keys=coins",
+  ],
+  "coins not a map / add own": [
+    "changed",
+    "keys=inventory,coins",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "coins not a map / add rope": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "coins not a map / bonuses": [
+    "changed",
+    "keys=coins,bonuses",
+    "removed=inventory",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "coins not a map / bonuses in item": [
+    "changed",
+    "keys=inventory,coins",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "coins not a map / coins": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "coins not a map / coins all": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "coins not a map / coins zero": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+  ],
+  "coins not a map / defaults": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "coins not a map / equipped": [
+    "changed",
+    "keys=inventory,coins",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "coins not a map / everything": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "coins not a map / reorder": [
+    "changed",
+    "keys=inventory,coins",
+    "inventory=[{"item":"dagger"},"rope"]",
+  ],
+  "coins not a map / same": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+  ],
+  "empty / add own": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "empty / add rope": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "empty / bonuses": [
+    "changed",
+    "keys=bonuses",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "empty / bonuses in item": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "empty / coins": [
+    "changed",
+    "keys=coins",
+    "coins={"cp":4,"gp":9}",
+  ],
+  "empty / coins all": [
+    "changed",
+    "keys=coins",
+    "coins={"cp":1,"sp":2,"ep":3,"gp":4,"pp":5}",
+  ],
+  "empty / coins zero": [
+    "unchanged",
+    "keys=",
+  ],
+  "empty / defaults": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "empty / equipped": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "empty / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"},{"item":"dagger","quantity":2}]",
+    "coins={"gp":2}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"}]",
+  ],
+  "empty / reorder": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "empty / same": [
+    "unchanged",
+    "keys=",
+  ],
+  "hand edited / add own": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"},5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / add rope": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=["rope",5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / bonuses": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[5]",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1},{"to":"ac"}]",
+  ],
+  "hand edited / bonuses in item": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]},5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / coins": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[5]",
+    "coins={"gp":9,"gold":3,"cp":4}",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / coins all": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[5]",
+    "coins={"gp":4,"gold":3,"cp":1,"sp":2,"ep":3,"pp":5}",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / coins zero": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / defaults": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=["rope",5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / equipped": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true},5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=["rope",{"item":"dagger","quantity":2},5]",
+    "coins={"gp":2,"gold":3}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"},{"to":"ac"}]",
+  ],
+  "hand edited / reorder": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"dagger"},"rope",5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "hand edited / same": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[5]",
+    "bonuses=[{"to":"ac"}]",
+  ],
+  "inventory map / add own": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / add rope": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / bonuses": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / bonuses in item": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / coins": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / coins all": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / coins zero": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / defaults": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / equipped": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / everything": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / reorder": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory map / same": [
+    "unchanged",
+    "keys=inventory",
+  ],
+  "inventory not a list / add own": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / add rope": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / bonuses": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / bonuses in item": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / coins": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / coins all": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / coins zero": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / defaults": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / equipped": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / everything": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / reorder": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "inventory not a list / same": [
+    "unchanged",
+    "keys=inventory,coins",
+  ],
+  "nested / add own": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "nested / add rope": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "nested / bonuses": [
+    "changed",
+    "keys=bonuses",
+    "removed=inventory",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "nested / bonuses in item": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "nested / coins": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+    "coins={"cp":4,"gp":9}",
+  ],
+  "nested / coins all": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+    "coins={"cp":1,"sp":2,"ep":3,"gp":4,"pp":5}",
+  ],
+  "nested / coins zero": [
+    "changed",
+    "keys=",
+    "removed=inventory",
+  ],
+  "nested / defaults": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "nested / equipped": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "nested / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"},{"item":"dagger","quantity":2}]",
+    "coins={"gp":2}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"}]",
+  ],
+  "nested / reorder": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "nested / same": [
+    "changed",
+    "keys=",
+    "removed=inventory",
+  ],
+  "null lists / add own": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "null lists / add rope": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "null lists / bonuses": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "null lists / bonuses in item": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "null lists / coins": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "coins={"cp":4,"gp":9}",
+  ],
+  "null lists / coins all": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "coins={"cp":1,"sp":2,"ep":3,"gp":4,"pp":5}",
+  ],
+  "null lists / coins zero": [
+    "unchanged",
+    "keys=inventory,coins,bonuses",
+  ],
+  "null lists / defaults": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "null lists / equipped": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "null lists / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"},{"item":"dagger","quantity":2}]",
+    "coins={"gp":2}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"}]",
+  ],
+  "null lists / reorder": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "null lists / same": [
+    "unchanged",
+    "keys=inventory,coins,bonuses",
+  ],
+  "own / add own": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"name":"Lucky coin","text":"Neu","quantity":3}]",
+  ],
+  "own / add rope": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "own / bonuses": [
+    "changed",
+    "keys=bonuses",
+    "removed=inventory",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "own / bonuses in item": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "own / coins": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+    "coins={"cp":4,"gp":9}",
+  ],
+  "own / coins all": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+    "coins={"cp":1,"sp":2,"ep":3,"gp":4,"pp":5}",
+  ],
+  "own / coins zero": [
+    "changed",
+    "keys=",
+    "removed=inventory",
+  ],
+  "own / defaults": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "own / equipped": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "own / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"},{"item":"dagger","quantity":2}]",
+    "coins={"gp":2}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"}]",
+  ],
+  "own / reorder": [
+    "changed",
+    "keys=inventory",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "own / same": [
+    "changed",
+    "keys=",
+    "removed=inventory",
+  ],
+  "plain / add own": [
+    "changed",
+    "keys=inventory",
+    "removed=coins,bonuses",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "plain / add rope": [
+    "changed",
+    "keys=inventory",
+    "removed=coins,bonuses",
+    "inventory=["rope"]",
+  ],
+  "plain / bonuses": [
+    "changed",
+    "keys=bonuses",
+    "removed=inventory,coins",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "plain / bonuses in item": [
+    "changed",
+    "keys=inventory",
+    "removed=coins,bonuses",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "plain / coins": [
+    "changed",
+    "keys=coins",
+    "removed=inventory,bonuses",
+    "coins={"gp":9,"cp":4}",
+  ],
+  "plain / coins all": [
+    "changed",
+    "keys=coins",
+    "removed=inventory,bonuses",
+    "coins={"gp":4,"sp":2,"cp":1,"ep":3,"pp":5}",
+  ],
+  "plain / coins zero": [
+    "changed",
+    "keys=",
+    "removed=inventory,coins,bonuses",
+  ],
+  "plain / defaults": [
+    "changed",
+    "keys=inventory",
+    "removed=coins,bonuses",
+    "inventory=["rope"]",
+  ],
+  "plain / equipped": [
+    "changed",
+    "keys=inventory",
+    "removed=coins,bonuses",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "plain / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=["rope",{"item":"dagger","quantity":2}]",
+    "coins={"gp":2}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"}]",
+  ],
+  "plain / reorder": [
+    "changed",
+    "keys=inventory",
+    "removed=coins,bonuses",
+    "inventory=["dagger","rope"]",
+  ],
+  "plain / same": [
+    "changed",
+    "keys=",
+    "removed=inventory,coins,bonuses",
+  ],
+  "umlauts / add own": [
+    "changed",
+    "keys=inventory",
+    "removed=coins",
+    "inventory=[{"name":"Lucky coin","quantity":3,"text":"Neu"}]",
+  ],
+  "umlauts / add rope": [
+    "changed",
+    "keys=inventory",
+    "removed=coins",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "umlauts / bonuses": [
+    "changed",
+    "keys=bonuses",
+    "removed=inventory,coins",
+    "bonuses=[{"to":"ac","value":3,"why":"shield"},{"to":"str","value":1}]",
+  ],
+  "umlauts / bonuses in item": [
+    "changed",
+    "keys=inventory",
+    "removed=coins",
+    "inventory=[{"item":"weapon-plus-1","of":"longsword","bonuses":[{"to":"ac","value":2}]}]",
+  ],
+  "umlauts / coins": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+    "coins={"gp":9,"cp":4}",
+  ],
+  "umlauts / coins all": [
+    "changed",
+    "keys=coins",
+    "removed=inventory",
+    "coins={"gp":4,"cp":1,"sp":2,"ep":3,"pp":5}",
+  ],
+  "umlauts / coins zero": [
+    "changed",
+    "keys=",
+    "removed=inventory,coins",
+  ],
+  "umlauts / defaults": [
+    "changed",
+    "keys=inventory",
+    "removed=coins",
+    "inventory=[{"item":"rope"}]",
+  ],
+  "umlauts / equipped": [
+    "changed",
+    "keys=inventory",
+    "removed=coins",
+    "inventory=[{"item":"dagger","quantity":2,"equipped":true,"attuned":true}]",
+  ],
+  "umlauts / everything": [
+    "changed",
+    "keys=inventory,coins,bonuses",
+    "inventory=[{"item":"rope"},{"item":"dagger","quantity":2}]",
+    "coins={"gp":2}",
+    "bonuses=[{"to":"ac","value":1,"why":"x"}]",
+  ],
+  "umlauts / reorder": [
+    "changed",
+    "keys=inventory",
+    "removed=coins",
+    "inventory=[{"item":"dagger"},{"item":"rope"}]",
+  ],
+  "umlauts / same": [
+    "changed",
+    "keys=",
+    "removed=inventory,coins",
+  ],
+}

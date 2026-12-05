@@ -93,53 +93,67 @@ export function parseFormula(text: string): Formula | null {
 
 type Token = '+' | '-' | '*' | '/' | '(' | ')' | Formula;
 
+/** What one lexer made of the text in front of it: a token and its length, `bad`, or no match. */
+type Lexed = { token: Token; length: number } | 'bad' | null;
+
+const OPERATORS: Readonly<Record<string, Token>> = {
+  '+': '+',
+  '-': '-',
+  '*': '*',
+  '/': '/',
+  '(': '(',
+  ')': ')',
+  '×': '*',
+  '−': '-',
+};
+
+/** The keep or drop part of a dice group (`kh3`, `dl`), or `bad` when it asks for too many dice. */
+function lexKeep(suffix: string, count: number): Keep | 'bad' {
+  const m = /^(kh|kl|dh|dl|k)(\d*)$/.exec(suffix);
+  if (m === null) return 'bad';
+  const mode = (m[1] === 'k' ? 'kh' : m[1]) as Keep['mode'];
+  const n = m[2] === '' ? 1 : Number(m[2]);
+  return n < 1 || n > count ? 'bad' : { mode, n };
+}
+
+function lexDice(rest: string): Lexed {
+  const dice = /^(\d*)[dDwW](\d+|%)((?:kh|kl|dh|dl|k)\d*)?/.exec(rest);
+  if (dice === null) return null;
+  const count = dice[1] === '' ? 1 : Number(dice[1]);
+  const sides = dice[2] === '%' ? 100 : Number(dice[2]);
+  if (count < 1 || count > MAX_DICE || sides < 2 || sides > MAX_SIDES) return 'bad';
+  const keep = dice[3] === undefined ? null : lexKeep(dice[3], count);
+  if (keep === 'bad') return 'bad';
+  return { token: { kind: 'dice', count, sides, keep }, length: dice[0].length };
+}
+
+function lexNumber(rest: string): Lexed {
+  const number = /^\d+/.exec(rest);
+  if (number === null) return null;
+  return { token: { kind: 'number', value: Number(number[0]) }, length: number[0].length };
+}
+
+function lexOperator(rest: string): Lexed {
+  const token = OPERATORS[rest.charAt(0)];
+  return token === undefined ? null : { token, length: 1 };
+}
+
+const LEXERS: readonly ((rest: string) => Lexed)[] = [lexDice, lexNumber, lexOperator];
+
 function tokenize(source: string): Token[] | null {
   const tokens: Token[] = [];
   const s = source.replace(/\s+/g, '');
   let i = 0;
   while (i < s.length) {
     const rest = s.slice(i);
-    const dice = /^(\d*)[dDwW](\d+|%)((?:kh|kl|dh|dl|k)\d*)?/.exec(rest);
-    if (dice !== null) {
-      const count = dice[1] === '' ? 1 : Number(dice[1]);
-      const sides = dice[2] === '%' ? 100 : Number(dice[2]);
-      if (count < 1 || count > MAX_DICE || sides < 2 || sides > MAX_SIDES) return null;
-      let keep: Keep | null = null;
-      if (dice[3] !== undefined) {
-        const m = /^(kh|kl|dh|dl|k)(\d*)$/.exec(dice[3]);
-        if (m === null) return null;
-        const mode = (m[1] === 'k' ? 'kh' : m[1]) as Keep['mode'];
-        const n = m[2] === '' ? 1 : Number(m[2]);
-        if (n < 1 || n > count) return null;
-        keep = { mode, n };
-      }
-      tokens.push({ kind: 'dice', count, sides, keep });
-      i += dice[0].length;
-      continue;
+    let lexed: Lexed = null;
+    for (const lex of LEXERS) {
+      lexed = lex(rest);
+      if (lexed !== null) break;
     }
-    const number = /^\d+/.exec(rest);
-    if (number !== null) {
-      tokens.push({ kind: 'number', value: Number(number[0]) });
-      i += number[0].length;
-      continue;
-    }
-    const c = s[i];
-    if (c === '+' || c === '-' || c === '*' || c === '/' || c === '(' || c === ')') {
-      tokens.push(c);
-      i++;
-      continue;
-    }
-    if (c === '×') {
-      tokens.push('*');
-      i++;
-      continue;
-    }
-    if (c === '−') {
-      tokens.push('-');
-      i++;
-      continue;
-    }
-    return null;
+    if (lexed === null || lexed === 'bad') return null;
+    tokens.push(lexed.token);
+    i += lexed.length;
   }
   return tokens;
 }

@@ -1,0 +1,688 @@
+{
+  "rules": "2024",
+  "level": 6,
+  "classes": [
+    {
+      "id": "bard",
+      "level": 6,
+      "subclass": "bard/college-of-lore"
+    }
+  ],
+  "abilities": {
+    "str": {
+      "score": 8,
+      "modifier": -1
+    },
+    "dex": {
+      "score": 16,
+      "modifier": 3
+    },
+    "con": {
+      "score": 13,
+      "modifier": 1
+    },
+    "int": {
+      "score": 10,
+      "modifier": 0
+    },
+    "wis": {
+      "score": 13,
+      "modifier": 1
+    },
+    "cha": {
+      "score": 17,
+      "modifier": 3
+    }
+  },
+  "proficiency": 3,
+  "saves": {
+    "str": {
+      "total": -1,
+      "sources": [
+        {
+          "label": "str",
+          "value": -1
+        }
+      ],
+      "proficient": false
+    },
+    "dex": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "proficient": true
+    },
+    "con": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "con",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    },
+    "int": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "int",
+          "value": 0
+        }
+      ],
+      "proficient": false
+    },
+    "wis": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    },
+    "cha": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "proficient": true
+    }
+  },
+  "skills": {
+    "acrobatics": {
+      "total": 4,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 3
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "animal-handling": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 1
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "arcana": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "int",
+          "value": 0
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "athletics": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "str",
+          "value": -1
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "deception": {
+      "total": 9,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        },
+        {
+          "label": "expertise",
+          "value": 6
+        }
+      ],
+      "rank": 2
+    },
+    "history": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 0
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "insight": {
+      "total": 4,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 1
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "intimidation": {
+      "total": 4,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "investigation": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 0
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "medicine": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 1
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "nature": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 0
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "perception": {
+      "total": 4,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 1
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "performance": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "persuasion": {
+      "total": 9,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        },
+        {
+          "label": "expertise",
+          "value": 6
+        }
+      ],
+      "rank": 2
+    },
+    "religion": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 0
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    },
+    "sleight-of-hand": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "stealth": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "survival": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 1
+        },
+        {
+          "label": "half-proficiency",
+          "value": 1
+        }
+      ],
+      "rank": 0.5
+    }
+  },
+  "passive": {
+    "perception": 14,
+    "insight": 14,
+    "investigation": 11
+  },
+  "initiative": {
+    "total": 6,
+    "sources": [
+      {
+        "label": "dex",
+        "value": 3
+      },
+      {
+        "label": "alert",
+        "value": 3
+      }
+    ]
+  },
+  "speed": 30,
+  "senses": [],
+  "resistances": [],
+  "hp": {
+    "total": 39,
+    "sources": [
+      {
+        "label": "level-1",
+        "value": 8
+      },
+      {
+        "label": "level-2",
+        "value": 5
+      },
+      {
+        "label": "level-3",
+        "value": 5
+      },
+      {
+        "label": "level-4",
+        "value": 5
+      },
+      {
+        "label": "level-5",
+        "value": 5
+      },
+      {
+        "label": "level-6",
+        "value": 5
+      },
+      {
+        "label": "con",
+        "value": 6
+      }
+    ]
+  },
+  "ac": {
+    "total": 14,
+    "sources": [
+      {
+        "label": "leather",
+        "value": 11
+      },
+      {
+        "label": "dex",
+        "value": 3
+      }
+    ]
+  },
+  "attacks": [
+    {
+      "id": "dagger",
+      "toHit": {
+        "total": 6,
+        "sources": [
+          {
+            "label": "dex",
+            "value": 3
+          },
+          {
+            "label": "proficiency",
+            "value": 3
+          }
+        ]
+      },
+      "damage": "1d4+3",
+      "type": "piercing",
+      "properties": [
+        "finesse",
+        "light",
+        "thrown"
+      ],
+      "mastery": "nick",
+      "proficient": true
+    }
+  ],
+  "spellcasting": [
+    {
+      "class": "bard",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 6,
+      "prepared": 10,
+      "cantrips": 3,
+      "list": "bard",
+      "known": [
+        "vicious-mockery",
+        "minor-illusion",
+        "mage-hand",
+        "healing-word",
+        "charm-person",
+        "thunderwave",
+        "sleep",
+        "detect-magic",
+        "shatter",
+        "invisibility",
+        "hypnotic-pattern",
+        "dispel-magic",
+        "sending"
+      ],
+      "book": []
+    }
+  ],
+  "slots": [
+    4,
+    3,
+    3
+  ],
+  "pact": null,
+  "resources": [
+    {
+      "id": "bardic-inspiration",
+      "uses": 3,
+      "die": "d8",
+      "recharge": "short",
+      "shortRegain": 0
+    }
+  ],
+  "hitDice": [
+    {
+      "die": 8,
+      "count": 6
+    }
+  ],
+  "scales": [],
+  "features": [
+    {
+      "id": "halfling-brave",
+      "level": 1,
+      "from": "halfling"
+    },
+    {
+      "id": "halfling-halfling-nimbleness",
+      "level": 1,
+      "from": "halfling"
+    },
+    {
+      "id": "halfling-luck",
+      "level": 1,
+      "from": "halfling"
+    },
+    {
+      "id": "halfling-naturally-stealthy",
+      "level": 1,
+      "from": "halfling"
+    },
+    {
+      "id": "origin-languages",
+      "level": 1,
+      "from": "creation"
+    },
+    {
+      "id": "criminal-ability-scores",
+      "level": 1,
+      "from": "criminal"
+    },
+    {
+      "id": "criminal-proficiencies",
+      "level": 1,
+      "from": "criminal"
+    },
+    {
+      "id": "criminal-equipment",
+      "level": 1,
+      "from": "criminal"
+    },
+    {
+      "id": "alert-initiative-proficiency",
+      "level": 1,
+      "from": "alert"
+    },
+    {
+      "id": "alert-initiative-swap",
+      "level": 1,
+      "from": "alert"
+    },
+    {
+      "id": "bard-core",
+      "level": 1,
+      "from": "bard"
+    },
+    {
+      "id": "bard-bardic-inspiration",
+      "level": 1,
+      "from": "bard"
+    },
+    {
+      "id": "bard-spellcasting",
+      "level": 1,
+      "from": "bard"
+    },
+    {
+      "id": "bard-expertise",
+      "level": 2,
+      "from": "bard"
+    },
+    {
+      "id": "bard-jack-of-all-trades",
+      "level": 2,
+      "from": "bard"
+    },
+    {
+      "id": "bard-subclass",
+      "level": 3,
+      "from": "bard"
+    },
+    {
+      "id": "bard-asi-4",
+      "level": 4,
+      "from": "bard"
+    },
+    {
+      "id": "ability-score-improvement",
+      "level": 1,
+      "from": "ability-score-improvement"
+    },
+    {
+      "id": "bard-font-of-inspiration",
+      "level": 5,
+      "from": "bard"
+    },
+    {
+      "id": "lore-bonus-proficiencies",
+      "level": 3,
+      "from": "bard/college-of-lore"
+    },
+    {
+      "id": "lore-cutting-words",
+      "level": 3,
+      "from": "bard/college-of-lore"
+    },
+    {
+      "id": "lore-magical-discoveries",
+      "level": 6,
+      "from": "bard/college-of-lore"
+    }
+  ],
+  "proficiencies": {
+    "armor": [
+      "light"
+    ],
+    "weapon": [
+      "simple"
+    ],
+    "tool": [
+      "thieves-tools",
+      "lute",
+      "flute",
+      "drum"
+    ],
+    "language": [
+      "common",
+      "elvish",
+      "halfling"
+    ]
+  },
+  "masteries": [],
+  "items": [
+    {
+      "index": 0,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "leather"
+    },
+    {
+      "index": 1,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "dagger"
+    },
+    {
+      "index": 2,
+      "quantity": 2,
+      "equipped": false,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": false,
+      "partial": false,
+      "def": "potion-of-healing"
+    },
+    {
+      "index": 3,
+      "name": {
+        "en": "Teacher's lute"
+      },
+      "quantity": 1,
+      "equipped": false,
+      "attuned": false,
+      "needsAttunement": true,
+      "counted": false,
+      "partial": false,
+      "def": null
+    }
+  ],
+  "attunement": {
+    "used": 0,
+    "max": 3
+  },
+  "missing": [],
+  "unknown": []
+}

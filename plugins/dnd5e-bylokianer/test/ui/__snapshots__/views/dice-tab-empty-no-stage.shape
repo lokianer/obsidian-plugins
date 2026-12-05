@@ -1,0 +1,35 @@
+div.dnd5e-dice
+  form.dnd5e-dice-form
+    input.dnd5e-dice-formula [aria-label=Formula] [placeholder=2d6+3] [spellcheck=false] [type=text] value=""
+    input.dnd5e-dice-dc [aria-label=Difficulty class] [inputmode=numeric] [min=1] [placeholder=DC] [type=number] value=""
+    button.dnd5e-dice-roll.mod-cta [type=submit]
+      span [data-icon=dices]
+      span "Roll"
+  div.dnd5e-dice-bar
+    div.dnd5e-dice-quick
+      button.dnd5e-dice-die.dnd5e-pill "d4"
+      button.dnd5e-dice-die.dnd5e-pill "d6"
+      button.dnd5e-dice-die.dnd5e-pill "d8"
+      button.dnd5e-dice-die.dnd5e-pill "d10"
+      button.dnd5e-dice-die.dnd5e-pill "d12"
+      button.dnd5e-dice-die.dnd5e-pill "d20"
+      button.dnd5e-dice-die.dnd5e-pill "d100"
+    div.dnd5e-dice-edge.dnd5e-world-segmented [role=group]
+      button.is-active [aria-pressed=true] [data-edge=normal] "Normal"
+      button [aria-pressed=false] [data-edge=adv] "Advantage"
+      button [aria-pressed=false] [data-edge=dis] "Disadvantage"
+  div.dnd5e-dice-section.dnd5e-section-head
+    span "Party"
+    button.clickable-icon [aria-label=Read the notes again] [data-icon=refresh-cw]
+  div.dnd5e-dice-tables
+    div.dnd5e-dice-empty "No party yet. The characters of the campaign's party show up here."
+  div.dnd5e-dice-section.dnd5e-section-head
+    span "Tables"
+    button.clickable-icon [aria-label=Read the notes again] [data-icon=refresh-cw]
+  div.dnd5e-dice-tables
+    div.dnd5e-dice-empty "No rollable tables yet. A note with type: table and a heading ending in a die, like \"## Weather (d8)\", shows up here."
+  div.dnd5e-dice-section.dnd5e-section-head
+    span "Rolls"
+    button.clickable-icon.dnd5e-dice-more [aria-label=More] [data-icon=more-vertical]
+  div.dnd5e-dice-history
+    div.dnd5e-dice-empty "No rolls yet. Type a formula like 2d6+3 or pick a die."

@@ -2,7 +2,15 @@
 //   - 20:31 Order of the Lantern → The Gutter Court: −2 → −3
 // A secret change goes into a "> [!gm]" callout. The line is inserted; nothing else is touched.
 
-import { fromLines, inGmCallout, logSection, toLines } from './text';
+import {
+  appendAtEnd,
+  contentEnd,
+  fromLines,
+  inGmCallout,
+  logSection,
+  type Section,
+  toLines,
+} from './text';
 
 export interface LogChange {
   /** `HH:MM`, local time. */
@@ -45,34 +53,36 @@ export function appendToLog(
   const { lines } = note;
   const secret = options.secret === true;
   const section = logSection(lines);
-
   if (section === null) {
-    // Keep a final newline final: insert before the empty last element it leaves.
-    const at = lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
-    const block = secret ? ['> [!gm]', `> ${line}`] : [line];
-    const lead = at > 0 && lines[at - 1]?.trim() !== '' ? [''] : [];
-    lines.splice(at, 0, ...lead, '## Log', '', ...block);
-    return fromLines(note);
+    appendAtEnd(lines, ['## Log', '', ...(secret ? ['> [!gm]', `> ${line}`] : [line])]);
+  } else {
+    const at = logInsertAt(lines, section);
+    lines.splice(at.after, 0, ...logBlock(line, secret, at));
   }
-
-  let last = section.end - 1;
-  while (last > section.heading && (lines[last]?.trim() ?? '') === '') last--;
-  const after = last + 1;
-  const previous = lines[last] ?? '';
-  const previousIsQuote = previous.trimStart().startsWith('>');
-
-  const empty = last === section.heading;
-  const joinsCallout = !empty && previousIsQuote && inGmCallout(lines, last);
-  // A list item right under a quote would read as part of it in some renderers: leave a gap.
-  const block = secret
-    ? joinsCallout
-      ? [`> ${line}`]
-      : ['', '> [!gm]', `> ${line}`]
-    : empty || previousIsQuote
-      ? ['', line]
-      : [line];
-  lines.splice(after, 0, ...block);
   return fromLines(note);
+}
+
+/** Where a line joins the log: after its last content, which may be a quote or a `[!gm]` callout. */
+interface LogInsert {
+  after: number;
+  /** The section has nothing but blank lines. */
+  empty: boolean;
+  quote: boolean;
+  callout: boolean;
+}
+
+function logInsertAt(lines: readonly string[], section: Section): LogInsert {
+  const last = contentEnd(lines, section) - 1;
+  const quote = (lines[last] ?? '').trimStart().startsWith('>');
+  const empty = last === section.heading;
+  return { after: last + 1, empty, quote, callout: !empty && quote && inGmCallout(lines, last) };
+}
+
+/** The lines to insert: a secret line joins the callout or opens one. */
+function logBlock(line: string, secret: boolean, at: LogInsert): string[] {
+  if (secret) return at.callout ? [`> ${line}`] : ['', '> [!gm]', `> ${line}`];
+  // A list item right under a quote would read as part of it in some renderers: leave a gap.
+  return at.empty || at.quote ? ['', line] : [line];
 }
 
 const LOG_LINE = /^- \d{1,2}:\d{2} (.*)$/;

@@ -1,0 +1,650 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`monster import characterisation > reads 5e-bits unchanged 1`] = `
+[
+  {
+    "ac": 17,
+    "acClass": null,
+    "actions": [
+      {
+        "desc": "Melee Weapon Attack: +10 to hit.",
+        "name": "Slam",
+      },
+    ],
+    "alignment": "neutral evil",
+    "bonusActions": [],
+    "conditionImmunities": "poisoned",
+    "cr": "1/2",
+    "damageImmunities": "poison",
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": "20d20+40",
+    "hp": 250,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Bone Colossus",
+    "reactions": [],
+    "saves": [
+      {
+        "bonus": 6,
+        "key": "con",
+      },
+    ],
+    "senses": "darkvision 60 ft., passive Perception 13",
+    "size": "Gargantuan",
+    "skills": [
+      {
+        "bonus": 3,
+        "key": "perception",
+      },
+    ],
+    "speed": "40 ft.",
+    "spells": [],
+    "stats": [
+      24,
+      8,
+      14,
+      3,
+      8,
+      5,
+    ],
+    "subtype": null,
+    "traits": [],
+    "type": "undead",
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads 5etools unchanged 1`] = `
+[
+  {
+    "ac": 18,
+    "acClass": "natural armor",
+    "actions": [
+      {
+        "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 14 (4d6) piercing damage.",
+        "name": "Bite",
+      },
+      {
+        "desc": "It shoots rays.
+
+- Charm Ray. DC 16 Wisdom.",
+        "name": "Eye Rays (Recharge 5–6)",
+      },
+    ],
+    "alignment": "lawful evil",
+    "bonusActions": [],
+    "conditionImmunities": "prone",
+    "cr": "13",
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": "19d10 + 76",
+    "hp": 180,
+    "initiative": null,
+    "languages": "Deep Speech, Undercommon",
+    "legendaryActions": [
+      {
+        "desc": "It uses one random eye ray.",
+        "name": "Eye Ray",
+      },
+    ],
+    "legendaryDescription": "The watcher can take 3 legendary actions.",
+    "name": "Gloom Watcher",
+    "reactions": [],
+    "saves": [
+      {
+        "bonus": 8,
+        "key": "int",
+      },
+      {
+        "bonus": 7,
+        "key": "wis",
+      },
+    ],
+    "senses": "darkvision 120 ft., passive Perception 22",
+    "size": "Large",
+    "skills": [
+      {
+        "bonus": 12,
+        "key": "perception",
+      },
+    ],
+    "speed": "0 ft., fly 20 ft. (hover)",
+    "spells": [],
+    "stats": [
+      10,
+      14,
+      18,
+      17,
+      15,
+      17,
+    ],
+    "subtype": "shapechanger",
+    "traits": [
+      {
+        "desc": "Its central eye creates a cone.",
+        "name": "Antimagic Gaze",
+      },
+    ],
+    "type": "aberration",
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads Open5e unchanged 1`] = `
+[
+  {
+    "ac": 19,
+    "acClass": "natural armor",
+    "actions": [
+      {
+        "desc": "Melee Weapon Attack: +14 to hit.",
+        "name": "Longsword",
+      },
+    ],
+    "alignment": "chaotic evil",
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": "20",
+    "damageImmunities": "fire, poison",
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": "24d12+144",
+    "hp": 300,
+    "initiative": null,
+    "languages": "Abyssal, telepathy 120 ft.",
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Pit Lord",
+    "reactions": [],
+    "saves": [
+      {
+        "bonus": 9,
+        "key": "dex",
+      },
+      {
+        "bonus": 13,
+        "key": "con",
+      },
+    ],
+    "senses": "truesight 120 ft., passive Perception 20",
+    "size": "Huge",
+    "skills": [
+      {
+        "bonus": 10,
+        "key": "perception",
+      },
+    ],
+    "speed": "50 ft., fly 80 ft.",
+    "spells": [],
+    "stats": [
+      26,
+      15,
+      22,
+      20,
+      16,
+      22,
+    ],
+    "subtype": "demon",
+    "traits": [
+      {
+        "desc": "It has advantage.",
+        "name": "Magic Resistance",
+      },
+    ],
+    "type": "fiend",
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads odd 5etools unchanged 1`] = `
+[
+  {
+    "ac": 15,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {
+      "cha": 10,
+      "con": 10,
+      "dex": 10,
+      "int": 10,
+      "spellcasting": [
+        {
+          "name": "Mage",
+          "will": [
+            "{@spell light}",
+            "mage hand",
+          ],
+        },
+      ],
+      "str": 10,
+      "wis": 10,
+    },
+    "hitDice": null,
+    "hp": null,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Odd Tools",
+    "reactions": [],
+    "saves": [],
+    "senses": null,
+    "size": "M",
+    "skills": [],
+    "speed": null,
+    "spells": [],
+    "stats": null,
+    "subtype": null,
+    "traits": [],
+    "type": "humanoid",
+    "unreadable": [
+      "hp",
+    ],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads odd Open5e unchanged 1`] = `
+[
+  {
+    "ac": 12,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": 20,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Odd Ooze",
+    "reactions": [],
+    "saves": [
+      {
+        "bonus": 0,
+        "key": "dex",
+      },
+    ],
+    "senses": "blindsight 60 ft.",
+    "size": "Small",
+    "skills": [],
+    "speed": null,
+    "spells": [],
+    "stats": [
+      8,
+      10,
+      12,
+      1,
+      6,
+      1,
+    ],
+    "subtype": null,
+    "traits": [],
+    "type": "ooze",
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads srd: both rolls missing, ac object list, senses object unchanged 1`] = `
+[
+  {
+    "ac": null,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": null,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Srd B",
+    "reactions": [],
+    "saves": [],
+    "senses": "darkvision 60 ft., passive Perception 12",
+    "size": null,
+    "skills": [],
+    "speed": null,
+    "spells": [],
+    "stats": null,
+    "subtype": null,
+    "traits": [],
+    "type": null,
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads srd: hit_points_roll null falls back to hit_dice unchanged 1`] = `
+[
+  {
+    "ac": null,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": "2d8",
+    "hp": 5,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Srd A",
+    "reactions": [],
+    "saves": [],
+    "senses": null,
+    "size": null,
+    "skills": [],
+    "speed": null,
+    "spells": [],
+    "stats": null,
+    "subtype": null,
+    "traits": [],
+    "type": null,
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads tools: ac list of numbers, no alignment, spells and header unchanged 1`] = `
+[
+  {
+    "ac": 14,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": 9,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Tools B",
+    "reactions": [],
+    "saves": [],
+    "senses": null,
+    "size": null,
+    "skills": [],
+    "speed": null,
+    "spells": [],
+    "stats": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+    ],
+    "subtype": null,
+    "traits": [
+      {
+        "desc": "Casts.
+- Cantrips (at will): a
+- Level 3: b, c",
+        "name": "Spellcasting",
+      },
+    ],
+    "type": null,
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads tools: ac number, hp empty, will-only spellcasting unchanged 1`] = `
+[
+  {
+    "ac": 15,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": null,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Tools A",
+    "reactions": [],
+    "saves": [],
+    "senses": null,
+    "size": null,
+    "skills": [],
+    "speed": null,
+    "spells": [],
+    "stats": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+    ],
+    "subtype": null,
+    "traits": [
+      {
+        "desc": "- At will: light, mage hand",
+        "name": "Mage",
+      },
+    ],
+    "type": null,
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads tools: wrong typed fields unchanged 1`] = `
+[
+  {
+    "ac": null,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": null,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Tools C",
+    "reactions": [],
+    "saves": [],
+    "senses": "dark",
+    "size": null,
+    "skills": [
+      {
+        "bonus": 3,
+        "key": "sleight_of_hand",
+      },
+    ],
+    "speed": null,
+    "spells": [],
+    "stats": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+    ],
+    "subtype": null,
+    "traits": [
+      {
+        "desc": "plain",
+        "name": "T",
+      },
+      {
+        "desc": "- Cantrips (at will): a
+- Level 1: ",
+        "name": "Spellcasting",
+      },
+    ],
+    "type": "5",
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads wrong types, 5etools unchanged 1`] = `
+[
+  {
+    "ac": null,
+    "acClass": null,
+    "actions": [],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": null,
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": null,
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": null,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": null,
+    "name": "Wrong Tools",
+    "reactions": [],
+    "saves": [],
+    "senses": "dark",
+    "size": null,
+    "skills": [
+      {
+        "bonus": 3,
+        "key": "sleight_of_hand",
+      },
+    ],
+    "speed": null,
+    "spells": [],
+    "stats": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+    ],
+    "subtype": null,
+    "traits": [
+      {
+        "desc": "plain",
+        "name": "T",
+      },
+      {
+        "desc": "- Cantrips (at will): a
+- Level 1: ",
+        "name": "Spellcasting",
+      },
+    ],
+    "type": "5",
+    "unreadable": [],
+  },
+]
+`;
+
+exports[`monster import characterisation > reads wrong types, SRD API unchanged 1`] = `
+[
+  {
+    "ac": null,
+    "acClass": null,
+    "actions": [
+      {
+        "desc": "",
+        "name": "3",
+      },
+    ],
+    "alignment": null,
+    "bonusActions": [],
+    "conditionImmunities": "charmed",
+    "cr": null,
+    "damageImmunities": null,
+    "damageResistances": "fire; 5",
+    "damageVulnerabilities": null,
+    "extra": {},
+    "hitDice": null,
+    "hp": null,
+    "initiative": null,
+    "languages": null,
+    "legendaryActions": [],
+    "legendaryDescription": "4",
+    "name": "Wrong Types",
+    "reactions": [],
+    "saves": [],
+    "senses": "7",
+    "size": null,
+    "skills": [
+      {
+        "bonus": 4,
+        "key": "stealth",
+      },
+    ],
+    "speed": null,
+    "spells": [],
+    "stats": null,
+    "subtype": null,
+    "traits": [],
+    "type": null,
+    "unreadable": [],
+  },
+]
+`;

@@ -1,0 +1,41 @@
+{
+  "Corin Vale": {
+    "cleared": [
+      "changed",
+      "keys=type,player,rules,species,background,abilities,choices,levels,spent,exhaustion,heroic_inspiration,rest_choices,hp_current,class,subclass,level,ac,hp,initiative,passive_perception,race,saves,skills,tags",
+      "removed=inventory,coins",
+    ],
+    "extra": [
+      "changed",
+      "keys=type,player,rules,species,background,abilities,choices,levels,inventory,coins,spent,exhaustion,heroic_inspiration,rest_choices,hp_current,class,subclass,level,ac,hp,initiative,passive_perception,race,saves,skills,tags",
+      "inventory=[{"item":"rope"},{"item":"torch","quantity":5}]",
+      "coins={"gp":3}",
+    ],
+  },
+  "Sable Thorn": {
+    "cleared": [
+      "changed",
+      "keys=type,player,rules,species,background,abilities,choices,levels,spent,conditions,hp_current,class,subclass,level,ac,hp,initiative,passive_perception,race,saves,skills,tags",
+      "removed=inventory",
+    ],
+    "extra": [
+      "changed",
+      "keys=type,player,rules,species,background,abilities,choices,levels,inventory,spent,conditions,hp_current,class,subclass,level,ac,hp,initiative,passive_perception,race,saves,skills,tags,coins",
+      "inventory=[{"item":"rope"},{"item":"torch","quantity":5}]",
+      "coins={"gp":3}",
+    ],
+  },
+  "Wren Ashdown": {
+    "cleared": [
+      "changed",
+      "keys=type,player,rules,species,background,abilities,choices,levels,hp_temp,spent,hp_current,class,subclass,level,ac,hp,initiative,passive_perception,race,saves,skills,tags",
+      "removed=inventory,coins",
+    ],
+    "extra": [
+      "changed",
+      "keys=type,player,rules,species,background,abilities,choices,levels,inventory,coins,hp_temp,spent,hp_current,class,subclass,level,ac,hp,initiative,passive_perception,race,saves,skills,tags",
+      "inventory=[{"item":"rope"},{"item":"torch","quantity":5}]",
+      "coins={"gp":3}",
+    ],
+  },
+}

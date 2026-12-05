@@ -1,0 +1,678 @@
+{
+  "rules": "2024",
+  "level": 3,
+  "classes": [
+    {
+      "id": "fighter",
+      "level": 2,
+      "subclass": null
+    },
+    {
+      "id": "wizard",
+      "level": 1,
+      "subclass": null
+    }
+  ],
+  "abilities": {
+    "str": {
+      "score": 17,
+      "modifier": 3
+    },
+    "dex": {
+      "score": 12,
+      "modifier": 1
+    },
+    "con": {
+      "score": 15,
+      "modifier": 2
+    },
+    "int": {
+      "score": 13,
+      "modifier": 1
+    },
+    "wis": {
+      "score": 10,
+      "modifier": 0
+    },
+    "cha": {
+      "score": 8,
+      "modifier": -1
+    }
+  },
+  "proficiency": 2,
+  "saves": {
+    "str": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "str",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        },
+        {
+          "label": "ring-of-protection",
+          "value": 1
+        }
+      ],
+      "proficient": true
+    },
+    "dex": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        },
+        {
+          "label": "ring-of-protection",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    },
+    "con": {
+      "total": 5,
+      "sources": [
+        {
+          "label": "con",
+          "value": 2
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        },
+        {
+          "label": "ring-of-protection",
+          "value": 1
+        }
+      ],
+      "proficient": true
+    },
+    "int": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1
+        },
+        {
+          "label": "ring-of-protection",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    },
+    "wis": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        },
+        {
+          "label": "ring-of-protection",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    },
+    "cha": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1
+        },
+        {
+          "label": "ring-of-protection",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    }
+  },
+  "skills": {
+    "acrobatics": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        }
+      ],
+      "rank": 1
+    },
+    "animal-handling": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "arcana": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "athletics": {
+      "total": 5,
+      "sources": [
+        {
+          "label": "str",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        }
+      ],
+      "rank": 1
+    },
+    "deception": {
+      "total": -1,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1
+        }
+      ],
+      "rank": 0
+    },
+    "history": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        }
+      ],
+      "rank": 1
+    },
+    "insight": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "intimidation": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        }
+      ],
+      "rank": 1
+    },
+    "investigation": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "medicine": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "nature": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "perception": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        },
+        {
+          "label": "proficiency",
+          "value": 2
+        }
+      ],
+      "rank": 1
+    },
+    "performance": {
+      "total": -1,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1
+        }
+      ],
+      "rank": 0
+    },
+    "persuasion": {
+      "total": -1,
+      "sources": [
+        {
+          "label": "cha",
+          "value": -1
+        }
+      ],
+      "rank": 0
+    },
+    "religion": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "int",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "sleight-of-hand": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "stealth": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "survival": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    }
+  },
+  "passive": {
+    "perception": 12,
+    "insight": 10,
+    "investigation": 11
+  },
+  "initiative": {
+    "total": 3,
+    "sources": [
+      {
+        "label": "dex",
+        "value": 1
+      },
+      {
+        "label": "alert",
+        "value": 2
+      }
+    ]
+  },
+  "speed": 30,
+  "senses": [],
+  "resistances": [],
+  "hp": {
+    "total": 26,
+    "sources": [
+      {
+        "label": "level-1",
+        "value": 10
+      },
+      {
+        "label": "level-2",
+        "value": 6
+      },
+      {
+        "label": "level-3",
+        "value": 4
+      },
+      {
+        "label": "con",
+        "value": 6
+      }
+    ]
+  },
+  "ac": {
+    "total": 17,
+    "sources": [
+      {
+        "label": "chain-mail",
+        "value": 16
+      },
+      {
+        "label": "ring-of-protection",
+        "value": 1
+      }
+    ]
+  },
+  "attacks": [
+    {
+      "id": "longsword",
+      "toHit": {
+        "total": 6,
+        "sources": [
+          {
+            "label": "str",
+            "value": 3
+          },
+          {
+            "label": "proficiency",
+            "value": 2
+          },
+          {
+            "label": "weapon-plus-1",
+            "value": 1
+          }
+        ]
+      },
+      "damage": "1d8+4",
+      "type": "slashing",
+      "properties": [
+        "versatile"
+      ],
+      "mastery": "sap",
+      "proficient": true
+    }
+  ],
+  "spellcasting": [
+    {
+      "class": "wizard",
+      "ability": "int",
+      "dc": 11,
+      "attack": 3,
+      "prepared": 4,
+      "cantrips": 3,
+      "list": "wizard",
+      "known": [
+        "fire-bolt",
+        "mage-hand",
+        "light",
+        "magic-missile",
+        "shield",
+        "detect-magic",
+        "mage-armor"
+      ],
+      "book": [
+        "magic-missile",
+        "shield",
+        "sleep",
+        "detect-magic",
+        "mage-armor",
+        "find-familiar"
+      ]
+    }
+  ],
+  "slots": [
+    2
+  ],
+  "pact": null,
+  "resources": [
+    {
+      "id": "second-wind",
+      "uses": 2,
+      "die": "d10",
+      "recharge": "long",
+      "shortRegain": 1
+    },
+    {
+      "id": "action-surge",
+      "uses": 1,
+      "die": null,
+      "recharge": "short",
+      "shortRegain": 0
+    },
+    {
+      "id": "arcane-recovery",
+      "uses": 1,
+      "die": null,
+      "recharge": "long",
+      "shortRegain": 0
+    }
+  ],
+  "hitDice": [
+    {
+      "die": 10,
+      "count": 2
+    },
+    {
+      "die": 6,
+      "count": 1
+    }
+  ],
+  "scales": [
+    {
+      "id": "weapon-mastery",
+      "value": 3
+    }
+  ],
+  "features": [
+    {
+      "id": "human-resourceful",
+      "level": 1,
+      "from": "human"
+    },
+    {
+      "id": "human-skillful",
+      "level": 1,
+      "from": "human"
+    },
+    {
+      "id": "human-versatile",
+      "level": 1,
+      "from": "human"
+    },
+    {
+      "id": "alert-initiative-proficiency",
+      "level": 1,
+      "from": "alert"
+    },
+    {
+      "id": "alert-initiative-swap",
+      "level": 1,
+      "from": "alert"
+    },
+    {
+      "id": "origin-languages",
+      "level": 1,
+      "from": "creation"
+    },
+    {
+      "id": "soldier-ability-scores",
+      "level": 1,
+      "from": "soldier"
+    },
+    {
+      "id": "soldier-proficiencies",
+      "level": 1,
+      "from": "soldier"
+    },
+    {
+      "id": "soldier-equipment",
+      "level": 1,
+      "from": "soldier"
+    },
+    {
+      "id": "savage-attacker",
+      "level": 1,
+      "from": "savage-attacker"
+    },
+    {
+      "id": "fighter-core",
+      "level": 1,
+      "from": "fighter"
+    },
+    {
+      "id": "fighter-fighting-style",
+      "level": 1,
+      "from": "fighter"
+    },
+    {
+      "id": "great-weapon-fighting",
+      "level": 1,
+      "from": "great-weapon-fighting"
+    },
+    {
+      "id": "fighter-second-wind",
+      "level": 1,
+      "from": "fighter"
+    },
+    {
+      "id": "fighter-weapon-mastery",
+      "level": 1,
+      "from": "fighter"
+    },
+    {
+      "id": "fighter-action-surge",
+      "level": 2,
+      "from": "fighter"
+    },
+    {
+      "id": "fighter-tactical-mind",
+      "level": 2,
+      "from": "fighter"
+    },
+    {
+      "id": "wizard-multiclass",
+      "level": 1,
+      "from": "wizard"
+    },
+    {
+      "id": "wizard-spellcasting",
+      "level": 1,
+      "from": "wizard"
+    },
+    {
+      "id": "wizard-ritual-adept",
+      "level": 1,
+      "from": "wizard"
+    },
+    {
+      "id": "wizard-arcane-recovery",
+      "level": 1,
+      "from": "wizard"
+    }
+  ],
+  "proficiencies": {
+    "armor": [
+      "light",
+      "medium",
+      "heavy",
+      "shield"
+    ],
+    "weapon": [
+      "simple",
+      "martial"
+    ],
+    "tool": [
+      "dice-set"
+    ],
+    "language": [
+      "common",
+      "elvish",
+      "dwarvish"
+    ]
+  },
+  "masteries": [
+    "longsword",
+    "greatsword",
+    "handaxe"
+  ],
+  "items": [
+    {
+      "index": 0,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "chain-mail"
+    },
+    {
+      "index": 1,
+      "name": {
+        "en": "Longsword +1",
+        "de": "Langschwert +1"
+      },
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "weapon-plus-1"
+    },
+    {
+      "index": 2,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": true,
+      "needsAttunement": true,
+      "counted": true,
+      "partial": false,
+      "def": "ring-of-protection"
+    },
+    {
+      "index": 3,
+      "quantity": 1,
+      "equipped": false,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": false,
+      "partial": false,
+      "def": "rope"
+    }
+  ],
+  "attunement": {
+    "used": 1,
+    "max": 3
+  },
+  "missing": [],
+  "unknown": []
+}

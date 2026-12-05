@@ -219,6 +219,69 @@ function entryProblems(character: Character, rules: Rules, at: number): string[]
   return problems;
 }
 
+/** Appends a code unless the list has it. */
+function addCode(problems: string[], code: string): void {
+  if (!problems.includes(code)) problems.push(code);
+}
+
+/** `class`, `level-20` and `hp`: what is wrong with the draft before any choice is looked at. */
+function classProblems(
+  character: Character,
+  draft: LevelDraft,
+  at: number,
+  rules: Rules,
+): string[] {
+  const problems: string[] = [];
+  const before = { ...character, levels: character.levels.slice(0, at - 1) };
+  const cls = rules.class(draft.class);
+  const isNew = !before.levels.some((l) => l.class === draft.class);
+  const changed = at < character.levels.length && character.levels[at - 1]!.class !== draft.class;
+  if (
+    cls === undefined ||
+    changed ||
+    (isNew && multiclassBlockers(before, rules, draft.class).length > 0)
+  ) {
+    addCode(problems, 'class');
+  }
+  if (at > 20) addCode(problems, 'level-20');
+  if (
+    typeof draft.hp === 'number' &&
+    (!Number.isInteger(draft.hp) || draft.hp < 1 || draft.hp > (cls?.hitDie ?? Infinity))
+  ) {
+    addCode(problems, 'hp');
+  }
+  return problems;
+}
+
+/** How a `level <n>: …` entry of `derive`'s `missing` list reads as a code, by its leading words. */
+const MISSING_CODES: readonly (readonly [string, (rest: string) => string])[] = [
+  ['replace ', (rest) => `replace:${rest}`],
+  ['multiclass ', () => 'class'],
+];
+
+/** The codes of `derive`'s missing entries at level `at`, and the later levels it names. */
+function deriveProblems(
+  c: Character,
+  at: number,
+  rules: Rules,
+): { codes: string[]; later: Set<number> } {
+  const codes: string[] = [];
+  const later = new Set<number>();
+  for (const m of derive(c, rules).missing) {
+    const match = /^level (\d+): (.*)$/.exec(m);
+    if (match === null) continue;
+    const n = Number(match[1]);
+    const what = match[2]!;
+    if (n > at) later.add(n);
+    else if (n < at) continue;
+    else {
+      const made = MISSING_CODES.find(([prefix]) => what.startsWith(prefix));
+      codes.push(made === undefined ? `choice:${what}` : made[1](what.slice(made[0].length)));
+    }
+  }
+  return { codes, later };
+}
+
 /**
  * Stable codes: `class` (a class the character may not take, or a class change of an entry that is
  * not the last), `level-20`, `hp` (a number outside 1 … the hit die), `choice:<key>`,
@@ -230,48 +293,17 @@ export function levelProblems(
   at: number,
   rules: Rules,
 ): string[] {
-  const problems: string[] = [];
-  const add = (p: string) => {
-    if (!problems.includes(p)) problems.push(p);
-  };
-  const before = { ...character, levels: character.levels.slice(0, at - 1) };
-  const cls = rules.class(draft.class);
-  const isNew = !before.levels.some((l) => l.class === draft.class);
-  const changed = at < character.levels.length && character.levels[at - 1]!.class !== draft.class;
-  if (
-    cls === undefined ||
-    changed ||
-    (isNew && multiclassBlockers(before, rules, draft.class).length > 0)
-  ) {
-    add('class');
-  }
-  if (at > 20) add('level-20');
-  if (
-    typeof draft.hp === 'number' &&
-    (!Number.isInteger(draft.hp) || draft.hp < 1 || draft.hp > (cls?.hitDie ?? Infinity))
-  ) {
-    add('hp');
-  }
-  if (cls === undefined) return problems;
+  const problems = classProblems(character, draft, at, rules);
+  if (rules.class(draft.class) === undefined) return problems;
 
   const c = withLevel(character, draft, at, rules);
-  for (const code of entryProblems(c, rules, at)) add(code);
-  const later = new Set<number>();
-  for (const m of derive(c, rules).missing) {
-    const match = /^level (\d+): (.*)$/.exec(m);
-    if (match === null) continue;
-    const n = Number(match[1]);
-    const what = match[2]!;
-    if (n > at) later.add(n);
-    else if (n < at) continue;
-    else if (what.startsWith('replace ')) add(`replace:${what.slice('replace '.length)}`);
-    else if (what.startsWith('multiclass ')) add('class');
-    else add(`choice:${what}`);
-  }
+  for (const code of entryProblems(c, rules, at)) addCode(problems, code);
+  const { codes, later } = deriveProblems(c, at, rules);
+  for (const code of codes) addCode(problems, code);
   for (let n = at + 1; n <= c.levels.length; n++) {
     if (entryProblems(c, rules, n).length > 0) later.add(n);
   }
-  for (const n of [...later].sort((a, b) => a - b)) add(`later:${n}`);
+  for (const n of [...later].sort((a, b) => a - b)) addCode(problems, `later:${n}`);
   return problems;
 }
 

@@ -3,7 +3,7 @@
 // helpers, draws what it should, and turns clicks and drags into the expected actions. They stand in
 // for the manual browser preview, which once hid that the graph drew no nodes in Obsidian.
 
-import './dom';
+import { domShape } from './dom';
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -101,7 +101,7 @@ import type { WorldCache } from '../../src/obsidian/world-cache';
 import { WorldGraphSvg } from '../../src/obsidian/world-graph-svg';
 import { renderMatrix } from '../../src/obsidian/world-matrix';
 import { factionHues } from '../../src/factions/hues';
-import { loadExampleVault } from '../fixture';
+import { loadExampleVault, loadFrozenVault, readFrozenNote } from '../fixture';
 import { Menu, notices } from './obsidian';
 
 const vault = join(import.meta.dirname, '../../../../examples/vault');
@@ -124,6 +124,24 @@ const app = {
     }),
   },
 } as unknown as App;
+
+/**
+ * Where a characterisation case (code quality Q2) keeps its shape: one file per case under
+ * `__snapshots__/views/`, so a diff names the case. Cases on example notes read the frozen copy
+ * (test/fixtures/frozen); SRD texts are hidden by `dataText`, so neither an edited example note
+ * nor a corrected data text changes them.
+ */
+const shapeFile = (name: string) =>
+  `./__snapshots__/views/${name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.shape`;
+
+/** A long text as a placeholder: what the SRD data says is not what the view is pinned for. */
+const dataText = (s: string) => (s.length > 40 ? '‹data text›' : s);
+
+/** Several shapes in one file, each under a `── <name>` line. */
+const joined = (shapes: Record<string, string>) =>
+  Object.entries(shapes)
+    .map(([name, shape]) => `── ${name}\n${shape}`)
+    .join('\n');
 
 const texts = (root: ParentNode, selector: string) =>
   [...root.querySelectorAll(selector)].map((el) => el.textContent);
@@ -642,6 +660,38 @@ describe('New NPC dialog', () => {
     });
   });
 
+  it('keeps the preview’s shape: empty, rolled in full, free race and class', async () => {
+    const shape = (el: Element | null | undefined) => {
+      if (!el) throw new Error('no preview');
+      return domShape(el);
+    };
+    const empty = open('en');
+    await expect(shape(empty.preview())).toMatchFileSnapshot(shapeFile('npc preview empty'));
+    root.empty();
+    for (const lang of ['en', 'de'] as const) {
+      const full = open(lang);
+      full.click(full.el.querySelector('.dnd5e-npc-roll-all'));
+      full.click(full.tile('Guard'));
+      full.type(full.input('Alignment'), 'lawful neutral');
+      full.type(full.input('Age'), 'old');
+      await expect(shape(full.preview())).toMatchFileSnapshot(
+        shapeFile(`npc preview full ${lang}`),
+      );
+      root.empty();
+    }
+    const free = open('en');
+    const [races, classes] = free.el.querySelectorAll<HTMLInputElement>('.dnd5e-npc-search');
+    free.type(races, 'Owlfolk');
+    free.click(free.tile('Use “Owlfolk”'));
+    free.type(classes, 'Bell-ringer');
+    free.click(free.tile('Use “Bell-ringer”'));
+    free.type(free.input('Name'), 'Hoot');
+    free.type(free.input('Age'), '40');
+    await expect(shape(free.preview())).toMatchFileSnapshot(
+      shapeFile('npc preview free race and class'),
+    );
+  });
+
   it('refuses without a name', () => {
     const { el, click, create, preview } = open('en');
     expect(preview()?.querySelector('.dnd5e-npc-card-hint')?.textContent).toBe(
@@ -674,18 +724,166 @@ describe('New archetype dialog', () => {
 });
 
 describe('popover', () => {
+  // The frozen copy of the example notes: the shapes and writes below pin them.
+  const frozenNotes = loadFrozenVault();
+  const frozenWorld = buildWorld(frozenNotes);
+  const frozenApp = {
+    ...app,
+    metadataCache: {
+      getFileCache: (file: { path: string }) => ({
+        frontmatter: frozenNotes.find((n) => n.path === file.path)?.frontmatter,
+      }),
+    },
+  } as unknown as App;
+
   it('shows an inherited value with where it comes from', () => {
     const popover = new ValuePopover(root, {
-      app,
+      app: frozenApp,
       t,
       stepNames: () => [],
       openCard: () => {},
       offerLog: () => {},
     });
-    popover.open({ subject: BENCH, target: ORDER, at: { x: 0, y: 0 } }, world, 'public');
+    popover.open({ subject: BENCH, target: ORDER, at: { x: 0, y: 0 } }, frozenWorld, 'public');
     expect(texts(root, '.dnd5e-popover-title')).toEqual(['The Bench → Order of the Lantern']);
     expect(root.querySelector('.dnd5e-popover input[type="range"]')).not.toBeNull();
     expect(root.textContent).toContain('The Gutter Court');
+  });
+
+  const shapeOf = (subject: string, target: string, mode: 'public' | 'true') => {
+    const popover = new ValuePopover(root, {
+      app: frozenApp,
+      t,
+      stepNames: () => [],
+      openCard: () => {},
+      offerLog: () => {},
+    });
+    popover.open({ subject, target, at: { x: 0, y: 0 } }, frozenWorld, mode);
+    const el = root.querySelector('.dnd5e-popover');
+    if (el === null) throw new Error('no popover');
+    const shape = domShape(el);
+    popover.close();
+    return shape;
+  };
+
+  it('keeps its shape: inherited, own with a reason, secret', async () => {
+    await expect(shapeOf(BENCH, ORDER, 'public')).toMatchFileSnapshot(
+      shapeFile('popover inherited'),
+    );
+    await expect(shapeOf(ORDER, COURT, 'public')).toMatchFileSnapshot(
+      shapeFile('popover own with why'),
+    );
+    await expect(shapeOf(BENCH, ORDER, 'true')).toMatchFileSnapshot(shapeFile('popover secret'));
+  });
+
+  /** A popover on one note held in memory; `entry` finds the target's entry in it. */
+  const onNote = (subject: string, target: string, mode: 'public' | 'true', entry: RegExp) => {
+    const path = `${subject}/factions.md`;
+    const note = { original: readFrozenNote(path), text: '' };
+    note.text = note.original;
+    const writes: string[] = [];
+    const fileApp = {
+      ...frozenApp,
+      vault: {
+        getFileByPath: (p: string) => ({ path: p }),
+        read: () => Promise.resolve(note.text),
+        process: (_file: unknown, edit: (s: string) => string) => {
+          note.text = edit(note.text);
+          writes.push(entry.exec(note.text)?.[0] ?? '(gone)');
+          return Promise.resolve(note.text);
+        },
+      },
+    } as unknown as App;
+    const offerLog = vi.fn();
+    const openCard = vi.fn();
+    const popover = new ValuePopover(root, {
+      app: fileApp,
+      t,
+      stepNames: () => [],
+      openCard,
+      offerLog,
+    });
+    popover.open({ subject, target, at: { x: 0, y: 0 } }, frozenWorld, mode);
+    const el = root.querySelector('.dnd5e-popover');
+    const slider = el?.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!el || !slider) throw new Error('no popover');
+    const settle = async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 450));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    };
+    const slide = async (value: number) => {
+      slider.value = String(value);
+      slider.dispatchEvent(new Event('input'));
+      expect(el.querySelector('.dnd5e-card-chip')?.textContent).toBe(`+${value}`);
+      slider.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    const button = (text: string) =>
+      [...el.querySelectorAll('button')]
+        .find((b) => b.textContent === text)
+        ?.dispatchEvent(new MouseEvent('click'));
+    const logged = () => offerLog.mock.calls.map(([c]: unknown[]) => c);
+    return { path, note, writes, el, slide, settle, button, logged, openCard };
+  };
+
+  it('shares one state between the slider, its commits and Reset', async () => {
+    const gutter = /^ {2}The Gutter Court:[^\n]*(\n {4}[^\n]*)*/m;
+    const { path, note, writes, slide, settle, button, logged, openCard } = onNote(
+      ORDER,
+      COURT,
+      'public',
+      gutter,
+    );
+    await slide(3);
+    await slide(1);
+    // Someone puts the note back; Reset still compares with the entry the popover was drawn from.
+    note.text = note.original;
+    button('Reset to inherited');
+    await settle();
+    const change = { from: 'Order of the Lantern', to: 'The Gutter Court', secret: false };
+    expect(logged()).toEqual([
+      { ...change, before: -2, after: 3 },
+      { ...change, before: 3, after: 1 },
+      { ...change, before: 1, after: null },
+    ]);
+    await expect(writes).toMatchFileSnapshot(shapeFile('popover writes slider and reset'));
+    button('Open card');
+    expect(openCard).toHaveBeenCalledWith({ path, field: 'relations', target: COURT });
+    expect(root.querySelector('.dnd5e-popover')).toBeNull();
+  });
+
+  it('turns an inherited value into an own one, then sets it', async () => {
+    const order = /^ {2}Order of the Lantern:[^\n]*(\n {4}[^\n]*)*/m;
+    const { writes, slide, logged } = onNote(BENCH, ORDER, 'public', order);
+    await slide(3);
+    await slide(1);
+    const change = { from: 'The Bench', to: 'Order of the Lantern', secret: false };
+    expect(logged()).toEqual([
+      { ...change, before: -4, after: 3 },
+      { ...change, before: 3, after: 1 },
+    ]);
+    await expect(writes).toMatchFileSnapshot(shapeFile('popover writes inherited to own'));
+  });
+
+  it('writes the reason on Enter and on blur, only when it changed', async () => {
+    const { note, el } = onNote(ORDER, COURT, 'public', /$^/);
+    const why = el.querySelector<HTMLInputElement>('.dnd5e-popover-why');
+    if (!why) throw new Error('no reason');
+    why.dispatchEvent(new Event('blur'));
+    await Promise.resolve();
+    expect(note.text).toBe(note.original);
+    why.value = 'The bridge fight';
+    why.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(note.text).toContain('why: "The bridge fight"');
+    // A second edit compares with the reason the popover was drawn with: refused until a redraw.
+    why.value = 'On the quay';
+    why.dispatchEvent(new Event('blur'));
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(note.text).toContain('why: "The bridge fight"');
+    // Escape closes the popover.
+    activeDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(root.querySelector('.dnd5e-popover')).toBeNull();
   });
 });
 
@@ -996,6 +1194,89 @@ describe('spellbook', () => {
     view.show('fireball');
     expect(texts(el, '.dnd5e-spells-card-name')).toEqual(['Fireball']);
     expect(el.querySelectorAll('.dnd5e-spells-row').length).toBe(319);
+  });
+
+  describe('the card (characterisation, Q2)', () => {
+    const ember = parseOwnSpell({
+      path: 'Spells/Ember Lance.md',
+      basename: 'Ember Lance',
+      frontmatter: { type: 'spell', level: 2, school: 'evocation', range: '60 feet' },
+      body: 'A lance of embers.',
+    });
+    const thread = entry({});
+    const lantern = entry({
+      index: 'xge/gloom-lantern',
+      name: 'Gloom Lantern',
+      nameDe: 'Düsterlaterne',
+      rules: '2014',
+      source: 'xge',
+      reprints: ['eepc'],
+      library: { text: 'The full words of the lantern.', higher: 'More words.' },
+    });
+    const older = entry({
+      index: 'xge/old-lantern',
+      name: 'Old Lantern',
+      rules: '2014',
+      source: 'xge',
+      library: { text: 'The words of the old print.', higher: '', from: 'eepc' },
+    });
+    async function card(lang: 'en' | 'de', selected: string | null, show = (s: string) => s) {
+      const { el } = await open(lang, { filters: {}, selected }, ember === null ? [] : [ember], [
+        thread,
+        lantern,
+        older,
+      ]);
+      const shape = domShape(el.querySelector('.dnd5e-spells-card') ?? el, show);
+      document.body.empty();
+      root = document.body.createDiv();
+      return shape;
+    }
+
+    it('draws the card of SRD spells in English and German', async () => {
+      for (const lang of ['en', 'de'] as const) {
+        for (const index of [
+          'fireball',
+          'magic-missile',
+          'detect-magic',
+          'fire-bolt',
+          'mage-hand',
+        ]) {
+          await expect(await card(lang, index, dataText)).toMatchFileSnapshot(
+            shapeFile(`spell card srd ${lang} ${index}`),
+          );
+        }
+      }
+    });
+
+    it('draws nothing picked, an own spell and catalogue spells with and without library text', async () => {
+      for (const lang of ['en', 'de'] as const) {
+        for (const index of [null, ember?.index ?? '', thread.index, lantern.index, older.index]) {
+          await expect(await card(lang, index)).toMatchFileSnapshot(
+            shapeFile(`spell card ${lang} ${String(index)}`),
+          );
+        }
+      }
+    });
+
+    it('switches the card to the other language and back, and goes back to the list', async () => {
+      const { el } = await open('en', { filters: {}, selected: 'fireball' });
+      const button = (text: string) =>
+        [...el.querySelectorAll<HTMLElement>('.dnd5e-spells-card .dnd5e-world-segmented button')]
+          .find((b) => b.textContent === text)
+          ?.click();
+      button('DE');
+      const german = domShape(el.querySelector('.dnd5e-spells-card') ?? el, dataText);
+      button('EN');
+      const english = domShape(el.querySelector('.dnd5e-spells-card') ?? el, dataText);
+      await expect(joined({ german, english })).toMatchFileSnapshot(
+        shapeFile('spell card switched language'),
+      );
+      el.querySelector<HTMLElement>('.dnd5e-spells-row')?.click();
+      expect(el.classList.contains('is-card-open')).toBe(true);
+      el.querySelector<HTMLElement>('.dnd5e-spells-back')?.click();
+      expect(el.classList.contains('is-card-open')).toBe(false);
+      expect(document.activeElement).toBe(el.querySelector('.dnd5e-spells-list'));
+    });
   });
 
   it('rolls attacks, damage, saves and skills from a stat block; Shift and the menu add an edge', async () => {
@@ -1781,13 +2062,13 @@ describe('monster manual', () => {
 });
 
 describe('monster builder', () => {
-  function builder(lang: 'en' | 'de' = 'en') {
+  function builder(lang: 'en' | 'de' = 'en', monsters: readonly SrdMonster[] = srdMonsters()) {
     const created: Statblock[] = [];
     const all: string[][] = [];
     const modal = new MonsterBuilderModal(app, {
       t: createT(lang),
       lang,
-      monsters: srdMonsters(),
+      monsters,
       create: (b) => {
         created.push(structuredClone(b));
         return Promise.resolve();
@@ -1904,6 +2185,89 @@ describe('monster builder', () => {
     expect(notices[notices.length - 1]).toBe(
       'The file could not be read as JSON, YAML or Markdown.',
     );
+  });
+
+  describe('the form (characterisation, Q2)', () => {
+    const form = (el: HTMLElement, show?: (s: string) => string) =>
+      domShape(el.querySelector('.dnd5e-npc-form') ?? el, show);
+    const owlbear = srdMonsters().find((m) => m.index === 'owlbear');
+
+    it('draws the empty form with the start-from tiles', async () => {
+      const { el } = builder('en', srdMonsters().slice(0, 3));
+      await expect(form(el, dataText)).toMatchFileSnapshot(shapeFile('monster form empty'));
+    });
+
+    it('draws the form of a new monster in German, and of an SRD monster in both languages', async () => {
+      await expect(form(builder('de', []).el)).toMatchFileSnapshot(
+        shapeFile('monster form de new'),
+      );
+      for (const lang of ['en', 'de'] as const) {
+        const { modal, el } = builder(lang, []);
+        if (owlbear === undefined) throw new Error('no owlbear');
+        modal.copy(owlbear);
+        await expect(form(el, dataText)).toMatchFileSnapshot(
+          shapeFile(`monster form ${lang} owlbear`),
+        );
+      }
+    });
+
+    it('draws the form of an imported monster, words from outside the lists first', async () => {
+      const { modal, el } = builder('en', []);
+      modal.importFile(
+        'one.yaml',
+        [
+          'name: Ash Wight',
+          'size: Colossal',
+          'type: horror',
+          'subtype: wight',
+          'alignment: chaotic hungry',
+          'cr: 3 1/2',
+          'ac: 14',
+          'ac_class: natural armor',
+          'hp: 45',
+          'hit_dice: 6d8+18',
+          'speed: 30 ft.',
+          'stats: [15, 14, 16, 10, 13, 15]',
+          'saves: [{ dex: 4 }]',
+          'skillsaves: [{ stealth: 6 }]',
+          'damage_vulnerabilities: radiant',
+          'damage_resistances: necrotic',
+          'damage_immunities: poison',
+          'condition_immunities: exhaustion',
+          'senses: darkvision 60 ft.',
+          'languages: Common',
+          'traits: [{ name: Sunlight Sensitivity, desc: Disadvantage in sunlight. }]',
+          'actions: [{ name: Claw, desc: Melee. }]',
+          'reactions: [{ name: Recoil, desc: It steps back. }]',
+          'legendary_actions: [{ name: Drain, desc: It drains. }]',
+          'legendary_description: The wight can take 1 legendary action.',
+        ].join('\n'),
+      );
+      await expect(form(el)).toMatchFileSnapshot(shapeFile('monster form imported one'));
+      modal.importFile('many.json', JSON.stringify([{ name: 'A', cr: 1 }, { name: 'B' }]));
+      await expect(form(el)).toMatchFileSnapshot(shapeFile('monster form imported several'));
+    });
+
+    it('keeps an ability score only between 1 and 30, and redraws the tiles on a search', () => {
+      const { el } = builder('en', srdMonsters().slice(0, 3));
+      const input = el.querySelector<HTMLInputElement>('.dnd5e-monster-abilities input');
+      const score = () => el.querySelector('.dnd5e-monster-preview .dnd5e-sb-ability')?.textContent;
+      if (input === null) throw new Error('no ability');
+      for (const value of ['31', '0', '2.5', '30', '1']) {
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      }
+      expect(score()).toBe('STR1−5');
+      input.value = '31';
+      input.dispatchEvent(new Event('input'));
+      expect(score()).toBe('STR1−5');
+      const search = el.querySelector<HTMLInputElement>('.dnd5e-npc-search');
+      if (search === null) throw new Error('no search');
+      const before = texts(el, '.dnd5e-monster-tiles .dnd5e-npc-tile-name');
+      search.value = before[1] ?? '';
+      search.dispatchEvent(new Event('input'));
+      expect(texts(el, '.dnd5e-monster-tiles .dnd5e-npc-tile-name')).toEqual([before[1]]);
+    });
   });
 });
 
@@ -2382,6 +2746,101 @@ describe('battle tab', () => {
     await click('.dnd5e-battle-heal');
     expect(texts(el, '.is-turn .dnd5e-battle-meta span')[0]).toBe('TP 5/71');
   });
+
+  describe('rows (characterisation, Q2)', () => {
+    const table = (status: string, rows: string[]) =>
+      [
+        '## Combat',
+        '',
+        status,
+        '',
+        '| Init | Combatant | HP | AC | Conditions |',
+        '| ---: | --- | ---: | ---: | --- |',
+        ...rows,
+      ].join('\n');
+    const shapes = (el: HTMLElement) =>
+      joined(
+        Object.fromEntries(
+          [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].map((r) => [
+            r.dataset.id ?? r.querySelector('.dnd5e-battle-name')?.textContent ?? '',
+            domShape(r),
+          ]),
+        ),
+      );
+
+    it('draws a running fight: down with saves, conditions, temp HP, concentration, defeated', async () => {
+      const { el } = await open(
+        'en',
+        table('Round 2 · Turn: Owlbear', [
+          '| 18 | [[Dagny]] | 0/71 | 15 | prone (2), poisoned, down ✓✗✗ |',
+          '| 11 | Owlbear | 40/59 +5 | 13 | concentration, frightened (1) |',
+          '| 11 | Thug 1 | 0/32 | 12 | defeated |',
+          '| — | Thug 2 | 8/32 | 12 | |',
+          '| 7 | Bell ringer | 9/9 | — | |',
+          '| 5 | Shade | 0/0 | — | |',
+        ]),
+      );
+      await expect(shapes(el)).toMatchFileSnapshot(shapeFile('battle rows running'));
+    });
+
+    it('draws a dead character, a picked row, and in German', async () => {
+      const running = table('Round 3 · Turn: Thug 1', [
+        '| 18 | [[Dagny]] | 0/71 | 15 | dead |',
+        '| 11 | Owlbear | 30/59 | 13 | |',
+        '| 11 | Thug 1 | 16/32 | 12 | grappled |',
+        '| 11 | Thug 2 | 4/32 | 12 | |',
+      ]);
+      const en = await open('en', running);
+      const thug = [...en.el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find(
+        (r) => r.dataset.id === 'Thug 2',
+      );
+      thug?.dispatchEvent(new MouseEvent('click'));
+      await expect(shapes(en.el)).toMatchFileSnapshot(shapeFile('battle rows dead picked en'));
+      document.body.empty();
+      root = document.body.createDiv();
+      const de = await open('de', running);
+      await expect(shapes(de.el)).toMatchFileSnapshot(shapeFile('battle rows dead de'));
+    });
+
+    it('draws the rows while rolling initiative, and their buttons act without picking', async () => {
+      const { el, click, names } = await open('en');
+      await click('.dnd5e-battle-start');
+      await expect(shapes(el)).toMatchFileSnapshot(shapeFile('battle rows rolling initiative'));
+      const row = (id: string) =>
+        [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+      const picked = () => texts(el, '.dnd5e-battle-row.is-picked .dnd5e-battle-name');
+      const before = picked();
+      // Dagny's roll button rolls her initiative (0.5 → 11) and picks nobody.
+      row('Dagny')?.querySelector<HTMLElement>('.dnd5e-battle-roll')?.click();
+      expect(row('Dagny')?.querySelector<HTMLInputElement>('input')?.value).toBe('11');
+      expect(picked()).toEqual(before);
+      // A click into the input picks nobody either.
+      row('Thug 1')?.querySelector('input')?.dispatchEvent(new MouseEvent('click'));
+      expect(picked()).toEqual(before);
+      // An empty or unreadable number clears the initiative.
+      const input = row('Owlbear')?.querySelector<HTMLInputElement>('input') ?? null;
+      if (input === null) throw new Error('no input');
+      input.value = ' ';
+      input.dispatchEvent(new Event('change'));
+      expect(row('Owlbear')?.querySelector<HTMLInputElement>('input')?.value).toBe('');
+      const order = names();
+      // Up and down move a row by one place and pick nobody.
+      row('Thug 2')?.querySelectorAll<HTMLElement>('.dnd5e-battle-moves button')[0]?.click();
+      const up = names();
+      row('Thug 2')?.querySelectorAll<HTMLElement>('.dnd5e-battle-moves button')[1]?.click();
+      await expect({ order, up, down: names(), picked: picked() }).toMatchFileSnapshot(
+        shapeFile('battle rows moved'),
+      );
+      expect(picked()).toEqual(before);
+      // Enter and Space pick a row; another key does not.
+      row('Thug 1')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+      expect(picked()).toEqual(before);
+      row('Thug 1')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(picked()).toEqual(['Thug 1']);
+      row('Thug 2')?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+      expect(picked()).toEqual(['Thug 2']);
+    });
+  });
 });
 
 describe('encounter builder', () => {
@@ -2617,6 +3076,44 @@ describe('dice', () => {
     expect(el.querySelector('.dnd5e-stage-banner')?.textContent).toBe('Critical success');
     expect(el.classList.contains('is-critical')).toBe(true);
     expect(stage.playing).toBe(false);
+    await expect(domShape(el)).toMatchFileSnapshot(shapeFile('dice stage natural 20'));
+  });
+
+  it('keeps the stage’s shape: a fumble, a failure, advantage, table rows and a gap', async () => {
+    const stage = new DiceStage(root, createT('en'), () => false);
+    const shapes: Record<string, string> = {};
+    const play = async (
+      name: string,
+      r: Roll | null,
+      dc: number | null,
+      result?: string | null,
+    ) => {
+      if (r === null) throw new Error('no roll');
+      await stage.play({ label: name, dc, roll: r, ...(result !== undefined ? { result } : {}) });
+      shapes[name] = domShape(stage.el);
+    };
+    await play('fumble', rollDice('d20+3', faces(20, 1)), 10);
+    await play('failure', rollDice('d20+1', faces(20, 8)), 15);
+    await play('success', rollDice('d20+1', faces(20, 18)), 15);
+    await play('advantage', rollDice('2d20kh1+2', faces(20, 4, 15)), 12);
+    await play('disadvantage', rollDice('2d20kl1', faces(20, 20, 2)), null);
+    await play('table row', rollDice('d6', faces(6, 2)), null, 'A [[Lantern Bridge]] rumour');
+    for (const [name, shape] of Object.entries(shapes)) {
+      await expect(shape).toMatchFileSnapshot(shapeFile(`dice stage ${name}`));
+    }
+    const de = new DiceStage(root, createT('de'), () => false);
+    const gap = rollDice('d20', faces(20, 3));
+    if (gap === null) throw new Error('no roll');
+    await de.play({ label: 'Nacht', dc: null, roll: gap, result: null });
+    await expect(domShape(de.el)).toMatchFileSnapshot(shapeFile('dice stage table gap de'));
+    // Idle again, a click asks for the next roll; Space and Enter do too.
+    const again = vi.fn();
+    const idle = new DiceStage(root, createT('en'), () => false, again);
+    idle.el.dispatchEvent(new MouseEvent('click'));
+    idle.el.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    idle.el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    idle.el.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
+    expect(again).toHaveBeenCalledTimes(3);
   });
 
   it('draws every kind of die, greys dropped ones and folds many into a chip', async () => {
@@ -2659,6 +3156,70 @@ describe('dice', () => {
       ),
     },
   ];
+
+  it('reloads the party and tables on refresh and rolls the last roll again from the stage', async () => {
+    const notesOf = vi.fn(() => Promise.resolve(tableNotes));
+    const partyOf = vi.fn(() => Promise.resolve([]));
+    const history: DiceRecord[] = [];
+    const view = new DiceView({} as WorkspaceLeaf, {
+      t: createT('en'),
+      random: faces(20, 10, 11, 12),
+      motion: () => false,
+      history,
+      log: () => {},
+      tables: { notes: notesOf, resolve: () => Promise.resolve(null) },
+      render: (md, target) => target.setText(md),
+      party: { party: partyOf, checks: () => Promise.resolve([]) },
+    });
+    root.appendChild(view.contentEl);
+    await view.onOpen();
+    const el = view.contentEl;
+    const [party, tables] = [...el.querySelectorAll<HTMLElement>('.dnd5e-dice-section button')];
+    party?.dispatchEvent(new MouseEvent('click'));
+    tables?.dispatchEvent(new MouseEvent('click'));
+    tables?.dispatchEvent(new MouseEvent('click'));
+    expect([partyOf.mock.calls.length, notesOf.mock.calls.length]).toEqual([2, 3]);
+    const stage = el.querySelector('.dnd5e-stage');
+    stage?.dispatchEvent(new MouseEvent('click'));
+    await new Promise((r) => window.setTimeout(r, 0));
+    expect(history).toEqual([]);
+    el.querySelector('.dnd5e-dice-quick button')?.dispatchEvent(new MouseEvent('click'));
+    await new Promise((r) => window.setTimeout(r, 0));
+    stage?.dispatchEvent(new MouseEvent('click'));
+    await new Promise((r) => window.setTimeout(r, 0));
+    expect(history.map((h) => h.roll.text)).toEqual(['d4 → 3', 'd4 → 2']);
+  });
+
+  it('keeps the Dice tab’s shape: empty in English and German, without the stage', async () => {
+    const shapes: Record<string, string> = {};
+    for (const [name, lang, motion] of [
+      ['en', 'en', false],
+      ['de', 'de', false],
+      ['no stage', 'en', null],
+    ] as const) {
+      root.empty();
+      const view = new DiceView({} as WorkspaceLeaf, {
+        t: createT(lang),
+        random: faces(20, 10),
+        motion: () => motion,
+        history: [],
+        log: () => {},
+        tables: {
+          notes: () => Promise.resolve(name === 'en' ? tableNotes : []),
+          resolve: () => Promise.resolve(null),
+        },
+        render: (md, target) => target.setText(md),
+        party: { party: () => Promise.resolve([]), checks: () => Promise.resolve([]) },
+      });
+      root.appendChild(view.contentEl);
+      await view.onOpen();
+      await new Promise((r) => window.setTimeout(r, 0));
+      shapes[name] = domShape(view.contentEl);
+    }
+    for (const [name, shape] of Object.entries(shapes)) {
+      await expect(shape).toMatchFileSnapshot(shapeFile(`dice tab empty ${name}`));
+    }
+  });
 
   it('rolls from the Dice tab with advantage and a DC, keeps the history and offers the log', async () => {
     const history: DiceRecord[] = [];
@@ -2753,6 +3314,7 @@ describe('dice', () => {
     expect(history[0]?.label).toBe('Orrin Quill: Persuasion');
     expect(history[0]?.roll.text).toBe('2d20kh1+7 → 12 (5, [5], +7)');
     expect(logged[logged.length - 1]?.subject).toBe('Orrin Quill rolls Persuasion');
+    await expect(domShape(el)).toMatchFileSnapshot(shapeFile('dice tab with rolls'));
     // The ⋮ menu: clear the list, or remove the dice lines from tonight's log.
     el.querySelector<HTMLElement>('.dnd5e-dice-more')?.dispatchEvent(new MouseEvent('click'));
     expect(Menu.last?.items.map((i) => i.title)).toEqual([

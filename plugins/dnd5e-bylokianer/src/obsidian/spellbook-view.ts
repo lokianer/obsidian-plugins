@@ -485,9 +485,20 @@ export class SpellbookView extends ItemView {
       return;
     }
     const lang = this.cardLang ?? this.lang;
-    const other: Lang = lang === 'de' ? 'en' : 'de';
     hue(card, spell.school);
+    this.cardHeader(card, spell, lang);
+    const words = spellText(spell, lang);
+    this.cardMeta(card, spell, lang, words.material);
+    this.cardTexts(card, spell, lang, words);
+    sectionHead(card, t('spells.classes'));
+    const classes = card.createDiv({ cls: 'dnd5e-spells-classes' });
+    for (const c of spell.classes) pill(classes, label(c, lang));
+    card.createDiv({ cls: 'dnd5e-spells-source', text: this.sourceLine(spell, lang) });
+  }
 
+  /** The bar (back, school, the own spell's note, the language switch) and the names. */
+  private cardHeader(card: HTMLElement, spell: SrdSpell, lang: Lang): void {
+    const { t } = this.deps;
     const bar = card.createDiv({ cls: 'dnd5e-spells-card-bar' });
     const back = bar.createEl('button', {
       cls: ['clickable-icon', 'dnd5e-spells-back'],
@@ -522,12 +533,16 @@ export class SpellbookView extends ItemView {
     }
 
     card.createDiv({ cls: 'dnd5e-spells-card-name', text: spellName(spell, lang) });
-    const otherName = spellName(spell, other);
+    const otherName = spellName(spell, lang === 'de' ? 'en' : 'de');
     if (otherName !== spellName(spell, lang)) {
       card.createDiv({ cls: 'dnd5e-spells-card-other', text: otherName });
     }
     card.createDiv({ cls: 'dnd5e-spells-card-level', text: levelLine(spell, lang) });
+  }
 
+  /** Casting time, range, components and duration as tiles, the material, then the badges. */
+  private cardMeta(card: HTMLElement, spell: SrdSpell, lang: Lang, material: string): void {
+    const { t } = this.deps;
     const grid = tiles(card);
     grid.addClass('dnd5e-spells-tiles');
     const cell = (key: StringKey, value: string) => tile(grid, value, t(key));
@@ -535,12 +550,8 @@ export class SpellbookView extends ItemView {
     cell('spells.range', range(spell, lang));
     cell('spells.components', components(spell, lang));
     cell('spells.duration', duration(spell, lang));
-    const words = spellText(spell, lang);
-    if (words.material !== '') {
-      card.createDiv({
-        cls: 'dnd5e-spells-material',
-        text: t('spells.material', { material: words.material }),
-      });
+    if (material !== '') {
+      card.createDiv({ cls: 'dnd5e-spells-material', text: t('spells.material', { material }) });
     }
 
     const badges = card.createDiv({ cls: 'dnd5e-spells-badges' });
@@ -551,23 +562,27 @@ export class SpellbookView extends ItemView {
     if (spell.concentration) badge(t('spells.concentration'));
     if (spell.ritual) badge(t('spells.ritual'));
     if (badges.childElementCount === 0) badges.remove();
+  }
 
-    this.cardText = new Component();
-    this.cardText.load();
+  /** Where a catalogue spell's text comes from, the text, and what changes at higher levels. */
+  private cardTexts(
+    card: HTMLElement,
+    spell: SrdSpell,
+    lang: Lang,
+    words: { text: string; higher: string },
+  ): void {
+    const component = new Component();
+    this.cardText = component;
+    component.load();
     this.renderLibraryLine(card, spell, lang);
     const text = card.createDiv({ cls: ['dnd5e-spells-text', 'markdown-rendered'] });
     const source = spell.path ?? '';
-    void MarkdownRenderer.render(this.app, words.text, text, source, this.cardText);
+    void MarkdownRenderer.render(this.app, words.text, text, source, component);
     if (words.higher !== '') {
-      sectionHead(card, t('spells.higher'));
+      sectionHead(card, this.deps.t('spells.higher'));
       const higher = card.createDiv({ cls: ['dnd5e-spells-text', 'markdown-rendered'] });
-      void MarkdownRenderer.render(this.app, words.higher, higher, source, this.cardText);
+      void MarkdownRenderer.render(this.app, words.higher, higher, source, component);
     }
-
-    sectionHead(card, t('spells.classes'));
-    const classes = card.createDiv({ cls: 'dnd5e-spells-classes' });
-    for (const c of spell.classes) pill(classes, label(c, lang));
-    card.createDiv({ cls: 'dnd5e-spells-source', text: this.sourceLine(spell, lang) });
   }
 
   /** Above a catalogue spell's text: where its full text comes from, or how to get it. */

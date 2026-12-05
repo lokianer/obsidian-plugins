@@ -1,0 +1,663 @@
+{
+  "rules": "2024",
+  "level": 5,
+  "classes": [
+    {
+      "id": "warlock",
+      "level": 5,
+      "subclass": "warlock/fiend-patron"
+    }
+  ],
+  "abilities": {
+    "str": {
+      "score": 8,
+      "modifier": -1
+    },
+    "dex": {
+      "score": 13,
+      "modifier": 1
+    },
+    "con": {
+      "score": 15,
+      "modifier": 2
+    },
+    "int": {
+      "score": 14,
+      "modifier": 2
+    },
+    "wis": {
+      "score": 10,
+      "modifier": 0
+    },
+    "cha": {
+      "score": 17,
+      "modifier": 3
+    }
+  },
+  "proficiency": 3,
+  "saves": {
+    "str": {
+      "total": -1,
+      "sources": [
+        {
+          "label": "str",
+          "value": -1
+        }
+      ],
+      "proficient": false
+    },
+    "dex": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        }
+      ],
+      "proficient": false
+    },
+    "con": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "con",
+          "value": 2
+        }
+      ],
+      "proficient": false
+    },
+    "int": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "int",
+          "value": 2
+        }
+      ],
+      "proficient": false
+    },
+    "wis": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "proficient": true
+    },
+    "cha": {
+      "total": 6,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "proficient": true
+    }
+  },
+  "skills": {
+    "acrobatics": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "animal-handling": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "arcana": {
+      "total": 5,
+      "sources": [
+        {
+          "label": "int",
+          "value": 2
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "athletics": {
+      "total": -1,
+      "sources": [
+        {
+          "label": "str",
+          "value": -1
+        }
+      ],
+      "rank": 0
+    },
+    "deception": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        }
+      ],
+      "rank": 0
+    },
+    "history": {
+      "total": 5,
+      "sources": [
+        {
+          "label": "int",
+          "value": 2
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "insight": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "intimidation": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        }
+      ],
+      "rank": 0
+    },
+    "investigation": {
+      "total": 5,
+      "sources": [
+        {
+          "label": "int",
+          "value": 2
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "medicine": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "nature": {
+      "total": 2,
+      "sources": [
+        {
+          "label": "int",
+          "value": 2
+        }
+      ],
+      "rank": 0
+    },
+    "perception": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    },
+    "performance": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        }
+      ],
+      "rank": 0
+    },
+    "persuasion": {
+      "total": 3,
+      "sources": [
+        {
+          "label": "cha",
+          "value": 3
+        }
+      ],
+      "rank": 0
+    },
+    "religion": {
+      "total": 5,
+      "sources": [
+        {
+          "label": "int",
+          "value": 2
+        },
+        {
+          "label": "proficiency",
+          "value": 3
+        }
+      ],
+      "rank": 1
+    },
+    "sleight-of-hand": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "stealth": {
+      "total": 1,
+      "sources": [
+        {
+          "label": "dex",
+          "value": 1
+        }
+      ],
+      "rank": 0
+    },
+    "survival": {
+      "total": 0,
+      "sources": [
+        {
+          "label": "wis",
+          "value": 0
+        }
+      ],
+      "rank": 0
+    }
+  },
+  "passive": {
+    "perception": 10,
+    "insight": 10,
+    "investigation": 15
+  },
+  "initiative": {
+    "total": 1,
+    "sources": [
+      {
+        "label": "dex",
+        "value": 1
+      }
+    ]
+  },
+  "speed": 30,
+  "senses": [
+    {
+      "id": "darkvision",
+      "range": 60
+    }
+  ],
+  "resistances": [
+    "fire"
+  ],
+  "hp": {
+    "total": 38,
+    "sources": [
+      {
+        "label": "level-1",
+        "value": 8
+      },
+      {
+        "label": "level-2",
+        "value": 5
+      },
+      {
+        "label": "level-3",
+        "value": 5
+      },
+      {
+        "label": "level-4",
+        "value": 5
+      },
+      {
+        "label": "level-5",
+        "value": 5
+      },
+      {
+        "label": "con",
+        "value": 10
+      }
+    ]
+  },
+  "ac": {
+    "total": 12,
+    "sources": [
+      {
+        "label": "leather",
+        "value": 11
+      },
+      {
+        "label": "dex",
+        "value": 1
+      }
+    ]
+  },
+  "attacks": [
+    {
+      "id": "dagger",
+      "toHit": {
+        "total": 4,
+        "sources": [
+          {
+            "label": "dex",
+            "value": 1
+          },
+          {
+            "label": "proficiency",
+            "value": 3
+          }
+        ]
+      },
+      "damage": "1d4+1",
+      "type": "piercing",
+      "properties": [
+        "finesse",
+        "light",
+        "thrown"
+      ],
+      "mastery": "nick",
+      "proficient": true
+    },
+    {
+      "id": "sickle",
+      "toHit": {
+        "total": 2,
+        "sources": [
+          {
+            "label": "str",
+            "value": -1
+          },
+          {
+            "label": "proficiency",
+            "value": 3
+          }
+        ]
+      },
+      "damage": "1d4-1",
+      "type": "slashing",
+      "properties": [
+        "light"
+      ],
+      "mastery": "nick",
+      "proficient": true
+    }
+  ],
+  "spellcasting": [
+    {
+      "class": "warlock",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7,
+      "prepared": 6,
+      "cantrips": 3,
+      "list": "warlock",
+      "known": [
+        "eldritch-blast",
+        "chill-touch",
+        "mage-hand",
+        "hellish-rebuke",
+        "charm-person",
+        "expeditious-retreat",
+        "misty-step",
+        "hold-person",
+        "counterspell"
+      ],
+      "book": []
+    }
+  ],
+  "slots": [],
+  "pact": {
+    "level": 3,
+    "count": 2
+  },
+  "resources": [
+    {
+      "id": "magical-cunning",
+      "uses": 1,
+      "die": null,
+      "recharge": "long",
+      "shortRegain": 0
+    }
+  ],
+  "hitDice": [
+    {
+      "die": 8,
+      "count": 5
+    }
+  ],
+  "scales": [],
+  "features": [
+    {
+      "id": "tiefling-darkvision",
+      "level": 1,
+      "from": "tiefling"
+    },
+    {
+      "id": "tiefling-fiendish-legacy",
+      "level": 1,
+      "from": "tiefling"
+    },
+    {
+      "id": "tiefling-legacy-infernal",
+      "level": 1,
+      "from": "tiefling"
+    },
+    {
+      "id": "tiefling-otherworldly-presence",
+      "level": 1,
+      "from": "tiefling"
+    },
+    {
+      "id": "origin-languages",
+      "level": 1,
+      "from": "creation"
+    },
+    {
+      "id": "sage-ability-scores",
+      "level": 1,
+      "from": "sage"
+    },
+    {
+      "id": "sage-proficiencies",
+      "level": 1,
+      "from": "sage"
+    },
+    {
+      "id": "sage-equipment",
+      "level": 1,
+      "from": "sage"
+    },
+    {
+      "id": "magic-initiate-two-cantrips",
+      "level": 1,
+      "from": "magic-initiate"
+    },
+    {
+      "id": "magic-initiate-level-1-spell",
+      "level": 1,
+      "from": "magic-initiate"
+    },
+    {
+      "id": "magic-initiate-spell-change",
+      "level": 1,
+      "from": "magic-initiate"
+    },
+    {
+      "id": "magic-initiate-repeatable",
+      "level": 1,
+      "from": "magic-initiate"
+    },
+    {
+      "id": "warlock-core",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-eldritch-invocations",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-invocation-pact-of-the-tome",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-invocation-agonizing-blast",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-invocation-eldritch-mind",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-invocation-armor-of-shadows",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-invocation-fiendish-vigor",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-pact-magic",
+      "level": 1,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-magical-cunning",
+      "level": 2,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-subclass",
+      "level": 3,
+      "from": "warlock"
+    },
+    {
+      "id": "warlock-asi-4",
+      "level": 4,
+      "from": "warlock"
+    },
+    {
+      "id": "ability-score-improvement",
+      "level": 1,
+      "from": "ability-score-improvement"
+    },
+    {
+      "id": "fiend-dark-ones-blessing",
+      "level": 3,
+      "from": "warlock/fiend-patron"
+    },
+    {
+      "id": "fiend-spells",
+      "level": 3,
+      "from": "warlock/fiend-patron"
+    }
+  ],
+  "proficiencies": {
+    "armor": [
+      "light"
+    ],
+    "weapon": [
+      "simple"
+    ],
+    "tool": [
+      "calligraphers-supplies"
+    ],
+    "language": [
+      "common",
+      "elvish",
+      "goblin"
+    ]
+  },
+  "masteries": [],
+  "items": [
+    {
+      "index": 0,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "leather"
+    },
+    {
+      "index": 1,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "dagger"
+    },
+    {
+      "index": 2,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": false,
+      "needsAttunement": false,
+      "counted": true,
+      "partial": false,
+      "def": "sickle"
+    },
+    {
+      "index": 3,
+      "quantity": 1,
+      "equipped": true,
+      "attuned": true,
+      "needsAttunement": true,
+      "counted": true,
+      "partial": false,
+      "def": "wand-of-the-war-mage-plus-1"
+    }
+  ],
+  "attunement": {
+    "used": 1,
+    "max": 3
+  },
+  "missing": [],
+  "unknown": []
+}

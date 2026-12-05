@@ -247,27 +247,37 @@ export class BattleStore implements BattleSource {
   private async fromNote(file: TFile, side: Side): Promise<Fighter> {
     const fm = this.plugin.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
     const block = await this.statblock({ ...plain(file.basename, side), path: file.path });
-    const dex = block?.stats?.[1] ?? 10;
     const tags = Array.isArray(fm.tags) ? fm.tags.map(String) : [];
-    const pc = side === 'party' || tags.includes('pc');
-    const maxHp = Math.max(1, num(fm.hp) ?? block?.hp ?? 1);
+    const { ac, maxHp, initBonus, dex, xp } = noteNumbers(fm, block);
     const start = characterStart(fm, maxHp);
     return {
       name: file.basename,
       side,
-      pc,
-      ac: num(fm.ac) ?? block?.ac ?? null,
+      pc: side === 'party' || tags.includes('pc'),
+      ac,
       maxHp,
-      initBonus: num(fm.initiative) ?? block?.initiative ?? modifier(dex),
+      initBonus,
       dex,
       path: file.path,
       monster: null,
-      xp: block?.cr == null ? null : experience(block.cr),
+      xp,
       group: null,
       // A character note starts where it left off; an NPC note never has a start.
       ...(start === undefined ? {} : { start }),
     };
   }
+}
+
+/** A note's numbers in a fight: its frontmatter's, else its stat block's, else the defaults. */
+function noteNumbers(fm: Record<string, unknown>, block: Statblock | null) {
+  const dex = block?.stats?.[1] ?? 10;
+  return {
+    ac: num(fm.ac) ?? block?.ac ?? null,
+    maxHp: Math.max(1, num(fm.hp) ?? block?.hp ?? 1),
+    initBonus: num(fm.initiative) ?? block?.initiative ?? modifier(dex),
+    dex,
+    xp: block?.cr == null ? null : experience(block.cr),
+  };
 }
 
 /** A character note's values in a fight, its `hp` the maximum (else `max`). */

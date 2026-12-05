@@ -1,0 +1,146 @@
+build gnome soldier str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=druid×20
+LC gnome-gnomish-lineage/lineage [option] wanted=1 options=2
+  chosen gnome-lineage-forest-gnome
+  options + gnome-lineage-forest-gnome gnome-lineage-rock-gnome
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC soldier-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen str dex con
+  options + str dex con
+LC soldier-proficiencies/tool [tool] wanted=1 options=4
+  chosen dice-set
+  options + dice-set dragonchess-set playing-cards-set three-dragon-ante-set
+L1 druid-core/skills [skill] wanted=2 options=8
+  chosen animal-handling arcana
+  options + animal-handling arcana insight medicine nature perception religion survival
+L1 druid-spellcasting/cantrips [spell replace:level list=druid] wanted=2 max=0 pool=26
+  chosen druid-0-1-0 druid-0-1-1
+  pool + druid-0-1-0 druid-0-1-1 druid-0-10-0 druid-0-4-0 druid-1-1-0 druid-1-1-1 druid-1-1-2 druid-1-1-3 druid-1-2-0 druid-2-3-0 druid-2-4-0 druid-3-5-0 druid-3-5-1 druid-3-6-0 druid-4-7-0 druid-4-8-0 druid-5-10-0 druid-5-9-0 druid-5-9-1 druid-6-11-0 druid-7-13-0 druid-8-15-0
+  pool + druid-9-17-0 druid-9-18-0 druid-9-19-0 druid-9-20-0
+L1 druid-spellcasting/spells [spell list=druid] wanted=4 max=1 pool=26
+  chosen druid-1-1-0 druid-1-1-1 druid-1-1-2 druid-1-1-3
+L1 druid-primal-order/primal-order [option] wanted=1 options=2
+  chosen druid-magician
+  options + druid-magician druid-warden
+L1 druid-magician/cantrip [spell list=druid] wanted=1 max=0 pool=26
+  chosen druid-0-1-0
+L2 druid-spellcasting/cantrips wanted=0 swap=none max=0 held=2 pool=26
+  held + druid-0-1-0 druid-0-1-1
+L2 druid-spellcasting/spells wanted=1 max=1 pool=26
+  chosen druid-1-2-0
+L3 = druid-spellcasting/cantrips
+L3 druid-spellcasting/spells wanted=1 max=2 pool=26
+  chosen druid-2-3-0
+L3 druid-subclass/subclass [subclass] wanted=1 options=1
+  chosen druid/circle-of-the-land
+  options + druid/circle-of-the-land
+L4 druid-spellcasting/cantrips wanted=1 swap=none max=0 held=2 pool=26
+  chosen druid-0-4-0
+L4 druid-spellcasting/spells wanted=1 max=2 pool=26
+  chosen druid-2-4-0
+L4 druid-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 druid-spellcasting/cantrips wanted=0 swap=none max=0 held=3 pool=26
+  held + druid-0-4-0
+L5 druid-spellcasting/spells wanted=2 max=3 pool=26
+  chosen druid-3-5-0 druid-3-5-1
+L6 = druid-spellcasting/cantrips
+L6 druid-spellcasting/spells wanted=1 max=3 pool=26
+  chosen druid-3-6-0
+L7 = druid-spellcasting/cantrips
+L7 druid-spellcasting/spells wanted=1 max=4 pool=26
+  chosen druid-4-7-0
+L7 druid-elemental-fury/elemental-fury [option] wanted=1 options=2
+  chosen druid-potent-spellcasting
+  options + druid-potent-spellcasting druid-primal-strike
+L8 = druid-spellcasting/cantrips
+L8 druid-spellcasting/spells wanted=1 max=4 pool=26
+  chosen druid-4-8-0
+L8 druid-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 = druid-spellcasting/cantrips
+L9 druid-spellcasting/spells wanted=2 max=5 pool=26
+  chosen druid-5-9-0 druid-5-9-1
+L10 druid-spellcasting/cantrips wanted=1 swap=none max=0 held=3 pool=26
+  chosen druid-0-10-0
+L10 druid-spellcasting/spells wanted=1 max=5 pool=26
+  chosen druid-5-10-0
+L11 druid-spellcasting/cantrips wanted=0 swap=none max=0 held=4 pool=26
+  held + druid-0-10-0
+L11 druid-spellcasting/spells wanted=1 max=6 pool=26
+  chosen druid-6-11-0
+L12 = druid-spellcasting/cantrips
+L12 druid-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 = druid-spellcasting/cantrips
+L13 druid-spellcasting/spells wanted=1 max=7 pool=26
+  chosen druid-7-13-0
+L14 = druid-spellcasting/cantrips
+L15 = druid-spellcasting/cantrips
+L15 druid-spellcasting/spells wanted=1 max=8 pool=26
+  chosen druid-8-15-0
+L16 = druid-spellcasting/cantrips
+L16 druid-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 = druid-spellcasting/cantrips
+L17 druid-spellcasting/spells wanted=1 max=9 pool=26
+  chosen druid-9-17-0
+L18 = druid-spellcasting/cantrips
+L18 druid-spellcasting/spells wanted=1 max=9 pool=26
+  chosen druid-9-18-0
+L19 = druid-spellcasting/cantrips
+L19 druid-spellcasting/spells wanted=1 max=9 pool=26
+  chosen druid-9-19-0
+L19 druid-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = druid-spellcasting/cantrips
+L20 druid-spellcasting/spells wanted=1 max=9 pool=26
+  chosen druid-9-20-0
+── rest
+L20 druid-spellcasting/spells [spell rest=any list=druid] wanted=22 max=9 pool=26
+  chosen druid-1-1-0 druid-1-1-1 druid-1-1-2 druid-1-1-3 druid-1-2-0 druid-2-3-0 druid-2-4-0 druid-3-5-0 druid-3-5-1 druid-3-6-0 druid-4-7-0 druid-4-8-0 druid-5-9-0 druid-5-9-1 druid-5-10-0 druid-6-11-0 druid-7-13-0 druid-8-15-0 druid-9-17-0 druid-9-18-0 druid-9-19-0 druid-9-20-0
+── after a rest
+L20 druid-spellcasting/spells wanted=22 max=9 pool=26
+  chosen druid-1-1-0-rested druid-1-1-1-rested druid-1-1-2-rested druid-1-1-3-rested druid-1-2-0-rested druid-2-3-0-rested druid-2-4-0-rested druid-3-5-0-rested druid-3-5-1-rested druid-3-6-0-rested druid-4-7-0-rested druid-4-8-0-rested druid-5-9-0-rested druid-5-9-1-rested
+  chosen druid-5-10-0-rested druid-6-11-0-rested druid-7-13-0-rested druid-8-15-0-rested druid-9-17-0-rested druid-9-18-0-rested druid-9-19-0-rested druid-9-20-0-rested
+  pool + druid-1-1-0-rested druid-1-1-1-rested druid-1-1-2-rested druid-1-1-3-rested druid-1-2-0-rested druid-2-3-0-rested druid-2-4-0-rested druid-3-5-0-rested druid-3-5-1-rested druid-3-6-0-rested druid-4-7-0-rested druid-4-8-0-rested druid-5-10-0-rested druid-5-9-0-rested
+  pool + druid-5-9-1-rested druid-6-11-0-rested druid-7-13-0-rested druid-8-15-0-rested druid-9-17-0-rested druid-9-18-0-rested druid-9-19-0-rested druid-9-20-0-rested
+  pool - druid-1-1-0 druid-1-1-1 druid-1-1-2 druid-1-1-3 druid-1-2-0 druid-2-3-0 druid-2-4-0 druid-3-5-0 druid-3-5-1 druid-3-6-0 druid-4-7-0 druid-4-8-0 druid-5-10-0 druid-5-9-0 druid-5-9-1 druid-6-11-0 druid-7-13-0 druid-8-15-0 druid-9-17-0 druid-9-18-0 druid-9-19-0 druid-9-20-0
+── a level-1 copy
+LC gnome-gnomish-lineage/lineage wanted=1 options=2
+  chosen gnome-lineage-forest-gnome
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC soldier-ability-scores/abilities wanted=3 options=3
+  chosen str dex con
+LC soldier-proficiencies/tool wanted=1 options=4
+  chosen dice-set
+L1 druid-core/skills wanted=2 options=8
+  chosen animal-handling arcana
+L1 druid-spellcasting/cantrips wanted=2 max=0 pool=6
+  chosen druid-0-1-0 druid-0-1-1
+  pool - druid-0-10-0 druid-0-4-0 druid-1-2-0 druid-2-3-0 druid-2-4-0 druid-3-5-0 druid-3-5-1 druid-3-6-0 druid-4-7-0 druid-4-8-0 druid-5-10-0 druid-5-9-0 druid-5-9-1 druid-6-11-0 druid-7-13-0 druid-8-15-0 druid-9-17-0 druid-9-18-0 druid-9-19-0 druid-9-20-0
+L1 druid-spellcasting/spells wanted=4 max=1 pool=6
+  chosen druid-1-1-0 druid-1-1-1 druid-1-1-2 druid-1-1-3
+L1 druid-primal-order/primal-order wanted=1 options=2
+  chosen druid-magician
+L1 druid-magician/cantrip wanted=1 max=0 pool=6
+  chosen druid-0-1-0

@@ -1,0 +1,369 @@
+{
+  "bad box": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 3,
+        "name": "ok",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "blank": {
+    "cards": [],
+    "draws": [],
+  },
+  "bom frontmatter": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 3,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "continued": {
+    "cards": [
+      {
+        "effect": "start
+more
+more still",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "continued first": {
+    "cards": [
+      {
+        "effect": "only continuation",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "crlf": {
+    "cards": [
+      {
+        "effect": "x
+y",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 2,
+        "name": "B",
+        "out": true,
+      },
+    ],
+    "draws": [
+      "drew A",
+    ],
+  },
+  "draws": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [
+      "first",
+      "second",
+      "third",
+      "indented",
+    ],
+  },
+  "draws bullet empty": {
+    "cards": [],
+    "draws": [
+      "x",
+    ],
+  },
+  "draws empty": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "draws first": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 2,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [
+      "one",
+      "[ ] A",
+    ],
+  },
+  "draws only": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 1,
+        "name": "item",
+        "out": false,
+      },
+    ],
+    "draws": [
+      "[ ] item",
+      "plain",
+    ],
+  },
+  "draws stops": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [
+      "one",
+    ],
+  },
+  "draws upper": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [
+      "one",
+    ],
+  },
+  "effect twice": {
+    "cards": [
+      {
+        "effect": "one — two",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "effects": {
+    "cards": [
+      {
+        "effect": "does a thing",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 1,
+        "name": "B —",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 2,
+        "name": "C —d",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 3,
+        "name": "D - hyphen",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 4,
+        "name": "— only",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "empty": {
+    "cards": [],
+    "draws": [],
+  },
+  "frontmatter only": {
+    "cards": [],
+    "draws": [],
+  },
+  "list in frontmatter": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 3,
+        "name": "Seen",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "no list": {
+    "cards": [],
+    "draws": [],
+  },
+  "other bullets": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 1,
+        "name": "B",
+        "out": true,
+      },
+      {
+        "effect": "",
+        "line": 2,
+        "name": "Nested",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "plain": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 1,
+        "name": "B",
+        "out": true,
+      },
+      {
+        "effect": "",
+        "line": 2,
+        "name": "C",
+        "out": true,
+      },
+    ],
+    "draws": [],
+  },
+  "stops at blank": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "stops at heading": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "stops at text": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "tabs": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "trailing space": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 0,
+        "name": "A",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 1,
+        "name": " B",
+        "out": true,
+      },
+    ],
+    "draws": [],
+  },
+  "two draws": {
+    "cards": [],
+    "draws": [
+      "a",
+    ],
+  },
+  "umlauts": {
+    "cards": [
+      {
+        "effect": "Ärger muß sein",
+        "line": 0,
+        "name": "Größe",
+        "out": false,
+      },
+      {
+        "effect": "Öl",
+        "line": 1,
+        "name": "Schlüssel",
+        "out": true,
+      },
+    ],
+    "draws": [],
+  },
+  "unclosed frontmatter": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 2,
+        "name": "A",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+}

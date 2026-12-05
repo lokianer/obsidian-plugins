@@ -1,0 +1,445 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildFactionView, characterisation (Q2) > boxes a ghost target and a character of a faction outside the frame 1`] = `
+{
+  "arrows": [
+    "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/Order of the Lantern: -4 (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/The Archivists: 1 (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court → ?Nobody Known: 2 (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md: -3 (The Gutter Court) why: debts",
+    "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/Order of the Lantern: 4 differs (The Bench)",
+    "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/The Archivists: -1 (The Bench)",
+    "Silverstadt/Factions/The Gutter Court/The Bench → ?Nobody Known: 2 inherited (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md: -3 inherited (The Gutter Court) why: debts",
+    "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/Order of the Lantern: 2 differs (Mira Voss)",
+    "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/The Archivists: -5 (Mira Voss)",
+    "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/The Gutter Court/Sable.md: 1 (Mira Voss)",
+    "Silverstadt/Factions/The Gutter Court/Mira Voss.md → ?Nobody Known: 2 inherited (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md: -3 inherited (The Gutter Court) why: debts",
+    "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/The Archivists: 4 differs (Sable)",
+    "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Sable)",
+    "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern/Aldric Thane.md: 0 (Sable)",
+    "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern: -4 inherited (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court/Sable.md → ?Nobody Known: 2 inherited (The Gutter Court)",
+    "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md: -3 inherited (The Gutter Court) why: debts",
+  ],
+  "boxes": [
+    "ghost Nobody Known [-]",
+    "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md] · Isolde Ferrant · Aldric Thane",
+    "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+  ],
+  "members": [
+    "character Mira Voss (ring)",
+    "character Sable (ring)",
+    "faction The Bench (ring)",
+  ],
+  "name": "The Gutter Court",
+  "parents": [],
+  "power": 3,
+}
+`;
+
+exports[`buildFactionView, characterisation (Q2) > pins every faction of the frozen example world in both modes > public 1`] = `
+{
+  "@party": {
+    "arrows": [
+      "Silverstadt/Party/Ilex.md → Silverstadt/Factions/The Gutter Court/Sable.md: 1 (Ilex)",
+      "Silverstadt/Party/Ilex.md → Silverstadt/Factions/The Archivists: 2 (Ilex)",
+      "Silverstadt/Party/Orrin Quill.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Orrin Quill)",
+      "Silverstadt/Party/Orrin Quill.md → Silverstadt/Factions/The Archivists/Corvin Marsh.md: 2 (Orrin Quill)",
+    ],
+    "boxes": [
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md] · Corvin Marsh",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md] · Sable · Mira Voss",
+    ],
+    "members": [
+      "character Corin Vale",
+      "character Dagny",
+      "character Ilex",
+      "character Orrin Quill",
+      "character Sable Thorn",
+      "character Tessaly Vane",
+      "character Wren Ashdown",
+    ],
+    "name": "Party",
+    "parents": [],
+    "power": null,
+  },
+  "@unaffiliated": {
+    "arrows": [
+      "Silverstadt/NPCs/Elder Wren.md → Silverstadt/Factions/The Drowned Choir: -3 (Elder Wren) why: the Choir sings in her reed beds",
+    ],
+    "boxes": [
+      "faction The Drowned Choir [Silverstadt/Factions/The Drowned Choir/factions.md]",
+    ],
+    "members": [
+      "character Brannoc Ironweld",
+      "character Elder Wren",
+    ],
+    "name": "Unaffiliated",
+    "parents": [],
+    "power": null,
+  },
+  "Silverstadt/Factions/Order of the Lantern": {
+    "arrows": [
+      "Silverstadt/Factions/Order of the Lantern → Silverstadt/Factions/The Archivists: 1 (Order of the Lantern)",
+      "Silverstadt/Factions/Order of the Lantern → Silverstadt/Factions/The Gutter Court: -2 (Order of the Lantern) why: [[Session 11 – Under the Lantern Bridge]]",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Gutter Court: 1 (Aldric Thane)",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Aldric Thane) why: [[Session 11 – Under the Lantern Bridge]]",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Archivists/Corvin Marsh.md: -1 (Aldric Thane)",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Archivists: 1 inherited (Order of the Lantern)",
+      "Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md → Silverstadt/Factions/The Archivists: 1 inherited (Order of the Lantern)",
+      "Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md → Silverstadt/Factions/The Gutter Court: -2 inherited (Order of the Lantern) why: [[Session 11 – Under the Lantern Bridge]]",
+      "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md → Silverstadt/Factions/The Gutter Court: -1 (Sergeant Pell)",
+      "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md → Silverstadt/Factions/The Gutter Court/Sable.md: 2 (Sergeant Pell)",
+      "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md → Silverstadt/Factions/The Archivists: 1 inherited (Order of the Lantern)",
+    ],
+    "boxes": [
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md] · Corvin Marsh",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md] · Mira Voss · Sable",
+    ],
+    "members": [
+      "character Aldric Thane (ring)",
+      "character Isolde Ferrant",
+      "character Sergeant Pell (ring)",
+    ],
+    "name": "Order of the Lantern",
+    "parents": [],
+    "power": 4,
+  },
+  "Silverstadt/Factions/The Archivists": {
+    "arrows": [
+      "Silverstadt/Factions/The Archivists → Silverstadt/Factions/Order of the Lantern: 0 (The Archivists)",
+      "Silverstadt/Factions/The Archivists → Silverstadt/Factions/The Gutter Court: 2 (The Archivists) why: [[Mira Voss]]",
+      "Silverstadt/Factions/The Archivists/Corvin Marsh.md → Silverstadt/Factions/Order of the Lantern: -3 (Corvin Marsh) why: [[Lantern Bridge]]",
+      "Silverstadt/Factions/The Archivists/Corvin Marsh.md → Silverstadt/NPCs/Elder Wren.md: 2 (Corvin Marsh)",
+      "Silverstadt/Factions/The Archivists/Corvin Marsh.md → Silverstadt/Factions/The Gutter Court: 2 inherited (The Archivists) why: [[Mira Voss]]",
+      "Silverstadt/Factions/The Archivists/Ondine Vale.md → Silverstadt/Factions/The Gutter Court: -4 (Ondine Vale)",
+      "Silverstadt/Factions/The Archivists/Ondine Vale.md → Silverstadt/Factions/The Archivists/Corvin Marsh.md: -1 (Ondine Vale)",
+      "Silverstadt/Factions/The Archivists/Ondine Vale.md → Silverstadt/Factions/Order of the Lantern: 0 inherited (The Archivists)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+      "group Unaffiliated [-] · Elder Wren",
+    ],
+    "members": [
+      "character Corvin Marsh (ring)",
+      "character Ondine Vale (ring)",
+    ],
+    "name": "The Archivists",
+    "parents": [],
+    "power": 2,
+  },
+  "Silverstadt/Factions/The Drowned Choir": {
+    "arrows": [
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/Factions/The Archivists: 5 (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/Factions/Order of the Lantern: -3 (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/Factions/The Gutter Court: -1 (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/NPCs/Elder Wren.md: 1 (The Drowned Choir) why: [[Elder Wren]]",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/Factions/The Archivists: 2 (Brother Silt)",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/Factions/Order of the Lantern: -3 inherited (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/Factions/The Gutter Court: -1 inherited (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/NPCs/Elder Wren.md: 1 inherited (The Drowned Choir) why: [[Elder Wren]]",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md]",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+      "group Unaffiliated [-] · Elder Wren",
+    ],
+    "members": [
+      "character Brother Silt (ring)",
+    ],
+    "name": "The Drowned Choir",
+    "parents": [],
+    "power": 5,
+  },
+  "Silverstadt/Factions/The Garbled Hymnal": {
+    "arrows": [
+      "Silverstadt/Factions/The Garbled Hymnal → Silverstadt/Factions/The Archivists: 5 (The Garbled Hymnal)",
+      "Silverstadt/Factions/The Garbled Hymnal → Silverstadt/Factions/The Gutter Court: -1 (The Garbled Hymnal)",
+      "Silverstadt/Factions/The Garbled Hymnal → ?The Salt Kings: -2 (The Garbled Hymnal)",
+    ],
+    "boxes": [
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+      "ghost The Salt Kings [-]",
+    ],
+    "members": [],
+    "name": "The Garbled Hymnal",
+    "parents": [],
+    "power": 5,
+  },
+  "Silverstadt/Factions/The Gutter Court": {
+    "arrows": [
+      "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/Order of the Lantern: -4 (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/The Archivists: 1 (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/The Archivists: -1 (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/Order of the Lantern: -4 inherited (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/The Archivists: -5 (Mira Voss)",
+      "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/The Gutter Court/Sable.md: 1 (Mira Voss)",
+      "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/Order of the Lantern: -4 inherited (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Sable)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern/Aldric Thane.md: 0 (Sable)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern: -4 inherited (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/The Archivists: 1 inherited (The Gutter Court)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md] · Aldric Thane",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+    ],
+    "members": [
+      "character Mira Voss (ring)",
+      "character Sable",
+      "faction The Bench (ring)",
+    ],
+    "name": "The Gutter Court",
+    "parents": [],
+    "power": 3,
+  },
+  "Silverstadt/Factions/The Gutter Court/The Bench": {
+    "arrows": [
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/The Archivists: -1 (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -3 (Lady Vermillion)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md: 3 (Lady Vermillion)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/The Archivists: -1 inherited (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/Order of the Lantern: -4 inherited (The Gutter Court)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md] · Isolde Ferrant",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md] · Mira Voss",
+    ],
+    "members": [
+      "character Lady Vermillion",
+    ],
+    "name": "The Bench",
+    "parents": [
+      "The Gutter Court",
+    ],
+    "power": 2,
+  },
+  "Silverstadt/Factions/The Muddled Psalter": {
+    "arrows": [
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/The Drowned Choir: 2 (The Muddled Psalter)",
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/The Archivists: 4 (The Muddled Psalter)",
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/Order of the Lantern: -4 (The Muddled Psalter) why: the Order burned their first hymnal",
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/The Gutter Court: -1 (The Muddled Psalter)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md]",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Drowned Choir [Silverstadt/Factions/The Drowned Choir/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+    ],
+    "members": [],
+    "name": "The Muddled Psalter",
+    "parents": [],
+    "power": 2,
+  },
+}
+`;
+
+exports[`buildFactionView, characterisation (Q2) > pins every faction of the frozen example world in both modes > true 1`] = `
+{
+  "@party": {
+    "arrows": [
+      "Silverstadt/Party/Ilex.md → Silverstadt/Factions/The Gutter Court/Sable.md: 1 (Ilex)",
+      "Silverstadt/Party/Ilex.md → Silverstadt/Factions/The Archivists: 2 (Ilex)",
+      "Silverstadt/Party/Orrin Quill.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Orrin Quill)",
+      "Silverstadt/Party/Orrin Quill.md → Silverstadt/Factions/The Archivists/Corvin Marsh.md: 2 (Orrin Quill)",
+    ],
+    "boxes": [
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md] · Corvin Marsh",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md] · Sable · Mira Voss",
+    ],
+    "members": [
+      "character Corin Vale",
+      "character Dagny",
+      "character Ilex",
+      "character Orrin Quill",
+      "character Sable Thorn",
+      "character Tessaly Vane",
+      "character Wren Ashdown",
+    ],
+    "name": "Party",
+    "parents": [],
+    "power": null,
+  },
+  "@unaffiliated": {
+    "arrows": [
+      "Silverstadt/NPCs/Elder Wren.md → Silverstadt/Factions/The Drowned Choir: -3 (Elder Wren) why: the Choir sings in her reed beds",
+    ],
+    "boxes": [
+      "faction The Drowned Choir [Silverstadt/Factions/The Drowned Choir/factions.md]",
+    ],
+    "members": [
+      "character Brannoc Ironweld",
+      "character Elder Wren",
+    ],
+    "name": "Unaffiliated",
+    "parents": [],
+    "power": null,
+  },
+  "Silverstadt/Factions/Order of the Lantern": {
+    "arrows": [
+      "Silverstadt/Factions/Order of the Lantern → Silverstadt/Factions/The Archivists: -2 differs (Order of the Lantern)",
+      "Silverstadt/Factions/Order of the Lantern → Silverstadt/Factions/The Gutter Court: -2 (Order of the Lantern) why: [[Session 11 – Under the Lantern Bridge]]",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Gutter Court: 1 (Aldric Thane)",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Aldric Thane) why: [[Session 11 – Under the Lantern Bridge]]",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Archivists/Corvin Marsh.md: -1 (Aldric Thane)",
+      "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md → Silverstadt/Factions/The Archivists: -2 inherited differs (Order of the Lantern)",
+      "Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md → Silverstadt/Factions/The Archivists: -2 inherited differs (Order of the Lantern)",
+      "Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md → Silverstadt/Factions/The Gutter Court: -2 inherited (Order of the Lantern) why: [[Session 11 – Under the Lantern Bridge]]",
+      "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md → Silverstadt/Factions/The Gutter Court: -1 (Sergeant Pell)",
+      "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md → Silverstadt/Factions/The Gutter Court/Sable.md: 2 (Sergeant Pell)",
+      "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md → Silverstadt/Factions/The Archivists: -2 inherited differs (Order of the Lantern)",
+    ],
+    "boxes": [
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md] · Corvin Marsh",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md] · Mira Voss · Sable",
+    ],
+    "members": [
+      "character Aldric Thane (ring)",
+      "character Isolde Ferrant",
+      "character Sergeant Pell (ring)",
+    ],
+    "name": "Order of the Lantern",
+    "parents": [],
+    "power": 4,
+  },
+  "Silverstadt/Factions/The Archivists": {
+    "arrows": [
+      "Silverstadt/Factions/The Archivists → Silverstadt/Factions/Order of the Lantern: -2 differs (The Archivists)",
+      "Silverstadt/Factions/The Archivists → Silverstadt/Factions/The Gutter Court: 2 (The Archivists) why: [[Mira Voss]]",
+      "Silverstadt/Factions/The Archivists/Corvin Marsh.md → Silverstadt/Factions/Order of the Lantern: -3 (Corvin Marsh) why: [[Lantern Bridge]]",
+      "Silverstadt/Factions/The Archivists/Corvin Marsh.md → Silverstadt/NPCs/Elder Wren.md: 2 (Corvin Marsh)",
+      "Silverstadt/Factions/The Archivists/Corvin Marsh.md → Silverstadt/Factions/The Gutter Court: 2 inherited (The Archivists) why: [[Mira Voss]]",
+      "Silverstadt/Factions/The Archivists/Ondine Vale.md → Silverstadt/Factions/The Gutter Court: -4 (Ondine Vale)",
+      "Silverstadt/Factions/The Archivists/Ondine Vale.md → Silverstadt/Factions/The Archivists/Corvin Marsh.md: -1 (Ondine Vale)",
+      "Silverstadt/Factions/The Archivists/Ondine Vale.md → Silverstadt/Factions/Order of the Lantern: -2 inherited differs (The Archivists)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+      "group Unaffiliated [-] · Elder Wren",
+    ],
+    "members": [
+      "character Corvin Marsh (ring)",
+      "character Ondine Vale (ring)",
+    ],
+    "name": "The Archivists",
+    "parents": [],
+    "power": 2,
+  },
+  "Silverstadt/Factions/The Drowned Choir": {
+    "arrows": [
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/Factions/The Archivists: 5 (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/Factions/Order of the Lantern: -3 (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/Factions/The Gutter Court: -1 (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir → Silverstadt/NPCs/Elder Wren.md: 1 (The Drowned Choir) why: [[Elder Wren]]",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/Factions/The Archivists: 2 (Brother Silt)",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/Factions/Order of the Lantern: -3 inherited (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/Factions/The Gutter Court: -1 inherited (The Drowned Choir)",
+      "Silverstadt/Factions/The Drowned Choir/Brother Silt.md → Silverstadt/NPCs/Elder Wren.md: 1 inherited (The Drowned Choir) why: [[Elder Wren]]",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md]",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+      "group Unaffiliated [-] · Elder Wren",
+    ],
+    "members": [
+      "character Brother Silt (ring)",
+    ],
+    "name": "The Drowned Choir",
+    "parents": [],
+    "power": 5,
+  },
+  "Silverstadt/Factions/The Garbled Hymnal": {
+    "arrows": [
+      "Silverstadt/Factions/The Garbled Hymnal → Silverstadt/Factions/The Archivists: 5 (The Garbled Hymnal)",
+      "Silverstadt/Factions/The Garbled Hymnal → Silverstadt/Factions/The Gutter Court: -1 (The Garbled Hymnal)",
+      "Silverstadt/Factions/The Garbled Hymnal → ?The Salt Kings: -2 (The Garbled Hymnal)",
+    ],
+    "boxes": [
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+      "ghost The Salt Kings [-]",
+    ],
+    "members": [],
+    "name": "The Garbled Hymnal",
+    "parents": [],
+    "power": 5,
+  },
+  "Silverstadt/Factions/The Gutter Court": {
+    "arrows": [
+      "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/Order of the Lantern: -4 (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court → Silverstadt/Factions/The Archivists: 1 (The Gutter Court)",
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/Order of the Lantern: 4 differs (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/The Archivists: -1 (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/Order of the Lantern: 2 differs (Mira Voss)",
+      "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/The Archivists: -5 (Mira Voss)",
+      "Silverstadt/Factions/The Gutter Court/Mira Voss.md → Silverstadt/Factions/The Gutter Court/Sable.md: 1 (Mira Voss)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/The Archivists: 4 differs (Sable)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -2 (Sable)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern/Aldric Thane.md: 0 (Sable)",
+      "Silverstadt/Factions/The Gutter Court/Sable.md → Silverstadt/Factions/Order of the Lantern: -4 inherited (The Gutter Court)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md] · Aldric Thane",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+    ],
+    "members": [
+      "character Mira Voss (ring)",
+      "character Sable (ring)",
+      "faction The Bench (ring)",
+    ],
+    "name": "The Gutter Court",
+    "parents": [],
+    "power": 3,
+  },
+  "Silverstadt/Factions/The Gutter Court/The Bench": {
+    "arrows": [
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/Order of the Lantern: 4 differs (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench → Silverstadt/Factions/The Archivists: -1 (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/The Gutter Court/Mira Voss.md: -3 (Lady Vermillion)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md: 3 (Lady Vermillion)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/Order of the Lantern: 4 inherited differs (The Bench)",
+      "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md → Silverstadt/Factions/The Archivists: -1 inherited (The Bench)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md] · Isolde Ferrant",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md] · Mira Voss",
+    ],
+    "members": [
+      "character Lady Vermillion",
+    ],
+    "name": "The Bench",
+    "parents": [
+      "The Gutter Court",
+    ],
+    "power": 2,
+  },
+  "Silverstadt/Factions/The Muddled Psalter": {
+    "arrows": [
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/The Drowned Choir: 2 (The Muddled Psalter)",
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/The Archivists: 4 (The Muddled Psalter)",
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/Order of the Lantern: -4 (The Muddled Psalter) why: the Order burned their first hymnal",
+      "Silverstadt/Factions/The Muddled Psalter → Silverstadt/Factions/The Gutter Court: -1 (The Muddled Psalter)",
+    ],
+    "boxes": [
+      "faction Order of the Lantern [Silverstadt/Factions/Order of the Lantern/factions.md]",
+      "faction The Archivists [Silverstadt/Factions/The Archivists/factions.md]",
+      "faction The Drowned Choir [Silverstadt/Factions/The Drowned Choir/factions.md]",
+      "faction The Gutter Court [Silverstadt/Factions/The Gutter Court/factions.md]",
+    ],
+    "members": [],
+    "name": "The Muddled Psalter",
+    "parents": [],
+    "power": 2,
+  },
+}
+`;

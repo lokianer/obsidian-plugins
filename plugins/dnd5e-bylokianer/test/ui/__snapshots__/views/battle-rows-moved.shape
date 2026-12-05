@@ -1,0 +1,21 @@
+{
+  "down": [
+    "Dagny",
+    "Thug 1",
+    "Thug 2",
+    "Owlbear",
+  ],
+  "order": [
+    "Dagny",
+    "Thug 1",
+    "Thug 2",
+    "Owlbear",
+  ],
+  "picked": [],
+  "up": [
+    "Dagny",
+    "Thug 2",
+    "Thug 1",
+    "Owlbear",
+  ],
+}

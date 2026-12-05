@@ -1,0 +1,33 @@
+div.dnd5e-spells-card [style=--dnd5e-school: var(--color-yellow); --dnd5e-school-rgb: var(--color-yellow-rgb);]
+  div.dnd5e-spells-card-bar
+    button.clickable-icon.dnd5e-spells-back [aria-label=Back to the list] [data-icon=arrow-left]
+    span.dnd5e-spells-school "Conjuration"
+    div.dnd5e-spells-spacer
+    div.dnd5e-world-segmented
+      button.is-active "EN"
+      button "DE"
+  div.dnd5e-spells-card-name "Mage Hand"
+  div.dnd5e-spells-card-other "Magierhand"
+  div.dnd5e-spells-card-level "Conjuration cantrip"
+  div.dnd5e-spells-tiles.dnd5e-tiles
+    div.dnd5e-tile
+      div.dnd5e-tile-value "1 action"
+      div.dnd5e-tile-label "Casting time"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "30 feet"
+      div.dnd5e-tile-label "Range"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "V, S"
+      div.dnd5e-tile-label "Components"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "1 minute"
+      div.dnd5e-tile-label "Duration"
+  div.dnd5e-spells-text.markdown-rendered
+    p "‹data text›"
+  div.dnd5e-section-head "Classes"
+  div.dnd5e-spells-classes
+    span.dnd5e-pill "Bard"
+    span.dnd5e-pill "Sorcerer"
+    span.dnd5e-pill "Warlock"
+    span.dnd5e-pill "Wizard"
+  div.dnd5e-spells-source "SRD 5.1 · CC-BY-4.0"

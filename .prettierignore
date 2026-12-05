@@ -4,7 +4,8 @@ plugins/*/test/fixtures/
 Obsidian Plugins Vault/
 .superpowers/
 
-# Generated
+# Generated (snapshots: their exact text is what the tests compare)
+**/__snapshots__/
 pnpm-lock.yaml
 node_modules/
 dist/

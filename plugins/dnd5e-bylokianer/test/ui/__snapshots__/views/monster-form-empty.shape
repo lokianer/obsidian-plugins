@@ -1,0 +1,223 @@
+div.dnd5e-npc-form
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Start from an SRD monster"
+    div.setting-item-control
+  div.dnd5e-npc-picker
+    input.dnd5e-npc-search [placeholder=Search the 334 SRD monsters …] [type=search] value=""
+    div.dnd5e-monster-tiles.dnd5e-npc-tiles
+      button.dnd5e-npc-tile
+        div.dnd5e-npc-tile-icon [data-icon=user]
+        div.dnd5e-npc-tile-text
+          div.dnd5e-npc-tile-name "Acolyte"
+          div.dnd5e-npc-tile-line "CR 1/4 · Humanoid"
+      button.dnd5e-npc-tile
+        div.dnd5e-npc-tile-icon [data-icon=eye]
+        div.dnd5e-npc-tile-text
+          div.dnd5e-npc-tile-name "Aboleth"
+          div.dnd5e-npc-tile-line "CR 10 · Aberration"
+      button.dnd5e-npc-tile
+        div.dnd5e-npc-tile-icon [data-icon=flame]
+        div.dnd5e-npc-tile-text
+          div.dnd5e-npc-tile-name "Adult Black Dragon"
+          div.dnd5e-npc-tile-line "CR 14 · Dragon"
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Who it is"
+    div.setting-item-control
+  div.setting-item
+    div.setting-item-name "Name"
+    div.setting-item-control
+      input.dnd5e-monster-name [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Size"
+    div.setting-item-control
+      select.dnd5e-monster-size value="Medium"
+        option [value=Tiny] "Tiny"
+        option [value=Small] "Small"
+        option [value=Medium] :selected "Medium"
+        option [value=Large] "Large"
+        option [value=Huge] "Huge"
+        option [value=Gargantuan] "Gargantuan"
+  div.setting-item
+    div.setting-item-name "Type"
+    div.setting-item-control
+      select.dnd5e-monster-type value="beast"
+        option [value=aberration] "Aberration"
+        option [value=beast] :selected "Beast"
+        option [value=celestial] "Celestial"
+        option [value=construct] "Construct"
+        option [value=dragon] "Dragon"
+        option [value=elemental] "Elemental"
+        option [value=fey] "Fey"
+        option [value=fiend] "Fiend"
+        option [value=giant] "Giant"
+        option [value=humanoid] "Humanoid"
+        option [value=monstrosity] "Monstrosity"
+        option [value=ooze] "Ooze"
+        option [value=plant] "Plant"
+        option [value=swarm of Tiny beasts] "Swarm"
+        option [value=undead] "Undead"
+  div.setting-item
+    div.setting-item-name "Subtype"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Alignment"
+    div.setting-item-control
+      select.dnd5e-monster-alignment value="unaligned"
+        option [value=lawful good] "lawful good"
+        option [value=neutral good] "neutral good"
+        option [value=chaotic good] "chaotic good"
+        option [value=lawful neutral] "lawful neutral"
+        option [value=neutral] "neutral"
+        option [value=chaotic neutral] "chaotic neutral"
+        option [value=lawful evil] "lawful evil"
+        option [value=neutral evil] "neutral evil"
+        option [value=chaotic evil] "chaotic evil"
+        option [value=unaligned] :selected "unaligned"
+        option [value=any alignment] "any alignment"
+        option [value=any chaotic alignment] "any chaotic alignment"
+        option [value=any evil alignment] "any evil alignment"
+        option [value=any non-good alignment] "any non-good alignment"
+        option [value=any non-lawful alignment] "any non-lawful alignment"
+  div.setting-item
+    div.setting-item-name "Challenge"
+    div.setting-item-control
+      select.dnd5e-monster-cr value="0"
+        option [value=0] :selected "0"
+        option [value=1/8] "1/8"
+        option [value=1/4] "1/4"
+        option [value=1/2] "1/2"
+        option [value=1] "1"
+        option [value=2] "2"
+        option [value=3] "3"
+        option [value=4] "4"
+        option [value=5] "5"
+        option [value=6] "6"
+        option [value=7] "7"
+        option [value=8] "8"
+        option [value=9] "9"
+        option [value=10] "10"
+        option [value=11] "11"
+        option [value=12] "12"
+        option [value=13] "13"
+        option [value=14] "14"
+        option [value=15] "15"
+        option [value=16] "16"
+        option [value=17] "17"
+        option [value=18] "18"
+        option [value=19] "19"
+        option [value=20] "20"
+        option [value=21] "21"
+        option [value=22] "22"
+        option [value=23] "23"
+        option [value=24] "24"
+        option [value=25] "25"
+        option [value=26] "26"
+        option [value=27] "27"
+        option [value=28] "28"
+        option [value=29] "29"
+        option [value=30] "30"
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Defence and movement"
+    div.setting-item-control
+  div.setting-item
+    div.setting-item-name "Armor Class"
+    div.setting-item-control
+      input.dnd5e-monster-ac [inputmode=numeric] [type=number] value="10"
+  div.setting-item
+    div.setting-item-name "Armour"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Hit Points"
+    div.setting-item-control
+      input.dnd5e-monster-hp [inputmode=numeric] [type=number] value="4"
+  div.setting-item
+    div.setting-item-name "Hit dice"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="1d8"
+  div.setting-item
+    div.setting-item-name "Speed"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="30 ft."
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Abilities"
+    div.setting-item-control
+  div.dnd5e-monster-abilities
+    label.dnd5e-monster-ability
+      span "STR"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="10"
+    label.dnd5e-monster-ability
+      span "DEX"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="10"
+    label.dnd5e-monster-ability
+      span "CON"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="10"
+    label.dnd5e-monster-ability
+      span "INT"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="10"
+    label.dnd5e-monster-ability
+      span "WIS"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="10"
+    label.dnd5e-monster-ability
+      span "CHA"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="10"
+  div.setting-item
+    div.setting-item-name "Saving Throws"
+    div.setting-item-control
+      input [placeholder=e.g. DEX +6, CON +13] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Skills"
+    div.setting-item-control
+      input [placeholder=e.g. Perception +13, Stealth +6] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Damage Vulnerabilities"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Damage Resistances"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Damage Immunities"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Condition Immunities"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Senses and languages"
+    div.setting-item-control
+  div.setting-item
+    div.setting-item-name "Senses"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="passive Perception 10"
+  div.setting-item
+    div.setting-item-name "Languages"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.dnd5e-monster-entries [data-list=traits]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Traits"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Add] [data-icon=plus]
+  div.dnd5e-monster-entries [data-list=actions]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Actions"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Add] [data-icon=plus]
+  div.dnd5e-monster-entries [data-list=reactions]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Reactions"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Add] [data-icon=plus]
+  div.dnd5e-monster-entries [data-list=legendaryActions]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Legendary Actions"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Add] [data-icon=plus]
+  div.setting-item
+    div.setting-item-name
+    div.setting-item-control
+      button.mod-cta "Create monster"

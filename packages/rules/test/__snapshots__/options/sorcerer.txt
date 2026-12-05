@@ -1,0 +1,199 @@
+build dragonborn criminal str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=sorcerer×20
+LC dragonborn-draconic-ancestry/ancestry [option] wanted=1 options=10
+  chosen dragonborn-ancestry-black
+  options + dragonborn-ancestry-black dragonborn-ancestry-blue dragonborn-ancestry-brass dragonborn-ancestry-bronze dragonborn-ancestry-copper dragonborn-ancestry-gold dragonborn-ancestry-green dragonborn-ancestry-red dragonborn-ancestry-silver dragonborn-ancestry-white
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC criminal-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen dex con int
+  options + dex con int
+L1 sorcerer-core/skills [skill] wanted=2 options=6
+  chosen arcana deception
+  options + arcana deception insight intimidation persuasion religion
+L1 sorcerer-spellcasting/cantrips [spell replace:level list=sorcerer] wanted=4 max=0 pool=28
+  chosen sorcerer-0-1-0 sorcerer-0-1-1 sorcerer-0-1-2 sorcerer-0-1-3
+  pool + sorcerer-0-1-0 sorcerer-0-1-1 sorcerer-0-1-2 sorcerer-0-1-3 sorcerer-0-10-0 sorcerer-0-4-0 sorcerer-1-1-0 sorcerer-1-1-1 sorcerer-1-2-0 sorcerer-1-2-1 sorcerer-2-3-0 sorcerer-2-3-1 sorcerer-2-4-0 sorcerer-3-5-0 sorcerer-3-5-1 sorcerer-3-6-0 sorcerer-4-7-0 sorcerer-4-8-0
+  pool + sorcerer-5-10-0 sorcerer-5-9-0 sorcerer-5-9-1 sorcerer-6-11-0 sorcerer-7-13-0 sorcerer-8-15-0 sorcerer-9-17-0 sorcerer-9-18-0 sorcerer-9-19-0 sorcerer-9-20-0
+L1 sorcerer-spellcasting/spells [spell replace:level list=sorcerer] wanted=2 max=1 pool=28
+  chosen sorcerer-1-1-0 sorcerer-1-1-1
+L2 sorcerer-spellcasting/cantrips wanted=0 swap=none max=0 held=4 pool=28
+  held + sorcerer-0-1-0 sorcerer-0-1-1 sorcerer-0-1-2 sorcerer-0-1-3
+L2 sorcerer-spellcasting/spells wanted=2 swap=none max=1 held=2 pool=28
+  chosen sorcerer-1-2-0 sorcerer-1-2-1
+  held + sorcerer-1-1-0 sorcerer-1-1-1
+L2 sorcerer-metamagic/metamagic [option replace:level] wanted=2 options=6
+  chosen sorcerer-metamagic-careful-spell sorcerer-metamagic-distant-spell
+  options + sorcerer-metamagic-careful-spell sorcerer-metamagic-distant-spell sorcerer-metamagic-empowered-spell sorcerer-metamagic-subtle-spell sorcerer-metamagic-transmuted-spell sorcerer-metamagic-twinned-spell
+L3 = sorcerer-spellcasting/cantrips
+L3 sorcerer-spellcasting/spells wanted=2 swap=none max=2 held=4 pool=28
+  chosen sorcerer-2-3-0 sorcerer-2-3-1
+  held + sorcerer-1-2-0 sorcerer-1-2-1
+L3 sorcerer-metamagic/metamagic wanted=0 swap=sorcerer-metamagic-careful-spell>sorcerer-metamagic-empowered-spell options=4 held=2
+  options - sorcerer-metamagic-careful-spell sorcerer-metamagic-distant-spell
+  held + sorcerer-metamagic-careful-spell sorcerer-metamagic-distant-spell
+L3 sorcerer-subclass/subclass [subclass] wanted=1 options=1
+  chosen sorcerer/draconic-sorcery
+  options + sorcerer/draconic-sorcery
+L4 sorcerer-spellcasting/cantrips wanted=1 swap=none max=0 held=4 pool=28
+  chosen sorcerer-0-4-0
+L4 sorcerer-spellcasting/spells wanted=1 swap=none max=2 held=6 pool=28
+  chosen sorcerer-2-4-0
+  held + sorcerer-2-3-0 sorcerer-2-3-1
+L4 sorcerer-metamagic/metamagic wanted=0 swap=none options=3 held=2
+  options - sorcerer-metamagic-empowered-spell
+  held + sorcerer-metamagic-empowered-spell
+  held - sorcerer-metamagic-careful-spell
+L4 sorcerer-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 sorcerer-spellcasting/cantrips wanted=0 swap=none max=0 held=5 pool=28
+  held + sorcerer-0-4-0
+L5 sorcerer-spellcasting/spells wanted=2 swap=none max=3 held=7 pool=28
+  chosen sorcerer-3-5-0 sorcerer-3-5-1
+  held + sorcerer-2-4-0
+L5 = sorcerer-metamagic/metamagic
+L6 = sorcerer-spellcasting/cantrips
+L6 sorcerer-spellcasting/spells wanted=1 swap=none max=3 held=9 pool=28
+  chosen sorcerer-3-6-0
+  held + sorcerer-3-5-0 sorcerer-3-5-1
+L6 sorcerer-metamagic/metamagic wanted=0 swap=sorcerer-metamagic-empowered-spell>sorcerer-metamagic-careful-spell options=4 held=2
+  options + sorcerer-metamagic-careful-spell
+L6 draconic-elemental-affinity/affinity [option] wanted=1 options=5
+  chosen draconic-elemental-affinity-acid
+  options + draconic-elemental-affinity-acid draconic-elemental-affinity-cold draconic-elemental-affinity-fire draconic-elemental-affinity-lightning draconic-elemental-affinity-poison
+L7 = sorcerer-spellcasting/cantrips
+L7 sorcerer-spellcasting/spells wanted=1 swap=none max=4 held=10 pool=28
+  chosen sorcerer-4-7-0
+  held + sorcerer-3-6-0
+L7 sorcerer-metamagic/metamagic wanted=0 swap=none options=4 held=2
+  options + sorcerer-metamagic-empowered-spell
+  options - sorcerer-metamagic-careful-spell
+  held + sorcerer-metamagic-careful-spell
+  held - sorcerer-metamagic-empowered-spell
+L8 = sorcerer-spellcasting/cantrips
+L8 sorcerer-spellcasting/spells wanted=1 swap=none max=4 held=11 pool=28
+  chosen sorcerer-4-8-0
+  held + sorcerer-4-7-0
+L8 = sorcerer-metamagic/metamagic
+L8 sorcerer-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 = sorcerer-spellcasting/cantrips
+L9 sorcerer-spellcasting/spells wanted=2 swap=none max=5 held=12 pool=28
+  chosen sorcerer-5-9-0 sorcerer-5-9-1
+  held + sorcerer-4-8-0
+L9 sorcerer-metamagic/metamagic wanted=0 swap=sorcerer-metamagic-careful-spell>sorcerer-metamagic-empowered-spell options=4 held=2
+L10 sorcerer-spellcasting/cantrips wanted=1 swap=none max=0 held=5 pool=28
+  chosen sorcerer-0-10-0
+L10 sorcerer-spellcasting/spells wanted=1 swap=none max=5 held=14 pool=28
+  chosen sorcerer-5-10-0
+  held + sorcerer-5-9-0 sorcerer-5-9-1
+L10 sorcerer-metamagic/metamagic wanted=2 swap=none options=5 held=2
+  chosen sorcerer-metamagic-careful-spell sorcerer-metamagic-extended-spell
+  options + sorcerer-metamagic-careful-spell sorcerer-metamagic-extended-spell
+  options - sorcerer-metamagic-empowered-spell
+  held + sorcerer-metamagic-empowered-spell
+  held - sorcerer-metamagic-careful-spell
+L11 sorcerer-spellcasting/cantrips wanted=0 swap=none max=0 held=6 pool=28
+  held + sorcerer-0-10-0
+L11 sorcerer-spellcasting/spells wanted=1 swap=none max=6 held=15 pool=28
+  chosen sorcerer-6-11-0
+  held + sorcerer-5-10-0
+L11 sorcerer-metamagic/metamagic wanted=0 swap=none options=3 held=4
+  options - sorcerer-metamagic-careful-spell sorcerer-metamagic-extended-spell
+  held + sorcerer-metamagic-careful-spell sorcerer-metamagic-extended-spell
+L12 = sorcerer-spellcasting/cantrips
+L12 sorcerer-spellcasting/spells wanted=0 swap=none max=6 held=16 pool=28
+  held + sorcerer-6-11-0
+L12 sorcerer-metamagic/metamagic wanted=0 swap=sorcerer-metamagic-empowered-spell>sorcerer-metamagic-heightened-spell options=4 held=4
+  options + sorcerer-metamagic-heightened-spell
+L12 sorcerer-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 = sorcerer-spellcasting/cantrips
+L13 sorcerer-spellcasting/spells wanted=1 swap=none max=7 held=16 pool=28
+  chosen sorcerer-7-13-0
+L13 sorcerer-metamagic/metamagic wanted=0 swap=none options=4 held=4
+  options + sorcerer-metamagic-empowered-spell
+  options - sorcerer-metamagic-heightened-spell
+  held + sorcerer-metamagic-heightened-spell
+  held - sorcerer-metamagic-empowered-spell
+L14 = sorcerer-spellcasting/cantrips
+L14 sorcerer-spellcasting/spells wanted=0 swap=none max=7 held=17 pool=28
+  held + sorcerer-7-13-0
+L14 = sorcerer-metamagic/metamagic
+L15 = sorcerer-spellcasting/cantrips
+L15 sorcerer-spellcasting/spells wanted=1 swap=none max=8 held=17 pool=28
+  chosen sorcerer-8-15-0
+L15 sorcerer-metamagic/metamagic wanted=0 swap=sorcerer-metamagic-heightened-spell>sorcerer-metamagic-empowered-spell options=4 held=4
+L16 = sorcerer-spellcasting/cantrips
+L16 sorcerer-spellcasting/spells wanted=0 swap=none max=8 held=18 pool=28
+  held + sorcerer-8-15-0
+L16 sorcerer-metamagic/metamagic wanted=0 swap=none options=3 held=4
+  options - sorcerer-metamagic-empowered-spell
+  held + sorcerer-metamagic-empowered-spell
+  held - sorcerer-metamagic-heightened-spell
+L16 sorcerer-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 = sorcerer-spellcasting/cantrips
+L17 sorcerer-spellcasting/spells wanted=1 swap=none max=9 held=18 pool=28
+  chosen sorcerer-9-17-0
+L17 sorcerer-metamagic/metamagic wanted=2 swap=none options=5 held=4
+  chosen sorcerer-metamagic-heightened-spell sorcerer-metamagic-quickened-spell
+  options + sorcerer-metamagic-heightened-spell sorcerer-metamagic-quickened-spell
+L18 = sorcerer-spellcasting/cantrips
+L18 sorcerer-spellcasting/spells wanted=1 swap=none max=9 held=19 pool=28
+  chosen sorcerer-9-18-0
+  held + sorcerer-9-17-0
+L18 sorcerer-metamagic/metamagic wanted=0 swap=sorcerer-metamagic-empowered-spell>sorcerer-metamagic-seeking-spell options=4 held=6
+  options + sorcerer-metamagic-seeking-spell
+  options - sorcerer-metamagic-heightened-spell sorcerer-metamagic-quickened-spell
+  held + sorcerer-metamagic-heightened-spell sorcerer-metamagic-quickened-spell
+L19 = sorcerer-spellcasting/cantrips
+L19 sorcerer-spellcasting/spells wanted=1 swap=none max=9 held=20 pool=28
+  chosen sorcerer-9-19-0
+  held + sorcerer-9-18-0
+L19 sorcerer-metamagic/metamagic wanted=0 swap=none options=4 held=6
+  options + sorcerer-metamagic-empowered-spell
+  options - sorcerer-metamagic-seeking-spell
+  held + sorcerer-metamagic-seeking-spell
+  held - sorcerer-metamagic-empowered-spell
+L19 sorcerer-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = sorcerer-spellcasting/cantrips
+L20 sorcerer-spellcasting/spells wanted=1 swap=none max=9 held=21 pool=28
+  chosen sorcerer-9-20-0
+  held + sorcerer-9-19-0
+L20 = sorcerer-metamagic/metamagic
+── rest
+── after a rest
+── a level-1 copy
+LC dragonborn-draconic-ancestry/ancestry wanted=1 options=10
+  chosen dragonborn-ancestry-black
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC criminal-ability-scores/abilities wanted=3 options=3
+  chosen dex con int
+L1 sorcerer-core/skills wanted=2 options=6
+  chosen arcana deception
+L1 sorcerer-spellcasting/cantrips wanted=4 max=0 pool=6
+  chosen sorcerer-0-1-0 sorcerer-0-1-1 sorcerer-0-1-2 sorcerer-0-1-3
+  pool - sorcerer-0-10-0 sorcerer-0-4-0 sorcerer-1-2-0 sorcerer-1-2-1 sorcerer-2-3-0 sorcerer-2-3-1 sorcerer-2-4-0 sorcerer-3-5-0 sorcerer-3-5-1 sorcerer-3-6-0 sorcerer-4-7-0 sorcerer-4-8-0 sorcerer-5-10-0 sorcerer-5-9-0 sorcerer-5-9-1 sorcerer-6-11-0 sorcerer-7-13-0
+  pool - sorcerer-8-15-0 sorcerer-9-17-0 sorcerer-9-18-0 sorcerer-9-19-0 sorcerer-9-20-0
+L1 sorcerer-spellcasting/spells wanted=2 max=1 pool=6
+  chosen sorcerer-1-1-0 sorcerer-1-1-1

@@ -1303,3 +1303,22 @@ Spec `docs/superpowers/specs/2026-12-05-performance-design.md`, plan
   decompressor and makes the bundle opaque; kept for later if the file size itself becomes the
   problem); the on-demand scans (encounters, decks, dice tables, the NPC dialog's targets, session
   notes for tonight), which run only on a command; a persistent cache.
+
+## 2026-12-05 · Complexity and function length are lint errors
+
+Code quality phase Q2 split the functions above the limits (tasks 1 to 6: `derive`, the choice slots
+and data checks, the importers (`fromSrdApi`, `fromTools`, `parseSpellJson`), the text readers, the
+battle, spellbook and builder views, the popover, NPC preview and dice stage), then the two limits
+became errors in the plugin and in `packages/rules` and `packages/session`: cyclomatic complexity 18
+and 120 lines per function (blank lines and comments not counted) for `src/**/*.ts`.
+
+- **Why these numbers.** Measured on the finished code: the highest complexity is 18 and the longest
+  function 119 lines (plugin; rules 18 and 107; session 13 and 20). The complexity limit sits exactly
+  at the measured maximum, the length limit one line above it (119 against 120), so any new function
+  above them fails the build instead of joining a to-do list. Before the phase: 115 functions above
+  10 complexity or 80 lines, and `derive` at 85 complexity and 292 lines; now none above 18 or 120.
+- **Tests** keep their own rule set: no limits (long test bodies are fine), and `obsidianmd/ui/sentence-case`
+  is off for `test/**`, since the test data is verbatim SRD and note text rather than UI copy.
+- **Left out:** pushing complexity below 18 for the 90 functions between 11 and 18 (plugin 68,
+  rules 20, session 2); the churn is not worth it now. Tighten the limit when a later phase touches
+  them anyway.

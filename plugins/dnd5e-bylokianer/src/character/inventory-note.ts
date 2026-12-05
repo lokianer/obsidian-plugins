@@ -257,6 +257,23 @@ function setOrDelete(fm: Record<string, unknown>, key: string, list: unknown[]):
   else delete fm[key];
 }
 
+/** The note's `coins` map with the denominations that differ set; all-zero coins leave the note. */
+function writeCoins(
+  fm: Record<string, unknown>,
+  was: Belongings['coins'],
+  coins: Belongings['coins'],
+): void {
+  const out = base(fm.coins);
+  for (const c of COINS) {
+    if ((was[c] ?? 0) === (coins[c] ?? 0)) continue;
+    if (coins[c] === undefined) delete out[c];
+    else out[c] = coins[c];
+  }
+  for (const c of COINS) if (count(out[c]) === 0) delete out[c];
+  if (Object.keys(out).length > 0) fm.coins = out;
+  else delete fm.coins;
+}
+
 /**
  * Writes the belongings into the note, only the lists and coins that changed. An unchanged entry
  * keeps its raw value; a changed one is its raw value with the typed fields replaced and defaults
@@ -291,17 +308,7 @@ export function applyInventory(fm: Record<string, unknown>, next: Belongings): b
     setOrDelete(fm, 'inventory', list);
   }
 
-  if (money) {
-    const out = base(fm.coins);
-    for (const c of COINS) {
-      if ((read.state.coins[c] ?? 0) === (coins[c] ?? 0)) continue;
-      if (coins[c] === undefined) delete out[c];
-      else out[c] = coins[c];
-    }
-    for (const c of COINS) if (count(out[c]) === 0) delete out[c];
-    if (Object.keys(out).length > 0) fm.coins = out;
-    else delete fm.coins;
-  }
+  if (money) writeCoins(fm, read.state.coins, coins);
 
   if (bonuses) {
     const list = writeList(

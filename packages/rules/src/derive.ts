@@ -2,12 +2,27 @@
 // choices and unknown ids are reported on the sheet, never thrown. Pure.
 
 import { type Ability, ABILITIES, modifier, proficiencyBonus } from './basics';
-import type { Bonus, Character, Sheet, SheetFeature, Value } from './character';
-import { bookValues, collect, growingValues, type Held, heldSteps, type Placed } from './collect';
+import type { Bonus, Character, Sheet, Value } from './character';
+import {
+  bookValues,
+  collect,
+  growingValues,
+  type Held,
+  type HeldStep,
+  heldSteps,
+  type Placed,
+} from './collect';
 import { armorClass, attacks } from './combat';
 import type { Rules } from './data';
-import { activeBonuses, BONUS_TARGETS, inventoryEffects, recordOf } from './items';
-import type { Amount, Choice, Grant } from './model';
+import {
+  activeBonuses,
+  BONUS_TARGETS,
+  type InventoryEffects,
+  inventoryEffects,
+  recordOf,
+} from './items';
+import { classLevelAt, pushNew } from './lists';
+import type { Amount, Choice, Feature, Grant } from './model';
 import { multiclassBlockers } from './multiclass';
 import { resources, spellcasting } from './spellcasting';
 
@@ -70,6 +85,406 @@ export function resolveAmount(
   return a.byLevel[Math.max(1, level) - 1] ?? 0;
 }
 
+/** What a character's features, choices and items add up to, gathered before the sheet is built. */
+interface Tally {
+  saves: Set<string>;
+  skills: Set<string>;
+  expertise: Set<string>;
+  lists: Sheet['proficiencies'];
+  masteries: string[];
+  half: boolean;
+  initiative: Value['sources'];
+  hpGrants: Value['sources'];
+  senses: Map<string, number>;
+  resistances: Set<string>;
+  grants: { grant: Grant; p: Placed }[];
+  missing: string[];
+  known: Map<string, string[]>;
+  book: Map<string, string[]>;
+  /** `<character level>|<key>` of every replacement that was applied. */
+  replaced: Set<string>;
+  /** The keys of the Long Rest snapshots that were applied. */
+  rested: Set<string>;
+  /** Where each skill, tool and language comes from: the code of a choice, or null for a grant. */
+  proficient: Map<string, (string | null)[]>;
+  /** Expertise choices, checked once every proficiency is known. */
+  expertiseChoices: { p: Placed; choice: Choice; listed: string[] | null; held: Held[] }[];
+}
+
+function newTally(mod: Record<Ability, number>): Tally {
+  return {
+    saves: new Set(),
+    skills: new Set(),
+    expertise: new Set(),
+    lists: { armor: [], weapon: [], tool: [], language: [] },
+    masteries: [],
+    half: false,
+    initiative: [{ label: 'dex', value: mod.dex }],
+    hpGrants: [],
+    senses: new Map(),
+    resistances: new Set(),
+    grants: [],
+    missing: [],
+    known: new Map(),
+    book: new Map(),
+    replaced: new Set(),
+    rested: new Set(),
+    proficient: new Map(),
+    expertiseChoices: [],
+  };
+}
+
+/** What the steps of `derive` share. */
+interface DeriveCtx {
+  character: Character;
+  rules: Rules;
+  placed: readonly Placed[];
+  level: number;
+  amount(a: Amount, owner: string | null): number;
+  classLevel(owner: string | null): number;
+}
+
+const addAll = (list: string[], ids: readonly string[]) => {
+  for (const id of ids) pushNew(list, id);
+};
+
+/** A choice's code at an entry: `level <n>: <key>`, or the bare key for creation. */
+const codeAt = (at: number | null, k: string) => (at === null ? k : `level ${at}: ${k}`);
+
+/** Reports a choice at an entry, once. */
+function report(t: Tally, at: number | null, k: string): void {
+  pushNew(t.missing, codeAt(at, k));
+}
+
+/** Records where a skill, tool or language comes from. */
+function from(t: Tally, what: string, id: string, code: string | null): void {
+  const k = `${what}|${id}`;
+  t.proficient.set(k, [...(t.proficient.get(k) ?? []), code]);
+}
+
+type Taker<K extends Grant['kind']> = (
+  t: Tally,
+  g: Extract<Grant, { kind: K }>,
+  p: Placed,
+  ctx: DeriveCtx,
+) => void;
+
+/** What each kind of grant adds to the tally; the other kinds are read from `grants` later. */
+const TAKERS_BY_KIND: { [K in Grant['kind']]?: Taker<K> } = {
+  proficiency: (t, g) => {
+    for (const id of g.ids) from(t, g.what, id, null);
+    if (g.what === 'save') for (const id of g.ids) t.saves.add(id);
+    else if (g.what === 'skill') for (const id of g.ids) t.skills.add(id);
+    else addAll(t.lists[g.what], g.ids);
+  },
+  expertise: (t, g) => {
+    for (const id of g.ids) t.expertise.add(id);
+  },
+  'half-proficiency': (t) => {
+    t.half = true;
+  },
+  initiative: (t, g, p, ctx) => {
+    t.initiative.push({ label: p.from, value: ctx.amount(g.add, p.owner) });
+  },
+  hp: (t, g, p, ctx) => {
+    t.hpGrants.push({ label: p.feature.id, value: g.perLevel * ctx.classLevel(p.owner) });
+  },
+  sense: (t, g) => {
+    t.senses.set(g.id, Math.max(t.senses.get(g.id) ?? 0, g.range));
+  },
+  resistance: (t, g) => {
+    for (const id of g.ids) t.resistances.add(id);
+  },
+};
+
+/**
+ * The takers by kind, in a Map so that a kind from the data never meets `Object.prototype`. The
+ * cast is sound: each entry of the table above is typed for its own kind, and `takeGrant` only
+ * hands an entry a grant of that kind.
+ */
+const GRANT_TAKERS = new Map(Object.entries(TAKERS_BY_KIND)) as Map<
+  Grant['kind'],
+  Taker<Grant['kind']>
+>;
+
+/** A feature's or an item's grant. */
+function takeGrant(t: Tally, grant: Grant, p: Placed, ctx: DeriveCtx): void {
+  t.grants.push({ grant, p });
+  GRANT_TAKERS.get(grant.kind)?.(t, grant, p, ctx);
+}
+
+/** Where the values a choice holds go, by what it gives (a Map: `gives` comes from the data). */
+const CHOICE_TARGETS = new Map<
+  Choice['gives'],
+  (t: Tally, values: string[], owner: string | null) => void
+>([
+  [
+    'skill',
+    (t, values) => {
+      for (const v of values) t.skills.add(v);
+    },
+  ],
+  [
+    'expertise',
+    (t, values) => {
+      for (const v of values) t.expertise.add(v);
+    },
+  ],
+  ['tool', (t, values) => addAll(t.lists.tool, values)],
+  ['language', (t, values) => addAll(t.lists.language, values)],
+  ['mastery', (t, values) => addAll(t.masteries, values)],
+  [
+    'spell',
+    (t, values, owner) => {
+      if (owner !== null) t.known.set(owner, [...(t.known.get(owner) ?? []), ...values]);
+    },
+  ],
+  [
+    'spellbook',
+    (t, values, owner) => {
+      if (owner !== null) t.book.set(owner, [...(t.book.get(owner) ?? []), ...values]);
+    },
+  ],
+]);
+
+/**
+ * Whether each option held after an entry has its class level where it was taken, and the option
+ * it rests on held after that entry.
+ */
+function optionsGrounded(
+  step: HeldStep,
+  options: readonly Feature[],
+  owner: string | null,
+  ctx: DeriveCtx,
+): boolean {
+  return step.held.every((h) => {
+    const need = options.find((o) => o.id === h.value)?.requires;
+    if (need === undefined) return true;
+    // The owner class's level (any class for null) after the entry; null: the character level.
+    const level = classLevelAt(ctx.character.levels, owner, h.entry.at ?? ctx.level);
+    if (need.level !== undefined && level < need.level) return false;
+    return need.option === undefined || step.held.some((x) => x.value === need.option);
+  });
+}
+
+/** Reports a choice whose values held after an entry are not all in the book as of that entry. */
+function bookProblem(
+  t: Tally,
+  p: Placed,
+  choice: Choice,
+  steps: readonly HeldStep[],
+  book: string,
+  ctx: DeriveCtx,
+): void {
+  const owner = p.owner;
+  if (owner === null) return;
+  const bad = steps.find((s) => {
+    const inBook = bookValues(ctx.character, ctx.placed, owner, book, s.at ?? 0);
+    return s.held.some((h) => !inBook.includes(h.value));
+  });
+  if (bad !== undefined) report(t, bad.at ?? 1, key(p, choice.id));
+}
+
+/** Reports a choice that holds fewer values than its count; expertise waits for the proficiencies. */
+function countProblem(
+  t: Tally,
+  p: Placed,
+  choice: Choice,
+  steps: readonly HeldStep[],
+  ctx: DeriveCtx,
+): void {
+  const growing = growingValues(ctx.character, p.owner, p.feature, choice);
+  const last = steps[steps.length - 1]?.held ?? [];
+  const source = choice.from;
+  if (choice.gives === 'expertise' && 'skills' in source && growing === null) {
+    // Checked after every grant and choice, against every proficiency.
+    const listed = Array.isArray(source.skills) ? source.skills : null;
+    t.expertiseChoices.push({ p, choice, listed, held: last });
+  } else if (growing === null) {
+    if (last.length < ctx.amount(choice.count, p.owner)) report(t, p.at, key(p, choice.id));
+  } else {
+    // The values held after each class level must reach that level's count.
+    const byLevel = (choice.count as { byLevel: number[] }).byLevel;
+    const short = steps.find((s) => s.held.length < (byLevel[s.classLevel - 1] ?? 0));
+    if (short !== undefined) report(t, short.at, key(p, choice.id));
+  }
+}
+
+/** A choice of a placed feature: what it holds, where that goes, and what is wrong with it. */
+function takeChoice(t: Tally, p: Placed, choice: Choice, ctx: DeriveCtx): void {
+  const k = key(p, choice.id);
+  const { steps, applied, rested } = heldSteps(ctx.character, p.owner, p.feature, choice, p.at);
+  for (const at of applied) t.replaced.add(`${at}|${k}`);
+  if (rested) t.rested.add(k);
+  const last = steps[steps.length - 1]?.held ?? [];
+  const source = choice.from;
+  countProblem(t, p, choice, steps, ctx);
+  if (choice.gives === 'skill' || choice.gives === 'tool' || choice.gives === 'language') {
+    for (const h of last) from(t, choice.gives, h.value, codeAt(h.entry.at, k));
+  }
+  if (choice.gives === 'option' && 'options' in source) {
+    const lost = steps.find((s) => !optionsGrounded(s, source.options, p.owner, ctx));
+    if (lost !== undefined) report(t, lost.at, k);
+  }
+  CHOICE_TARGETS.get(choice.gives)?.(
+    t,
+    last.map((h) => h.value),
+    p.owner,
+  );
+  if ('book' in source) bookProblem(t, p, choice, steps, source.book, ctx);
+}
+
+/**
+ * The problems found once everything is taken, in this order: expertise without proficiency,
+ * proficiencies chosen twice, replacements and Long Rest snapshots no choice applied, multiclass
+ * prerequisites.
+ */
+function sheetProblems(t: Tally, ctx: DeriveCtx): void {
+  const { character, rules } = ctx;
+  // Expertise needs proficiency; no more is asked than there are proficient skills for it.
+  for (const { p, choice, listed, held } of t.expertiseChoices) {
+    const values = held.map((h) => h.value);
+    const allowed = (id: string) => t.skills.has(id) && (listed === null || listed.includes(id));
+    const open = (listed ?? rules.data.skills.map((s) => s.id)).filter(
+      (id) => allowed(id) && (values.includes(id) || !t.expertise.has(id)),
+    );
+    const wanted = Math.min(ctx.amount(choice.count, p.owner), open.length);
+    if (values.length < wanted || !values.every(allowed)) report(t, p.at, key(p, choice.id));
+  }
+
+  // A skill, tool or language chosen that the character also has from elsewhere.
+  for (const codes of t.proficient.values()) {
+    if (codes.length < 2) continue;
+    for (const code of codes) if (code !== null && !t.missing.includes(code)) t.missing.push(code);
+  }
+
+  // A replacement that no choice applied: not allowed there, not held, or no such choice.
+  character.levels.forEach((entry, i) => {
+    for (const id of Object.keys(entry.replace ?? {})) {
+      if (!t.replaced.has(`${i + 1}|${id}`)) t.missing.push(`level ${i + 1}: replace ${id}`);
+    }
+  });
+
+  // A Long Rest snapshot that no choice applied: no such choice, or not one it fits.
+  for (const id of Object.keys(character.rested ?? {})) {
+    if (!t.rested.has(id)) t.missing.push(`rest ${id}`);
+  }
+
+  // A class first taken after level 1 needs the prerequisites the character had just before.
+  character.levels.forEach((entry, i) => {
+    if (i === 0 || character.levels.slice(0, i).some((l) => l.class === entry.class)) return;
+    const before = { ...character, levels: character.levels.slice(0, i) };
+    if (multiclassBlockers(before, rules, entry.class).length > 0) {
+      t.missing.push(`level ${i + 1}: multiclass ${entry.class}`);
+    }
+  });
+}
+
+function saveValues(
+  t: Tally,
+  mod: Record<Ability, number>,
+  proficiency: number,
+  bonuses: readonly Bonus[],
+): Sheet['saves'] {
+  return Object.fromEntries(
+    ABILITIES.map((a) => {
+      const proficient = t.saves.has(a);
+      const sources: Value['sources'] = [{ label: a, value: mod[a] }];
+      if (proficient) sources.push({ label: 'proficiency', value: proficiency });
+      for (const { grant, p } of t.grants) {
+        if (grant.kind === 'save-bonus') sources.push({ label: p.feature.id, value: grant.value });
+      }
+      for (const b of bonuses) {
+        if (b.to === 'saves' || b.to === `${a}-save`)
+          sources.push({ label: 'bonus', value: b.value });
+      }
+      return [a, { ...sum(sources), proficient }];
+    }),
+  ) as Sheet['saves'];
+}
+
+function skillValues(
+  t: Tally,
+  rules: Rules,
+  mod: Record<Ability, number>,
+  proficiency: number,
+): Sheet['skills'] {
+  const values: Sheet['skills'] = {};
+  for (const skill of rules.data.skills) {
+    const rank = t.skills.has(skill.id) ? (t.expertise.has(skill.id) ? 2 : 1) : t.half ? 0.5 : 0;
+    const sources: Value['sources'] = [{ label: skill.ability, value: mod[skill.ability] }];
+    if (rank === 2) sources.push({ label: 'expertise', value: 2 * proficiency });
+    if (rank === 1) sources.push({ label: 'proficiency', value: proficiency });
+    if (rank === 0.5) {
+      sources.push({ label: 'half-proficiency', value: Math.floor(proficiency / 2) });
+    }
+    values[skill.id] = { ...sum(sources), rank };
+  }
+  return values;
+}
+
+/**
+ * Hit points: the first level's die in full, then the average or the roll, plus Constitution and
+ * the grants; and the hit dice, largest first.
+ */
+function hitPoints(
+  t: Tally,
+  ctx: DeriveCtx,
+  mod: Record<Ability, number>,
+): { hp: Value['sources']; hitDice: Sheet['hitDice'] } {
+  const { character, rules, level } = ctx;
+  const hp: Value['sources'] = [];
+  character.levels.forEach((entry, i) => {
+    const die = rules.class(entry.class)?.hitDie;
+    if (die === undefined) return;
+    const rolled =
+      entry.hp === 'max' || i === 0 ? die : entry.hp === 'average' ? die / 2 + 1 : entry.hp;
+    hp.push({ label: `level-${i + 1}`, value: rolled });
+  });
+  const pools = new Map<number, number>();
+  for (const entry of character.levels) {
+    const die = rules.class(entry.class)?.hitDie;
+    if (die !== undefined) pools.set(die, (pools.get(die) ?? 0) + 1);
+  }
+  const hitDice = [...pools].map(([die, count]) => ({ die, count })).sort((a, b) => b.die - a.die);
+  if (level > 0) hp.push({ label: 'con', value: mod.con * level });
+  hp.push(...t.hpGrants);
+  return { hp, hitDice };
+}
+
+/** The species' speed and the speed grants whose armour condition holds. */
+function speedOf(t: Tally, ctx: DeriveCtx, inventory: InventoryEffects): number {
+  let speed = ctx.rules.species(ctx.character.species)?.speed ?? 30;
+  for (const { grant, p } of t.grants) {
+    if (grant.kind !== 'speed') continue;
+    if (grant.when === 'no-armor' && (inventory.body !== null || inventory.shield !== null)) {
+      continue;
+    }
+    if (grant.when === 'no-heavy-armor' && inventory.body?.def.category === 'heavy') continue;
+    speed += ctx.amount(grant.value, p.owner);
+  }
+  return speed;
+}
+
+/**
+ * The manual bonuses to initiative, hit points and speed; a bonus to no known target is reported.
+ * Returns the speed with its bonuses.
+ */
+function applyBonuses(
+  t: Tally,
+  bonuses: readonly Bonus[],
+  hp: Value['sources'],
+  speed: number,
+): number {
+  for (const bonus of bonuses) {
+    if (bonus.to === 'initiative') t.initiative.push({ label: 'bonus', value: bonus.value });
+    if (bonus.to === 'hp') hp.push({ label: 'bonus', value: bonus.value });
+    if (bonus.to === 'speed') speed += bonus.value;
+    if (!BONUS_TARGETS.includes(bonus.to)) pushNew(t.missing, `bonus ${bonus.to}`);
+  }
+  return speed;
+}
+
 export function derive(character: Character, rules: Rules): Sheet {
   const { placed, classes, unknown } = collect(character, rules);
   const level = character.levels.length;
@@ -93,251 +508,30 @@ export function derive(character: Character, rules: Rules): Sheet {
     owner === null ? level : (classes.find((c) => c.id === owner)?.level ?? 0);
   const amount = (a: Amount, owner: string | null): number =>
     resolveAmount(a, mod, proficiency, classLevel(owner));
+  const ctx: DeriveCtx = { character, rules, placed, level, amount, classLevel };
 
-  const saves = new Set<string>();
-  const skills = new Set<string>();
-  const expertise = new Set<string>();
-  const lists: Sheet['proficiencies'] = { armor: [], weapon: [], tool: [], language: [] };
-  const masteries: string[] = [];
-  let half = false;
-  const initiative: Value['sources'] = [{ label: 'dex', value: mod.dex }];
-  const hpGrants: Value['sources'] = [];
-  const senses = new Map<string, number>();
-  const resistances = new Set<string>();
-  const grants: { grant: Grant; p: Placed }[] = [];
-  const missing: string[] = [];
-  const known = new Map<string, string[]>();
-  const book = new Map<string, string[]>();
-  /** `<character level>|<key>` of every replacement that was applied. */
-  const replaced = new Set<string>();
-  /** The keys of the Long Rest snapshots that were applied. */
-  const rested = new Set<string>();
-  const add = (list: string[], ids: readonly string[]) => {
-    for (const id of ids) if (!list.includes(id)) list.push(id);
-  };
-  /** A choice's code at an entry: `level <n>: <key>`, or the bare key for creation. */
-  const codeAt = (at: number | null, k: string) => (at === null ? k : `level ${at}: ${k}`);
-  /** Reports a choice at an entry, once. */
-  const report = (at: number | null, k: string) => {
-    const code = codeAt(at, k);
-    if (!missing.includes(code)) missing.push(code);
-  };
-  /** The owner class's level (any class for null) after the entry at `at`; null: the character level. */
-  const levelAt = (owner: string | null, at: number | null) =>
-    character.levels.slice(0, at ?? level).filter((e) => owner === null || e.class === owner)
-      .length;
-  /** Where each skill, tool and language comes from: the code of a choice, or null for a grant. */
-  const proficient = new Map<string, (string | null)[]>();
-  const from = (what: string, id: string, code: string | null) => {
-    const k = `${what}|${id}`;
-    proficient.set(k, [...(proficient.get(k) ?? []), code]);
-  };
-  /** Expertise choices, checked once every proficiency is known. */
-  const expertiseChoices: { p: Placed; choice: Choice; listed: string[] | null; held: Held[] }[] =
-    [];
-
-  /** A feature's or an item's grant. */
-  const take = (grant: Grant, p: Placed) => {
-    grants.push({ grant, p });
-    if (grant.kind === 'proficiency') {
-      for (const id of grant.ids) from(grant.what, id, null);
-      if (grant.what === 'save') for (const id of grant.ids) saves.add(id);
-      else if (grant.what === 'skill') for (const id of grant.ids) skills.add(id);
-      else add(lists[grant.what], grant.ids);
-    } else if (grant.kind === 'expertise') for (const id of grant.ids) expertise.add(id);
-    else if (grant.kind === 'half-proficiency') half = true;
-    else if (grant.kind === 'initiative') {
-      initiative.push({ label: p.from, value: amount(grant.add, p.owner) });
-    } else if (grant.kind === 'hp') {
-      hpGrants.push({ label: p.feature.id, value: grant.perLevel * classLevel(p.owner) });
-    } else if (grant.kind === 'sense') {
-      senses.set(grant.id, Math.max(senses.get(grant.id) ?? 0, grant.range));
-    } else if (grant.kind === 'resistance') for (const id of grant.ids) resistances.add(id);
-  };
-
+  const t = newTally(mod);
   for (const p of placed) {
-    for (const grant of p.feature.grants) take(grant, p);
-    for (const choice of p.feature.choices) {
-      const growing = growingValues(character, p.owner, p.feature, choice);
-      const held = heldSteps(character, p.owner, p.feature, choice, p.at);
-      const { steps, applied } = held;
-      for (const at of applied) replaced.add(`${at}|${key(p, choice.id)}`);
-      if (held.rested) rested.add(key(p, choice.id));
-      const last = steps[steps.length - 1]?.held ?? [];
-      const values = last.map((h) => h.value);
-      const source = choice.from;
-      if (choice.gives === 'expertise' && 'skills' in source && growing === null) {
-        // Checked after the loop, against every proficiency.
-        const listed = Array.isArray(source.skills) ? source.skills : null;
-        expertiseChoices.push({ p, choice, listed, held: last });
-      } else if (growing === null) {
-        if (values.length < amount(choice.count, p.owner)) report(p.at, key(p, choice.id));
-      } else {
-        // The values held after each class level must reach that level's count.
-        const byLevel = (choice.count as { byLevel: number[] }).byLevel;
-        const short = steps.find((s) => s.held.length < (byLevel[s.classLevel - 1] ?? 0));
-        if (short !== undefined) report(short.at, key(p, choice.id));
-      }
-      if (choice.gives === 'skill' || choice.gives === 'tool' || choice.gives === 'language') {
-        for (const h of last) from(choice.gives, h.value, codeAt(h.entry.at, key(p, choice.id)));
-      }
-      if (choice.gives === 'option' && 'options' in source) {
-        // Each option held after an entry needs its class level where it was taken, and the option
-        // it rests on held after that entry.
-        const options = source.options;
-        const grounded = (h: Held, held: Held[]) => {
-          const need = options.find((o) => o.id === h.value)?.requires;
-          if (need === undefined) return true;
-          if (need.level !== undefined && levelAt(p.owner, h.entry.at) < need.level) return false;
-          return need.option === undefined || held.some((x) => x.value === need.option);
-        };
-        const lost = steps.find((s) => s.held.some((h) => !grounded(h, s.held)));
-        if (lost !== undefined) report(lost.at, key(p, choice.id));
-      }
-      if (choice.gives === 'skill') for (const v of values) skills.add(v);
-      else if (choice.gives === 'expertise') for (const v of values) expertise.add(v);
-      else if (choice.gives === 'tool') add(lists.tool, values);
-      else if (choice.gives === 'language') add(lists.language, values);
-      else if (choice.gives === 'mastery') add(masteries, values);
-      else if (choice.gives === 'spell' && p.owner !== null) {
-        known.set(p.owner, [...(known.get(p.owner) ?? []), ...values]);
-      } else if (choice.gives === 'spellbook' && p.owner !== null) {
-        book.set(p.owner, [...(book.get(p.owner) ?? []), ...values]);
-      }
-      if ('book' in source && p.owner !== null) {
-        // What is held after each entry must be in the book as of that entry.
-        const owner = p.owner;
-        const bad = steps.find((s) => {
-          const inBook = bookValues(character, placed, owner, source.book, s.at ?? 0);
-          return s.held.some((h) => !inBook.includes(h.value));
-        });
-        if (bad !== undefined) report(bad.at ?? 1, key(p, choice.id));
-      }
-    }
+    for (const grant of p.feature.grants) takeGrant(t, grant, p, ctx);
+    for (const choice of p.feature.choices) takeChoice(t, p, choice, ctx);
   }
-
-  for (const { grant, p } of inventory.grants) take(grant, p);
-
-  // Expertise needs proficiency; no more is asked than there are proficient skills for it.
-  for (const { p, choice, listed, held } of expertiseChoices) {
-    const values = held.map((h) => h.value);
-    const allowed = (id: string) => skills.has(id) && (listed === null || listed.includes(id));
-    const open = (listed ?? rules.data.skills.map((s) => s.id)).filter(
-      (id) => allowed(id) && (values.includes(id) || !expertise.has(id)),
-    );
-    const wanted = Math.min(amount(choice.count, p.owner), open.length);
-    if (values.length < wanted || !values.every(allowed)) report(p.at, key(p, choice.id));
-  }
-
-  // A skill, tool or language chosen that the character also has from elsewhere.
-  for (const codes of proficient.values()) {
-    if (codes.length < 2) continue;
-    for (const code of codes) if (code !== null && !missing.includes(code)) missing.push(code);
-  }
-
-  // A replacement that no choice applied: not allowed there, not held, or no such choice.
-  character.levels.forEach((entry, i) => {
-    for (const id of Object.keys(entry.replace ?? {})) {
-      if (!replaced.has(`${i + 1}|${id}`)) missing.push(`level ${i + 1}: replace ${id}`);
-    }
-  });
-
-  // A Long Rest snapshot that no choice applied: no such choice, or not one it fits.
-  for (const id of Object.keys(character.rested ?? {})) {
-    if (!rested.has(id)) missing.push(`rest ${id}`);
-  }
-
-  // A class first taken after level 1 needs the prerequisites the character had just before.
-  character.levels.forEach((entry, i) => {
-    if (i === 0 || character.levels.slice(0, i).some((l) => l.class === entry.class)) return;
-    const before = { ...character, levels: character.levels.slice(0, i) };
-    if (multiclassBlockers(before, rules, entry.class).length > 0) {
-      missing.push(`level ${i + 1}: multiclass ${entry.class}`);
-    }
-  });
+  for (const { grant, p } of inventory.grants) takeGrant(t, grant, p, ctx);
+  sheetProblems(t, ctx);
 
   const abilities = Object.fromEntries(
     ABILITIES.map((a) => [a, { score: score[a], modifier: mod[a] }]),
   ) as Sheet['abilities'];
-  const saveValues = Object.fromEntries(
-    ABILITIES.map((a) => {
-      const proficient = saves.has(a);
-      const sources: Value['sources'] = [{ label: a, value: mod[a] }];
-      if (proficient) sources.push({ label: 'proficiency', value: proficiency });
-      for (const { grant, p } of grants) {
-        if (grant.kind === 'save-bonus') sources.push({ label: p.feature.id, value: grant.value });
-      }
-      for (const b of bonuses) {
-        if (b.to === 'saves' || b.to === `${a}-save`)
-          sources.push({ label: 'bonus', value: b.value });
-      }
-      return [a, { ...sum(sources), proficient }];
-    }),
-  ) as Sheet['saves'];
-  const skillValues: Sheet['skills'] = {};
-  for (const skill of rules.data.skills) {
-    const rank = skills.has(skill.id) ? (expertise.has(skill.id) ? 2 : 1) : half ? 0.5 : 0;
-    const sources: Value['sources'] = [{ label: skill.ability, value: mod[skill.ability] }];
-    if (rank === 2) sources.push({ label: 'expertise', value: 2 * proficiency });
-    if (rank === 1) sources.push({ label: 'proficiency', value: proficiency });
-    if (rank === 0.5) {
-      sources.push({ label: 'half-proficiency', value: Math.floor(proficiency / 2) });
-    }
-    skillValues[skill.id] = { ...sum(sources), rank };
-  }
-  const passive = (skill: string, ability: Ability) =>
-    10 + (skillValues[skill]?.total ?? mod[ability]);
-
-  // Hit points: the first level's die in full, then the average or the roll, plus Constitution.
-  const hp: Value['sources'] = [];
-  character.levels.forEach((entry, i) => {
-    const die = rules.class(entry.class)?.hitDie;
-    if (die === undefined) return;
-    const rolled =
-      entry.hp === 'max' || i === 0 ? die : entry.hp === 'average' ? die / 2 + 1 : entry.hp;
-    hp.push({ label: `level-${i + 1}`, value: rolled });
-  });
-  const pools = new Map<number, number>();
-  for (const entry of character.levels) {
-    const die = rules.class(entry.class)?.hitDie;
-    if (die !== undefined) pools.set(die, (pools.get(die) ?? 0) + 1);
-  }
-  const hitDice = [...pools].map(([die, count]) => ({ die, count })).sort((a, b) => b.die - a.die);
-  if (level > 0) hp.push({ label: 'con', value: mod.con * level });
-  hp.push(...hpGrants);
-
-  const species = rules.species(character.species);
-  let speed = species?.speed ?? 30;
-  for (const { grant, p } of grants) {
-    if (grant.kind !== 'speed') continue;
-    if (grant.when === 'no-armor' && (inventory.body !== null || inventory.shield !== null)) {
-      continue;
-    }
-    if (grant.when === 'no-heavy-armor' && inventory.body?.def.category === 'heavy') continue;
-    speed += amount(grant.value, p.owner);
-  }
-
-  const features: SheetFeature[] = placed.map((p) => ({
-    id: p.feature.id,
-    name: p.feature.name,
-    text: p.feature.text,
-    level: p.feature.level,
-    from: p.from,
-  }));
-  for (const bonus of bonuses) {
-    if (bonus.to === 'initiative') initiative.push({ label: 'bonus', value: bonus.value });
-    if (bonus.to === 'hp') hp.push({ label: 'bonus', value: bonus.value });
-    if (bonus.to === 'speed') speed += bonus.value;
-    if (!BONUS_TARGETS.includes(bonus.to) && !missing.includes(`bonus ${bonus.to}`)) {
-      missing.push(`bonus ${bonus.to}`);
-    }
-  }
-  missing.push(...inventory.problems);
+  const skills = skillValues(t, rules, mod, proficiency);
+  const passive = (skill: string, ability: Ability) => 10 + (skills[skill]?.total ?? mod[ability]);
+  const { hp, hitDice } = hitPoints(t, ctx, mod);
+  const speed = applyBonuses(t, bonuses, hp, speedOf(t, ctx, inventory));
+  t.missing.push(...inventory.problems);
   for (const { item: id } of character.inventory) {
     if (id === undefined || unknown.includes(id)) continue;
     if (recordOf(id, rules) === undefined) unknown.push(id);
   }
 
+  const { grants, lists, known, book } = t;
   const context = {
     character,
     rules,
@@ -358,17 +552,17 @@ export function derive(character: Character, rules: Rules): Sheet {
     classes,
     abilities,
     proficiency,
-    saves: saveValues,
-    skills: skillValues,
+    saves: saveValues(t, mod, proficiency, bonuses),
+    skills,
     passive: {
       perception: passive('perception', 'wis'),
       insight: passive('insight', 'wis'),
       investigation: passive('investigation', 'int'),
     },
-    initiative: sum(initiative),
+    initiative: sum(t.initiative),
     speed,
-    senses: [...senses].map(([id, range]) => ({ id, range })),
-    resistances: [...resistances],
+    senses: [...t.senses].map(([id, range]) => ({ id, range })),
+    resistances: [...t.resistances],
     hp: sum(hp),
     ac: armorClass(context, inventory),
     attacks: attacks(context, inventory.weapons),
@@ -388,12 +582,18 @@ export function derive(character: Character, rules: Rules): Sheet {
           ]
         : [],
     ),
-    features,
+    features: placed.map((p) => ({
+      id: p.feature.id,
+      name: p.feature.name,
+      text: p.feature.text,
+      level: p.feature.level,
+      from: p.from,
+    })),
     proficiencies: lists,
-    masteries,
+    masteries: t.masteries,
     items: inventory.items,
     attunement: inventory.attunement,
-    missing,
+    missing: t.missing,
     unknown,
   };
 }

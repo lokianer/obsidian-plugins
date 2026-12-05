@@ -1,0 +1,233 @@
+build dwarf sage str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=warlock×20
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC sage-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen con int wis
+  options + con int wis
+L1 warlock-core/skills [skill] wanted=2 options=5
+  chosen deception intimidation
+  options + deception intimidation investigation nature religion
+L1 warlock-eldritch-invocations/invocations [option replace:level] wanted=1 options=4
+  chosen warlock-invocation-armor-of-shadows
+  options + warlock-invocation-armor-of-shadows warlock-invocation-pact-of-the-blade warlock-invocation-pact-of-the-chain warlock-invocation-pact-of-the-tome
+L1 warlock-pact-magic/cantrips [spell replace:level list=warlock] wanted=2 max=0 pool=23
+  chosen warlock-0-1-0 warlock-0-1-1
+  pool + warlock-0-1-0 warlock-0-1-1 warlock-0-10-0 warlock-0-4-0 warlock-1-1-0 warlock-1-1-1 warlock-1-2-0 warlock-2-3-0 warlock-2-4-0 warlock-3-5-0 warlock-3-6-0 warlock-4-7-0 warlock-4-8-0 warlock-5-11-0 warlock-5-13-0 warlock-5-15-0 warlock-5-17-0 warlock-5-19-0 warlock-5-9-0
+  pool + warlock-6-11-0 warlock-7-13-0 warlock-8-15-0 warlock-9-17-0
+L1 warlock-pact-magic/spells [spell replace:level list=warlock] wanted=2 max=1 pool=23
+  chosen warlock-1-1-0 warlock-1-1-1
+L2 warlock-eldritch-invocations/invocations wanted=2 swap=none options=9 held=1
+  chosen warlock-invocation-agonizing-blast warlock-invocation-devils-sight
+  options + warlock-invocation-agonizing-blast warlock-invocation-devils-sight warlock-invocation-mask-of-many-faces warlock-invocation-misty-visions warlock-invocation-otherworldly-leap warlock-invocation-repelling-blast
+  options - warlock-invocation-armor-of-shadows
+  held + warlock-invocation-armor-of-shadows
+L2 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=2 pool=23
+  held + warlock-0-1-0 warlock-0-1-1
+L2 warlock-pact-magic/spells wanted=1 swap=none max=1 held=2 pool=23
+  chosen warlock-1-2-0
+  held + warlock-1-1-0 warlock-1-1-1
+L3 warlock-eldritch-invocations/invocations wanted=0 swap=warlock-invocation-armor-of-shadows>warlock-invocation-eldritch-mind options=8 held=3
+  options + warlock-invocation-eldritch-mind
+  options - warlock-invocation-agonizing-blast warlock-invocation-devils-sight
+  held + warlock-invocation-agonizing-blast warlock-invocation-devils-sight
+L3 = warlock-pact-magic/cantrips
+L3 warlock-pact-magic/spells wanted=1 swap=none max=2 held=3 pool=23
+  chosen warlock-2-3-0
+  held + warlock-1-2-0
+L3 warlock-subclass/subclass [subclass] wanted=1 options=1
+  chosen warlock/fiend-patron
+  options + warlock/fiend-patron
+L4 warlock-eldritch-invocations/invocations wanted=0 swap=none options=7 held=3
+  options - warlock-invocation-eldritch-mind
+  held + warlock-invocation-eldritch-mind
+  held - warlock-invocation-armor-of-shadows
+L4 warlock-pact-magic/cantrips wanted=1 swap=none max=0 held=2 pool=23
+  chosen warlock-0-4-0
+L4 warlock-pact-magic/spells wanted=1 swap=none max=2 held=4 pool=23
+  chosen warlock-2-4-0
+  held + warlock-2-3-0
+L4 warlock-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 warlock-eldritch-invocations/invocations wanted=2 swap=none options=11 held=3
+  chosen warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step
+  options + warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step warlock-invocation-master-of-myriad-forms warlock-invocation-one-with-shadows
+L5 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=3 pool=23
+  held + warlock-0-4-0
+L5 warlock-pact-magic/spells wanted=1 swap=none max=3 held=5 pool=23
+  chosen warlock-3-5-0
+  held + warlock-2-4-0
+L6 warlock-eldritch-invocations/invocations wanted=0 swap=warlock-invocation-eldritch-mind>warlock-invocation-eldritch-spear options=10 held=5
+  options + warlock-invocation-eldritch-spear
+  options - warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step
+  held + warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step
+L6 = warlock-pact-magic/cantrips
+L6 warlock-pact-magic/spells wanted=1 swap=none max=3 held=6 pool=23
+  chosen warlock-3-6-0
+  held + warlock-3-5-0
+L7 warlock-eldritch-invocations/invocations wanted=1 swap=none options=11 held=5
+  chosen warlock-invocation-eldritch-mind
+  options + warlock-invocation-eldritch-mind warlock-invocation-whispers-of-the-grave
+  options - warlock-invocation-eldritch-spear
+  held + warlock-invocation-eldritch-spear
+  held - warlock-invocation-eldritch-mind
+L7 = warlock-pact-magic/cantrips
+L7 warlock-pact-magic/spells wanted=1 swap=none max=4 held=7 pool=23
+  chosen warlock-4-7-0
+  held + warlock-3-6-0
+L8 warlock-eldritch-invocations/invocations wanted=0 swap=none options=10 held=6
+  options - warlock-invocation-eldritch-mind
+  held + warlock-invocation-eldritch-mind
+L8 = warlock-pact-magic/cantrips
+L8 warlock-pact-magic/spells wanted=1 swap=none max=4 held=8 pool=23
+  chosen warlock-4-8-0
+  held + warlock-4-7-0
+L8 warlock-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 warlock-eldritch-invocations/invocations wanted=1 swap=warlock-invocation-eldritch-spear>warlock-invocation-fiendish-vigor options=12 held=6
+  chosen warlock-invocation-fiendish-vigor
+  options + warlock-invocation-fiendish-vigor warlock-invocation-visions-of-distant-realms
+L9 = warlock-pact-magic/cantrips
+L9 warlock-pact-magic/spells wanted=1 swap=none max=5 held=9 pool=23
+  chosen warlock-5-9-0
+  held + warlock-4-8-0
+L10 warlock-eldritch-invocations/invocations wanted=0 swap=none options=11 held=7
+  options - warlock-invocation-fiendish-vigor
+  held + warlock-invocation-fiendish-vigor
+L10 warlock-pact-magic/cantrips wanted=1 swap=none max=0 held=3 pool=23
+  chosen warlock-0-10-0
+L10 warlock-pact-magic/spells wanted=0 swap=none max=5 held=10 pool=23
+  held + warlock-5-9-0
+L11 = warlock-eldritch-invocations/invocations
+L11 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=4 pool=23
+  held + warlock-0-10-0
+L11 warlock-pact-magic/spells wanted=1 swap=none max=5 held=10 pool=23
+  chosen warlock-5-11-0
+L11 warlock-mystic-arcanum/arcanum-6 [spell replace:level list=warlock] wanted=1 max=6 pool=23
+  chosen warlock-6-11-0
+L12 warlock-eldritch-invocations/invocations wanted=1 swap=warlock-invocation-eldritch-spear>warlock-invocation-gaze-of-two-minds options=12 held=7
+  chosen warlock-invocation-gaze-of-two-minds
+  options + warlock-invocation-gaze-of-two-minds
+L12 = warlock-pact-magic/cantrips
+L12 warlock-pact-magic/spells wanted=0 swap=none max=5 held=11 pool=23
+  held + warlock-5-11-0
+L12 warlock-mystic-arcanum/arcanum-6 wanted=0 swap=none max=6 held=1 pool=23
+  held + warlock-6-11-0
+L12 warlock-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 warlock-eldritch-invocations/invocations wanted=0 swap=none options=11 held=8
+  options - warlock-invocation-gaze-of-two-minds
+  held + warlock-invocation-gaze-of-two-minds
+L13 = warlock-pact-magic/cantrips
+L13 warlock-pact-magic/spells wanted=1 swap=none max=5 held=11 pool=23
+  chosen warlock-5-13-0
+L13 = warlock-mystic-arcanum/arcanum-6
+L13 warlock-mystic-arcanum-13/arcanum-7 [spell replace:level list=warlock] wanted=1 max=7 pool=23
+  chosen warlock-7-13-0
+L14 = warlock-eldritch-invocations/invocations
+L14 = warlock-pact-magic/cantrips
+L14 warlock-pact-magic/spells wanted=0 swap=none max=5 held=12 pool=23
+  held + warlock-5-13-0
+L14 = warlock-mystic-arcanum/arcanum-6
+L14 warlock-mystic-arcanum-13/arcanum-7 wanted=0 swap=none max=7 held=1 pool=23
+  held + warlock-7-13-0
+L15 warlock-eldritch-invocations/invocations wanted=1 swap=warlock-invocation-eldritch-spear>warlock-invocation-gift-of-the-depths options=13 held=8
+  chosen warlock-invocation-gift-of-the-depths
+  options + warlock-invocation-gift-of-the-depths warlock-invocation-witch-sight
+L15 = warlock-pact-magic/cantrips
+L15 warlock-pact-magic/spells wanted=1 swap=none max=5 held=12 pool=23
+  chosen warlock-5-15-0
+L15 = warlock-mystic-arcanum/arcanum-6
+L15 = warlock-mystic-arcanum-13/arcanum-7
+L15 warlock-mystic-arcanum-15/arcanum-8 [spell replace:level list=warlock] wanted=1 max=8 pool=23
+  chosen warlock-8-15-0
+L16 warlock-eldritch-invocations/invocations wanted=0 swap=none options=12 held=9
+  options - warlock-invocation-gift-of-the-depths
+  held + warlock-invocation-gift-of-the-depths
+L16 = warlock-pact-magic/cantrips
+L16 warlock-pact-magic/spells wanted=0 swap=none max=5 held=13 pool=23
+  held + warlock-5-15-0
+L16 = warlock-mystic-arcanum/arcanum-6
+L16 = warlock-mystic-arcanum-13/arcanum-7
+L16 warlock-mystic-arcanum-15/arcanum-8 wanted=0 swap=none max=8 held=1 pool=23
+  held + warlock-8-15-0
+L16 warlock-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 = warlock-eldritch-invocations/invocations
+L17 = warlock-pact-magic/cantrips
+L17 warlock-pact-magic/spells wanted=1 swap=none max=5 held=13 pool=23
+  chosen warlock-5-17-0
+L17 = warlock-mystic-arcanum/arcanum-6
+L17 = warlock-mystic-arcanum-13/arcanum-7
+L17 = warlock-mystic-arcanum-15/arcanum-8
+L17 warlock-mystic-arcanum-17/arcanum-9 [spell replace:level list=warlock] wanted=1 max=9 pool=23
+  chosen warlock-9-17-0
+L18 warlock-eldritch-invocations/invocations wanted=1 swap=warlock-invocation-eldritch-spear>warlock-invocation-lessons-of-the-first-ones options=13 held=9
+  chosen warlock-invocation-lessons-of-the-first-ones
+  options + warlock-invocation-lessons-of-the-first-ones
+L18 warlock-invocation-lessons-of-the-first-ones/feat [feat] wanted=1 options=4
+  chosen alert
+  options + alert magic-initiate savage-attacker skilled
+L18 = warlock-pact-magic/cantrips
+L18 warlock-pact-magic/spells wanted=0 swap=none max=5 held=14 pool=23
+  held + warlock-5-17-0
+L18 = warlock-mystic-arcanum/arcanum-6
+L18 = warlock-mystic-arcanum-13/arcanum-7
+L18 = warlock-mystic-arcanum-15/arcanum-8
+L18 warlock-mystic-arcanum-17/arcanum-9 wanted=0 swap=none max=9 held=1 pool=23
+  held + warlock-9-17-0
+L19 warlock-eldritch-invocations/invocations wanted=0 swap=none options=12 held=10
+  options - warlock-invocation-lessons-of-the-first-ones
+  held + warlock-invocation-lessons-of-the-first-ones
+L19 = warlock-pact-magic/cantrips
+L19 warlock-pact-magic/spells wanted=1 swap=none max=5 held=14 pool=23
+  chosen warlock-5-19-0
+L19 = warlock-mystic-arcanum/arcanum-6
+L19 = warlock-mystic-arcanum-13/arcanum-7
+L19 = warlock-mystic-arcanum-15/arcanum-8
+L19 = warlock-mystic-arcanum-17/arcanum-9
+L19 warlock-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = warlock-eldritch-invocations/invocations
+L20 = warlock-pact-magic/cantrips
+L20 warlock-pact-magic/spells wanted=0 swap=none max=5 held=15 pool=23
+  held + warlock-5-19-0
+L20 = warlock-mystic-arcanum/arcanum-6
+L20 = warlock-mystic-arcanum-13/arcanum-7
+L20 = warlock-mystic-arcanum-15/arcanum-8
+L20 = warlock-mystic-arcanum-17/arcanum-9
+── rest
+── after a rest
+── a level-1 copy
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC sage-ability-scores/abilities wanted=3 options=3
+  chosen con int wis
+L1 warlock-core/skills wanted=2 options=5
+  chosen deception intimidation
+L1 warlock-eldritch-invocations/invocations wanted=1 options=5
+  chosen warlock-invocation-armor-of-shadows
+  options + warlock-invocation-eldritch-mind
+L1 warlock-pact-magic/cantrips wanted=2 max=0 pool=4
+  chosen warlock-0-1-0 warlock-0-1-1
+  pool - warlock-0-10-0 warlock-0-4-0 warlock-1-2-0 warlock-2-3-0 warlock-2-4-0 warlock-3-5-0 warlock-3-6-0 warlock-4-7-0 warlock-4-8-0 warlock-5-11-0 warlock-5-13-0 warlock-5-15-0 warlock-5-17-0 warlock-5-19-0 warlock-5-9-0 warlock-6-11-0 warlock-7-13-0 warlock-8-15-0
+  pool - warlock-9-17-0
+L1 warlock-pact-magic/spells wanted=2 max=1 pool=4
+  chosen warlock-1-1-0 warlock-1-1-1

@@ -2,15 +2,15 @@
 // opened from, writing the subject's own note in the mode's field (an inherited value becomes an
 // own one), with the reason, "Reset to inherited" and "Open card". One per view.
 
-import { debounce, type App } from 'obsidian';
+import { debounce, type App, type TFile } from 'obsidian';
 
 import { buildCard, type CardRow } from '../factions/card';
-import type { FactionWorld, Mode, RelationField } from '../factions/model';
+import type { FactionWorld, Mode, RelationField, Stance } from '../factions/model';
 import { fallbackStance, stance } from '../factions/stance';
 import { signed, stepColour, stepName } from '../factions/steps';
 import type { EditTarget } from '../factions/model';
 import type { T } from '../i18n/strings';
-import type { EditOp } from '../yaml/edit';
+import type { EditOp, Expect } from '../yaml/edit';
 import type { ValueChange } from './session-log';
 import { undoableWrite, writeOp } from './write';
 
@@ -31,6 +31,27 @@ export interface PopoverTarget {
   subject: string;
   target: string;
   at: { x: number; y: number };
+}
+
+/** What one render shows; its handlers share it, so a commit moves what the next one expects. */
+interface PopoverState {
+  world: FactionWorld;
+  mode: Mode;
+  file: TFile;
+  field: RelationField;
+  row: CardRow | undefined;
+  /** The relation's target id, for Open card. */
+  target: string;
+  subjectName: string;
+  targetName: string;
+  current: Stance | null;
+  fallback: Stance | null;
+  /** The value the next write expects in the note. */
+  expect: Expect;
+  /** Whether the subject has its own entry (set-value) or inherits it (add-entry). */
+  own: boolean;
+  /** The value before the next change, for the session log. */
+  before: number | null;
 }
 
 function nameOf(world: FactionWorld, id: string): string {
@@ -108,14 +129,25 @@ export class ValuePopover {
     const el = this.el;
     const target = this.target;
     if (el === null || target === null) return;
-    const { t } = this.deps;
-    const subject = world.entities.get(target.subject);
-    const notePath = subject?.notePath ?? null;
-    const file = notePath === null ? null : this.deps.app.vault.getFileByPath(notePath);
-    if (subject === undefined || file === null) {
+    const s = this.state(world, mode, target);
+    if (s === null) {
       this.close();
       return;
     }
+    el.empty();
+    this.renderHead(el, `${s.subjectName} → ${s.targetName}`, mode);
+    this.renderValue(el, s);
+    this.renderWhy(el, s);
+    this.renderNote(el, s);
+    this.renderButtons(el, s);
+  }
+
+  /** What one render shows and its handlers share; null when the subject's note is gone. */
+  private state(world: FactionWorld, mode: Mode, target: PopoverTarget): PopoverState | null {
+    const subject = world.entities.get(target.subject);
+    const notePath = subject?.notePath ?? null;
+    const file = notePath === null ? null : this.deps.app.vault.getFileByPath(notePath);
+    if (subject === undefined || file === null) return null;
     const field: RelationField = mode === 'true' ? 'secret_relations' : 'relations';
     const frontmatter = this.deps.app.metadataCache.getFileCache(file)?.frontmatter;
     const card = buildCard(file.path, frontmatter, world);
@@ -123,23 +155,39 @@ export class ValuePopover {
       (r) => (r.targetId ?? `?${r.key}`) === target.target,
     );
     const current = stance(world, target.subject, target.target, mode);
-    const fallback = fallbackStance(world, target.subject, target.target, mode);
-    const subjectName = subject.name;
-    const targetName = nameOf(world, target.target);
+    return {
+      world,
+      mode,
+      file,
+      field,
+      row,
+      target: target.target,
+      subjectName: subject.name,
+      targetName: nameOf(world, target.target),
+      current,
+      fallback: fallbackStance(world, target.subject, target.target, mode),
+      expect: row?.expect,
+      own: row !== undefined,
+      before: current?.value ?? null,
+    };
+  }
 
-    el.empty();
+  private renderHead(el: HTMLElement, title: string, mode: Mode): void {
     const head = el.createDiv({ cls: 'dnd5e-popover-head' });
-    head.createSpan({ cls: 'dnd5e-popover-title', text: `${subjectName} → ${targetName}` });
+    head.createSpan({ cls: 'dnd5e-popover-title', text: title });
     if (mode === 'true')
-      head.createSpan({ cls: 'dnd5e-card-tag is-secret', text: t('field.secret') });
+      head.createSpan({ cls: 'dnd5e-card-tag is-secret', text: this.deps.t('field.secret') });
     const close = head.createEl('button', {
       cls: 'clickable-icon',
       attr: { 'aria-label': 'Close' },
     });
     close.setText('✕');
     close.addEventListener('click', () => this.close());
+  }
 
-    // Slider, number and step name.
+  /** Slider, number and step name; a slide is written once it rests. */
+  private renderValue(el: HTMLElement, s: PopoverState): void {
+    const { t } = this.deps;
     const valueRow = el.createDiv({ cls: 'dnd5e-popover-value dnd5e-card-row' });
     const slider = valueRow.createEl('input', {
       cls: 'slider dnd5e-card-slider',
@@ -153,67 +201,75 @@ export class ValuePopover {
       chip.setText(v === null ? '—' : signed(v));
       step.setText(v === null ? t('card.noValue') : stepName(v, t, this.deps.stepNames()));
     };
-    slider.value = String(current?.value ?? 0);
-    show(current?.value ?? null);
-    let expect = row?.expect;
-    let own = row !== undefined;
-    let before = current?.value ?? null;
-    const commit = debounce(
-      () => {
-        const value = Number(slider.value);
-        const op: EditOp = own
-          ? { op: 'set-value', field, key: row?.rawKey ?? targetName, expect, value }
-          : { op: 'add-entry', field, key: targetName, value };
-        void writeOp(this.deps.app, file, op, t).then((ok) => {
-          if (!ok) return;
-          this.deps.offerLog({
-            from: subjectName,
-            to: targetName,
-            before,
-            after: value,
-            secret: mode === 'true',
-          });
-          expect = value;
-          own = true;
-          before = value;
-        });
-      },
-      SLIDER_DELAY,
-      true,
-    );
+    slider.value = String(s.current?.value ?? 0);
+    show(s.current?.value ?? null);
+    const commit = debounce(() => this.commit(s, Number(slider.value)), SLIDER_DELAY, true);
     slider.addEventListener('input', () => show(Number(slider.value)));
     slider.addEventListener('change', () => commit());
+  }
 
-    // The reason of an own entry.
-    if (row !== undefined) {
-      const why = el.createEl('input', {
-        cls: 'dnd5e-card-input dnd5e-popover-why',
-        attr: { type: 'text', placeholder: t('card.whyPlaceholder') },
+  /** Writes the slider's value: an own entry is set, an inherited one becomes own. */
+  private commit(s: PopoverState, value: number): void {
+    const op: EditOp = s.own
+      ? {
+          op: 'set-value',
+          field: s.field,
+          key: s.row?.rawKey ?? s.targetName,
+          expect: s.expect,
+          value,
+        }
+      : { op: 'add-entry', field: s.field, key: s.targetName, value };
+    void writeOp(this.deps.app, s.file, op, this.deps.t).then((ok) => {
+      if (!ok) return;
+      this.deps.offerLog({
+        from: s.subjectName,
+        to: s.targetName,
+        before: s.before,
+        after: value,
+        secret: s.mode === 'true',
       });
-      why.value = row.why ?? '';
-      const write = () => {
-        const text = why.value.trim();
-        if (text === (row.why ?? '')) return;
-        void writeOp(
-          this.deps.app,
-          file,
-          {
-            op: 'set-why',
-            field,
-            key: row.rawKey,
-            expect: row.whyExpect,
-            why: text === '' ? null : text,
-          },
-          t,
-        );
-      };
-      why.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && write());
-      why.addEventListener('blur', write);
-    }
+      s.expect = value;
+      s.own = true;
+      s.before = value;
+    });
+  }
 
-    // With an own value: what Reset would bring back. Without: where the shown value comes from.
+  /** The reason of an own entry. */
+  private renderWhy(el: HTMLElement, s: PopoverState): void {
+    const row = s.row;
+    if (row === undefined) return;
+    const { t } = this.deps;
+    const why = el.createEl('input', {
+      cls: 'dnd5e-card-input dnd5e-popover-why',
+      attr: { type: 'text', placeholder: t('card.whyPlaceholder') },
+    });
+    why.value = row.why ?? '';
+    const write = () => {
+      const text = why.value.trim();
+      if (text === (row.why ?? '')) return;
+      void writeOp(
+        this.deps.app,
+        s.file,
+        {
+          op: 'set-why',
+          field: s.field,
+          key: row.rawKey,
+          expect: row.whyExpect,
+          why: text === '' ? null : text,
+        },
+        t,
+      );
+    };
+    why.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && write());
+    why.addEventListener('blur', write);
+  }
+
+  /** With an own value: what Reset would bring back. Without: where the shown value comes from. */
+  private renderNote(el: HTMLElement, s: PopoverState): void {
+    const { t } = this.deps;
+    const { world, fallback, current } = s;
     const note =
-      row !== undefined
+      s.row !== undefined
         ? fallback === null
           ? t('popover.noFallback')
           : t('popover.fallback', {
@@ -224,24 +280,28 @@ export class ValuePopover {
           ? t('world.inheritedFrom', { name: nameOf(world, current.source) })
           : null;
     if (note !== null) el.createDiv({ cls: 'dnd5e-popover-fallback', text: note });
+  }
 
+  private renderButtons(el: HTMLElement, s: PopoverState): void {
+    const { t } = this.deps;
     const buttons = el.createDiv({ cls: 'dnd5e-popover-buttons' });
+    const row = s.row;
     if (row !== undefined) {
       const reset = buttons.createEl('button', { text: t('popover.reset') });
       reset.addEventListener('click', () => {
-        void undoableWrite(this.deps.app, file, t, targetName, {
+        void undoableWrite(this.deps.app, s.file, t, s.targetName, {
           op: 'remove-entry',
-          field,
+          field: s.field,
           key: row.rawKey,
           expect: row.expect,
         }).then((ok) => {
           if (ok) {
             this.deps.offerLog({
-              from: subjectName,
-              to: targetName,
-              before,
+              from: s.subjectName,
+              to: s.targetName,
+              before: s.before,
               after: null,
-              secret: mode === 'true',
+              secret: s.mode === 'true',
             });
           }
         });
@@ -251,7 +311,7 @@ export class ValuePopover {
     const openCard = buttons.createEl('button', { text: t('popover.openCard') });
     openCard.addEventListener('click', () => {
       this.close();
-      this.deps.openCard({ path: file.path, field, target: target.target });
+      this.deps.openCard({ path: s.file.path, field: s.field, target: s.target });
     });
   }
 }

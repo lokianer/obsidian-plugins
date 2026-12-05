@@ -1,0 +1,36 @@
+div.dnd5e-spells-card [style=--dnd5e-school: var(--color-red); --dnd5e-school-rgb: var(--color-red-rgb);]
+  div.dnd5e-spells-card-bar
+    button.clickable-icon.dnd5e-spells-back [aria-label=Back to the list] [data-icon=arrow-left]
+    span.dnd5e-spells-school "Hervorrufung"
+    div.dnd5e-spells-spacer
+    div.dnd5e-world-segmented
+      button "EN"
+      button.is-active "DE"
+  div.dnd5e-spells-card-name "Magisches Geschoss"
+  div.dnd5e-spells-card-other "Magic Missile"
+  div.dnd5e-spells-card-level "Hervorrufung des 1. Grades"
+  div.dnd5e-spells-tiles.dnd5e-tiles
+    div.dnd5e-tile
+      div.dnd5e-tile-value "1 Aktion"
+      div.dnd5e-tile-label "Casting time"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "36 m"
+      div.dnd5e-tile-label "Range"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "V, G"
+      div.dnd5e-tile-label "Components"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "Unmittelbar"
+      div.dnd5e-tile-label "Duration"
+  div.dnd5e-spells-badges
+    span.dnd5e-pill.dnd5e-spells-badge "Energie"
+  div.dnd5e-spells-text.markdown-rendered
+    p "‹data text›"
+  div.dnd5e-section-head "At higher levels"
+  div.dnd5e-spells-text.markdown-rendered
+    p "‹data text›"
+  div.dnd5e-section-head "Classes"
+  div.dnd5e-spells-classes
+    span.dnd5e-pill "Zauberer"
+    span.dnd5e-pill "Magier"
+  div.dnd5e-spells-source "SRD 5.1 · CC-BY-4.0"

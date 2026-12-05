@@ -296,6 +296,71 @@ function readEntry(lines: readonly string[], line: number, last: number): Entry 
   return structured;
 }
 
+/** Why the key's lines cannot be read as entries, or where they start and at what indent. */
+function blockStarts(
+  lines: readonly string[],
+  key: TopKey,
+): { indent: number | null; starts: number[] } | Unsupported {
+  let indent: number | null = null;
+  const starts: number[] = [];
+  for (let i = key.line + 1; i <= key.last; i++) {
+    const text = lines[i] ?? '';
+    if (isBlankOrComment(text)) {
+      continue;
+    }
+    if (/^ *\t/.test(text)) {
+      return 'tabs';
+    }
+    const own = indentOf(text);
+    indent ??= own;
+    if (own < indent) {
+      return 'indent';
+    }
+    if (own === indent) {
+      if (text.trimStart().startsWith('-')) {
+        return 'not-a-map';
+      }
+      starts.push(i);
+    }
+  }
+  return { indent, starts };
+}
+
+/** The entry that starts at each line, or null when one is not a `key:` line. */
+function blockEntries(
+  lines: readonly string[],
+  key: TopKey,
+  starts: readonly number[],
+): Entry[] | null {
+  const entries: Entry[] = [];
+  for (const [n, start] of starts.entries()) {
+    const next = starts[n + 1];
+    let last = next === undefined ? key.last : next - 1;
+    while (last > start && isBlankOrComment(lines[last] ?? '')) {
+      last--;
+    }
+    const entry = readEntry(lines, start, last);
+    if (entry === null) {
+      return null;
+    }
+    entries.push(entry);
+  }
+  return entries;
+}
+
+/** Marks every entry whose key stands more than once. */
+function markDuplicates(entries: Entry[]): void {
+  const seen = new Map<string, Entry>();
+  for (const entry of entries) {
+    const first = seen.get(entry.rawKey);
+    if (first !== undefined) {
+      first.unsupported ??= 'duplicate';
+      entry.unsupported ??= 'duplicate';
+    }
+    seen.set(entry.rawKey, entry);
+  }
+}
+
 export function fieldBlock(lines: readonly string[], range: Range, field: string): FieldBlock {
   const matches = topLevelKeys(lines, range).filter((k) => k.key === field);
   const key = matches[0];
@@ -316,51 +381,14 @@ export function fieldBlock(lines: readonly string[], range: Range, field: string
   if (token !== '' && token !== '~' && token !== 'null') {
     return { kind: 'unsupported', key, reason: 'not-a-map' };
   }
-
-  let indent: number | null = null;
-  const starts: number[] = [];
-  for (let i = key.line + 1; i <= key.last; i++) {
-    const text = lines[i] ?? '';
-    if (isBlankOrComment(text)) {
-      continue;
-    }
-    if (/^ *\t/.test(text)) {
-      return { kind: 'unsupported', key, reason: 'tabs' };
-    }
-    const own = indentOf(text);
-    indent ??= own;
-    if (own < indent) {
-      return { kind: 'unsupported', key, reason: 'indent' };
-    }
-    if (own === indent) {
-      if (text.trimStart().startsWith('-')) {
-        return { kind: 'unsupported', key, reason: 'not-a-map' };
-      }
-      starts.push(i);
-    }
+  const found = blockStarts(lines, key);
+  if (typeof found === 'string') {
+    return { kind: 'unsupported', key, reason: found };
   }
-
-  const entries: Entry[] = [];
-  for (const [n, start] of starts.entries()) {
-    const next = starts[n + 1];
-    let last = next === undefined ? key.last : next - 1;
-    while (last > start && isBlankOrComment(lines[last] ?? '')) {
-      last--;
-    }
-    const entry = readEntry(lines, start, last);
-    if (entry === null) {
-      return { kind: 'unsupported', key, reason: 'not-a-map' };
-    }
-    entries.push(entry);
+  const entries = blockEntries(lines, key, found.starts);
+  if (entries === null) {
+    return { kind: 'unsupported', key, reason: 'not-a-map' };
   }
-  const seen = new Map<string, Entry>();
-  for (const entry of entries) {
-    const first = seen.get(entry.rawKey);
-    if (first !== undefined) {
-      first.unsupported ??= 'duplicate';
-      entry.unsupported ??= 'duplicate';
-    }
-    seen.set(entry.rawKey, entry);
-  }
-  return { kind: 'block', key, indent, entries };
+  markDuplicates(entries);
+  return { kind: 'block', key, indent: found.indent, entries };
 }

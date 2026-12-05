@@ -1,0 +1,228 @@
+div.dnd5e-npc-form
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Von einem SRD-Monster ausgehen"
+    div.setting-item-control
+  div.dnd5e-npc-picker
+    input.dnd5e-npc-search [placeholder=Die 334 SRD-Monster durchsuchen …] [type=search] value=""
+    div.dnd5e-monster-tiles.dnd5e-npc-tiles
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Wer es ist"
+    div.setting-item-control
+  div.setting-item
+    div.setting-item-name "Name"
+    div.setting-item-control
+      input.dnd5e-monster-name [placeholder=] [type=text] value="Eulenbär"
+  div.setting-item
+    div.setting-item-name "Größe"
+    div.setting-item-control
+      select.dnd5e-monster-size value="Large"
+        option [value=Tiny] "Winzig"
+        option [value=Small] "Klein"
+        option [value=Medium] "Mittelgroß"
+        option [value=Large] :selected "Groß"
+        option [value=Huge] "Riesig"
+        option [value=Gargantuan] "Gigantisch"
+  div.setting-item
+    div.setting-item-name "Typ"
+    div.setting-item-control
+      select.dnd5e-monster-type value="monstrosity"
+        option [value=aberration] "Aberration"
+        option [value=beast] "Tier"
+        option [value=celestial] "Himmelswesen"
+        option [value=construct] "Konstrukt"
+        option [value=dragon] "Drache"
+        option [value=elemental] "Elementar"
+        option [value=fey] "Feenwesen"
+        option [value=fiend] "Unhold"
+        option [value=giant] "Riese"
+        option [value=humanoid] "Humanoider"
+        option [value=monstrosity] :selected "Monstrosität"
+        option [value=ooze] "Schleim"
+        option [value=plant] "Pflanze"
+        option [value=swarm of Tiny beasts] "Schwarm"
+        option [value=undead] "Untoter"
+  div.setting-item
+    div.setting-item-name "Untertyp"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Gesinnung"
+    div.setting-item-control
+      select.dnd5e-monster-alignment value="unaligned"
+        option [value=lawful good] "rechtschaffen gut"
+        option [value=neutral good] "neutral gut"
+        option [value=chaotic good] "chaotisch gut"
+        option [value=lawful neutral] "rechtschaffen neutral"
+        option [value=neutral] "neutral"
+        option [value=chaotic neutral] "chaotisch neutral"
+        option [value=lawful evil] "rechtschaffen böse"
+        option [value=neutral evil] "neutral böse"
+        option [value=chaotic evil] "chaotisch böse"
+        option [value=unaligned] :selected "gesinnungslos"
+        option [value=any alignment] "beliebige Gesinnung"
+        option [value=any chaotic alignment] "beliebige chaotische Gesinnung"
+        option [value=any evil alignment] "beliebige böse Gesinnung"
+        option [value=any non-good alignment] "beliebige nicht gute Gesinnung"
+        option [value=any non-lawful alignment] "beliebige nicht rechtschaffene Gesinnung"
+  div.setting-item
+    div.setting-item-name "Herausforderungsgrad"
+    div.setting-item-control
+      select.dnd5e-monster-cr value="3"
+        option [value=0] "0"
+        option [value=1/8] "1/8"
+        option [value=1/4] "1/4"
+        option [value=1/2] "1/2"
+        option [value=1] "1"
+        option [value=2] "2"
+        option [value=3] :selected "3"
+        option [value=4] "4"
+        option [value=5] "5"
+        option [value=6] "6"
+        option [value=7] "7"
+        option [value=8] "8"
+        option [value=9] "9"
+        option [value=10] "10"
+        option [value=11] "11"
+        option [value=12] "12"
+        option [value=13] "13"
+        option [value=14] "14"
+        option [value=15] "15"
+        option [value=16] "16"
+        option [value=17] "17"
+        option [value=18] "18"
+        option [value=19] "19"
+        option [value=20] "20"
+        option [value=21] "21"
+        option [value=22] "22"
+        option [value=23] "23"
+        option [value=24] "24"
+        option [value=25] "25"
+        option [value=26] "26"
+        option [value=27] "27"
+        option [value=28] "28"
+        option [value=29] "29"
+        option [value=30] "30"
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Verteidigung und Bewegung"
+    div.setting-item-control
+  div.setting-item
+    div.setting-item-name "Rüstungsklasse"
+    div.setting-item-control
+      input.dnd5e-monster-ac [inputmode=numeric] [type=number] value="13"
+  div.setting-item
+    div.setting-item-name "Rüstung"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="natural armor"
+  div.setting-item
+    div.setting-item-name "Trefferpunkte"
+    div.setting-item-control
+      input.dnd5e-monster-hp [inputmode=numeric] [type=number] value="59"
+  div.setting-item
+    div.setting-item-name "Trefferwürfel"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="7d10 + 21"
+  div.setting-item
+    div.setting-item-name "Bewegungsrate"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="40 ft."
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Attribute"
+    div.setting-item-control
+  div.dnd5e-monster-abilities
+    label.dnd5e-monster-ability
+      span "STÄ"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="20"
+    label.dnd5e-monster-ability
+      span "GES"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="12"
+    label.dnd5e-monster-ability
+      span "KON"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="17"
+    label.dnd5e-monster-ability
+      span "INT"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="3"
+    label.dnd5e-monster-ability
+      span "WEI"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="12"
+    label.dnd5e-monster-ability
+      span "CHA"
+      input [inputmode=numeric] [max=30] [min=1] [type=number] value="7"
+  div.setting-item
+    div.setting-item-name "Rettungswürfe"
+    div.setting-item-control
+      input [placeholder=z. B. DEX +6, CON +13] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Fertigkeiten"
+    div.setting-item-control
+      input [placeholder=z. B. Perception +13, Stealth +6] [type=text] value="perception +3"
+  div.setting-item
+    div.setting-item-name "Schadensanfälligkeiten"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Schadensresistenzen"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Schadensimmunitäten"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item
+    div.setting-item-name "Zustandsimmunitäten"
+    div.setting-item-control
+      input [placeholder=] [type=text] value=""
+  div.setting-item.setting-item-heading
+    div.setting-item-name "Sinne und Sprachen"
+    div.setting-item-control
+  div.setting-item
+    div.setting-item-name "Sinne"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="darkvision 60 ft., passive Perception 13"
+  div.setting-item
+    div.setting-item-name "Sprachen"
+    div.setting-item-control
+      input [placeholder=] [type=text] value="—"
+  div.dnd5e-monster-entries [data-list=traits]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Merkmale"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Hinzufügen] [data-icon=plus]
+    div.dnd5e-builder-row
+      div.dnd5e-builder-fields
+        input [placeholder=Name] [type=text] value="Scharfe Sicht und scharfer Geruchssinn"
+        textarea [placeholder=Was es tut, in Markdown] [rows=2] value="‹data text›"
+      button.clickable-icon [aria-label=Entfernen] [data-icon=x]
+  div.dnd5e-monster-entries [data-list=actions]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Aktionen"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Hinzufügen] [data-icon=plus]
+    div.dnd5e-builder-row
+      div.dnd5e-builder-fields
+        input [placeholder=Name] [type=text] value="Mehrfachangriff"
+        textarea [placeholder=Was es tut, in Markdown] [rows=2] value="‹data text›"
+      button.clickable-icon [aria-label=Entfernen] [data-icon=x]
+    div.dnd5e-builder-row
+      div.dnd5e-builder-fields
+        input [placeholder=Name] [type=text] value="Schnabel"
+        textarea [placeholder=Was es tut, in Markdown] [rows=2] value="‹data text›"
+      button.clickable-icon [aria-label=Entfernen] [data-icon=x]
+    div.dnd5e-builder-row
+      div.dnd5e-builder-fields
+        input [placeholder=Name] [type=text] value="Klauen"
+        textarea [placeholder=Was es tut, in Markdown] [rows=2] value="‹data text›"
+      button.clickable-icon [aria-label=Entfernen] [data-icon=x]
+  div.dnd5e-monster-entries [data-list=reactions]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Reaktionen"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Hinzufügen] [data-icon=plus]
+  div.dnd5e-monster-entries [data-list=legendaryActions]
+    div.setting-item.setting-item-heading
+      div.setting-item-name "Legendäre Aktionen"
+      div.setting-item-control
+        button.clickable-icon [aria-label=Hinzufügen] [data-icon=plus]
+  div.setting-item
+    div.setting-item-name
+    div.setting-item-control
+      button.mod-cta "Monster anlegen"

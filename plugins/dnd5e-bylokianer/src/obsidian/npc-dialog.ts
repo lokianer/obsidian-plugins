@@ -507,28 +507,46 @@ export class NewNpcModal extends Modal {
   }
 
   private drawPreview(): void {
-    const { t, lang } = this.deps;
-    const v = (field: TextField) => this.values[field].trim();
     this.previewEl.empty();
     const card = this.previewEl.createDiv({ cls: 'dnd5e-npc-card' });
-    sectionHead(card, t('npc.preview')).addClass('dnd5e-npc-card-eyebrow');
-    const name = v('name');
+    sectionHead(card, this.deps.t('npc.preview')).addClass('dnd5e-npc-card-eyebrow');
+    const name = this.previewHeader(card);
+    this.previewTags(card);
+    this.previewArchetype(card);
+    this.previewLines(card);
+    this.previewHint(card, name);
+  }
+
+  /** A field as the preview shows it. */
+  private trimmed(field: TextField): string {
+    return this.values[field].trim();
+  }
+
+  /** Name, then race, occupation and age; returns the name. */
+  private previewHeader(card: HTMLElement): string {
+    const { t, lang } = this.deps;
+    const name = this.trimmed('name');
     card.createDiv({
       cls: name === '' ? ['dnd5e-npc-card-name', 'is-empty'] : 'dnd5e-npc-card-name',
       text: name === '' ? t('npc.preview.unnamed') : name,
     });
-    const age = v('age');
+    const age = this.trimmed('age');
     const sub = [
       this.race === null ? this.freeRace : raceLabel(this.race, lang),
-      v('occupation'),
+      this.trimmed('occupation'),
       /^\d+$/.test(age) ? t('npc.preview.age', { age }) : age,
     ].filter((p) => p !== '');
     if (sub.length > 0) card.createDiv({ cls: 'dnd5e-npc-card-sub', text: sub.join(' · ') });
+    return name;
+  }
 
+  /** Faction, class and alignment as pills, then the race's traits. */
+  private previewTags(card: HTMLElement): void {
+    const { t, lang } = this.deps;
     const faction = factionOptions(this.deps.world, t).find(([id]) => id === this.faction)?.[1];
     const tags = card.createDiv({ cls: 'dnd5e-npc-card-tags' });
     const cls = this.cls === null ? this.freeClass : this.cls.label[lang];
-    for (const tag of [faction?.trim() ?? '', cls, v('alignment')]) {
+    for (const tag of [faction?.trim() ?? '', cls, this.trimmed('alignment')]) {
       if (tag !== '') pill(tags, tag);
     }
     if (this.race !== null && this.race.traits.length > 0) {
@@ -537,26 +555,36 @@ export class NewNpcModal extends Modal {
         text: this.race.traits.map((trait) => trait.name).join(' · '),
       });
     }
-    if (this.archetype !== null) {
-      const block = this.block(this.archetype);
-      const stats = card.createDiv({ cls: 'dnd5e-npc-card-archetype' });
-      sectionHead(stats, this.archetype.name);
-      if (block !== null) renderShortStats(stats, block, t);
-    }
+  }
+
+  private previewArchetype(card: HTMLElement): void {
+    if (this.archetype === null) return;
+    const block = this.block(this.archetype);
+    const stats = card.createDiv({ cls: 'dnd5e-npc-card-archetype' });
+    sectionHead(stats, this.archetype.name);
+    if (block !== null) renderShortStats(stats, block, this.deps.t);
+  }
+
+  /** The filled lines under their labels; the secret with an eye. */
+  private previewLines(card: HTMLElement): void {
     for (const field of LINES) {
-      const value = v(field);
+      const value = this.trimmed(field);
       if (value === '') continue;
       const row = card.createDiv({
         cls: field === 'secret' ? ['dnd5e-npc-card-line', 'is-secret'] : 'dnd5e-npc-card-line',
       });
       const label = row.createDiv({ cls: 'dnd5e-npc-card-label' });
       if (field === 'secret') setIcon(label.createSpan(), 'eye-off');
-      label.createSpan({ text: t(`npc.${field}`) });
+      label.createSpan({ text: this.deps.t(`npc.${field}`) });
       row.createDiv({ text: value });
     }
+  }
+
+  /** The hint while nothing is chosen or typed yet. */
+  private previewHint(card: HTMLElement, name: string): void {
     const empty = name === '' && this.race === null && this.archetype === null;
-    if (empty && LINES.every((field) => v(field) === '')) {
-      card.createDiv({ cls: 'dnd5e-npc-card-hint', text: t('npc.preview.hint') });
+    if (empty && LINES.every((field) => this.trimmed(field) === '')) {
+      card.createDiv({ cls: 'dnd5e-npc-card-hint', text: this.deps.t('npc.preview.hint') });
     }
   }
 

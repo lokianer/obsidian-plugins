@@ -1,0 +1,307 @@
+{
+  ""   "": null,
+  """": null,
+  ""((1))"": {
+    "inner": {
+      "inner": {
+        "kind": "number",
+        "value": 1,
+      },
+      "kind": "group",
+    },
+    "kind": "group",
+  },
+  ""()"": null,
+  ""(1"": null,
+  ""+1"": null,
+  ""--1"": {
+    "inner": {
+      "inner": {
+        "kind": "number",
+        "value": 1,
+      },
+      "kind": "neg",
+    },
+    "kind": "neg",
+  },
+  ""-d4"": {
+    "inner": {
+      "count": 1,
+      "keep": null,
+      "kind": "dice",
+      "sides": 4,
+    },
+    "kind": "neg",
+  },
+  ""007"": {
+    "kind": "number",
+    "value": 7,
+  },
+  ""00d6"": null,
+  ""1)"": null,
+  ""1+"": null,
+  ""1--1"": {
+    "kind": "op",
+    "left": {
+      "kind": "number",
+      "value": 1,
+    },
+    "op": "-",
+    "right": {
+      "inner": {
+        "kind": "number",
+        "value": 1,
+      },
+      "kind": "neg",
+    },
+  },
+  ""10/0"": {
+    "kind": "op",
+    "left": {
+      "kind": "number",
+      "value": 10,
+    },
+    "op": "/",
+    "right": {
+      "kind": "number",
+      "value": 0,
+    },
+  },
+  ""10/3"": {
+    "kind": "op",
+    "left": {
+      "kind": "number",
+      "value": 10,
+    },
+    "op": "/",
+    "right": {
+      "kind": "number",
+      "value": 3,
+    },
+  },
+  ""100d6"": {
+    "count": 100,
+    "keep": null,
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""101d6"": null,
+  ""1d6kh2+2d8dl1*(3−1)"": null,
+  ""1ß"": null,
+  ""1−−1"": {
+    "kind": "op",
+    "left": {
+      "kind": "number",
+      "value": 1,
+    },
+    "op": "-",
+    "right": {
+      "inner": {
+        "kind": "number",
+        "value": 1,
+      },
+      "kind": "neg",
+    },
+  },
+  ""2 d 6 + 3"": {
+    "kind": "op",
+    "left": {
+      "count": 2,
+      "keep": null,
+      "kind": "dice",
+      "sides": 6,
+    },
+    "op": "+",
+    "right": {
+      "kind": "number",
+      "value": 3,
+    },
+  },
+  ""2D6"": {
+    "count": 2,
+    "keep": null,
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""2d6 adv"": null,
+  ""2d6+3 adv"": null,
+  ""2d6\r\n+3"": {
+    "kind": "op",
+    "left": {
+      "count": 2,
+      "keep": null,
+      "kind": "dice",
+      "sides": 6,
+    },
+    "op": "+",
+    "right": {
+      "kind": "number",
+      "value": 3,
+    },
+  },
+  ""2×3×4"": {
+    "kind": "op",
+    "left": {
+      "kind": "op",
+      "left": {
+        "kind": "number",
+        "value": 2,
+      },
+      "op": "*",
+      "right": {
+        "kind": "number",
+        "value": 3,
+      },
+    },
+    "op": "*",
+    "right": {
+      "kind": "number",
+      "value": 4,
+    },
+  },
+  ""4d6KH3"": null,
+  ""4d6dh1"": {
+    "count": 4,
+    "keep": {
+      "mode": "dh",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""4d6dl1"": {
+    "count": 4,
+    "keep": {
+      "mode": "dl",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""4d6dl4"": {
+    "count": 4,
+    "keep": {
+      "mode": "dl",
+      "n": 4,
+    },
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""4d6dl5"": null,
+  ""4d6k"": {
+    "count": 4,
+    "keep": {
+      "mode": "kh",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""4d6k0"": null,
+  ""4d6kl1"": {
+    "count": 4,
+    "keep": {
+      "mode": "kl",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 6,
+  },
+  ""99999999999999999999"": {
+    "kind": "number",
+    "value": 100000000000000000000,
+  },
+  ""W20 Nachteil"": {
+    "count": 2,
+    "keep": {
+      "mode": "kl",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 20,
+  },
+  ""W20"": {
+    "count": 1,
+    "keep": null,
+    "kind": "dice",
+    "sides": 20,
+  },
+  ""\t2d6\t+\t3\t"": {
+    "kind": "op",
+    "left": {
+      "count": 2,
+      "keep": null,
+      "kind": "dice",
+      "sides": 6,
+    },
+    "op": "+",
+    "right": {
+      "kind": "number",
+      "value": 3,
+    },
+  },
+  ""d%"": {
+    "count": 1,
+    "keep": null,
+    "kind": "dice",
+    "sides": 100,
+  },
+  ""d00"": null,
+  ""d1000"": {
+    "count": 1,
+    "keep": null,
+    "kind": "dice",
+    "sides": 1000,
+  },
+  ""d1001"": null,
+  ""d2"": {
+    "count": 1,
+    "keep": null,
+    "kind": "dice",
+    "sides": 2,
+  },
+  ""d20 ADV"": {
+    "count": 2,
+    "keep": {
+      "mode": "kh",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 20,
+  },
+  ""d20 adv adv"": null,
+  ""d20 dis"": {
+    "count": 2,
+    "keep": {
+      "mode": "kl",
+      "n": 1,
+    },
+    "kind": "dice",
+    "sides": 20,
+  },
+  ""d20+5 vorteil"": {
+    "kind": "op",
+    "left": {
+      "count": 2,
+      "keep": {
+        "mode": "kh",
+        "n": 1,
+      },
+      "kind": "dice",
+      "sides": 20,
+    },
+    "op": "+",
+    "right": {
+      "kind": "number",
+      "value": 5,
+    },
+  },
+  ""w%"": {
+    "count": 1,
+    "keep": null,
+    "kind": "dice",
+    "sides": 100,
+  },
+  ""ä"": null,
+  ""٣"": null,
+}

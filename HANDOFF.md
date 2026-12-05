@@ -28,11 +28,21 @@ capable model.
   (relative, warm desktop runs). Own spells, own monsters, library, faction world and session
   history are cached per file.
 
+- **Q2**, code quality: **done**, including the final review and its fixes (`253e09f`…`901a776`).
+  Behaviour unchanged — the final reviewer and the fix pass ran the whole new test suite against
+  the pre-phase source and it passed. Complexity 18 and 120 lines per function are lint errors in
+  the plugin and both packages; lint has no warnings.
+
 ## Where to continue
 
-1. **Next phase, the controller's pick:** roadmap item 4 (code quality) or C6 (the books'
-   subclasses, feats, backgrounds). Neither has a plan yet.
-2. **The maintainer's check in Obsidian.**
+1. **A bug found during Q2, not fixed yet** (refactors must not change behaviour): in the faction
+   popover, a second edit of a relation's reason, or Reset, is refused until the popover is drawn
+   again, because both compare against the entry the popover was drawn from
+   (`src/obsidian/popover.ts`, the `state()` / `commit()` parts). Pinned as-is by a test in
+   `test/ui/views.test.ts` (the slide → commit → Reset chain); a fix changes that test on purpose.
+2. **Next phase:** C6 (the books' subclasses, feats, backgrounds as data with summaries; spec §9).
+   No plan yet. Book-derived content: summaries in own words only, eight-word copy check.
+3. **The maintainer's check in Obsidian.**
    - **P1** (things only Obsidian can show; the final reviewer could not verify them):
      - delete a folder holding a faction and an own spell — both disappear without a restart;
      - rename a faction note — the card keeps its frontmatter;
@@ -52,7 +62,7 @@ capable model.
    - **C4, the sheet and the Battle tab** (as in the previous handoff): hit points dialog, conditions,
      death saves, rests, the Battle tab writing only changed fields.
    - **K5:** 2025 monsters with German names from the SRD 5.2.1; the rule-set pill on twins.
-3. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
+4. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
    maintainer's go-ahead.
 
 ## Rulings made without the maintainer (please look at these)
@@ -142,6 +152,9 @@ capable model.
     the book's topic is not kept; holy symbols are found by id prefix;
   - magic ammunition has no Made of (no base in the data);
   - `main.js` grew by about 0.62 MB.
+- **Q2:** `addCode` crosses packages and was left as is; a yaml warning printed by the plugin
+  tests predates Q2; `.githooks/pre-commit` now runs Prettier in batches of 40 paths (Windows
+  command-line limit), still over every staged file.
 - **P1:** only relative `?raw` imports resolve; the measure script runs from the plugin folder;
   the German-text count test pins counts, not content; the spell linker's button skipping; a
   per-note refresh for the builders.
@@ -158,5 +171,11 @@ capable model.
   important issues; one minor was re-graded important by effect (a same-size edit within the
   mtime granularity was missed by the session history) and fixed with the other minors in
   `1d171b5`, each with a test that failed first. A test now fails if any data is parsed at import.
-- **Controller, `pnpm check` on HEAD in a clean worktree:** exit 0, `format:check` exit 0; rules
-  244, plugin 763, session 15.
+- **Q2:** every task reviewed; Task 3 had one fix round (its characterisation cases did not reach
+  the refactored code). Final review: 0 critical, 2 important (snapshots broke on unrelated vault
+  or data changes; four snapshot files too big to review), fixed in `3c833ee` (frozen fixtures, ids
+  instead of names, split per case; options snapshot 617 → 150 KB) and `901a776` (hygiene). Proof
+  runs: the reshaped suite passes unchanged on the pre-phase source, the end-of-phase source and
+  HEAD.
+- **Controller, `pnpm check` on HEAD in a clean worktree:** exit 0, `format:check` exit 0, lint 0
+  warnings; rules 270, plugin 848, session 43.

@@ -1,0 +1,546 @@
+{
+  "sable 1 badReplace": [],
+  "sable 1 emptied": [
+    "choice:warlock-core/skills",
+    "choice:warlock-eldritch-invocations/invocations",
+    "choice:warlock-pact-magic/cantrips",
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 1 emptyReplaceBoth": [],
+  "sable 1 emptyReplaceNew": [],
+  "sable 1 emptyReplaceOld": [],
+  "sable 1 fighter": [
+    "class",
+    "choice:fighter-core/skills",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:2",
+    "later:3",
+    "later:4",
+    "later:5",
+  ],
+  "sable 1 hpAverage": [],
+  "sable 1 hpFraction": [
+    "hp",
+  ],
+  "sable 1 hpHigh": [
+    "hp",
+  ],
+  "sable 1 hpLow": [
+    "hp",
+  ],
+  "sable 1 otherClass": [
+    "class",
+    "choice:wizard-core/skills",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:2",
+    "later:3",
+    "later:4",
+    "later:5",
+  ],
+  "sable 1 same": [],
+  "sable 1 unknownClass": [
+    "class",
+  ],
+  "sable 2 badReplace": [],
+  "sable 2 emptied": [
+    "choice:warlock-eldritch-invocations/invocations",
+    "choice:warlock-pact-magic/spells",
+    "later:5",
+  ],
+  "sable 2 emptyReplaceBoth": [],
+  "sable 2 emptyReplaceNew": [],
+  "sable 2 emptyReplaceOld": [],
+  "sable 2 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:3",
+    "later:4",
+    "later:5",
+  ],
+  "sable 2 hpAverage": [],
+  "sable 2 hpFraction": [
+    "hp",
+  ],
+  "sable 2 hpHigh": [
+    "hp",
+  ],
+  "sable 2 hpLow": [
+    "hp",
+  ],
+  "sable 2 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:3",
+    "later:4",
+    "later:5",
+  ],
+  "sable 2 same": [],
+  "sable 2 unknownClass": [
+    "class",
+  ],
+  "sable 3 badReplace": [],
+  "sable 3 emptied": [
+    "choice:warlock-pact-magic/spells",
+    "choice:warlock-subclass/subclass",
+  ],
+  "sable 3 emptyReplaceBoth": [],
+  "sable 3 emptyReplaceNew": [],
+  "sable 3 emptyReplaceOld": [],
+  "sable 3 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:4",
+    "later:5",
+  ],
+  "sable 3 hpAverage": [],
+  "sable 3 hpFraction": [
+    "hp",
+  ],
+  "sable 3 hpHigh": [
+    "hp",
+  ],
+  "sable 3 hpLow": [
+    "hp",
+  ],
+  "sable 3 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:4",
+    "later:5",
+  ],
+  "sable 3 same": [],
+  "sable 3 unknownClass": [
+    "class",
+  ],
+  "sable 4 badReplace": [],
+  "sable 4 emptied": [
+    "choice:warlock-pact-magic/cantrips",
+    "choice:warlock-pact-magic/spells",
+    "choice:warlock-asi-4/feat",
+  ],
+  "sable 4 emptyReplaceBoth": [],
+  "sable 4 emptyReplaceNew": [],
+  "sable 4 emptyReplaceOld": [],
+  "sable 4 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:5",
+  ],
+  "sable 4 hpAverage": [],
+  "sable 4 hpFraction": [
+    "hp",
+  ],
+  "sable 4 hpHigh": [
+    "hp",
+  ],
+  "sable 4 hpLow": [
+    "hp",
+  ],
+  "sable 4 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:5",
+  ],
+  "sable 4 same": [],
+  "sable 4 unknownClass": [
+    "class",
+  ],
+  "sable 5 badReplace": [],
+  "sable 5 emptied": [
+    "choice:warlock-eldritch-invocations/invocations",
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 5 emptyReplaceBoth": [],
+  "sable 5 emptyReplaceNew": [],
+  "sable 5 emptyReplaceOld": [],
+  "sable 5 fighter": [
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+  ],
+  "sable 5 hpAverage": [],
+  "sable 5 hpFraction": [
+    "hp",
+  ],
+  "sable 5 hpHigh": [
+    "hp",
+  ],
+  "sable 5 hpLow": [
+    "hp",
+  ],
+  "sable 5 otherClass": [
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+  ],
+  "sable 5 same": [],
+  "sable 5 unknownClass": [
+    "class",
+  ],
+  "sable 6 badReplace": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 emptied": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 emptyReplaceBoth": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 emptyReplaceNew": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 emptyReplaceOld": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 fighter": [
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+  ],
+  "sable 6 hpAverage": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 hpFraction": [
+    "hp",
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 hpHigh": [
+    "hp",
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 hpLow": [
+    "hp",
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 otherClass": [
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+  ],
+  "sable 6 same": [
+    "choice:warlock-pact-magic/spells",
+  ],
+  "sable 6 unknownClass": [
+    "class",
+  ],
+  "wren 1 badReplace": [],
+  "wren 1 emptied": [
+    "choice:bard-core/skills",
+    "choice:bard-core/tools",
+    "choice:bard-spellcasting/cantrips",
+    "choice:bard-spellcasting/spells",
+    "later:2",
+  ],
+  "wren 1 emptyReplaceBoth": [],
+  "wren 1 emptyReplaceNew": [],
+  "wren 1 emptyReplaceOld": [],
+  "wren 1 fighter": [
+    "class",
+    "choice:fighter-core/skills",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:2",
+    "later:3",
+    "later:4",
+    "later:5",
+    "later:6",
+  ],
+  "wren 1 hpAverage": [],
+  "wren 1 hpFraction": [
+    "hp",
+  ],
+  "wren 1 hpHigh": [
+    "hp",
+  ],
+  "wren 1 hpLow": [
+    "hp",
+  ],
+  "wren 1 otherClass": [
+    "class",
+    "choice:wizard-core/skills",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:2",
+    "later:3",
+    "later:4",
+    "later:5",
+    "later:6",
+  ],
+  "wren 1 same": [],
+  "wren 1 unknownClass": [
+    "class",
+  ],
+  "wren 2 badReplace": [],
+  "wren 2 emptied": [
+    "choice:bard-spellcasting/spells",
+    "choice:bard-expertise/expertise",
+  ],
+  "wren 2 emptyReplaceBoth": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 2 emptyReplaceNew": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 2 emptyReplaceOld": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 2 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:3",
+    "later:4",
+    "later:5",
+    "later:6",
+  ],
+  "wren 2 hpAverage": [],
+  "wren 2 hpFraction": [
+    "hp",
+  ],
+  "wren 2 hpHigh": [
+    "hp",
+  ],
+  "wren 2 hpLow": [
+    "hp",
+  ],
+  "wren 2 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:3",
+    "later:4",
+    "later:5",
+    "later:6",
+  ],
+  "wren 2 same": [],
+  "wren 2 unknownClass": [
+    "class",
+  ],
+  "wren 3 badReplace": [],
+  "wren 3 emptied": [
+    "choice:bard-spellcasting/spells",
+    "choice:bard-subclass/subclass",
+  ],
+  "wren 3 emptyReplaceBoth": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 3 emptyReplaceNew": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 3 emptyReplaceOld": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 3 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:4",
+    "later:5",
+    "later:6",
+  ],
+  "wren 3 hpAverage": [],
+  "wren 3 hpFraction": [
+    "hp",
+  ],
+  "wren 3 hpHigh": [
+    "hp",
+  ],
+  "wren 3 hpLow": [
+    "hp",
+  ],
+  "wren 3 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:4",
+    "later:5",
+    "later:6",
+  ],
+  "wren 3 same": [],
+  "wren 3 unknownClass": [
+    "class",
+  ],
+  "wren 4 badReplace": [],
+  "wren 4 emptied": [
+    "choice:bard-spellcasting/cantrips",
+    "choice:bard-spellcasting/spells",
+    "choice:bard-asi-4/feat",
+  ],
+  "wren 4 emptyReplaceBoth": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 4 emptyReplaceNew": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 4 emptyReplaceOld": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 4 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:5",
+    "later:6",
+  ],
+  "wren 4 hpAverage": [],
+  "wren 4 hpFraction": [
+    "hp",
+  ],
+  "wren 4 hpHigh": [
+    "hp",
+  ],
+  "wren 4 hpLow": [
+    "hp",
+  ],
+  "wren 4 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:5",
+    "later:6",
+  ],
+  "wren 4 same": [],
+  "wren 4 unknownClass": [
+    "class",
+  ],
+  "wren 5 badReplace": [],
+  "wren 5 emptied": [
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 5 emptyReplaceBoth": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 5 emptyReplaceNew": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 5 emptyReplaceOld": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 5 fighter": [
+    "class",
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+    "later:6",
+  ],
+  "wren 5 hpAverage": [],
+  "wren 5 hpFraction": [
+    "hp",
+  ],
+  "wren 5 hpHigh": [
+    "hp",
+  ],
+  "wren 5 hpLow": [
+    "hp",
+  ],
+  "wren 5 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+    "later:6",
+  ],
+  "wren 5 same": [],
+  "wren 5 unknownClass": [
+    "class",
+  ],
+  "wren 6 badReplace": [],
+  "wren 6 emptied": [
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 6 emptyReplaceBoth": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 6 emptyReplaceNew": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 6 emptyReplaceOld": [
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 6 fighter": [
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+  ],
+  "wren 6 hpAverage": [],
+  "wren 6 hpFraction": [
+    "hp",
+  ],
+  "wren 6 hpHigh": [
+    "hp",
+  ],
+  "wren 6 hpLow": [
+    "hp",
+  ],
+  "wren 6 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+  ],
+  "wren 6 same": [],
+  "wren 6 unknownClass": [
+    "class",
+  ],
+  "wren 7 badReplace": [
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 emptied": [
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 emptyReplaceBoth": [
+    "choice:bard-spellcasting/spells",
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 7 emptyReplaceNew": [
+    "choice:bard-spellcasting/spells",
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 7 emptyReplaceOld": [
+    "choice:bard-spellcasting/spells",
+    "replace:bard-spellcasting/spells",
+  ],
+  "wren 7 fighter": [
+    "choice:fighter-fighting-style/fighting-style",
+    "choice:fighter-weapon-mastery/mastery",
+  ],
+  "wren 7 hpAverage": [
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 hpFraction": [
+    "hp",
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 hpHigh": [
+    "hp",
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 hpLow": [
+    "hp",
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 otherClass": [
+    "class",
+    "choice:wizard-spellcasting/cantrips",
+    "choice:wizard-spellcasting/spellbook",
+    "choice:wizard-spellcasting/spells",
+  ],
+  "wren 7 same": [
+    "choice:bard-spellcasting/spells",
+  ],
+  "wren 7 unknownClass": [
+    "class",
+  ],
+}

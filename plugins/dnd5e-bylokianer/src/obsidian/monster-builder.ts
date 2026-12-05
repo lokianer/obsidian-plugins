@@ -219,12 +219,29 @@ export class MonsterBuilderModal extends Modal {
   // ── the form ───────────────────────────────────────────────────────────────────────────────
 
   private renderForm(): void {
-    const { t, lang } = this.deps;
-    const b = this.block;
+    const { t } = this.deps;
     const form = this.formEl;
     form.empty();
     this.renderImported(form);
+    this.renderPicker(form);
+    this.renderIdentity(form);
+    this.renderDefence(form);
+    this.renderAbilities(form);
+    this.renderDamage(form);
+    this.renderSenses(form);
+    for (const [key, heading] of LISTS) this.entries(form, key, heading);
+    new Setting(form).addButton((button) =>
+      button
+        .setButtonText(t('monsterBuilder.create'))
+        .setCta()
+        .onClick(() => void this.finish()),
+    );
+    this.drawPreview();
+  }
 
+  /** The SRD monsters to start from: a search over tiles. */
+  private renderPicker(form: HTMLElement): void {
+    const { t } = this.deps;
     new Setting(form).setName(t('monsterBuilder.from')).setHeading();
     const picker = form.createDiv({ cls: 'dnd5e-npc-picker' });
     const search = picker.createEl('input', {
@@ -238,7 +255,12 @@ export class MonsterBuilderModal extends Modal {
       this.drawTiles(tiles);
     });
     this.drawTiles(tiles);
+  }
 
+  /** Name, size, type, subtype, alignment and challenge rating. */
+  private renderIdentity(form: HTMLElement): void {
+    const { t, lang } = this.deps;
+    const b = this.block;
     new Setting(form).setName(t('monsterBuilder.identity')).setHeading();
     this.text(form, t('builder.name'), b.name ?? '', (v) => (b.name = v), 'dnd5e-monster-name');
     this.pick(
@@ -279,14 +301,24 @@ export class MonsterBuilderModal extends Modal {
       (v) => (b.cr = v),
       'dnd5e-monster-cr',
     );
+  }
 
+  /** Armour Class, hit points, hit dice and speed. */
+  private renderDefence(form: HTMLElement): void {
+    const { t } = this.deps;
+    const b = this.block;
     new Setting(form).setName(t('monsterBuilder.defence')).setHeading();
     this.number(form, t('statblock.ac'), b.ac, (v) => (b.ac = v), 'dnd5e-monster-ac');
     this.text(form, t('monsterBuilder.acNote'), b.acClass ?? '', (v) => (b.acClass = v || null));
     this.number(form, t('statblock.hp'), b.hp, (v) => (b.hp = v), 'dnd5e-monster-hp');
     this.text(form, t('monsterBuilder.hitDice'), b.hitDice ?? '', (v) => (b.hitDice = v || null));
     this.text(form, t('statblock.speed'), b.speed ?? '', (v) => (b.speed = v || null));
+  }
 
+  /** The six ability scores (1–30), then saves and skills as one line each. */
+  private renderAbilities(form: HTMLElement): void {
+    const { t } = this.deps;
+    const b = this.block;
     new Setting(form).setName(t('monsterBuilder.abilities')).setHeading();
     const grid = form.createDiv({ cls: 'dnd5e-monster-abilities' });
     const labels = t('statblock.abilities').split(',');
@@ -323,6 +355,12 @@ export class MonsterBuilderModal extends Modal {
       '',
       t('monsterBuilder.skillsHint'),
     );
+  }
+
+  /** Damage vulnerabilities, resistances and immunities, and condition immunities. */
+  private renderDamage(form: HTMLElement): void {
+    const { t } = this.deps;
+    const b = this.block;
     this.text(
       form,
       t('statblock.vulnerabilities'),
@@ -347,20 +385,14 @@ export class MonsterBuilderModal extends Modal {
       b.conditionImmunities ?? '',
       (v) => (b.conditionImmunities = v || null),
     );
+  }
 
+  private renderSenses(form: HTMLElement): void {
+    const { t } = this.deps;
+    const b = this.block;
     new Setting(form).setName(t('monsterBuilder.senses')).setHeading();
     this.text(form, t('statblock.senses'), b.senses ?? '', (v) => (b.senses = v || null));
     this.text(form, t('statblock.languages'), b.languages ?? '', (v) => (b.languages = v || null));
-
-    for (const [key, heading] of LISTS) this.entries(form, key, heading);
-
-    new Setting(form).addButton((button) =>
-      button
-        .setButtonText(t('monsterBuilder.create'))
-        .setCta()
-        .onClick(() => void this.finish()),
-    );
-    this.drawPreview();
   }
 
   private drawTiles(parent: HTMLElement): void {

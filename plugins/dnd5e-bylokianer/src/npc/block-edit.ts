@@ -77,13 +77,8 @@ interface Item {
   fields: Map<string, { line: number; token: string }>;
 }
 
-/** The entries of a list key within a block's lines, and where the key and its list end. */
-function entries(
-  lines: readonly string[],
-  key: EntryKey,
-): { keyLine: number; end: number; items: Item[] } | null {
-  const keyLine = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
-  if (keyLine === -1) return null;
+/** The line after the list under `keyLine`: the next key, less trailing blank lines. */
+function listEnd(lines: readonly string[], keyLine: number): number {
   let end = keyLine + 1;
   while (end < lines.length) {
     const line = lines[end] ?? '';
@@ -91,7 +86,11 @@ function entries(
     end++;
   }
   while (end > keyLine + 1 && (lines[end - 1] ?? '').trim() === '') end--;
+  return end;
+}
 
+/** The `- ` items of the list lines `keyLine + 1 … end` with the fields they hold. */
+function readItems(lines: readonly string[], keyLine: number, end: number): Item[] {
   const items: Item[] = [];
   for (let i = keyLine + 1; i < end; i++) {
     const line = lines[i] ?? '';
@@ -109,7 +108,18 @@ function entries(
       item.fields.set(parsed.key, { line: i, token: parsed.token });
     }
   }
-  return { keyLine, end, items };
+  return items;
+}
+
+/** The entries of a list key within a block's lines, and where the key and its list end. */
+function entries(
+  lines: readonly string[],
+  key: EntryKey,
+): { keyLine: number; end: number; items: Item[] } | null {
+  const keyLine = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
+  if (keyLine === -1) return null;
+  const end = listEnd(lines, keyLine);
+  return { keyLine, end, items: readItems(lines, keyLine, end) };
 }
 
 /** Sets an entry's `name` or `desc`; refuses when it says something else than `expect` now. */

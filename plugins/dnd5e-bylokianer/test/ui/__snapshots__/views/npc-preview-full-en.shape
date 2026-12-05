@@ -1,0 +1,90 @@
+div.dnd5e-npc-preview
+  div.dnd5e-npc-card
+    div.dnd5e-npc-card-eyebrow.dnd5e-section-head "Preview"
+    div.dnd5e-npc-card-name "Adran Anvilhand"
+    div.dnd5e-npc-card-sub "Dwarf · Dockworker · old"
+    div.dnd5e-npc-card-tags
+      span.dnd5e-pill "The Gutter Court"
+      span.dnd5e-pill "Barbarian"
+      span.dnd5e-pill "lawful neutral"
+    div.dnd5e-npc-card-traits "Dwarven Resilience · Stonecunning · Dwarven Toughness"
+    div.dnd5e-npc-card-archetype
+      div.dnd5e-section-head "Guard"
+      div.dnd5e-sb-short
+        div.dnd5e-sb-pills
+          div.dnd5e-sb-pill
+            span.dnd5e-sb-label "AC"
+            span "16"
+          div.dnd5e-sb-pill
+            span.dnd5e-sb-label "HP"
+            span "11"
+          div.dnd5e-sb-pill
+            span.dnd5e-sb-label "CR"
+            span "1/8"
+          div.dnd5e-sb-pill
+            span.dnd5e-sb-label "Speed"
+            span "30 ft."
+        div.dnd5e-sb-short-abilities
+          div [aria-label=STR 13]
+            div.dnd5e-sb-ability-label "STR"
+            div "+1"
+          div [aria-label=DEX 12]
+            div.dnd5e-sb-ability-label "DEX"
+            div "+1"
+          div [aria-label=CON 12]
+            div.dnd5e-sb-ability-label "CON"
+            div "+1"
+          div [aria-label=INT 10]
+            div.dnd5e-sb-ability-label "INT"
+            div "+0"
+          div [aria-label=WIS 11]
+            div.dnd5e-sb-ability-label "WIS"
+            div "+0"
+          div [aria-label=CHA 10]
+            div.dnd5e-sb-ability-label "CHA"
+            div "+0"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Appearance"
+      div "a braided red beard, deep-set brown eyes, ruddy, weathered skin; Ink-stained fingers and a pen behind one ear"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Build"
+      div "Tall and gaunt"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Manner"
+      div "Speaks in a whisper and expects you to lean in"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Voice"
+      div "A deep, rumbling voice"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Wants"
+      div "To pay off a debt before anyone finds out"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Ideal"
+      div "Order: rules keep the city alive"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Bond"
+      div "Would die for their younger brother"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Flaw"
+      div "Cannot keep a secret"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Quirk"
+      div "Collects buttons from everyone they meet"
+    div.dnd5e-npc-card-line.is-secret
+      div.dnd5e-npc-card-label
+        span [data-icon=eye-off]
+        span "Secret"
+      div "Informs for the watch"
+    div.dnd5e-npc-card-line
+      div.dnd5e-npc-card-label
+        span "Hook"
+      div "Needs someone to deliver a sealed box, no questions"

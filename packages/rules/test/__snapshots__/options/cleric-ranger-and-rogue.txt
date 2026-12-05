@@ -1,0 +1,154 @@
+build halfling soldier str=14 dex=14 con=14 int=14 wis=14 cha=14 classes=cleric×5,ranger×5,rogue×10
+LC origin-languages/languages [language] wanted=2 options=6
+  chosen common-sign-language draconic
+  options + common-sign-language draconic gnomish goblin halfling orc
+LC soldier-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen str dex con
+  options + str dex con
+LC soldier-proficiencies/tool [tool] wanted=1 options=4
+  chosen dice-set
+  options + dice-set dragonchess-set playing-cards-set three-dragon-ante-set
+L1 cleric-core/skills [skill] wanted=2 options=5
+  chosen history insight
+  options + history insight medicine persuasion religion
+L1 cleric-spellcasting/cantrips [spell replace:level list=cleric] wanted=3 max=0 pool=13
+  chosen cleric-0-1-0 cleric-0-1-1 cleric-0-1-2
+  pool + cleric-0-1-0 cleric-0-1-1 cleric-0-1-2 cleric-0-4-0 cleric-1-1-0 cleric-1-1-1 cleric-1-1-2 cleric-1-1-3 cleric-1-2-0 cleric-2-3-0 cleric-2-4-0 cleric-3-5-0 cleric-3-5-1
+L1 cleric-spellcasting/spells [spell list=cleric] wanted=4 max=1 pool=13
+  chosen cleric-1-1-0 cleric-1-1-1 cleric-1-1-2 cleric-1-1-3
+L1 cleric-divine-order/divine-order [option] wanted=1 options=2
+  chosen cleric-divine-order-protector
+  options + cleric-divine-order-protector cleric-divine-order-thaumaturge
+L2 cleric-spellcasting/cantrips wanted=0 swap=none max=0 held=3 pool=13
+  held + cleric-0-1-0 cleric-0-1-1 cleric-0-1-2
+L2 cleric-spellcasting/spells wanted=1 max=1 pool=13
+  chosen cleric-1-2-0
+L3 = cleric-spellcasting/cantrips
+L3 cleric-spellcasting/spells wanted=1 max=2 pool=13
+  chosen cleric-2-3-0
+L3 cleric-subclass/subclass [subclass] wanted=1 options=1
+  chosen cleric/life-domain
+  options + cleric/life-domain
+L4 cleric-spellcasting/cantrips wanted=1 swap=none max=0 held=3 pool=13
+  chosen cleric-0-4-0
+L4 cleric-spellcasting/spells wanted=1 max=2 pool=13
+  chosen cleric-2-4-0
+L4 cleric-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 cleric-spellcasting/cantrips wanted=0 swap=none max=0 held=4 pool=13
+  held + cleric-0-4-0
+L5 cleric-spellcasting/spells wanted=2 max=3 pool=13
+  chosen cleric-3-5-0 cleric-3-5-1
+L6 ranger-multiclass/skills [skill] wanted=1 options=6
+  chosen animal-handling
+  options + animal-handling investigation nature perception stealth survival
+L6 ranger-spellcasting/spells [spell list=ranger] wanted=2 max=1 pool=6
+  chosen ranger-1-6-0 ranger-1-6-1
+  pool + ranger-1-6-0 ranger-1-6-1 ranger-1-7-0 ranger-1-8-0 ranger-1-9-0 ranger-2-10-0
+L6 ranger-weapon-mastery/mastery [mastery] wanted=2 options=36
+  chosen club dagger
+  options + club dagger javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip blowgun hand-crossbow
+  options + heavy-crossbow longbow musket pistol
+L7 ranger-spellcasting/spells wanted=1 max=1 pool=6
+  chosen ranger-1-7-0
+L7 ranger-deft-explorer/expertise [expertise] wanted=1 options=2
+  chosen animal-handling
+  options + animal-handling intimidation
+L7 ranger-deft-explorer/languages [language] wanted=2 options=6
+  chosen dwarvish elvish
+  options + dwarvish elvish gnomish goblin halfling orc
+L7 ranger-fighting-style/fighting-style [feat] wanted=1 options=4
+  chosen archery
+  options + archery defense great-weapon-fighting two-weapon-fighting
+L7 ranger-fighting-style/druidic-warrior [option] wanted=1 options=1
+  chosen ranger-druidic-warrior
+  options + ranger-druidic-warrior
+L7 ranger-druidic-warrior/cantrips [spell replace:level list=druid] wanted=2 max=0 pool=2
+  chosen druid-0-7-0 druid-0-7-1
+  pool + druid-0-7-0 druid-0-7-1
+L8 ranger-spellcasting/spells wanted=1 max=1 pool=6
+  chosen ranger-1-8-0
+L8 ranger-druidic-warrior/cantrips wanted=0 swap=none max=0 held=2 pool=2
+  held + druid-0-7-0 druid-0-7-1
+L8 ranger-subclass/subclass [subclass] wanted=1 options=1
+  chosen ranger/hunter
+  options + ranger/hunter
+L8 hunter-hunters-prey/hunters-prey [option] wanted=1 options=2
+  chosen hunter-colossus-slayer
+  options + hunter-colossus-slayer hunter-horde-breaker
+L9 ranger-spellcasting/spells wanted=1 max=1 pool=6
+  chosen ranger-1-9-0
+L9 = ranger-druidic-warrior/cantrips
+L9 ranger-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L9 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L10 ranger-spellcasting/spells wanted=1 max=2 pool=6
+  chosen ranger-2-10-0
+L10 = ranger-druidic-warrior/cantrips
+L11 rogue-multiclass/skills [skill] wanted=1 options=7
+  chosen acrobatics
+  options + acrobatics deception investigation perception persuasion sleight-of-hand stealth
+L11 rogue-expertise/expertise [expertise] wanted=2 options=3
+  chosen athletics history
+  options + athletics history intimidation
+L11 rogue-thieves-cant/language [language] wanted=1 options=5
+  chosen giant
+  options + giant gnomish goblin halfling orc
+L11 rogue-weapon-mastery/mastery [mastery] wanted=2 options=36
+  chosen greatclub handaxe
+  options + greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip blowgun
+  options + hand-crossbow heavy-crossbow longbow musket pistol
+L13 rogue-subclass/subclass [subclass] wanted=1 options=1
+  chosen rogue/thief
+  options + rogue/thief
+L14 rogue-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L14 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L16 rogue-expertise-6/expertise [expertise] wanted=2 options=3
+  chosen acrobatics insight
+  options + acrobatics insight intimidation
+L18 rogue-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L18 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L20 rogue-asi-10/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L20 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+── rest
+L20 cleric-spellcasting/spells [spell rest=any list=cleric] wanted=9 max=3 pool=13
+  chosen cleric-1-1-0 cleric-1-1-1 cleric-1-1-2 cleric-1-1-3 cleric-1-2-0 cleric-2-3-0 cleric-2-4-0 cleric-3-5-0 cleric-3-5-1
+L20 ranger-spellcasting/spells [spell rest=one list=ranger] wanted=0 swap=none max=2 held=6 pool=6
+  chosen ranger-1-6-0 ranger-1-6-1 ranger-1-7-0 ranger-1-8-0 ranger-1-9-0 ranger-2-10-0
+  held + ranger-1-6-0 ranger-1-6-1 ranger-1-7-0 ranger-1-8-0 ranger-1-9-0 ranger-2-10-0
+L20 ranger-weapon-mastery/mastery [mastery rest=any] wanted=2 options=36
+  chosen club dagger
+L20 rogue-weapon-mastery/mastery [mastery rest=any] wanted=2 options=36
+  chosen greatclub handaxe
+── after a rest
+L20 cleric-spellcasting/spells wanted=9 max=3 pool=13
+  chosen cleric-1-1-0-rested cleric-1-1-1-rested cleric-1-1-2-rested cleric-1-1-3-rested cleric-1-2-0-rested cleric-2-3-0-rested cleric-2-4-0-rested cleric-3-5-0-rested cleric-3-5-1-rested
+  pool + cleric-1-1-0-rested cleric-1-1-1-rested cleric-1-1-2-rested cleric-1-1-3-rested cleric-1-2-0-rested cleric-2-3-0-rested cleric-2-4-0-rested cleric-3-5-0-rested cleric-3-5-1-rested
+  pool - cleric-1-1-0 cleric-1-1-1 cleric-1-1-2 cleric-1-1-3 cleric-1-2-0 cleric-2-3-0 cleric-2-4-0 cleric-3-5-0 cleric-3-5-1
+L20 ranger-spellcasting/spells wanted=0 swap=none max=2 held=6 pool=6
+  chosen ranger-1-6-0-rested ranger-1-6-1-rested ranger-1-7-0-rested ranger-1-8-0-rested ranger-1-9-0-rested ranger-2-10-0-rested
+  held + ranger-1-6-0-rested ranger-1-6-1-rested ranger-1-7-0-rested ranger-1-8-0-rested ranger-1-9-0-rested ranger-2-10-0-rested
+  held - ranger-1-6-0 ranger-1-6-1 ranger-1-7-0 ranger-1-8-0 ranger-1-9-0 ranger-2-10-0
+  pool + ranger-1-6-0-rested ranger-1-6-1-rested ranger-1-7-0-rested ranger-1-8-0-rested ranger-1-9-0-rested ranger-2-10-0-rested
+  pool - ranger-1-6-0 ranger-1-6-1 ranger-1-7-0 ranger-1-8-0 ranger-1-9-0 ranger-2-10-0
+L20 ranger-weapon-mastery/mastery wanted=2 options=38
+  chosen javelin light-hammer
+  options + greatclub handaxe
+L20 rogue-weapon-mastery/mastery wanted=2 options=38
+  chosen javelin light-hammer
+  options + club dagger

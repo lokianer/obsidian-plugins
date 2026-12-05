@@ -1,0 +1,46 @@
+── Dagny
+div.dnd5e-battle-row.is-down.is-out.is-party [data-id=Dagny] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "18"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Dagny"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-critical.is-low [style=--dnd5e-hp: 0%;]
+    div.dnd5e-battle-meta
+      span "HP 0/71"
+      span "AC 15"
+    div.dnd5e-battle-chips
+      span.dnd5e-battle-chip.dnd5e-pill.is-out "Dead"
+── Owlbear
+div.dnd5e-battle-row.is-enemy [data-id=Owlbear] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "11"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Owlbear"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 51%;]
+    div.dnd5e-battle-meta
+      span "HP 30/59"
+      span "AC 13"
+    div.dnd5e-battle-chips
+── Thug 1
+div.dnd5e-battle-row.is-enemy.is-turn [data-id=Thug 1] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "11"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Thug 1"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-low [style=--dnd5e-hp: 50%;]
+    div.dnd5e-battle-meta
+      span "HP 16/32"
+      span "AC 12"
+    div.dnd5e-battle-chips
+      span.dnd5e-battle-chip.dnd5e-pill "Grappled"
+── Thug 2
+div.dnd5e-battle-row.is-enemy.is-picked [data-id=Thug 2] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "11"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Thug 2"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-critical.is-low [style=--dnd5e-hp: 13%;]
+    div.dnd5e-battle-meta
+      span "HP 4/32"
+      span "AC 12"
+    div.dnd5e-battle-chips

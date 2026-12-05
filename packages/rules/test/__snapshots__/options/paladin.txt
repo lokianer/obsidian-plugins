@@ -1,0 +1,137 @@
+build human sage str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=paladin×20
+LC human-skillful/skill [skill] wanted=1 options=14
+  chosen acrobatics
+  options + acrobatics animal-handling deception intimidation investigation medicine nature perception performance persuasion religion sleight-of-hand stealth survival
+LC human-versatile/feat [feat] wanted=1 options=4
+  chosen alert
+  options + alert magic-initiate savage-attacker skilled
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC sage-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen con int wis
+  options + con int wis
+L1 paladin-core/skills [skill] wanted=2 options=6
+  chosen athletics insight
+  options + athletics insight intimidation medicine persuasion religion
+L1 paladin-spellcasting/spells [spell list=paladin] wanted=2 max=1 pool=15
+  chosen paladin-1-1-0 paladin-1-1-1
+  pool + paladin-1-1-0 paladin-1-1-1 paladin-1-2-0 paladin-1-3-0 paladin-1-4-0 paladin-2-5-0 paladin-2-7-0 paladin-3-11-0 paladin-3-9-0 paladin-3-9-1 paladin-4-13-0 paladin-4-15-0 paladin-5-17-0 paladin-5-17-1 paladin-5-19-0
+L1 paladin-weapon-mastery/mastery [mastery] wanted=2 options=38
+  chosen club dagger
+  options + club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options + blowgun hand-crossbow heavy-crossbow longbow musket pistol
+L2 paladin-spellcasting/spells wanted=1 max=1 pool=15
+  chosen paladin-1-2-0
+L2 paladin-fighting-style/fighting-style [feat] wanted=1 options=4
+  chosen archery
+  options + archery defense great-weapon-fighting two-weapon-fighting
+L2 paladin-fighting-style/blessed-warrior [option] wanted=1 options=1
+  chosen paladin-blessed-warrior
+  options + paladin-blessed-warrior
+L2 paladin-blessed-warrior/cantrips [spell replace:level list=cleric] wanted=2 max=0 pool=2
+  chosen cleric-0-2-0 cleric-0-2-1
+  pool + cleric-0-2-0 cleric-0-2-1
+L3 paladin-spellcasting/spells wanted=1 max=1 pool=15
+  chosen paladin-1-3-0
+L3 paladin-blessed-warrior/cantrips wanted=0 swap=none max=0 held=2 pool=2
+  held + cleric-0-2-0 cleric-0-2-1
+L3 paladin-subclass/subclass [subclass] wanted=1 options=1
+  chosen paladin/oath-of-devotion
+  options + paladin/oath-of-devotion
+L4 paladin-spellcasting/spells wanted=1 max=1 pool=15
+  chosen paladin-1-4-0
+L4 = paladin-blessed-warrior/cantrips
+L4 paladin-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 paladin-spellcasting/spells wanted=1 max=2 pool=15
+  chosen paladin-2-5-0
+L5 = paladin-blessed-warrior/cantrips
+L6 = paladin-blessed-warrior/cantrips
+L7 paladin-spellcasting/spells wanted=1 max=2 pool=15
+  chosen paladin-2-7-0
+L7 = paladin-blessed-warrior/cantrips
+L8 = paladin-blessed-warrior/cantrips
+L8 paladin-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 paladin-spellcasting/spells wanted=2 max=3 pool=15
+  chosen paladin-3-9-0 paladin-3-9-1
+L9 = paladin-blessed-warrior/cantrips
+L10 = paladin-blessed-warrior/cantrips
+L11 paladin-spellcasting/spells wanted=1 max=3 pool=15
+  chosen paladin-3-11-0
+L11 = paladin-blessed-warrior/cantrips
+L12 = paladin-blessed-warrior/cantrips
+L12 paladin-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 paladin-spellcasting/spells wanted=1 max=4 pool=15
+  chosen paladin-4-13-0
+L13 = paladin-blessed-warrior/cantrips
+L14 = paladin-blessed-warrior/cantrips
+L15 paladin-spellcasting/spells wanted=1 max=4 pool=15
+  chosen paladin-4-15-0
+L15 = paladin-blessed-warrior/cantrips
+L16 = paladin-blessed-warrior/cantrips
+L16 paladin-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 paladin-spellcasting/spells wanted=2 max=5 pool=15
+  chosen paladin-5-17-0 paladin-5-17-1
+L17 = paladin-blessed-warrior/cantrips
+L18 = paladin-blessed-warrior/cantrips
+L19 paladin-spellcasting/spells wanted=1 max=5 pool=15
+  chosen paladin-5-19-0
+L19 = paladin-blessed-warrior/cantrips
+L19 paladin-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = paladin-blessed-warrior/cantrips
+── rest
+L20 paladin-spellcasting/spells [spell rest=one list=paladin] wanted=0 swap=none max=5 held=15 pool=15
+  chosen paladin-1-1-0 paladin-1-1-1 paladin-1-2-0 paladin-1-3-0 paladin-1-4-0 paladin-2-5-0 paladin-2-7-0 paladin-3-9-0 paladin-3-9-1 paladin-3-11-0 paladin-4-13-0 paladin-4-15-0 paladin-5-17-0 paladin-5-17-1 paladin-5-19-0
+  held + paladin-1-1-0 paladin-1-1-1 paladin-1-2-0 paladin-1-3-0 paladin-1-4-0 paladin-2-5-0 paladin-2-7-0 paladin-3-9-0 paladin-3-9-1 paladin-3-11-0 paladin-4-13-0 paladin-4-15-0 paladin-5-17-0 paladin-5-17-1 paladin-5-19-0
+L20 paladin-weapon-mastery/mastery [mastery rest=any] wanted=2 options=38
+  chosen club dagger
+── after a rest
+L20 paladin-spellcasting/spells wanted=0 swap=none max=5 held=15 pool=15
+  chosen paladin-1-1-0-rested paladin-1-1-1-rested paladin-1-2-0-rested paladin-1-3-0-rested paladin-1-4-0-rested paladin-2-5-0-rested paladin-2-7-0-rested paladin-3-9-0-rested paladin-3-9-1-rested paladin-3-11-0-rested paladin-4-13-0-rested paladin-4-15-0-rested
+  chosen paladin-5-17-0-rested paladin-5-17-1-rested paladin-5-19-0-rested
+  held + paladin-1-1-0-rested paladin-1-1-1-rested paladin-1-2-0-rested paladin-1-3-0-rested paladin-1-4-0-rested paladin-2-5-0-rested paladin-2-7-0-rested paladin-3-9-0-rested paladin-3-9-1-rested paladin-3-11-0-rested paladin-4-13-0-rested paladin-4-15-0-rested
+  held + paladin-5-17-0-rested paladin-5-17-1-rested paladin-5-19-0-rested
+  held - paladin-1-1-0 paladin-1-1-1 paladin-1-2-0 paladin-1-3-0 paladin-1-4-0 paladin-2-5-0 paladin-2-7-0 paladin-3-9-0 paladin-3-9-1 paladin-3-11-0 paladin-4-13-0 paladin-4-15-0 paladin-5-17-0 paladin-5-17-1 paladin-5-19-0
+  pool + paladin-1-1-0-rested paladin-1-1-1-rested paladin-1-2-0-rested paladin-1-3-0-rested paladin-1-4-0-rested paladin-2-5-0-rested paladin-2-7-0-rested paladin-3-11-0-rested paladin-3-9-0-rested paladin-3-9-1-rested paladin-4-13-0-rested paladin-4-15-0-rested
+  pool + paladin-5-17-0-rested paladin-5-17-1-rested paladin-5-19-0-rested
+  pool - paladin-1-1-0 paladin-1-1-1 paladin-1-2-0 paladin-1-3-0 paladin-1-4-0 paladin-2-5-0 paladin-2-7-0 paladin-3-11-0 paladin-3-9-0 paladin-3-9-1 paladin-4-13-0 paladin-4-15-0 paladin-5-17-0 paladin-5-17-1 paladin-5-19-0
+L20 paladin-weapon-mastery/mastery wanted=2 options=38
+  chosen greatclub handaxe
+── a level-1 copy
+LC human-skillful/skill wanted=1 options=14
+  chosen acrobatics
+LC human-versatile/feat wanted=1 options=4
+  chosen alert
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC sage-ability-scores/abilities wanted=3 options=3
+  chosen con int wis
+L1 paladin-core/skills wanted=2 options=6
+  chosen athletics insight
+L1 paladin-spellcasting/spells wanted=2 max=1 pool=2
+  chosen paladin-1-1-0 paladin-1-1-1
+  pool - paladin-1-2-0 paladin-1-3-0 paladin-1-4-0 paladin-2-5-0 paladin-2-7-0 paladin-3-11-0 paladin-3-9-0 paladin-3-9-1 paladin-4-13-0 paladin-4-15-0 paladin-5-17-0 paladin-5-17-1 paladin-5-19-0
+L1 paladin-weapon-mastery/mastery wanted=2 options=38
+  chosen club dagger

@@ -1,0 +1,96 @@
+build human soldier str=8 dex=8 con=10 int=8 wis=8 cha=8 classes=fighter×12
+LC human-skillful/skill [skill] wanted=1 options=14
+  chosen acrobatics
+  options + acrobatics arcana deception insight investigation medicine nature perception performance persuasion religion sleight-of-hand stealth survival
+LC human-versatile/feat [feat] wanted=1 options=3
+  chosen alert
+  options + alert magic-initiate skilled
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC soldier-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen str dex con
+  options + str dex con
+LC soldier-proficiencies/tool [tool] wanted=1 options=4
+  chosen dice-set
+  options + dice-set dragonchess-set playing-cards-set three-dragon-ante-set
+L1 fighter-core/skills [skill] wanted=2 options=6
+  chosen animal-handling history
+  options + animal-handling history insight persuasion perception survival
+L1 fighter-fighting-style/fighting-style [feat replace:level] wanted=1 options=3
+  chosen archery
+  options + archery great-weapon-fighting two-weapon-fighting
+L1 fighter-weapon-mastery/mastery [mastery] wanted=3 options=36
+  chosen club dagger greatclub
+  options + club dagger greatclub light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip blowgun
+  options + hand-crossbow heavy-crossbow longbow musket pistol
+L2 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options - archery
+  held + archery
+L3 fighter-fighting-style/fighting-style wanted=0 swap=archery>defense options=3 held=1
+  options + defense
+L3 fighter-subclass/subclass [subclass] wanted=1 options=1
+  chosen fighter/champion
+  options + fighter/champion
+L4 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options - defense
+  held + defense
+  held - archery
+L4 fighter-weapon-mastery/mastery wanted=1 options=34
+  chosen handaxe
+  options + handaxe
+  options - club dagger greatclub
+L4 fighter-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 = fighter-fighting-style/fighting-style
+L6 fighter-fighting-style/fighting-style wanted=0 swap=defense>archery options=3 held=1
+  options + archery
+L6 fighter-asi-6/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L6 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L7 fighter-fighting-style/fighting-style wanted=0 swap=none options=2 held=1
+  options - archery
+  held + archery
+  held - defense
+L7 champion-additional-fighting-style/fighting-style [feat] wanted=1 options=3
+  chosen defense
+  options + defense great-weapon-fighting two-weapon-fighting
+L8 = fighter-fighting-style/fighting-style
+L8 fighter-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 fighter-fighting-style/fighting-style wanted=0 swap=archery>great-weapon-fighting options=2 held=1
+L10 fighter-fighting-style/fighting-style wanted=0 swap=none options=1 held=1
+  options - great-weapon-fighting
+  held + great-weapon-fighting
+  held - archery
+L10 fighter-weapon-mastery/mastery wanted=1 options=34
+  chosen javelin
+  options + javelin
+  options - handaxe
+L11 = fighter-fighting-style/fighting-style
+L12 fighter-fighting-style/fighting-style wanted=0 swap=great-weapon-fighting>archery options=2 held=1
+  options + archery
+L12 fighter-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+── rest
+L12 fighter-weapon-mastery/mastery [mastery rest=one] wanted=0 swap=none options=38 held=5
+  chosen club dagger greatclub handaxe javelin
+  options + club dagger greatclub handaxe
+  held + club dagger greatclub handaxe javelin
+── after a rest
+L12 fighter-weapon-mastery/mastery wanted=0 swap=none options=38 held=5
+  chosen light-hammer mace quarterstaff sickle spear
+  held + light-hammer mace quarterstaff sickle spear
+  held - club dagger greatclub handaxe javelin

@@ -1,0 +1,394 @@
+{
+  "Silverstadt/Campaign.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Decks/Deck of Many Things.md": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 9,
+        "name": "Vizier",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 10,
+        "name": "Sun",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 11,
+        "name": "Moon",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 12,
+        "name": "Star",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 13,
+        "name": "Comet",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 14,
+        "name": "The Fates",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 15,
+        "name": "Throne",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 16,
+        "name": "Key",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 17,
+        "name": "Knight",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 18,
+        "name": "Gem",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 19,
+        "name": "Talons",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 20,
+        "name": "The Void",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 21,
+        "name": "Flames",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 22,
+        "name": "Skull",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 23,
+        "name": "Idiot",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 24,
+        "name": "Donjon",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 25,
+        "name": "Ruin",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 26,
+        "name": "Euryale",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 27,
+        "name": "Rogue",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 28,
+        "name": "Balance",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 29,
+        "name": "Fool",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 30,
+        "name": "Jester",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "Silverstadt/Decks/Fortunes of Bell Square.md": {
+    "cards": [
+      {
+        "effect": "Someone you trust keeps a light burning for you.",
+        "line": 13,
+        "name": "The Lantern",
+        "out": false,
+      },
+      {
+        "effect": "Money comes, and leaves just as fast.",
+        "line": 14,
+        "name": "The Drowned Coin",
+        "out": false,
+      },
+      {
+        "effect": "Patience pays: the next long rest restores an extra Hit Die.",
+        "line": 15,
+        "name": "The Heron",
+        "out": false,
+      },
+      {
+        "effect": "An old promise breaks.
+The card crumbles in her hand and leaves the deck.",
+        "line": 16,
+        "name": "The Cracked Bell",
+        "out": false,
+      },
+      {
+        "effect": "She sweeps the cards together. No more fortunes tonight.",
+        "line": 18,
+        "name": "Midnight",
+        "out": false,
+      },
+    ],
+    "draws": [
+      "2026-10-18 · [[Dagny]] · The Heron",
+    ],
+  },
+  "Silverstadt/Decks/Omens of the River.md": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 10,
+        "name": "A heron stands on the third lantern and does not fly off",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 11,
+        "name": "The water below the second arch is warm",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 12,
+        "name": "Bells under the water, faint, out of rhythm",
+        "out": true,
+      },
+      {
+        "effect": "",
+        "line": 13,
+        "name": "A drowned ledger floats up, open at a page with the party's names",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 14,
+        "name": "[[Elder Wren]] on the bank, waving them back",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 15,
+        "name": "Every lantern gutters at once, then steadies",
+        "out": true,
+      },
+      {
+        "effect": "",
+        "line": 16,
+        "name": "Ink in the river, a long dark ribbon heading upstream",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 17,
+        "name": "Nothing. The river is too quiet.",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "Silverstadt/Factions/Order of the Lantern/Aldric Thane.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/Order of the Lantern/Isolde Ferrant.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/Order of the Lantern/Sergeant Pell.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/Order of the Lantern/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Archivists/Corvin Marsh.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Archivists/Ondine Vale.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Archivists/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Drowned Choir/Brother Silt.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Drowned Choir/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Garbled Hymnal/Broken YAML – unclosed list.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Garbled Hymnal/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Gutter Court/Mira Voss.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Gutter Court/Sable.md": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 40,
+        "name": "She owes Dagny a favour for the boat business in [[Session 11 – Under the Lantern Bridge#The boat]]",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 41,
+        "name": "Knows who set the Archive fire and is frightened of them, which is new",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 42,
+        "name": "Wants out of the Court; would trade the ledger's location for passage north",
+        "out": false,
+      },
+    ],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Gutter Court/The Bench/Lady Vermillion.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Gutter Court/The Bench/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Gutter Court/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Factions/The Muddled Psalter/factions.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Monsters/Bell Square Footpad.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Monsters/Bell-Tower Gargoyle.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Monsters/Tide Lantern Wisp.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/NPCs/Brannoc Ironweld.md": {
+    "cards": [
+      {
+        "effect": "",
+        "line": 32,
+        "name": "He asked the party to look for his apprentice, who went to the [[Archive|Municipal Archive]] the day before the fire and has not come back",
+        "out": false,
+      },
+      {
+        "effect": "",
+        "line": 33,
+        "name": "Valve delivered (session 12)",
+        "out": true,
+      },
+    ],
+    "draws": [],
+  },
+  "Silverstadt/NPCs/Elder Wren.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Corin Vale.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Dagny.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Ilex.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Orrin Quill.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Sable Thorn.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Tessaly Vane.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Party/Wren Ashdown.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Silverstadt/Tables/Street Rumours.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Templates/Archetypes/Lantern Warden.md": {
+    "cards": [],
+    "draws": [],
+  },
+  "Templates/NPC.md": {
+    "cards": [],
+    "draws": [],
+  },
+}

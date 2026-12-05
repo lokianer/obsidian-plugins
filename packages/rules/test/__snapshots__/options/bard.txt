@@ -1,0 +1,150 @@
+build dwarf criminal str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=bard×20
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC criminal-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen dex con int
+  options + dex con int
+L1 bard-core/skills [skill] wanted=3 options=13
+  chosen acrobatics animal-handling arcana
+  options + acrobatics animal-handling arcana insight intimidation investigation medicine nature perception performance persuasion religion survival
+L1 bard-core/tools [tool] wanted=3 options=10
+  chosen bagpipes drum dulcimer
+  options + bagpipes drum dulcimer flute horn lute lyre pan-flute shawm viol
+L1 bard-spellcasting/cantrips [spell replace:level list=bard] wanted=2 max=0 pool=26
+  chosen bard-0-1-0 bard-0-1-1
+  pool + bard-0-1-0 bard-0-1-1 bard-0-10-0 bard-0-4-0 bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3 bard-1-2-0 bard-2-3-0 bard-2-4-0 bard-3-5-0 bard-3-5-1 bard-3-6-0 bard-4-7-0 bard-4-8-0 bard-5-10-0 bard-5-9-0 bard-5-9-1 bard-6-11-0 bard-7-13-0 bard-8-15-0 bard-9-17-0 bard-9-18-0
+  pool + bard-9-19-0 bard-9-20-0
+L1 bard-spellcasting/spells [spell replace:level list=bard] wanted=4 max=1 pool=26
+  chosen bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3
+L2 bard-spellcasting/cantrips wanted=0 swap=none max=0 held=2 pool=26
+  held + bard-0-1-0 bard-0-1-1
+L2 bard-spellcasting/spells wanted=1 swap=none max=1 held=4 pool=26
+  chosen bard-1-2-0
+  held + bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3
+L2 bard-expertise/expertise [expertise] wanted=2 options=6
+  chosen acrobatics animal-handling
+  options + acrobatics animal-handling deception history sleight-of-hand stealth
+L3 = bard-spellcasting/cantrips
+L3 bard-spellcasting/spells wanted=1 swap=none max=2 held=5 pool=26
+  chosen bard-2-3-0
+  held + bard-1-2-0
+L3 bard-subclass/subclass [subclass] wanted=1 options=1
+  chosen bard/college-of-lore
+  options + bard/college-of-lore
+L3 lore-bonus-proficiencies/skills [skill] wanted=3 options=13
+  chosen athletics deception history
+  options + athletics deception history insight intimidation investigation medicine nature perception performance persuasion religion survival
+L4 bard-spellcasting/cantrips wanted=1 swap=none max=0 held=2 pool=26
+  chosen bard-0-4-0
+L4 bard-spellcasting/spells wanted=1 swap=none max=2 held=6 pool=26
+  chosen bard-2-4-0
+  held + bard-2-3-0
+L4 bard-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 bard-spellcasting/cantrips wanted=0 swap=none max=0 held=3 pool=26
+  held + bard-0-4-0
+L5 bard-spellcasting/spells wanted=2 swap=none max=3 held=7 pool=26
+  chosen bard-3-5-0 bard-3-5-1
+  held + bard-2-4-0
+L6 = bard-spellcasting/cantrips
+L6 bard-spellcasting/spells wanted=1 swap=none max=3 held=9 pool=26
+  chosen bard-3-6-0
+  held + bard-3-5-0 bard-3-5-1
+L7 = bard-spellcasting/cantrips
+L7 bard-spellcasting/spells wanted=1 swap=none max=4 held=10 pool=26
+  chosen bard-4-7-0
+  held + bard-3-6-0
+L8 = bard-spellcasting/cantrips
+L8 bard-spellcasting/spells wanted=1 swap=none max=4 held=11 pool=26
+  chosen bard-4-8-0
+  held + bard-4-7-0
+L8 bard-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 = bard-spellcasting/cantrips
+L9 bard-spellcasting/spells wanted=2 swap=none max=5 held=12 pool=26
+  chosen bard-5-9-0 bard-5-9-1
+  held + bard-4-8-0
+L9 bard-expertise-9/expertise [expertise] wanted=2 options=6
+  chosen arcana athletics
+  options + arcana athletics deception history sleight-of-hand stealth
+L10 bard-spellcasting/cantrips wanted=1 swap=none max=0 held=3 pool=26
+  chosen bard-0-10-0
+L10 bard-spellcasting/spells wanted=1 swap=none max=5 held=14 pool=26
+  chosen bard-5-10-0
+  held + bard-5-9-0 bard-5-9-1
+L11 bard-spellcasting/cantrips wanted=0 swap=none max=0 held=4 pool=26
+  held + bard-0-10-0
+L11 bard-spellcasting/spells wanted=1 swap=none max=6 held=15 pool=26
+  chosen bard-6-11-0
+  held + bard-5-10-0
+L12 = bard-spellcasting/cantrips
+L12 bard-spellcasting/spells wanted=0 swap=none max=6 held=16 pool=26
+  held + bard-6-11-0
+L12 bard-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 = bard-spellcasting/cantrips
+L13 bard-spellcasting/spells wanted=1 swap=none max=7 held=16 pool=26
+  chosen bard-7-13-0
+L14 = bard-spellcasting/cantrips
+L14 bard-spellcasting/spells wanted=0 swap=none max=7 held=17 pool=26
+  held + bard-7-13-0
+L15 = bard-spellcasting/cantrips
+L15 bard-spellcasting/spells wanted=1 swap=none max=8 held=17 pool=26
+  chosen bard-8-15-0
+L16 = bard-spellcasting/cantrips
+L16 bard-spellcasting/spells wanted=0 swap=none max=8 held=18 pool=26
+  held + bard-8-15-0
+L16 bard-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 = bard-spellcasting/cantrips
+L17 bard-spellcasting/spells wanted=1 swap=none max=9 held=18 pool=26
+  chosen bard-9-17-0
+L18 = bard-spellcasting/cantrips
+L18 bard-spellcasting/spells wanted=1 swap=none max=9 held=19 pool=26
+  chosen bard-9-18-0
+  held + bard-9-17-0
+L19 = bard-spellcasting/cantrips
+L19 bard-spellcasting/spells wanted=1 swap=none max=9 held=20 pool=26
+  chosen bard-9-19-0
+  held + bard-9-18-0
+L19 bard-epic-boon-19/epic-boon [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = bard-spellcasting/cantrips
+L20 bard-spellcasting/spells wanted=1 swap=none max=9 held=21 pool=26
+  chosen bard-9-20-0
+  held + bard-9-19-0
+── rest
+── after a rest
+── a level-1 copy
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC criminal-ability-scores/abilities wanted=3 options=3
+  chosen dex con int
+L1 bard-core/skills wanted=3 options=16
+  chosen acrobatics animal-handling arcana
+  options + athletics deception history
+L1 bard-core/tools wanted=3 options=10
+  chosen bagpipes drum dulcimer
+L1 bard-spellcasting/cantrips wanted=2 max=0 pool=6
+  chosen bard-0-1-0 bard-0-1-1
+  pool - bard-0-10-0 bard-0-4-0 bard-1-2-0 bard-2-3-0 bard-2-4-0 bard-3-5-0 bard-3-5-1 bard-3-6-0 bard-4-7-0 bard-4-8-0 bard-5-10-0 bard-5-9-0 bard-5-9-1 bard-6-11-0 bard-7-13-0 bard-8-15-0 bard-9-17-0 bard-9-18-0 bard-9-19-0 bard-9-20-0
+L1 bard-spellcasting/spells wanted=4 max=1 pool=6
+  chosen bard-1-1-0 bard-1-1-1 bard-1-1-2 bard-1-1-3

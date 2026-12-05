@@ -1,0 +1,83 @@
+build tiefling acolyte str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=rogue×20
+LC tiefling-fiendish-legacy/legacy [option] wanted=1 options=3
+  chosen tiefling-legacy-abyssal
+  options + tiefling-legacy-abyssal tiefling-legacy-chthonic tiefling-legacy-infernal
+LC origin-languages/languages [language] wanted=2 options=8
+  chosen common-sign-language draconic
+  options + common-sign-language draconic elvish giant gnomish goblin halfling orc
+LC acolyte-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen int wis cha
+  options + int wis cha
+L1 rogue-core/skills [skill] wanted=4 options=9
+  chosen acrobatics athletics deception intimidation
+  options + acrobatics athletics deception intimidation investigation perception persuasion sleight-of-hand stealth
+L1 rogue-expertise/expertise [expertise] wanted=2 options=4
+  chosen insight religion
+  options + deception insight intimidation religion
+L1 rogue-thieves-cant/language [language] wanted=1 options=7
+  chosen dwarvish
+  options + dwarvish elvish giant gnomish goblin halfling orc
+L1 rogue-weapon-mastery/mastery [mastery] wanted=2 options=38
+  chosen club dagger
+  options + club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options + blowgun hand-crossbow heavy-crossbow longbow musket pistol
+L3 rogue-subclass/subclass [subclass] wanted=1 options=1
+  chosen rogue/thief
+  options + rogue/thief
+L4 rogue-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L6 rogue-expertise-6/expertise [expertise] wanted=2 options=4
+  chosen acrobatics athletics
+  options + acrobatics athletics deception intimidation
+L8 rogue-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L10 rogue-asi-10/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L10 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L12 rogue-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L16 rogue-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L19 rogue-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+── rest
+L20 rogue-weapon-mastery/mastery [mastery rest=any] wanted=2 options=38
+  chosen club dagger
+── after a rest
+L20 rogue-weapon-mastery/mastery wanted=2 options=38
+  chosen greatclub handaxe
+── a level-1 copy
+LC tiefling-fiendish-legacy/legacy wanted=1 options=3
+  chosen tiefling-legacy-abyssal
+LC origin-languages/languages wanted=2 options=8
+  chosen common-sign-language draconic
+LC acolyte-ability-scores/abilities wanted=3 options=3
+  chosen int wis cha
+L1 rogue-core/skills wanted=4 options=9
+  chosen acrobatics athletics deception intimidation
+L1 rogue-expertise/expertise wanted=2 options=6
+  chosen insight religion
+  options + acrobatics athletics
+L1 rogue-thieves-cant/language wanted=1 options=7
+  chosen dwarvish
+L1 rogue-weapon-mastery/mastery wanted=2 options=38
+  chosen club dagger

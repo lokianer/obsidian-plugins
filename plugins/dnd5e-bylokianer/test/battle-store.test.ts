@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { Combatant } from '../src/battle/fight';
 import { BattleStore } from '../src/obsidian/battle-store';
 import type { WorldCache } from '../src/obsidian/world-cache';
+import { loadFrozenVault, readFrozenNote } from './fixture';
 
 /** A vault of notes by path: the frontmatter on disk, and the (possibly stale) cached copy. */
 function stand(notes: Record<string, Record<string, unknown>>, texts: Record<string, string> = {}) {
@@ -152,6 +153,54 @@ describe('the battle store and character notes (C4)', () => {
     expect(store.played('Wren.md')).toBe(true);
     expect(store.played('Dagny.md')).toBe(false);
     expect(store.played('Mira.md')).toBe(false);
+  });
+});
+
+describe('the battle store reads a note as a fighter (characterisation, Q2)', () => {
+  // Every note of the frozen example notes a fight can take in: characters, NPCs, monsters, stat
+  // blocks. A frozen copy, so that editing the example vault changes nothing here.
+  const combatantNotes = loadFrozenVault().filter(
+    (n) =>
+      ['character', 'npc', 'monster'].includes(String(n.frontmatter?.type)) ||
+      readFrozenNote(n.path).includes('```dnd5e-statblock'),
+  );
+
+  it('reads every combatant note of the frozen example notes', async () => {
+    const { store } = stand(
+      Object.fromEntries(combatantNotes.map((n) => [n.path, n.frontmatter ?? {}])),
+      Object.fromEntries(combatantNotes.map((n) => [n.path, readFrozenNote(n.path)])),
+    );
+    const read: Record<string, unknown> = {};
+    for (const n of combatantNotes) {
+      read[n.path] = await store.fighter(n.path.replace(/\.md$/, ''), 'Fight.md');
+    }
+    expect(combatantNotes.length).toBeGreaterThan(15);
+    expect(read).toMatchSnapshot();
+  });
+
+  it('falls back field by field: frontmatter, stat block, defaults', async () => {
+    const block = (yaml: string) => `\`\`\`dnd5e-statblock\n${yaml}\n\`\`\`\n`;
+    const { store } = stand(
+      {
+        'Bare.md': {},
+        'Strings.md': { hp: ' 12 ', ac: '14', initiative: '-1', tags: ['pc'] },
+        'Junk.md': { hp: 'many', ac: true, initiative: null, tags: 'pc' },
+        'Zero.md': { type: 'character', hp: 0 },
+        'Block.md': { type: 'npc' },
+        'Broken.md': { type: 'npc' },
+        'NoCr.md': { type: 'npc', hp: 5 },
+      },
+      {
+        'Block.md': block('name: Block\nac: 11\nhp: 9\nstats: [10, 7, 10, 10, 10, 10]\ncr: 2'),
+        'Broken.md': block('name: [unclosed'),
+        'NoCr.md': block('name: NoCr\nac: 10'),
+      },
+    );
+    const read: Record<string, unknown> = {};
+    for (const name of ['Bare', 'Strings', 'Junk', 'Zero', 'Block', 'Broken', 'NoCr']) {
+      read[name] = await store.fighter(name, 'Fight.md');
+    }
+    expect(read).toMatchSnapshot();
   });
 });
 

@@ -14,4 +14,12 @@ export default defineConfig(
       },
     },
   },
+  {
+    // Complexity and function length are errors since 2026-12-05; new code splits instead of raising them.
+    files: ['src/**/*.ts'],
+    rules: {
+      complexity: ['error', 18],
+      'max-lines-per-function': ['error', { max: 120, skipBlankLines: true, skipComments: true }],
+    },
+  },
 );

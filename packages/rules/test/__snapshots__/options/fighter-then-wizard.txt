@@ -1,0 +1,85 @@
+build human acolyte str=14 dex=14 con=14 int=14 wis=14 cha=14 classes=fighter,wizard×4
+LC human-skillful/skill [skill] wanted=1 options=14
+  chosen acrobatics
+  options + acrobatics arcana deception history intimidation investigation medicine nature perception performance persuasion sleight-of-hand stealth survival
+LC human-versatile/feat [feat] wanted=1 options=4
+  chosen alert
+  options + alert magic-initiate savage-attacker skilled
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC acolyte-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen int wis cha
+  options + int wis cha
+L1 fighter-core/skills [skill] wanted=2 options=7
+  chosen animal-handling athletics
+  options + animal-handling athletics history intimidation persuasion perception survival
+L1 fighter-fighting-style/fighting-style [feat replace:level] wanted=1 options=4
+  chosen archery
+  options + archery defense great-weapon-fighting two-weapon-fighting
+L1 fighter-weapon-mastery/mastery [mastery] wanted=3 options=38
+  chosen club dagger greatclub
+  options + club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options + blowgun hand-crossbow heavy-crossbow longbow musket pistol
+L2 wizard-spellcasting/cantrips [spell list=wizard] wanted=3 max=0 pool=16
+  chosen wizard-0-2-0 wizard-0-2-1 wizard-0-2-2
+  pool + wizard-0-2-0 wizard-0-2-1 wizard-0-2-2 wizard-0-5-0 wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3 wizard-1-2-4 wizard-1-2-5 wizard-1-3-0 wizard-1-3-1 wizard-2-4-0 wizard-2-4-1 wizard-2-5-0 wizard-2-5-1
+L2 wizard-spellcasting/spellbook [spellbook list=wizard] wanted=6 max=1 pool=16
+  chosen wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3 wizard-1-2-4 wizard-1-2-5
+L2 wizard-spellcasting/spells [spell list=wizard] wanted=4 max=1 pool=7 from=6
+  chosen wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3
+  pool + wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3 wizard-1-2-4 wizard-1-2-5 wizard-1-3-0
+  from + wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3 wizard-1-2-4 wizard-1-2-5
+L3 wizard-spellcasting/spellbook wanted=2 max=1 pool=16
+  chosen wizard-1-3-0 wizard-1-3-1
+L3 wizard-spellcasting/spells wanted=1 max=1 pool=7 from=8
+  chosen wizard-1-2-4
+  from + wizard-1-3-0 wizard-1-3-1
+L3 wizard-scholar/expertise [expertise] wanted=1 options=1
+  chosen religion
+  options + religion
+L4 wizard-spellcasting/spellbook wanted=2 max=2 pool=16
+  chosen wizard-2-4-0 wizard-2-4-1
+L4 wizard-spellcasting/spells wanted=1 max=2 pool=7 from=10
+  chosen wizard-1-2-5
+  from + wizard-2-4-0 wizard-2-4-1
+L4 wizard-subclass/subclass [subclass] wanted=1 options=1
+  chosen wizard/evoker
+  options + wizard/evoker
+L5 wizard-spellcasting/cantrips wanted=1 max=0 pool=16
+  chosen wizard-0-5-0
+L5 wizard-spellcasting/spellbook wanted=2 max=2 pool=16
+  chosen wizard-2-5-0 wizard-2-5-1
+L5 wizard-spellcasting/spells wanted=1 max=2 pool=7 from=12
+  chosen wizard-1-3-0
+  from + wizard-2-5-0 wizard-2-5-1
+L5 wizard-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L5 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+── rest
+L5 fighter-weapon-mastery/mastery [mastery rest=one] wanted=0 swap=none options=38 held=3
+  chosen club dagger greatclub
+  held + club dagger greatclub
+L5 wizard-spellcasting/cantrips [spell rest=one list=wizard] wanted=0 swap=none max=0 held=4 pool=16
+  chosen wizard-0-2-0 wizard-0-2-1 wizard-0-2-2 wizard-0-5-0
+  held + wizard-0-2-0 wizard-0-2-1 wizard-0-2-2 wizard-0-5-0
+L5 wizard-spellcasting/spells [spell rest=any list=wizard] wanted=7 max=2 pool=7 from=12
+  chosen wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3 wizard-1-2-4 wizard-1-2-5 wizard-1-3-0
+── after a rest
+L5 fighter-weapon-mastery/mastery wanted=0 swap=none options=38 held=3
+  chosen handaxe javelin light-hammer
+  held + handaxe javelin light-hammer
+  held - club dagger greatclub
+L5 wizard-spellcasting/cantrips wanted=0 swap=none max=0 held=4 pool=16
+  chosen wizard-0-2-0-rested wizard-0-2-1-rested wizard-0-2-2-rested wizard-0-5-0-rested
+  held + wizard-0-2-0-rested wizard-0-2-1-rested wizard-0-2-2-rested wizard-0-5-0-rested
+  held - wizard-0-2-0 wizard-0-2-1 wizard-0-2-2 wizard-0-5-0
+  pool + wizard-0-2-0-rested wizard-0-2-1-rested wizard-0-2-2-rested wizard-0-5-0-rested
+  pool - wizard-0-2-0 wizard-0-2-1 wizard-0-2-2 wizard-0-5-0
+L5 wizard-spellcasting/spells wanted=7 max=2 pool=7 from=12
+  chosen wizard-1-2-0-rested wizard-1-2-1-rested wizard-1-2-2-rested wizard-1-2-3-rested wizard-1-2-4-rested wizard-1-2-5-rested wizard-1-3-0-rested
+  pool + wizard-1-2-0-rested wizard-1-2-1-rested wizard-1-2-2-rested wizard-1-2-3-rested wizard-1-2-4-rested wizard-1-2-5-rested wizard-1-3-0-rested
+  pool - wizard-1-2-0 wizard-1-2-1 wizard-1-2-2 wizard-1-2-3 wizard-1-2-4 wizard-1-2-5 wizard-1-3-0

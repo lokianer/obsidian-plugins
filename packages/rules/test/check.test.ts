@@ -3,15 +3,199 @@ import { describe, expect, it } from 'vitest';
 import fixture from '../data/fixture/fixture.json';
 import {
   checkRules,
+  type Feature,
   germanProblems,
   type Grant,
   loadRules,
   local,
   type RulesData,
+  srd52,
 } from '../src/index';
 
 const base = fixture as RulesData;
 const copy = (): RulesData => structuredClone(base);
+
+const option = (id: string, requires?: { level?: number; option?: string }): Feature => ({
+  id,
+  name: { en: id },
+  level: 1,
+  text: { en: id },
+  ...(requires === undefined ? {} : { requires }),
+  grants: [],
+  choices: [],
+});
+
+const nineteen = <T>(value: T): { byLevel: T[] } => ({ byLevel: Array<T>(19).fill(value) });
+
+/** The fixture with every problem the check knows, at least once per kind of record. */
+function broken(): RulesData {
+  const data = copy();
+  const tester = data.classes[0]!;
+  // Duplicates of every kind.
+  data.classes.push({ ...structuredClone(tester), subclassLevel: 5 });
+  data.subclasses.push(structuredClone(data.subclasses[0]!));
+  data.species.push(structuredClone(data.species[0]!));
+  data.backgrounds.push(structuredClone(data.backgrounds[0]!));
+  data.feats.push(structuredClone(data.feats[0]!));
+  data.armor.push(structuredClone(data.armor[0]!));
+  data.weapons.push(structuredClone(data.weapons[0]!));
+  data.skills.push(structuredClone(data.skills[0]!));
+  data.tools.push(
+    { id: 'kit', name: { en: 'Kit' }, category: 'other' },
+    { id: 'kit', name: { en: 'Kit' }, category: 'other' },
+  );
+  data.languages.push(
+    { id: 'elvish', name: { en: 'Elvish' }, rare: false },
+    { id: 'elvish', name: { en: 'Elvish' }, rare: false },
+  );
+  // Items: ids shared with armour, a weapon and a tool, unknown contents and bases, bad pluses,
+  // grants with problems, German text with problems.
+  data.items.push(
+    structuredClone(data.items[0]!),
+    { id: 'leather', name: { en: 'Leather' }, category: 'gear' },
+    { id: 'dagger', name: { en: 'Dagger' }, category: 'gear' },
+    { id: 'kit', name: { en: 'Kit' }, category: 'gear' },
+    {
+      id: 'odd-staff',
+      name: { en: 'Odd Staff' },
+      category: 'focus',
+      weapon: 'nope',
+      contents: [
+        { item: 'nope', quantity: 1 },
+        { item: 'dagger', quantity: 1 },
+      ],
+    },
+    {
+      id: 'bad-blade',
+      name: { en: 'Bad Blade' },
+      category: 'weapon',
+      magic: {
+        rarity: 'rare',
+        attunement: false,
+        base: { kind: 'weapon', ids: ['dagger', 'heavy', 'any'] },
+        plus: 1.5,
+        grants: [{ kind: 'speed', value: nineteen(5) }, { kind: 'flight' } as unknown as Grant],
+      },
+      text: { en: 'Deal 2d6 damage within 30 feet.', de: 'K leriker 30 Fuß Scha-\nden' },
+    },
+    {
+      id: 'bad-mail',
+      name: { en: 'Bad Mail' },
+      category: 'armor',
+      magic: {
+        rarity: 'rare',
+        attunement: true,
+        base: { kind: 'armor', ids: ['medium', 'longsword'] },
+        plus: 0,
+        grants: [],
+      },
+      text: { en: 'Mail.', de: '' },
+    },
+    {
+      id: 'good-mail',
+      name: { en: 'Good Mail' },
+      category: 'armor',
+      magic: { rarity: 'rare', attunement: false, plus: 4, grants: [] },
+      text: { en: 'Mail.', de: 'Rüstung.' },
+    },
+  );
+  // A class: equipment with problems, every grant with a short table, every choice problem.
+  tester.equipment = [
+    { items: [{ item: 'dagger', quantity: 1 }], gp: 0 },
+    {
+      items: [
+        { quantity: 1 },
+        { item: 'nope', quantity: 1.5 },
+        { choose: 'holy-symbol', quantity: 0 },
+      ],
+      gp: -2,
+    },
+  ];
+  const core = tester.features[0]!;
+  core.text = { en: '  ' };
+  core.grants.push(
+    { kind: 'proficiency', what: 'weapon', ids: ['simple', 'martial-light', 'nope'] },
+    {
+      kind: 'resource',
+      id: 'grit',
+      name: { en: 'Grit' },
+      uses: nineteen(1),
+      die: nineteen('d6'),
+      recharge: nineteen('long' as const),
+    },
+    {
+      kind: 'spellcasting',
+      ability: 'int',
+      progression: 'full',
+      prepared: nineteen(1),
+      cantrips: nineteen(1),
+      list: 'tester',
+    },
+    { kind: 'initiative', add: nineteen(1) },
+    { kind: 'scale', id: 'die', name: { en: 'Die' }, values: [1, 2] },
+  );
+  core.choices.push(
+    {
+      id: 'growing',
+      name: { en: 'Growing' },
+      count: nineteen(1),
+      gives: 'skill',
+      from: { skills: 'any' },
+    },
+    { id: 'sub', name: { en: 'Sub' }, count: 1, gives: 'subclass', from: { subclasses: 'nope' } },
+    {
+      id: 'book',
+      name: { en: 'Book' },
+      count: 1,
+      gives: 'spell',
+      from: { book: 'tester-core/nope' },
+    },
+    {
+      id: 'skills2',
+      name: { en: 'Skills' },
+      count: 1,
+      gives: 'skill',
+      from: { skills: ['stealth', 'nope'] },
+    },
+    {
+      id: 'picks',
+      name: { en: 'Picks' },
+      count: 1,
+      gives: 'option',
+      from: {
+        options: [
+          option('a'),
+          option('b', { option: 'b' }),
+          option('c', { option: 'zzz' }),
+          { ...option('d'), text: { en: '' }, grants: [{ kind: 'speed', value: nineteen(5) }] },
+        ],
+      },
+    },
+  );
+  tester.multiclass.grants.push({ kind: 'proficiency', what: 'weapon', ids: ['nope-mc'] });
+  // The duplicate class asks for its subclass too late.
+  // A subclass of an unknown class, with a feature without text.
+  data.subclasses.push({
+    ...structuredClone(data.subclasses[0]!),
+    id: 'nope/odd',
+    class: 'nope',
+    features: [{ ...option('odd-sub'), text: { en: '' } }],
+  });
+  data.species[0]!.features[0]!.text = { en: '' };
+  data.backgrounds[0]!.feat = 'nope';
+  data.backgrounds[0]!.equipment = [{ items: [{ item: 'nope', quantity: 1 }], gp: -1 }];
+  data.backgrounds[0]!.features = [{ ...option('bg-odd'), text: { en: '' } }];
+  data.backgrounds.push({
+    ...structuredClone(data.backgrounds[0]!),
+    id: 'no-feat',
+    feat: '',
+    features: [],
+  });
+  data.creation.push({ ...option('creation-odd'), text: { en: '' } });
+  data.feats[0]!.features[0]!.text = { en: 'Quick', de: ' ' };
+  data.feats[1]!.features[0]!.text = { en: '' };
+  return data;
+}
 
 describe('the data check', () => {
   it('finds nothing wrong with the fixture', () => {
@@ -217,6 +401,14 @@ describe('the data check', () => {
     expect(checkRules(loadRules([data]))).toEqual([
       "class tester tester-core/prepared: unknown spellbook 'tester-core/nope'",
     ]);
+  });
+
+  it('finds nothing wrong with the SRD data', () => {
+    expect(checkRules(loadRules([srd52()]))).toEqual([]);
+  });
+
+  it('reports the same problems for a broken fixture', () => {
+    expect(checkRules(loadRules([broken()]))).toMatchSnapshot();
   });
 
   it('reports an empty German text', () => {

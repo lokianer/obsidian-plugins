@@ -1,0 +1,18 @@
+div.dnd5e-stage [aria-live=polite] [role=button] [tabindex=0]
+  div.dnd5e-stage-rays
+  div.dnd5e-stage-label "table row"
+  div.dnd5e-stage-arena.has-ring
+    div.dnd5e-stage-dice [style=--dnd5e-die-cols: 1; --dnd5e-die-size: 180px;]
+      div.dnd5e-stage-die [data-kept=true] [data-sides=6] [data-value=2]
+        svg [aria-hidden=true] [viewBox=0 0 200 200]
+          polygon.dnd5e-stage-face.is-mid [points=14,14 186,14 154,46 46,46]
+          polygon.dnd5e-stage-face.is-rim [points=186,14 186,186 154,154 154,46]
+          polygon.dnd5e-stage-face.is-rim [points=186,186 14,186 46,154 154,154]
+          polygon.dnd5e-stage-face.is-mid [points=14,186 14,14 46,46 46,154]
+          polygon.dnd5e-stage-face.is-top [points=46,46 154,46 154,154 46,154]
+          text.dnd5e-stage-num [font-size=64] [x=100] [y=100] "2"
+  div.dnd5e-stage-mods
+  div.dnd5e-stage-total "2"
+  div.dnd5e-stage-result "A [[Lantern Bridge]] rumour"
+  div.dnd5e-stage-banner
+  div.dnd5e-stage-hint "Click to roll again"

@@ -1,0 +1,4 @@
+div.dnd5e-spells-card
+  div.dnd5e-spells-pick
+    div.dnd5e-spells-pick-icon [data-icon=book-open]
+    div "Pick a spell to read it."

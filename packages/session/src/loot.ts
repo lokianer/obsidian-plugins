@@ -3,7 +3,7 @@
 //   | Mira's calling card, silver edge (from [[Session 14 – Bell Square]]) | Orrin |
 // A line marked earlier keeps its first origin, so the newest note is the only one to look at.
 
-import { fromLines, section, toLines } from './text';
+import { appendAtEnd, contentEnd, fromLines, section, type Section, toLines } from './text';
 
 const LOOT_HEADING = /^##\s+loot\s*$/i;
 /** An origin marker at the end of a cell or item: `(from [[…]])` or `(from [...](...))`. */
@@ -62,52 +62,58 @@ export function withLoot(text: string, loot: Loot): string {
   const note = toLines(text);
   const { lines } = note;
   const header = loot.header.length > 0 ? loot.header : ['| Item | Who has it |', '| --- | --- |'];
-
-  let at = section(lines, LOOT_HEADING);
-  if (at === null) {
-    const end = lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
-    const lead = end > 0 && lines[end - 1]?.trim() !== '' ? [''] : [];
-    lines.splice(end, 0, ...lead, '## Loot');
-    at = section(lines, LOOT_HEADING);
-    if (at === null) return text;
-  }
-
-  // Drop the template's empty rows, then find the table's last row.
-  for (let i = at.end - 1; i > at.heading; i--) {
-    if (isBlankRow(lines[i] ?? '')) {
-      lines.splice(i, 1);
-      at = { ...at, end: at.end - 1 };
-    }
-  }
-  if (loot.rows.length > 0) {
-    let separator = -1;
-    for (let i = at.heading + 1; i < at.end && separator === -1; i++) {
-      if (isSeparator(lines[i] ?? '')) separator = i;
-    }
-    if (separator === -1) {
-      const end = contentEnd(lines, at);
-      // A blank line after the heading or before the table either way.
-      const block = ['', ...header, ...loot.rows];
-      lines.splice(end, 0, ...block);
-      at = { ...at, end: at.end + block.length };
-    } else {
-      let last = separator;
-      while (last + 1 < at.end && isRow(lines[last + 1] ?? '')) last++;
-      lines.splice(last + 1, 0, ...loot.rows);
-      at = { ...at, end: at.end + loot.rows.length };
-    }
-  }
-  if (loot.items.length > 0) {
-    const end = contentEnd(lines, at);
-    const gap = end === at.heading + 1 || isRow(lines[end - 1] ?? '') ? [''] : [];
-    lines.splice(end, 0, ...gap, ...loot.items);
-  }
+  const found = ensureLootSection(lines);
+  if (found === null) return text;
+  let at = dropBlankRows(lines, found);
+  if (loot.rows.length > 0) at = insertRows(lines, at, loot.rows, header);
+  if (loot.items.length > 0) insertItems(lines, at, loot.items);
   return fromLines(note);
 }
 
-/** The line after a section's last non-empty line (right after the heading when it is empty). */
-function contentEnd(lines: readonly string[], at: { heading: number; end: number }): number {
-  let last = at.end - 1;
-  while (last > at.heading && (lines[last]?.trim() ?? '') === '') last--;
-  return last + 1;
+/** The "## Loot" section, appended (after a blank line) at the end of the note when it has none. */
+function ensureLootSection(lines: string[]): Section | null {
+  const at = section(lines, LOOT_HEADING);
+  if (at !== null) return at;
+  appendAtEnd(lines, ['## Loot']);
+  return section(lines, LOOT_HEADING);
+}
+
+/** The section without the template's empty table rows. */
+function dropBlankRows(lines: string[], at: Section): Section {
+  let end = at.end;
+  for (let i = at.end - 1; i > at.heading; i--) {
+    if (isBlankRow(lines[i] ?? '')) {
+      lines.splice(i, 1);
+      end--;
+    }
+  }
+  return { ...at, end };
+}
+
+/**
+ * The rows after the last row of the section's table; without a table, a new one with `header`
+ * after the section's content.
+ */
+function insertRows(lines: string[], at: Section, rows: string[], header: string[]): Section {
+  let separator = -1;
+  for (let i = at.heading + 1; i < at.end && separator === -1; i++) {
+    if (isSeparator(lines[i] ?? '')) separator = i;
+  }
+  if (separator === -1) {
+    // A blank line after the heading or before the table either way.
+    const block = ['', ...header, ...rows];
+    lines.splice(contentEnd(lines, at), 0, ...block);
+    return { ...at, end: at.end + block.length };
+  }
+  let last = separator;
+  while (last + 1 < at.end && isRow(lines[last + 1] ?? '')) last++;
+  lines.splice(last + 1, 0, ...rows);
+  return { ...at, end: at.end + rows.length };
+}
+
+/** The items after the section's content, a blank line between them and a heading or a table. */
+function insertItems(lines: string[], at: Section, items: string[]): void {
+  const end = contentEnd(lines, at);
+  const gap = end === at.heading + 1 || isRow(lines[end - 1] ?? '') ? [''] : [];
+  lines.splice(end, 0, ...gap, ...items);
 }

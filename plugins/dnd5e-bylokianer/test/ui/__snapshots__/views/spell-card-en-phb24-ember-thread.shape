@@ -1,0 +1,33 @@
+div.dnd5e-spells-card [style=--dnd5e-school: var(--color-red); --dnd5e-school-rgb: var(--color-red-rgb);]
+  div.dnd5e-spells-card-bar
+    button.clickable-icon.dnd5e-spells-back [aria-label=Back to the list] [data-icon=arrow-left]
+    span.dnd5e-spells-school "Evocation"
+    div.dnd5e-spells-spacer
+    div.dnd5e-world-segmented
+      button.is-active "EN"
+      button "DE"
+  div.dnd5e-spells-card-name "Ember Thread"
+  div.dnd5e-spells-card-other "Glutfaden"
+  div.dnd5e-spells-card-level "1st-level evocation"
+  div.dnd5e-spells-tiles.dnd5e-tiles
+    div.dnd5e-tile
+      div.dnd5e-tile-value "1 action"
+      div.dnd5e-tile-label "Casting time"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "30 feet"
+      div.dnd5e-tile-label "Range"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "V"
+      div.dnd5e-tile-label "Components"
+    div.dnd5e-tile
+      div.dnd5e-tile-value "Instantaneous"
+      div.dnd5e-tile-label "Duration"
+  div.dnd5e-spells-badges
+    span.dnd5e-pill.dnd5e-spells-badge "Fire"
+  div.dnd5e-spells-library "Full text: add the library note for Player's Handbook (2024)."
+  div.dnd5e-spells-text.markdown-rendered
+    p "A thread of fire."
+  div.dnd5e-section-head "Classes"
+  div.dnd5e-spells-classes
+    span.dnd5e-pill "Wizard"
+  div.dnd5e-spells-source "Player's Handbook (2024)"

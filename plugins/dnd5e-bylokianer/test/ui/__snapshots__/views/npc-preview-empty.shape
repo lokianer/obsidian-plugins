@@ -1,0 +1,7 @@
+div.dnd5e-npc-preview
+  div.dnd5e-npc-card
+    div.dnd5e-npc-card-eyebrow.dnd5e-section-head "Preview"
+    div.dnd5e-npc-card-name.is-empty "Unnamed"
+    div.dnd5e-npc-card-tags
+      span.dnd5e-pill "The Gutter Court"
+    div.dnd5e-npc-card-hint "Pick a race and an archetype, or roll everything."

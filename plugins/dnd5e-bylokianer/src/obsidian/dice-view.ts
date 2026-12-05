@@ -54,6 +54,13 @@ export interface DiceDeps {
 
 const QUICK = [4, 6, 8, 10, 12, 20, 100];
 
+/** The d20's edges and their names, in the order of the buttons. */
+const EDGES = [
+  ['normal', 'dice.normal'],
+  ['adv', 'dice.advantage'],
+  ['dis', 'dice.disadvantage'],
+] as const satisfies readonly (readonly [Edge, StringKey])[];
+
 /** Puts a roll on top of the history, which keeps the last fifty. */
 export function remember(history: DiceRecord[], record: DiceRecord): void {
   history.unshift(record);
@@ -100,11 +107,21 @@ export class DiceView extends ItemView {
   }
 
   private render(): void {
-    const { t } = this.deps;
     const root = this.contentEl;
     root.empty();
     root.addClass('dnd5e-dice');
+    this.renderForm(root);
+    this.renderBar(root);
+    this.renderStage(root);
+    this.renderTables(root);
+    this.renderHistoryHead(root);
+    this.historyEl = root.createDiv({ cls: 'dnd5e-dice-history' });
+    this.renderHistory();
+  }
 
+  /** The formula, the DC and Roll. */
+  private renderForm(root: HTMLElement): void {
+    const { t } = this.deps;
     const form = root.createEl('form', { cls: 'dnd5e-dice-form' });
     this.inputEl = form.createEl('input', {
       cls: 'dnd5e-dice-formula',
@@ -142,7 +159,11 @@ export class DiceView extends ItemView {
       e.preventDefault();
       void this.rollText(this.formula);
     });
+  }
 
+  /** A button per die, and normal / advantage / disadvantage. */
+  private renderBar(root: HTMLElement): void {
+    const { t } = this.deps;
     const bar = root.createDiv({ cls: 'dnd5e-dice-bar' });
     const quick = bar.createDiv({ cls: 'dnd5e-dice-quick' });
     for (const sides of QUICK) {
@@ -156,11 +177,7 @@ export class DiceView extends ItemView {
       cls: 'dnd5e-world-segmented dnd5e-dice-edge',
       attr: { role: 'group' },
     });
-    for (const [edge, key] of [
-      ['normal', 'dice.normal'],
-      ['adv', 'dice.advantage'],
-      ['dis', 'dice.disadvantage'],
-    ] as const satisfies readonly (readonly [Edge, StringKey])[]) {
+    for (const [edge, key] of EDGES) {
       const b = edges.createEl('button', {
         text: t(key),
         attr: { 'aria-pressed': String(this.edge === edge) },
@@ -176,20 +193,29 @@ export class DiceView extends ItemView {
         }
       });
     }
+  }
 
-    if (this.deps.motion() !== null) {
-      this.stage = new DiceStage(
-        root,
-        t,
-        () => this.deps.motion() === true,
-        () => {
-          const last = this.deps.history[0];
-          if (last !== undefined) void this.again(last);
-        },
-        this.deps.render,
-      );
-    } else this.stage = null;
+  /** The stage, unless it is off; a click on it while idle rolls the last roll again. */
+  private renderStage(root: HTMLElement): void {
+    if (this.deps.motion() === null) {
+      this.stage = null;
+      return;
+    }
+    this.stage = new DiceStage(
+      root,
+      this.deps.t,
+      () => this.deps.motion() === true,
+      () => {
+        const last = this.deps.history[0];
+        if (last !== undefined) void this.again(last);
+      },
+      this.deps.render,
+    );
+  }
 
+  /** The party's checks and the campaign's tables, each under a head with Refresh. */
+  private renderTables(root: HTMLElement): void {
+    const { t } = this.deps;
     const section = (key: StringKey, load: () => Promise<void>) => {
       const head = sectionHead(root, '');
       head.addClass('dnd5e-dice-section');
@@ -206,7 +232,11 @@ export class DiceView extends ItemView {
     void this.loadParty();
     this.tablesEl = section('dice.tables', () => this.loadTables());
     void this.loadTables();
+  }
 
+  /** The head of the rolls, with ⋮: clear the list, remove the dice lines from tonight's log. */
+  private renderHistoryHead(root: HTMLElement): void {
+    const { t } = this.deps;
     const historyHead = sectionHead(root, '');
     historyHead.addClass('dnd5e-dice-section');
     historyHead.createSpan({ text: t('dice.history') });
@@ -229,8 +259,6 @@ export class DiceView extends ItemView {
       }
       menu.showAtMouseEvent(e);
     });
-    this.historyEl = root.createDiv({ cls: 'dnd5e-dice-history' });
-    this.renderHistory();
   }
 
   /** The party's saves and skills; they roll here with the tab's edge and DC. */

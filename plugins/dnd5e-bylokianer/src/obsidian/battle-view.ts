@@ -437,100 +437,14 @@ export class BattleView extends ItemView {
   }
 
   private renderRow(list: HTMLElement, c: Combatant): void {
-    const { t } = this.deps;
     const f = this.fight;
     if (f === null) return;
-    const cls = ['dnd5e-battle-row', `is-${c.side}`];
-    if (c.id === f.turn) cls.push('is-turn');
-    if (c.id === this.picked) cls.push('is-picked');
-    if (isDefeated(c) || isDead(c)) cls.push('is-out');
-    if (isDown(c)) cls.push('is-down');
-    const row = list.createDiv({ cls, attr: { role: 'button', tabindex: '0' } });
-    row.dataset.id = c.id;
-
-    const init = row.createDiv({ cls: 'dnd5e-battle-init' });
-    if (f.round === 0) {
-      const input = init.createEl('input', {
-        attr: { type: 'number', inputmode: 'numeric', 'aria-label': t('battle.initiative') },
-      });
-      input.value = c.init === null ? '' : String(c.init);
-      input.addEventListener('click', (e) => e.stopPropagation());
-      input.addEventListener('change', () => {
-        const n = Number(input.value);
-        this.apply(setInit(f, c.id, input.value.trim() === '' || !Number.isFinite(n) ? null : n));
-      });
-      const roll = init.createEl('button', {
-        cls: ['clickable-icon', 'dnd5e-battle-roll'],
-        attr: { 'aria-label': t('battle.roll') },
-      });
-      setIcon(roll, 'dices');
-      roll.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.apply(rollFor(f, c.id, this.deps.random));
-      });
-    } else {
-      init.setText(c.init === null ? '—' : String(c.init));
-    }
-
+    const row = this.renderRowHead(list, f, c);
     const main = row.createDiv({ cls: 'dnd5e-battle-main' });
     main.createDiv({ cls: 'dnd5e-battle-name', text: c.id });
-    const bar = main.createDiv({ cls: 'dnd5e-battle-hpbar' });
-    const fill = bar.createDiv({ cls: 'dnd5e-battle-hpfill' });
-    const ratio = c.maxHp > 0 ? Math.max(0, Math.min(1, c.hp / c.maxHp)) : 0;
-    fill.setCssProps({ '--dnd5e-hp': `${Math.round(ratio * 100)}%` });
-    fill.toggleClass('is-low', ratio <= 0.5);
-    fill.toggleClass('is-critical', ratio <= 0.25);
-    const meta = main.createDiv({ cls: 'dnd5e-battle-meta' });
-    meta.createSpan({
-      text: t('battle.hp', { hp: c.hp, max: c.maxHp }) + (c.temp > 0 ? ` +${c.temp}` : ''),
-    });
-    if (c.ac !== null) meta.createSpan({ text: t('battle.ac', { ac: c.ac }) });
-    const chips = main.createDiv({ cls: 'dnd5e-battle-chips' });
-    if (isDefeated(c))
-      chips.createSpan({
-        cls: ['dnd5e-pill', 'dnd5e-battle-chip', 'is-out'],
-        text: t('battle.defeated'),
-      });
-    if (isDead(c))
-      chips.createSpan({
-        cls: ['dnd5e-pill', 'dnd5e-battle-chip', 'is-out'],
-        text: t('battle.dead'),
-      });
-    else if (isDown(c)) {
-      chips.createSpan({
-        cls: ['dnd5e-pill', 'dnd5e-battle-chip', 'is-down'],
-        text: `${t('battle.down')} ${'✓'.repeat(c.saves.ok)}${'✗'.repeat(c.saves.fail)}`.trim(),
-      });
-    }
-    if (c.concentration)
-      chips.createSpan({
-        cls: ['dnd5e-pill', 'dnd5e-battle-chip'],
-        text: t('battle.concentration'),
-      });
-    for (const k of c.conditions) {
-      chips.createSpan({
-        cls: ['dnd5e-pill', 'dnd5e-battle-chip'],
-        text: this.conditionText(k.name, k.rounds),
-      });
-    }
-
-    if (f.round === 0) {
-      const moves = row.createDiv({ cls: 'dnd5e-battle-moves' });
-      for (const [icon, by, key] of [
-        ['chevron-up', -1, 'battle.up'],
-        ['chevron-down', 1, 'battle.downward'],
-      ] as const) {
-        const b = moves.createEl('button', {
-          cls: 'clickable-icon',
-          attr: { 'aria-label': t(key) },
-        });
-        setIcon(b, icon);
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.apply(nudge(f, c.id, by));
-        });
-      }
-    }
+    this.renderRowStats(main, c);
+    this.renderRowConditions(main, c);
+    if (f.round === 0) this.renderRowMoves(row, f, c);
     const pick = () => {
       this.picked = c.id;
       this.render();
@@ -542,6 +456,100 @@ export class BattleView extends ItemView {
         pick();
       }
     });
+  }
+
+  /** The row with its state classes, and its initiative: to type or roll before round 1. */
+  private renderRowHead(list: HTMLElement, f: Fight, c: Combatant): HTMLElement {
+    const cls = ['dnd5e-battle-row', `is-${c.side}`];
+    if (c.id === f.turn) cls.push('is-turn');
+    if (c.id === this.picked) cls.push('is-picked');
+    if (isDefeated(c) || isDead(c)) cls.push('is-out');
+    if (isDown(c)) cls.push('is-down');
+    const row = list.createDiv({ cls, attr: { role: 'button', tabindex: '0' } });
+    row.dataset.id = c.id;
+    const init = row.createDiv({ cls: 'dnd5e-battle-init' });
+    if (f.round === 0) this.renderInitInput(init, f, c);
+    else init.setText(c.init === null ? '—' : String(c.init));
+    return row;
+  }
+
+  private renderInitInput(init: HTMLElement, f: Fight, c: Combatant): void {
+    const { t } = this.deps;
+    const input = init.createEl('input', {
+      attr: { type: 'number', inputmode: 'numeric', 'aria-label': t('battle.initiative') },
+    });
+    input.value = c.init === null ? '' : String(c.init);
+    input.addEventListener('click', (e) => e.stopPropagation());
+    input.addEventListener('change', () => {
+      const n = Number(input.value);
+      this.apply(setInit(f, c.id, input.value.trim() === '' || !Number.isFinite(n) ? null : n));
+    });
+    const roll = init.createEl('button', {
+      cls: ['clickable-icon', 'dnd5e-battle-roll'],
+      attr: { 'aria-label': t('battle.roll') },
+    });
+    setIcon(roll, 'dices');
+    roll.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.apply(rollFor(f, c.id, this.deps.random));
+    });
+  }
+
+  /** The hit point bar and the HP (with temporary ones) and AC line. */
+  private renderRowStats(main: HTMLElement, c: Combatant): void {
+    const { t } = this.deps;
+    const bar = main.createDiv({ cls: 'dnd5e-battle-hpbar' });
+    const fill = bar.createDiv({ cls: 'dnd5e-battle-hpfill' });
+    const ratio = c.maxHp > 0 ? Math.max(0, Math.min(1, c.hp / c.maxHp)) : 0;
+    fill.setCssProps({ '--dnd5e-hp': `${Math.round(ratio * 100)}%` });
+    fill.toggleClass('is-low', ratio <= 0.5);
+    fill.toggleClass('is-critical', ratio <= 0.25);
+    const meta = main.createDiv({ cls: 'dnd5e-battle-meta' });
+    meta.createSpan({
+      text: t('battle.hp', { hp: c.hp, max: c.maxHp }) + (c.temp > 0 ? ` +${c.temp}` : ''),
+    });
+    if (c.ac !== null) meta.createSpan({ text: t('battle.ac', { ac: c.ac }) });
+  }
+
+  /** Defeated, dead or down with its saves, concentration, then each condition, as chips. */
+  private renderRowConditions(main: HTMLElement, c: Combatant): void {
+    const { t } = this.deps;
+    const chips = main.createDiv({ cls: 'dnd5e-battle-chips' });
+    const chip = (text: string, state?: string) =>
+      chips.createSpan({
+        cls: ['dnd5e-pill', 'dnd5e-battle-chip', ...(state === undefined ? [] : [state])],
+        text,
+      });
+    if (isDefeated(c)) chip(t('battle.defeated'), 'is-out');
+    if (isDead(c)) chip(t('battle.dead'), 'is-out');
+    else if (isDown(c)) {
+      chip(
+        `${t('battle.down')} ${'✓'.repeat(c.saves.ok)}${'✗'.repeat(c.saves.fail)}`.trim(),
+        'is-down',
+      );
+    }
+    if (c.concentration) chip(t('battle.concentration'));
+    for (const k of c.conditions) chip(this.conditionText(k.name, k.rounds));
+  }
+
+  /** Before round 1: up and down buttons that move a row in the order. */
+  private renderRowMoves(row: HTMLElement, f: Fight, c: Combatant): void {
+    const { t } = this.deps;
+    const moves = row.createDiv({ cls: 'dnd5e-battle-moves' });
+    for (const [icon, by, key] of [
+      ['chevron-up', -1, 'battle.up'],
+      ['chevron-down', 1, 'battle.downward'],
+    ] as const) {
+      const b = moves.createEl('button', {
+        cls: 'clickable-icon',
+        attr: { 'aria-label': t(key) },
+      });
+      setIcon(b, icon);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.apply(nudge(f, c.id, by));
+      });
+    }
   }
 
   /** Under the order: a monster, a note or a written combatant joins. */

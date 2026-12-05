@@ -1,0 +1,55 @@
+build halfling criminal str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=monk×20
+LC origin-languages/languages [language] wanted=2 options=9
+  chosen common-sign-language draconic
+  options + common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
+LC criminal-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen dex con int
+  options + dex con int
+L1 monk-core/skills [skill] wanted=2 options=5
+  chosen acrobatics athletics
+  options + acrobatics athletics history insight religion
+L1 monk-core/tool [tool] wanted=1 options=27
+  chosen alchemists-supplies
+  options + alchemists-supplies brewers-supplies calligraphers-supplies carpenters-tools cartographers-tools cobblers-tools cooks-utensils glassblowers-tools jewelers-tools leatherworkers-tools masons-tools painters-supplies potters-tools smiths-tools tinkers-tools weavers-tools
+  options + woodcarvers-tools bagpipes drum dulcimer flute horn lute lyre pan-flute shawm viol
+L3 monk-subclass/subclass [subclass] wanted=1 options=1
+  chosen monk/warrior-of-the-open-hand
+  options + monk/warrior-of-the-open-hand
+L4 monk-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L8 monk-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L12 monk-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L16 monk-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L19 monk-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+── rest
+── after a rest
+── a level-1 copy
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+LC criminal-ability-scores/abilities wanted=3 options=3
+  chosen dex con int
+L1 monk-core/skills wanted=2 options=5
+  chosen acrobatics athletics
+L1 monk-core/tool wanted=1 options=27
+  chosen alchemists-supplies

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PARTY } from '../src/factions/discover';
 import { buildFactionView, type FactionView, memberRows } from '../src/factions/faction-view';
 import { buildWorld } from '../src/factions/world';
-import { loadExampleVault, withoutSecrets } from './fixture';
+import { loadExampleVault, loadFrozenVault, withoutSecrets } from './fixture';
 
 const world = buildWorld(loadExampleVault());
 const F = 'Silverstadt/Factions';
@@ -74,6 +74,83 @@ describe('buildFactionView', () => {
       value: 4,
       differs: true,
     });
+  });
+});
+
+describe('buildFactionView, characterisation (Q2)', () => {
+  // The world of a frozen copy of the example notes, so that editing the example vault changes nothing here.
+  const frozen = buildWorld(loadFrozenVault());
+
+  /** A view with its arrows and boxes as plain lines, so a snapshot reads like the drawing. */
+  const plainView = (view: FactionView | null) =>
+    view === null
+      ? null
+      : {
+          name: view.name,
+          power: view.power,
+          parents: view.parents.map((p) => p.name),
+          members: view.members.map((m) => `${m.kind} ${m.name}${m.ring ? ' (ring)' : ''}`),
+          boxes: view.boxes.map(
+            (b) =>
+              `${b.kind} ${b.name} [${b.notePath ?? '-'}]` +
+              b.characters.map((c) => ` · ${c.name}`).join(''),
+          ),
+          arrows: view.arrows.map(
+            (a) =>
+              `${a.from} → ${a.to}: ${a.value}${a.inherited ? ' inherited' : ''}` +
+              `${a.differs ? ' differs' : ''} (${a.sourceName})${a.why === undefined ? '' : ` why: ${a.why}`}`,
+          ),
+        };
+
+  const factions = [...frozen.entities.values()].filter((e) => e.kind === 'faction');
+
+  it('pins every faction of the frozen example world in both modes', () => {
+    expect(factions.length).toBeGreaterThan(5);
+    for (const mode of ['public', 'true'] as const) {
+      const views = Object.fromEntries(
+        factions.map((f) => [f.id, plainView(buildFactionView(frozen, f.id, mode))]),
+      );
+      expect(views).toMatchSnapshot(mode);
+    }
+  });
+
+  it('is null for a character or an unknown id, and stops at a parent loop', () => {
+    expect(buildFactionView(frozen, `${COURT}/Sable.md`, 'public')).toBeNull();
+    expect(buildFactionView(frozen, 'Nowhere', 'public')).toBeNull();
+    const court = frozen.entities.get(COURT);
+    if (court === undefined) throw new Error('no court');
+    const loop = {
+      ...frozen,
+      entities: new Map([...frozen.entities, [COURT, { ...court, parent: BENCH }]]),
+    };
+    expect(buildFactionView(loop, BENCH, 'public')?.parents).toEqual([
+      { id: BENCH, name: 'The Bench' },
+      { id: COURT, name: 'The Gutter Court' },
+    ]);
+  });
+
+  it('boxes a ghost target and a character of a faction outside the frame', () => {
+    const court = frozen.entities.get(COURT);
+    if (court === undefined) throw new Error('no court');
+    const isolde = `${ORDER}/Isolde Ferrant.md`;
+    const reaching = {
+      ...frozen,
+      entities: new Map([
+        ...frozen.entities,
+        [
+          COURT,
+          {
+            ...court,
+            relations: new Map([
+              ...court.relations,
+              ['?Nobody Known', { value: 2 }],
+              [isolde, { value: -3, why: 'debts' }],
+            ]),
+          },
+        ],
+      ]),
+    };
+    expect(plainView(buildFactionView(reaching, COURT, 'true'))).toMatchSnapshot();
   });
 });
 

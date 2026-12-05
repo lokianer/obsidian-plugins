@@ -67,6 +67,83 @@ describe('appendToLog', () => {
     const crlf = '# S\r\n\r\n## Log\r\n\r\n- 19:00 x\r\n';
     expect(appendToLog(crlf, line)).toBe(`# S\r\n\r\n## Log\r\n\r\n- 19:00 x\r\n${line}\r\n`);
   });
+
+  // Pinned as today's code writes them: empty logs, entries, callouts and odd formatting.
+  it.each([
+    ['an empty note', '', false, '## Log\n\n- 22:00 X → Y: 0 → +1\n'],
+    ['an empty note, secret', '', true, '## Log\n\n> [!gm]\n> - 22:00 X → Y: 0 → +1\n'],
+    ['no section and no trailing newline', '# S', false, '# S\n\n## Log\n\n- 22:00 X → Y: 0 → +1'],
+    [
+      'no section, secret',
+      '# S\n\nText\n',
+      true,
+      '# S\n\nText\n\n## Log\n\n> [!gm]\n> - 22:00 X → Y: 0 → +1\n',
+    ],
+    [
+      'an empty section before the next heading',
+      '## Log\n\n## Loot\n',
+      false,
+      '## Log\n\n- 22:00 X → Y: 0 → +1\n\n## Loot\n',
+    ],
+    ['an empty section, secret', '## Log\n', true, '## Log\n\n> [!gm]\n> - 22:00 X → Y: 0 → +1\n'],
+    [
+      'entries with blank lines before the next heading',
+      '## Log\n- 19:00 a\n\n\n## Loot\n',
+      false,
+      '## Log\n- 19:00 a\n- 22:00 X → Y: 0 → +1\n\n\n## Loot\n',
+    ],
+    [
+      'entries, secret',
+      '## Log\n\n- 19:00 a\n',
+      true,
+      '## Log\n\n- 19:00 a\n\n> [!gm]\n> - 22:00 X → Y: 0 → +1\n',
+    ],
+    [
+      'a callout to join',
+      '## Log\n\n> [!GM]\n> - 19:00 a\n',
+      true,
+      '## Log\n\n> [!GM]\n> - 19:00 a\n> - 22:00 X → Y: 0 → +1\n',
+    ],
+    [
+      'a callout, then a plain line',
+      '## Log\n\n> [!gm]\n> - 19:00 a\n\n',
+      false,
+      '## Log\n\n> [!gm]\n> - 19:00 a\n\n- 22:00 X → Y: 0 → +1\n\n',
+    ],
+    [
+      'a plain quote, secret',
+      '## Log\n\n> a quote\n',
+      true,
+      '## Log\n\n> a quote\n\n> [!gm]\n> - 22:00 X → Y: 0 → +1\n',
+    ],
+    [
+      'an entry after an indented quote',
+      '## log\n  > quote\n- x',
+      false,
+      '## log\n  > quote\n- x\n- 22:00 X → Y: 0 → +1',
+    ],
+    [
+      'a BOM and CRLF, secret',
+      '\uFEFF## Log\r\n- 19:00 a\r\n',
+      true,
+      '\uFEFF## Log\r\n- 19:00 a\r\n\r\n> [!gm]\r\n> - 22:00 X → Y: 0 → +1\r\n',
+    ],
+    [
+      'a frontmatter block',
+      '---\na: 1\n---\n## Log\n',
+      false,
+      '---\na: 1\n---\n## Log\n\n- 22:00 X → Y: 0 → +1\n',
+    ],
+    [
+      'an indented quote last',
+      '## Log\n  > quote\n',
+      false,
+      '## Log\n  > quote\n\n- 22:00 X → Y: 0 → +1\n',
+    ],
+    ['a heading only, no newline', '## Log', false, '## Log\n\n- 22:00 X → Y: 0 → +1'],
+  ] as const)('writes the same text for %s', (_, text, secret, expected) => {
+    expect(appendToLog(text, '- 22:00 X → Y: 0 → +1', { secret })).toBe(expected);
+  });
 });
 
 describe('parseLog', () => {
@@ -198,6 +275,89 @@ describe('loot', () => {
 
   it('leaves the note alone when there is nothing to carry', () => {
     expect(withLoot(next, carriedLoot('# S\n', S14))).toBe(next);
+  });
+
+  // Pinned as today's code writes them: templates, sections with and without a table, odd notes.
+  it.each([
+    [
+      'a template with two blank rows, rows and items',
+      '# S15\n\n## Loot\n\n| Item | Who has it |\n| --- | --- |\n| | |\n|  |  |\n\n## Notes\n',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '# S15\n\n## Loot\n\n| Item | Who has it |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n\n- 30 gp (from [[S13]])\n\n## Notes\n',
+    ],
+    [
+      'a heading without a table, rows only',
+      '# S15\n\n## Loot\n\nSome words.\n\n## Notes\n',
+      {
+        header: ['| Thing | Holder |', '| :-- | --: |'],
+        rows: ['| Jar (from [[S13]]) | Ilex |'],
+        items: [],
+      },
+      '# S15\n\n## Loot\n\nSome words.\n\n| Thing | Holder |\n| :-- | --: |\n| Jar (from [[S13]]) | Ilex |\n\n## Notes\n',
+    ],
+    [
+      'items only after a table',
+      '## Loot\n\n| Item | Who |\n| --- | --- |\n| Rope | Dagny |\n',
+      { header: [], rows: [], items: ['- 30 gp (from [[S13]])'] },
+      '## Loot\n\n| Item | Who |\n| --- | --- |\n| Rope | Dagny |\n\n- 30 gp (from [[S13]])\n',
+    ],
+    [
+      'a note without a trailing newline',
+      '# S15\n\n## Loot',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '# S15\n\n## Loot\n\n| Item | Who has it |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n\n- 30 gp (from [[S13]])',
+    ],
+    [
+      'no Loot heading and no trailing newline',
+      '# S15\n\nText',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '# S15\n\nText\n\n## Loot\n\n| Item | Who has it |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n\n- 30 gp (from [[S13]])',
+    ],
+    [
+      'an empty note',
+      '',
+      { header: [], rows: [], items: ['- 30 gp (from [[S13]])'] },
+      '## Loot\n\n- 30 gp (from [[S13]])\n',
+    ],
+    [
+      'a blank last line',
+      '# S15\n\n',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: [] },
+      '# S15\n\n## Loot\n\n| Item | Who has it |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n',
+    ],
+    [
+      'a Loot heading inside the frontmatter',
+      '---\ntitle: ## Loot\n---\n## Loot\n- old\n',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '---\ntitle: ## Loot\n---\n## Loot\n- old\n\n| Item | Who has it |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n\n- 30 gp (from [[S13]])\n',
+    ],
+    [
+      'a table followed by text',
+      '## Loot\n| A | B |\n|---|---|\n| x | y |\nAfter.\n## Next\n',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '## Loot\n| A | B |\n|---|---|\n| x | y |\n| Jar (from [[S13]]) | Ilex |\nAfter.\n- 30 gp (from [[S13]])\n## Next\n',
+    ],
+    [
+      'a BOM and CRLF',
+      '\uFEFF## loot \r\n\r\n- a\r\n',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '\uFEFF## loot \r\n\r\n- a\r\n\r\n| Item | Who has it |\r\n| --- | --- |\r\n| Jar (from [[S13]]) | Ilex |\r\n\r\n- 30 gp (from [[S13]])\r\n',
+    ],
+    [
+      'a table without rows and blank lines after it',
+      '## LOOT\n\n| Item | Who |\n| --- | --- |\n\n\n## Notes',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: ['- 30 gp (from [[S13]])'] },
+      '## LOOT\n\n| Item | Who |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n\n- 30 gp (from [[S13]])\n\n\n## Notes',
+    ],
+    [
+      'a header row without a separator',
+      '## Loot\n\n| Item | Who |\n| x | y |\n',
+      { header: [], rows: ['| Jar (from [[S13]]) | Ilex |'], items: [] },
+      '## Loot\n\n| Item | Who |\n| x | y |\n\n| Item | Who has it |\n| --- | --- |\n| Jar (from [[S13]]) | Ilex |\n',
+    ],
+  ] as const)('carries the same text for %s', (_, text, loot, expected) => {
+    const copy = { header: [...loot.header], rows: [...loot.rows], items: [...loot.items] };
+    expect(withLoot(text, copy)).toBe(expected);
   });
 });
 

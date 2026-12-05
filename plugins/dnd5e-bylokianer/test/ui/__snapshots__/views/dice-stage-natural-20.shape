@@ -1,0 +1,28 @@
+div.dnd5e-stage.is-critical [aria-live=polite] [role=button] [tabindex=0]
+  div.dnd5e-stage-rays
+  div.dnd5e-stage-label "Orrin: Persuasion"
+  div.dnd5e-stage-dc
+    div.dnd5e-stage-dc-label "Difficulty class"
+    div.dnd5e-stage-dc-value
+      span "15"
+  div.dnd5e-stage-arena.has-ring
+    div.dnd5e-stage-dice [style=--dnd5e-die-cols: 1; --dnd5e-die-size: 180px;]
+      div.dnd5e-stage-die.is-glowing [data-kept=true] [data-sides=20] [data-value=20]
+        svg [aria-hidden=true] [viewBox=0 0 200 200]
+          polygon.dnd5e-stage-face.is-rim [points=100,8 179.7,54 100,50]
+          polygon.dnd5e-stage-face.is-rim [points=179.7,54 179.7,146 143.3,125]
+          polygon.dnd5e-stage-face.is-rim [points=179.7,146 100,192 143.3,125]
+          polygon.dnd5e-stage-face.is-rim [points=100,192 20.3,146 56.7,125]
+          polygon.dnd5e-stage-face.is-rim [points=20.3,146 20.3,54 56.7,125]
+          polygon.dnd5e-stage-face.is-rim [points=20.3,54 100,8 100,50]
+          polygon.dnd5e-stage-face.is-mid [points=100,50 143.3,125 179.7,54]
+          polygon.dnd5e-stage-face.is-mid [points=143.3,125 56.7,125 100,192]
+          polygon.dnd5e-stage-face.is-mid [points=56.7,125 100,50 20.3,54]
+          polygon.dnd5e-stage-face.is-top [points=100,50 143.3,125 56.7,125]
+          text.dnd5e-stage-num [font-size=48] [x=100] [y=106] "20"
+  div.dnd5e-stage-mods
+    span.dnd5e-stage-mod.is-in "+7"
+  div.dnd5e-stage-total "27"
+  div.dnd5e-stage-result
+  div.dnd5e-stage-banner.is-success "Critical success"
+  div.dnd5e-stage-hint "Click to roll again"

@@ -1,0 +1,71 @@
+── Dagny
+div.dnd5e-battle-row.is-down.is-party [data-id=Dagny] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "18"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Dagny"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-critical.is-low [style=--dnd5e-hp: 0%;]
+    div.dnd5e-battle-meta
+      span "HP 0/71"
+      span "AC 15"
+    div.dnd5e-battle-chips
+      span.dnd5e-battle-chip.dnd5e-pill.is-down "Down ✓✗✗"
+      span.dnd5e-battle-chip.dnd5e-pill "Prone (2)"
+      span.dnd5e-battle-chip.dnd5e-pill "Poisoned"
+── Owlbear
+div.dnd5e-battle-row.is-enemy.is-turn [data-id=Owlbear] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "11"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Owlbear"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 68%;]
+    div.dnd5e-battle-meta
+      span "HP 40/59 +5"
+      span "AC 13"
+    div.dnd5e-battle-chips
+      span.dnd5e-battle-chip.dnd5e-pill "Concentration"
+      span.dnd5e-battle-chip.dnd5e-pill "Frightened (1)"
+── Thug 1
+div.dnd5e-battle-row.is-enemy.is-out [data-id=Thug 1] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "11"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Thug 1"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-critical.is-low [style=--dnd5e-hp: 0%;]
+    div.dnd5e-battle-meta
+      span "HP 0/32"
+      span "AC 12"
+    div.dnd5e-battle-chips
+      span.dnd5e-battle-chip.dnd5e-pill.is-out "Defeated"
+── Thug 2
+div.dnd5e-battle-row.is-enemy [data-id=Thug 2] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "—"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Thug 2"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-critical.is-low [style=--dnd5e-hp: 25%;]
+    div.dnd5e-battle-meta
+      span "HP 8/32"
+      span "AC 12"
+    div.dnd5e-battle-chips
+── Bell ringer
+div.dnd5e-battle-row.is-enemy [data-id=Bell ringer] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "7"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Bell ringer"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill [style=--dnd5e-hp: 100%;]
+    div.dnd5e-battle-meta
+      span "HP 9/9"
+    div.dnd5e-battle-chips
+── Shade
+div.dnd5e-battle-row.is-enemy.is-out [data-id=Shade] [role=button] [tabindex=0]
+  div.dnd5e-battle-init "5"
+  div.dnd5e-battle-main
+    div.dnd5e-battle-name "Shade"
+    div.dnd5e-battle-hpbar
+      div.dnd5e-battle-hpfill.is-critical.is-low [style=--dnd5e-hp: 0%;]
+    div.dnd5e-battle-meta
+      span "HP 0/0"
+    div.dnd5e-battle-chips
+      span.dnd5e-battle-chip.dnd5e-pill.is-out "Defeated"

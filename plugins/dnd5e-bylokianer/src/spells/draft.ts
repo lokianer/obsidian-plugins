@@ -2,6 +2,7 @@
 // read from a JSON file (our own keys, or the 5e-bits / Open5e SRD shape), and written out as a
 // `type: spell` note that `parseOwnSpell` reads back. Pure.
 
+import { fillFields } from '../fields';
 import type { Lang } from '../npc/races';
 import {
   ABILITIES,
@@ -82,20 +83,14 @@ const many = (v: unknown): string[] =>
 const yes = (v: unknown): boolean =>
   v === true || (typeof v === 'string' && /^(yes|true|ja)$/i.test(v.trim()));
 
-/** One spell from a JSON file: our own keys, or the 5e-bits / Open5e SRD shape. */
-export function parseSpellJson(text: string): SpellJson {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return { ok: false, reason: 'syntax' };
-  }
-  const o = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
-  if (typeof o !== 'object' || o === null || named(o.name).trim() === '') {
-    return { ok: false, reason: 'shape' };
-  }
-  const base = emptyDraft();
+type Json = Record<string, unknown>;
+
+const spellLevel = (o: Json, base: SpellDraft): number => {
   const level = typeof o.level === 'number' ? o.level : Number(o.level_int ?? NaN);
+  return Number.isInteger(level) && level >= 0 && level <= 9 ? level : base.level;
+};
+
+const spellComponents = (o: Json, base: SpellDraft): SpellDraft['components'] => {
   const comps = many(o.components)
     .flatMap((c) =>
       c
@@ -105,36 +100,65 @@ export function parseSpellJson(text: string): SpellJson {
     )
     .map((c) => (c === 'G' ? 'S' : c))
     .filter((c): c is 'V' | 'S' | 'M' => c === 'V' || c === 'S' || c === 'M');
-  const damage =
-    named((o.damage as Record<string, unknown> | undefined)?.damage_type) || str(o.damage);
-  const save = named((o.dc as Record<string, unknown> | undefined)?.dc_type) || str(o.save);
-  const attack = fold(str(o.attack_type) || str(o.attack));
-  return {
-    ok: true,
-    draft: {
-      ...base,
-      name: named(o.name).trim(),
-      level: Number.isInteger(level) && level >= 0 && level <= 9 ? level : base.level,
-      school: keyOf<School>(named(o.school), SCHOOLS) ?? base.school,
-      casting: str(o.casting_time) || base.casting,
-      range: str(o.range),
-      components: comps.length > 0 ? [...new Set(comps)] : base.components,
-      material: str(o.material),
-      duration: str(o.duration) || base.duration,
-      concentration: yes(o.concentration) || /concentration/i.test(str(o.duration)),
-      ritual: yes(o.ritual),
-      classes: [
-        ...new Set(
-          many(o.classes ?? o.dnd_class).flatMap((c) => keyOf<SpellClass>(c, SPELL_CLASSES) ?? []),
-        ),
-      ],
-      damage: damage === '' ? [] : many(damage).flatMap((d) => keyOf(d, DAMAGE_TYPES) ?? []),
-      save: keyOf<Ability>(save.slice(0, 3), ABILITIES) ?? keyOf<Ability>(save, ABILITIES),
-      attack: attack === 'melee' || attack === 'ranged' ? attack : null,
-      text: paragraphs(o.desc ?? o.text ?? o.description),
-      higher: paragraphs(o.higher_level ?? o.higher),
+  return comps.length > 0 ? [...new Set(comps)] : base.components;
+};
+
+const damageText = (o: Json): string =>
+  named((o.damage as Json | undefined)?.damage_type) || str(o.damage);
+
+const saveText = (o: Json): string => named((o.dc as Json | undefined)?.dc_type) || str(o.save);
+
+const attackText = (o: Json): string => fold(str(o.attack_type) || str(o.attack));
+
+/** One reader per draft field: our own keys first, then the 5e-bits / Open5e names. */
+const SPELL_JSON_FIELDS: { [K in keyof SpellDraft]: (o: Json, base: SpellDraft) => SpellDraft[K] } =
+  {
+    name: (o) => named(o.name).trim(),
+    level: spellLevel,
+    school: (o, base) => keyOf<School>(named(o.school), SCHOOLS) ?? base.school,
+    casting: (o, base) => str(o.casting_time) || base.casting,
+    range: (o) => str(o.range),
+    components: spellComponents,
+    material: (o) => str(o.material),
+    duration: (o, base) => str(o.duration) || base.duration,
+    concentration: (o) => yes(o.concentration) || /concentration/i.test(str(o.duration)),
+    ritual: (o) => yes(o.ritual),
+    classes: (o) => [
+      ...new Set(
+        many(o.classes ?? o.dnd_class).flatMap((c) => keyOf<SpellClass>(c, SPELL_CLASSES) ?? []),
+      ),
+    ],
+    damage: (o) => {
+      const damage = damageText(o);
+      return damage === '' ? [] : many(damage).flatMap((d) => keyOf(d, DAMAGE_TYPES) ?? []);
     },
+    save: (o) => {
+      const save = saveText(o);
+      return keyOf<Ability>(save.slice(0, 3), ABILITIES) ?? keyOf<Ability>(save, ABILITIES);
+    },
+    attack: (o) => {
+      const attack = attackText(o);
+      return attack === 'melee' || attack === 'ranged' ? attack : null;
+    },
+    text: (o) => paragraphs(o.desc ?? o.text ?? o.description),
+    higher: (o) => paragraphs(o.higher_level ?? o.higher),
   };
+
+/** One spell from a JSON file: our own keys, or the 5e-bits / Open5e SRD shape. */
+export function parseSpellJson(text: string): SpellJson {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'syntax' };
+  }
+  const o = (Array.isArray(data) ? data[0] : data) as Json | undefined;
+  if (typeof o !== 'object' || o === null || named(o.name).trim() === '') {
+    return { ok: false, reason: 'shape' };
+  }
+  const base = emptyDraft();
+  // Every draft field read through its table row; a field missing from the table is a type error.
+  return { ok: true, draft: fillFields({ ...base }, SPELL_JSON_FIELDS, o, base) };
 }
 
 // ── the note ─────────────────────────────────────────────────────────────────────────────────

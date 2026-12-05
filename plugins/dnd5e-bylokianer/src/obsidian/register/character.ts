@@ -234,18 +234,60 @@ function inventoryDialogs(
   };
 }
 
+/** What the character module's registrations share. */
+interface CharacterDeps {
+  rules: () => Rules;
+  render: Render;
+  frontmatter: (file: TFile) => Record<string, unknown> | undefined;
+  levels: ReturnType<typeof levelDialogs>;
+  /** Opens the sheet of the note at `path`, in the tab already showing it or a new one. */
+  openSheet: (path: string) => Promise<void>;
+  isCharacter: (file: unknown) => file is TFile;
+}
+
 export function registerCharacters(ctx: Context): void {
-  const { plugin, t } = ctx;
-  const { app } = plugin;
+  const deps = characterDeps(ctx);
+  // The order counts: the computed keys' listener goes before the sheet that shows what it keeps
+  // current, and the registration test (test/ui/plugin.test.ts) pins its events, view and
+  // commands in this order.
+  registerComputedKeys(ctx, deps);
+  registerCharacterViews(ctx, deps);
+  registerCharacterCommands(ctx, deps);
+  registerCharacterMenu(ctx, deps);
+}
+
+function characterDeps(ctx: Context): CharacterDeps {
+  const { app } = ctx.plugin;
   let loaded: Rules | null = null;
   const rules = () => (loaded ??= loadRules([srd52()]));
-  let spellsById: Map<string, SrdSpell> | null = null;
   const frontmatter = (file: TFile) => app.metadataCache.getFileCache(file)?.frontmatter;
   const render: Render = (markdown, target, component) =>
     void MarkdownRenderer.render(app, markdown, target, '', component);
+  const openSheet = async (path: string) => {
+    const shown = app.workspace
+      .getLeavesOfType(CHARACTER_VIEW)
+      .find((leaf) => (leaf.view.getState() as { path?: unknown }).path === path);
+    const leaf = shown ?? app.workspace.getLeaf('tab');
+    if (shown === undefined) {
+      await leaf.setViewState({ type: CHARACTER_VIEW, state: { path }, active: true });
+    }
+    await app.workspace.revealLeaf(leaf);
+  };
+  return {
+    rules,
+    render,
+    frontmatter,
+    levels: levelDialogs(ctx, rules, render),
+    openSheet,
+    isCharacter: (file: unknown): file is TFile =>
+      file instanceof TFile && frontmatter(file)?.type === 'character',
+  };
+}
 
-  const { built, levelUp, removeLevel } = levelDialogs(ctx, rules, render);
-
+/** Writes a built character note's computed keys back whenever they differ from its choices'. */
+function registerComputedKeys(ctx: Context, { rules }: CharacterDeps): void {
+  const { plugin } = ctx;
+  const { app } = plugin;
   plugin.registerEvent(
     app.metadataCache.on('changed', (file, _data, cache) => {
       const fm = cache.frontmatter;
@@ -259,7 +301,15 @@ export function registerCharacters(ctx: Context): void {
       });
     }),
   );
+}
 
+/** The character sheet. */
+function registerCharacterViews(ctx: Context, deps: CharacterDeps): void {
+  const { plugin, t } = ctx;
+  const { app } = plugin;
+  const { rules, render, frontmatter } = deps;
+  const { levelUp, removeLevel } = deps.levels;
+  let spellsById: Map<string, SrdSpell> | null = null;
   const rest = restDialog(ctx, rules);
   const write = inventoryWriter(ctx);
 
@@ -313,21 +363,14 @@ export function registerCharacters(ctx: Context): void {
         confirm: (title, text, ok) => confirm(app, t, title, text, ok),
       }),
   );
+}
 
-  /** Opens the sheet of the note at `path`, in the tab already showing it or a new one. */
-  const openSheet = async (path: string) => {
-    const shown = app.workspace
-      .getLeavesOfType(CHARACTER_VIEW)
-      .find((leaf) => (leaf.view.getState() as { path?: unknown }).path === path);
-    const leaf = shown ?? app.workspace.getLeaf('tab');
-    if (shown === undefined) {
-      await leaf.setViewState({ type: CHARACTER_VIEW, state: { path }, active: true });
-    }
-    await app.workspace.revealLeaf(leaf);
-  };
-  const isCharacter = (file: unknown): file is TFile =>
-    file instanceof TFile && frontmatter(file)?.type === 'character';
-
+/** Open character sheet, New character and Level up. */
+function registerCharacterCommands(ctx: Context, deps: CharacterDeps): void {
+  const { plugin, t } = ctx;
+  const { app } = plugin;
+  const { rules, render, openSheet, isCharacter } = deps;
+  const { built, levelUp } = deps.levels;
   plugin.addCommand({
     id: 'open-character-sheet',
     name: t('command.openCharacterSheet'),
@@ -378,8 +421,13 @@ export function registerCharacters(ctx: Context): void {
       return true;
     },
   });
+}
+
+/** Open character sheet in a character note's file menu. */
+function registerCharacterMenu(ctx: Context, { isCharacter, openSheet }: CharacterDeps): void {
+  const { plugin, t } = ctx;
   plugin.registerEvent(
-    app.workspace.on('file-menu', (menu, file) => {
+    plugin.app.workspace.on('file-menu', (menu, file) => {
       if (!isCharacter(file)) return;
       menu.addItem((item) =>
         item

@@ -1,0 +1,59 @@
+{
+  "entries": [
+    {
+      "form": "plain",
+      "last": 2,
+      "line": 2,
+      "parsed": {
+        "comment": "",
+        "indent": 2,
+        "key": "A",
+        "keyEnd": 3,
+        "quote": null,
+        "token": "1",
+      },
+      "rawKey": "A",
+    },
+    {
+      "childIndent": 4,
+      "form": "structured",
+      "last": 4,
+      "line": 3,
+      "parsed": {
+        "comment": "",
+        "indent": 2,
+        "key": "B",
+        "keyEnd": 3,
+        "quote": null,
+        "token": "",
+      },
+      "rawKey": "B",
+      "value": {
+        "line": 4,
+        "parsed": {
+          "comment": "",
+          "indent": 4,
+          "key": "value",
+          "keyEnd": 9,
+          "quote": null,
+          "token": "2",
+        },
+      },
+    },
+  ],
+  "indent": 2,
+  "key": {
+    "key": "relations",
+    "last": 4,
+    "line": 1,
+    "parsed": {
+      "comment": "",
+      "indent": 0,
+      "key": "relations",
+      "keyEnd": 9,
+      "quote": null,
+      "token": "",
+    },
+  },
+  "kind": "block",
+}

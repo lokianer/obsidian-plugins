@@ -5,7 +5,7 @@
 // click or Space skips to the result at any moment; the result is decided before it plays. Every
 // part has its own row and the dice wrap and shrink by count, so nothing overlaps.
 
-import { keptD20, type Roll, verdict } from '../dice/formula';
+import { keptD20, type Roll, type Verdict, verdict } from '../dice/formula';
 import { dieShape, shownDice } from '../dice/shapes';
 import type { StringKey, T } from '../i18n/strings';
 
@@ -307,40 +307,60 @@ export class DiceStage {
     this.stop();
     if (r === null) return;
     this.land();
-    const mods = this.part('mods');
-    if (mods !== null) {
-      mods.empty();
-      for (const n of r.roll.numbers)
-        mods.createSpan({ cls: ['dnd5e-stage-mod', 'is-in'], text: n });
-    }
+    this.showMods(r);
     this.part('total')?.setText(String(r.roll.total));
+    this.showResult(r);
+    this.markD20(r, this.showVerdict(r));
+    this.part('hint')?.setText(this.t('dice.clickAgain'));
+    const done = this.done;
+    this.done = null;
+    done?.();
+  }
+
+  /** Every number of the formula as a chip, at once. */
+  private showMods(r: StageRoll): void {
+    const mods = this.part('mods');
+    if (mods === null) return;
+    mods.empty();
+    for (const n of r.roll.numbers) mods.createSpan({ cls: ['dnd5e-stage-mod', 'is-in'], text: n });
+  }
+
+  /** A table roll's row, or that the total fell in a gap. */
+  private showResult(r: StageRoll): void {
     const result = this.part('result');
-    if (result !== null && r.result !== undefined) {
-      result.empty();
-      if (r.result === null) {
-        result.addClass('is-gap');
-        result.setText(this.t('dice.noRow'));
-      } else this.render(r.result, result);
-    }
+    if (result === null || r.result === undefined) return;
+    result.empty();
+    if (r.result === null) {
+      result.addClass('is-gap');
+      result.setText(this.t('dice.noRow'));
+    } else this.render(r.result, result);
+  }
+
+  /** The banner against the DC; flies in unless skipped or still. */
+  private showVerdict(r: StageRoll): Verdict | null {
     const v = verdict(r.roll, r.dc);
     const banner = this.part('banner');
-    if (banner !== null && v !== null) {
-      banner.setText(this.t(VERDICT_KEYS[v]));
-      banner.addClass(v.endsWith('success') ? 'is-success' : 'is-failure');
-      if (this.motion() && !this.skipped && typeof banner.animate === 'function') {
-        this.animations.push(
-          banner.animate(
-            [
-              { opacity: 0, letterSpacing: '.6em' },
-              { opacity: 1, letterSpacing: '.2em' },
-            ],
-            {
-              duration: 450,
-            },
-          ),
-        );
-      }
+    if (banner === null || v === null) return v;
+    banner.setText(this.t(VERDICT_KEYS[v]));
+    banner.addClass(v.endsWith('success') ? 'is-success' : 'is-failure');
+    if (this.motion() && !this.skipped && typeof banner.animate === 'function') {
+      this.animations.push(
+        banner.animate(
+          [
+            { opacity: 0, letterSpacing: '.6em' },
+            { opacity: 1, letterSpacing: '.2em' },
+          ],
+          {
+            duration: 450,
+          },
+        ),
+      );
     }
+    return v;
+  }
+
+  /** The kept d20: rays and a glow for a natural 20, dim for a 1, a glow for a success. */
+  private markD20(r: StageRoll, v: Verdict | null): void {
     const nat = keptD20(r.roll);
     const kept = this.dice().find((d) => d.dataset.kept === 'true' && d.dataset.sides === '20');
     if (nat === 20) {
@@ -348,9 +368,5 @@ export class DiceStage {
       kept?.addClass('is-glowing');
     } else if (nat === 1) kept?.addClass('is-fumble');
     else if (v === 'success') kept?.addClass('is-glowing');
-    this.part('hint')?.setText(this.t('dice.clickAgain'));
-    const done = this.done;
-    this.done = null;
-    done?.();
   }
 }

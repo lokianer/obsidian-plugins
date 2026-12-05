@@ -1,0 +1,58 @@
+div.dnd5e-dice
+  form.dnd5e-dice-form
+    input.dnd5e-dice-formula [aria-label=Formel] [placeholder=2W6+3] [spellcheck=false] [type=text] value=""
+    input.dnd5e-dice-dc [aria-label=Schwierigkeitsgrad] [inputmode=numeric] [min=1] [placeholder=SG] [type=number] value=""
+    button.dnd5e-dice-roll.mod-cta [type=submit]
+      span [data-icon=dices]
+      span "Würfeln"
+  div.dnd5e-dice-bar
+    div.dnd5e-dice-quick
+      button.dnd5e-dice-die.dnd5e-pill "d4"
+      button.dnd5e-dice-die.dnd5e-pill "d6"
+      button.dnd5e-dice-die.dnd5e-pill "d8"
+      button.dnd5e-dice-die.dnd5e-pill "d10"
+      button.dnd5e-dice-die.dnd5e-pill "d12"
+      button.dnd5e-dice-die.dnd5e-pill "d20"
+      button.dnd5e-dice-die.dnd5e-pill "d100"
+    div.dnd5e-dice-edge.dnd5e-world-segmented [role=group]
+      button.is-active [aria-pressed=true] [data-edge=normal] "Normal"
+      button [aria-pressed=false] [data-edge=adv] "Vorteil"
+      button [aria-pressed=false] [data-edge=dis] "Nachteil"
+  div.dnd5e-stage [aria-live=polite] [role=button] [tabindex=0]
+    div.dnd5e-stage-rays
+    div.dnd5e-stage-label "Würfel"
+    div.dnd5e-stage-arena
+      div.dnd5e-stage-dice [style=--dnd5e-die-cols: 1; --dnd5e-die-size: 180px;]
+        div.dnd5e-stage-die [data-kept=true] [data-sides=20] [data-value=20]
+          svg [aria-hidden=true] [viewBox=0 0 200 200]
+            polygon.dnd5e-stage-face.is-rim [points=100,8 179.7,54 100,50]
+            polygon.dnd5e-stage-face.is-rim [points=179.7,54 179.7,146 143.3,125]
+            polygon.dnd5e-stage-face.is-rim [points=179.7,146 100,192 143.3,125]
+            polygon.dnd5e-stage-face.is-rim [points=100,192 20.3,146 56.7,125]
+            polygon.dnd5e-stage-face.is-rim [points=20.3,146 20.3,54 56.7,125]
+            polygon.dnd5e-stage-face.is-rim [points=20.3,54 100,8 100,50]
+            polygon.dnd5e-stage-face.is-mid [points=100,50 143.3,125 179.7,54]
+            polygon.dnd5e-stage-face.is-mid [points=143.3,125 56.7,125 100,192]
+            polygon.dnd5e-stage-face.is-mid [points=56.7,125 100,50 20.3,54]
+            polygon.dnd5e-stage-face.is-top [points=100,50 143.3,125 56.7,125]
+            text.dnd5e-stage-num [font-size=48] [x=100] [y=106] "20"
+    div.dnd5e-stage-mods
+    div.dnd5e-stage-total
+    div.dnd5e-stage-result
+    div.dnd5e-stage-banner
+    div.dnd5e-stage-hint "Klicken zum Würfeln"
+  div.dnd5e-dice-section.dnd5e-section-head
+    span "Gruppe"
+    button.clickable-icon [aria-label=Neu einlesen] [data-icon=refresh-cw]
+  div.dnd5e-dice-tables
+    div.dnd5e-dice-empty "Noch keine Gruppe. Die Charaktere der Gruppe der Kampagne erscheinen hier."
+  div.dnd5e-dice-section.dnd5e-section-head
+    span "Tabellen"
+    button.clickable-icon [aria-label=Neu einlesen] [data-icon=refresh-cw]
+  div.dnd5e-dice-tables
+    div.dnd5e-dice-empty "Noch keine Würfeltabellen. Eine Notiz mit type: table und einer Überschrift, die auf einen Würfel endet, wie „## Wetter (d8)“, erscheint hier."
+  div.dnd5e-dice-section.dnd5e-section-head
+    span "Würfe"
+    button.clickable-icon.dnd5e-dice-more [aria-label=Mehr] [data-icon=more-vertical]
+  div.dnd5e-dice-history
+    div.dnd5e-dice-empty "Noch keine Würfe. Tippe eine Formel wie 2W6+3 oder wähle einen Würfel."

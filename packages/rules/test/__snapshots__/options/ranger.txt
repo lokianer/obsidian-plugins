@@ -1,0 +1,148 @@
+build orc soldier str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=ranger×20
+LC origin-languages/languages [language] wanted=2 options=7
+  chosen common-sign-language draconic
+  options + common-sign-language draconic giant gnomish goblin halfling orc
+LC soldier-ability-scores/abilities [ability each=2] wanted=3 options=3
+  chosen str dex con
+  options + str dex con
+LC soldier-proficiencies/tool [tool] wanted=1 options=4
+  chosen dice-set
+  options + dice-set dragonchess-set playing-cards-set three-dragon-ante-set
+L1 ranger-core/skills [skill] wanted=3 options=7
+  chosen animal-handling insight investigation
+  options + animal-handling insight investigation nature perception stealth survival
+L1 ranger-spellcasting/spells [spell list=ranger] wanted=2 max=1 pool=15
+  chosen ranger-1-1-0 ranger-1-1-1
+  pool + ranger-1-1-0 ranger-1-1-1 ranger-1-2-0 ranger-1-3-0 ranger-1-4-0 ranger-2-5-0 ranger-2-7-0 ranger-3-11-0 ranger-3-9-0 ranger-3-9-1 ranger-4-13-0 ranger-4-15-0 ranger-5-17-0 ranger-5-17-1 ranger-5-19-0
+L1 ranger-weapon-mastery/mastery [mastery] wanted=2 options=38
+  chosen club dagger
+  options + club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
+  options + blowgun hand-crossbow heavy-crossbow longbow musket pistol
+L2 ranger-spellcasting/spells wanted=1 max=1 pool=15
+  chosen ranger-1-2-0
+L2 ranger-deft-explorer/expertise [expertise] wanted=1 options=3
+  chosen animal-handling
+  options + animal-handling intimidation investigation
+L2 ranger-deft-explorer/languages [language] wanted=2 options=7
+  chosen dwarvish elvish
+  options + dwarvish elvish giant gnomish goblin halfling orc
+L2 ranger-fighting-style/fighting-style [feat] wanted=1 options=4
+  chosen archery
+  options + archery defense great-weapon-fighting two-weapon-fighting
+L2 ranger-fighting-style/druidic-warrior [option] wanted=1 options=1
+  chosen ranger-druidic-warrior
+  options + ranger-druidic-warrior
+L2 ranger-druidic-warrior/cantrips [spell replace:level list=druid] wanted=2 max=0 pool=2
+  chosen druid-0-2-0 druid-0-2-1
+  pool + druid-0-2-0 druid-0-2-1
+L3 ranger-spellcasting/spells wanted=1 max=1 pool=15
+  chosen ranger-1-3-0
+L3 ranger-druidic-warrior/cantrips wanted=0 swap=none max=0 held=2 pool=2
+  held + druid-0-2-0 druid-0-2-1
+L3 ranger-subclass/subclass [subclass] wanted=1 options=1
+  chosen ranger/hunter
+  options + ranger/hunter
+L3 hunter-hunters-prey/hunters-prey [option] wanted=1 options=2
+  chosen hunter-colossus-slayer
+  options + hunter-colossus-slayer hunter-horde-breaker
+L4 ranger-spellcasting/spells wanted=1 max=1 pool=15
+  chosen ranger-1-4-0
+L4 = ranger-druidic-warrior/cantrips
+L4 ranger-asi-4/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L4 ability-score-improvement/abilities [ability] wanted=2 options=6
+  chosen str dex
+  options + str dex con int wis cha
+L5 ranger-spellcasting/spells wanted=1 max=2 pool=15
+  chosen ranger-2-5-0
+L5 = ranger-druidic-warrior/cantrips
+L6 = ranger-druidic-warrior/cantrips
+L7 ranger-spellcasting/spells wanted=1 max=2 pool=15
+  chosen ranger-2-7-0
+L7 = ranger-druidic-warrior/cantrips
+L7 hunter-defensive-tactics/defensive-tactics [option] wanted=1 options=2
+  chosen hunter-escape-the-horde
+  options + hunter-escape-the-horde hunter-multiattack-defense
+L8 = ranger-druidic-warrior/cantrips
+L8 ranger-asi-8/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L8 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L9 ranger-spellcasting/spells wanted=2 max=3 pool=15
+  chosen ranger-3-9-0 ranger-3-9-1
+L9 = ranger-druidic-warrior/cantrips
+L9 ranger-expertise/expertise [expertise] wanted=2 options=4
+  chosen athletics insight
+  options + athletics insight intimidation investigation
+L10 = ranger-druidic-warrior/cantrips
+L11 ranger-spellcasting/spells wanted=1 max=3 pool=15
+  chosen ranger-3-11-0
+L11 = ranger-druidic-warrior/cantrips
+L12 = ranger-druidic-warrior/cantrips
+L12 ranger-asi-12/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L12 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L13 ranger-spellcasting/spells wanted=1 max=4 pool=15
+  chosen ranger-4-13-0
+L13 = ranger-druidic-warrior/cantrips
+L14 = ranger-druidic-warrior/cantrips
+L15 ranger-spellcasting/spells wanted=1 max=4 pool=15
+  chosen ranger-4-15-0
+L15 = ranger-druidic-warrior/cantrips
+L16 = ranger-druidic-warrior/cantrips
+L16 ranger-asi-16/feat [feat] wanted=1 options=2
+  chosen ability-score-improvement
+  options + ability-score-improvement grappler
+L16 ability-score-improvement/abilities wanted=2 options=6
+  chosen str dex
+L17 ranger-spellcasting/spells wanted=2 max=5 pool=15
+  chosen ranger-5-17-0 ranger-5-17-1
+L17 = ranger-druidic-warrior/cantrips
+L18 = ranger-druidic-warrior/cantrips
+L19 ranger-spellcasting/spells wanted=1 max=5 pool=15
+  chosen ranger-5-19-0
+L19 = ranger-druidic-warrior/cantrips
+L19 ranger-epic-boon-19/feat [feat] wanted=1 options=7
+  chosen boon-of-combat-prowess
+  options + boon-of-combat-prowess boon-of-dimensional-travel boon-of-fate boon-of-irresistible-offense boon-of-spell-recall boon-of-the-night-spirit boon-of-truesight
+L19 boon-of-combat-prowess-ability-score-increase/abilities [ability] wanted=1 options=6
+  chosen str
+  options + str dex con int wis cha
+L20 = ranger-druidic-warrior/cantrips
+── rest
+L20 ranger-spellcasting/spells [spell rest=one list=ranger] wanted=0 swap=none max=5 held=15 pool=15
+  chosen ranger-1-1-0 ranger-1-1-1 ranger-1-2-0 ranger-1-3-0 ranger-1-4-0 ranger-2-5-0 ranger-2-7-0 ranger-3-9-0 ranger-3-9-1 ranger-3-11-0 ranger-4-13-0 ranger-4-15-0 ranger-5-17-0 ranger-5-17-1 ranger-5-19-0
+  held + ranger-1-1-0 ranger-1-1-1 ranger-1-2-0 ranger-1-3-0 ranger-1-4-0 ranger-2-5-0 ranger-2-7-0 ranger-3-9-0 ranger-3-9-1 ranger-3-11-0 ranger-4-13-0 ranger-4-15-0 ranger-5-17-0 ranger-5-17-1 ranger-5-19-0
+L20 ranger-weapon-mastery/mastery [mastery rest=any] wanted=2 options=38
+  chosen club dagger
+── after a rest
+L20 ranger-spellcasting/spells wanted=0 swap=none max=5 held=15 pool=15
+  chosen ranger-1-1-0-rested ranger-1-1-1-rested ranger-1-2-0-rested ranger-1-3-0-rested ranger-1-4-0-rested ranger-2-5-0-rested ranger-2-7-0-rested ranger-3-9-0-rested ranger-3-9-1-rested ranger-3-11-0-rested ranger-4-13-0-rested ranger-4-15-0-rested ranger-5-17-0-rested
+  chosen ranger-5-17-1-rested ranger-5-19-0-rested
+  held + ranger-1-1-0-rested ranger-1-1-1-rested ranger-1-2-0-rested ranger-1-3-0-rested ranger-1-4-0-rested ranger-2-5-0-rested ranger-2-7-0-rested ranger-3-9-0-rested ranger-3-9-1-rested ranger-3-11-0-rested ranger-4-13-0-rested ranger-4-15-0-rested ranger-5-17-0-rested
+  held + ranger-5-17-1-rested ranger-5-19-0-rested
+  held - ranger-1-1-0 ranger-1-1-1 ranger-1-2-0 ranger-1-3-0 ranger-1-4-0 ranger-2-5-0 ranger-2-7-0 ranger-3-9-0 ranger-3-9-1 ranger-3-11-0 ranger-4-13-0 ranger-4-15-0 ranger-5-17-0 ranger-5-17-1 ranger-5-19-0
+  pool + ranger-1-1-0-rested ranger-1-1-1-rested ranger-1-2-0-rested ranger-1-3-0-rested ranger-1-4-0-rested ranger-2-5-0-rested ranger-2-7-0-rested ranger-3-11-0-rested ranger-3-9-0-rested ranger-3-9-1-rested ranger-4-13-0-rested ranger-4-15-0-rested ranger-5-17-0-rested
+  pool + ranger-5-17-1-rested ranger-5-19-0-rested
+  pool - ranger-1-1-0 ranger-1-1-1 ranger-1-2-0 ranger-1-3-0 ranger-1-4-0 ranger-2-5-0 ranger-2-7-0 ranger-3-11-0 ranger-3-9-0 ranger-3-9-1 ranger-4-13-0 ranger-4-15-0 ranger-5-17-0 ranger-5-17-1 ranger-5-19-0
+L20 ranger-weapon-mastery/mastery wanted=2 options=38
+  chosen greatclub handaxe
+── a level-1 copy
+LC origin-languages/languages wanted=2 options=9
+  chosen common-sign-language draconic
+  options + dwarvish elvish
+LC soldier-ability-scores/abilities wanted=3 options=3
+  chosen str dex con
+LC soldier-proficiencies/tool wanted=1 options=4
+  chosen dice-set
+L1 ranger-core/skills wanted=3 options=7
+  chosen animal-handling insight investigation
+L1 ranger-spellcasting/spells wanted=2 max=1 pool=2
+  chosen ranger-1-1-0 ranger-1-1-1
+  pool - ranger-1-2-0 ranger-1-3-0 ranger-1-4-0 ranger-2-5-0 ranger-2-7-0 ranger-3-11-0 ranger-3-9-0 ranger-3-9-1 ranger-4-13-0 ranger-4-15-0 ranger-5-17-0 ranger-5-17-1 ranger-5-19-0
+L1 ranger-weapon-mastery/mastery wanted=2 options=38
+  chosen club dagger

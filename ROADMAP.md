@@ -37,8 +37,8 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    multiclassing, the wizard's spellbook) built 2026-12-04; all awaiting the check in Obsidian. C4 (play
    state, rests) and C5 (inventory) built 2026-12-05, awaiting the check. See
    [Character builder](#character-builder).
-4. **dnd5e-byLokianer: code quality.** Reduce complexity, steps 2 and 3 (see
-   [Code quality](#code-quality)); afterwards turn the lint limits into errors and tighten them.
+4. **dnd5e-byLokianer: code quality.** Q2 built 2026-12-05: steps 2 and 3 done, limits are errors (see
+   [Code quality](#code-quality)). Next: keep the limits; lower them when the code allows.
 5. **dnd5e-byLokianer: performance.** P1 built 2026-12-05, awaiting the check: every data set is
    parsed on first use (compile + eval of `main.js` 73.0 → 44.3 ms, relative desktop measurement);
    own spells, own monsters, library, faction world and session history are cached per file instead
@@ -247,9 +247,11 @@ A complexity analysis (ESLint `complexity`, 2026-10-26) found 62 functions above
 - [x] Step 1: tension rules and faction discovery split by rule and step.
 - [x] Step 4: one registration per module under `src/obsidian/register/`; `main.ts` 42 lines.
 - [x] Step 5: complexity (20) and function length (150) as lint warnings.
-- [ ] Step 2: tables instead of `if` chains in the importers, `tokenize`, `readRow`, `fieldBlock`.
-- [ ] Step 3: the largest renderers in named parts (popover, NPC preview, dice stage; the stat
-      block done with V1, the battle card and the encounter preview with V2).
+- [x] Steps 2 and 3, as phase Q2 (2026-12-05, plan `2026-12-05-code-quality-q2.md`): `derive`,
+      `collect`, `slotsAt`, `checkRules`, the importers, the text readers, the popover, NPC
+      preview, dice stage and the larger views in named steps and tables, each pinned by
+      characterisation tests first. Complexity 18 and 120 lines per function are now lint errors
+      in the plugin and both packages; lint has no warnings.
 
 ### Not placed yet
 

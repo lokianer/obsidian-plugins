@@ -370,3 +370,84 @@ describe('spell builder drafts', () => {
     expect(emptyDraft().components).toEqual(['V', 'S']);
   });
 });
+
+describe('parseSpellJson characterisation', () => {
+  const read = (o: unknown) => parseSpellJson(JSON.stringify(o));
+
+  it.each([
+    [
+      '5e-bits',
+      {
+        name: 'Frost Needle',
+        level: 1,
+        school: { name: 'Evocation' },
+        casting_time: '1 action',
+        range: '60 feet',
+        components: ['V', 'S', 'M'],
+        material: 'a needle',
+        duration: 'Concentration, up to 1 minute',
+        classes: [{ name: 'Wizard' }],
+        damage: { damage_type: { name: 'Cold' } },
+        attack_type: 'ranged',
+        desc: ['One.', 'Two.'],
+        higher_level: ['More.'],
+      },
+    ],
+    [
+      'Open5e',
+      {
+        name: 'Glow',
+        level_int: 2,
+        school: 'Illusion',
+        dnd_class: 'Bard, Wizard',
+        components: 'V, S, M',
+        concentration: 'yes',
+        ritual: 'no',
+        desc: 'Light.',
+        higher_level: 'Brighter.',
+      },
+    ],
+    [
+      'own shape',
+      {
+        name: 'Spark',
+        level: 0,
+        school: 'Evokation',
+        casting: 'x',
+        components: 'v g',
+        damage: 'fire, cold',
+        save: 'Dexterity',
+        attack: 'Melee',
+        text: 'Zap.',
+        ritual: true,
+        classes: 'cleric',
+      },
+    ],
+    ['wrong types', { name: 5, level: 'x' }],
+    ['partial', { name: ['A'], level: null, components: 7, classes: {}, desc: 3 }],
+    ['level string', { name: 'N', level: 'x' }],
+    ['level null', { name: 'N', level: null }],
+    ['level out of range and fraction', { name: 'N', level: 2.5, level_int: 12 }],
+    ['components number', { name: 'N', components: 7 }],
+    ['components object', { name: 'N', components: { a: 1 } }],
+    ['classes object', { name: 'N', classes: {} }],
+    ['desc number', { name: 'N', desc: 3 }],
+    ['school number', { name: 'N', school: 5 }],
+    ['school unknown', { name: 'N', school: 'Chronomancy' }],
+    ['save number', { name: 'N', save: 4 }],
+    ['save object', { name: 'N', dc: { dc_type: 'Wisdom' } }],
+    ['attack number', { name: 'N', attack_type: 3 }],
+    ['attack unknown', { name: 'N', attack: 'touch' }],
+    ['damage number', { name: 'N', damage: 4 }],
+    ['concentration and ritual wrong', { name: 'N', concentration: 1, ritual: [], duration: 5 }],
+    ['extra fields', { name: 'E', level: 3, other: { a: 1 }, damage: 4, dc: 'x' }],
+  ])('reads %s unchanged', (_, o) => {
+    expect(read(o)).toMatchSnapshot();
+  });
+
+  it('falls back to the base level and maps G to S', () => {
+    const r = read({ name: 'X', level: 12, components: 'G' });
+    expect(r.ok && r.draft.level).toBe(emptyDraft().level);
+    expect(r.ok && r.draft.components).toEqual(['S']);
+  });
+});
