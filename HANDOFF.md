@@ -23,16 +23,23 @@ capable model.
 - **K5**, catalogues, the Monster Manual (2025): **done**, including the final review and its fixes.
 - **C5**, character builder, inventory: **done**, including the final review and its fixes
   (`521185e`…`30410b7`).
-- **P1**, performance: spec and plan written and approved by the controller (`ca073e3`); not started.
+- **P1**, performance: **done**, including the final review and its fixes (`ca073e3`…`1d171b5`).
+  Every data set is parsed on first use; compile + eval of `main.js` went from 73.0 to 44.3 ms
+  (relative, warm desktop runs). Own spells, own monsters, library, faction world and session
+  history are cached per file.
 
 ## Where to continue
 
-1. **P1, performance.** Plan `docs/superpowers/plans/2026-12-05-performance-p1.md`, spec
-   `docs/superpowers/specs/2026-12-05-performance-design.md`. Measured: `main.js` 4.8 MB, 86 % data,
-   about 76 ms to compile and evaluate on a desktop. Approach: each data set as a JSON string parsed
-   on first use (a small esbuild `?raw` plugin), vault caches updated per file. The ledger
-   `.superpowers/sdd/2026-12-05-performance-p1/` holds the controller's rulings; Task 1 is next.
-2. **The maintainer's check in Obsidian.** Run `pnpm --filter dnd5e-bylokianer install-example`.
+1. **Next phase, the controller's pick:** roadmap item 4 (code quality) or C6 (the books'
+   subclasses, feats, backgrounds). Neither has a plan yet.
+2. **The maintainer's check in Obsidian.**
+   - **P1** (things only Obsidian can show; the final reviewer could not verify them):
+     - delete a folder holding a faction and an own spell — both disappear without a restart;
+     - rename a faction note — the card keeps its frontmatter;
+     - a new empty note that a relation points to is picked up;
+     - type in a faction note in live preview — the card stays attached, no flicker;
+     - the first open of the Monster Manual, the Spellbook and a character sheet on a phone (first
+       parse of the data). Run `pnpm --filter dnd5e-bylokianer install-example`.
    - **C5, inventory** (Corin, Wren, Sable, Orrin):
      - the Inventory tab: Equip / Equipped, Attune / Attuned, "Attuned n / 3", coins, weight
        against capacity, manual bonuses with their × ;
@@ -78,8 +85,18 @@ capable model.
   - `equipped: yes` / `attuned: true` written by hand read as true; other values are reported.
   - Extra fields written on a rules item (`name`, `bonuses`, `of`) are reported and kept.
   - Sable carries a Wand of the War Mage +1; the Rod of the Pact Keeper is not in the SRD 5.2.1.
-- **P1:** the approach (JSON strings parsed on first use; no compression, no deferred modules) and
-  the assumption that Obsidian cannot `import()` a sibling file.
+- **P1:**
+  - The approach (JSON strings parsed on first use; no compression, no deferred modules) and the
+    assumption that Obsidian cannot `import()` a sibling file. `main.js` grew to 5.1 MB because the
+    quotes in the JSON strings are escaped; start-up is still faster.
+  - The start-up target (≤ 60 % of the baseline) counted as met at 60.7 %: the plan's absolute
+    target of 46 ms is met (44.3 ms).
+  - Lists that need the vault (monsters in encounters and fights, spell links) wait for the first
+    scan instead of showing an empty list; own entries come in path order; of two library notes
+    with the same section, the last by path wins.
+  - A note that cannot be read is skipped with a console warning; a failed scan is retried.
+  - A folder rename or delete rescans; a note's own change event always re-reads it (also when its
+    size and time stay the same).
 
 ## Open questions for the maintainer
 
@@ -124,7 +141,10 @@ capable model.
   - the soldier's gaming set and the monk's tool are free picks, not tied to the chosen proficiency;
     the book's topic is not kept; holy symbols are found by id prefix;
   - magic ammunition has no Made of (no base in the data);
-  - `main.js` grew by about 0.62 MB (P1 addresses size and start-up).
+  - `main.js` grew by about 0.62 MB.
+- **P1:** only relative `?raw` imports resolve; the measure script runs from the plugin folder;
+  the German-text count test pins counts, not content; the spell linker's button skipping; a
+  per-note refresh for the builders.
 
 ## Verification
 
@@ -133,5 +153,10 @@ capable model.
   review found 0 critical, 1 important (no Equip for a staff focus) and 8 minor issues; fixed in
   one pass (`30410b7`), each code fix with a test that failed first. The reviewer's probe: the
   example characters derive with no problems; 328 magic items derive 20 times in 18 ms.
+- **P1:** Tasks 1-4 reviewed (Task 4 had one fix round: a failed read no longer stalls the index);
+  Task 5 got its task-level read in the final review. The final review found 0 critical and 0
+  important issues; one minor was re-graded important by effect (a same-size edit within the
+  mtime granularity was missed by the session history) and fixed with the other minors in
+  `1d171b5`, each with a test that failed first. A test now fails if any data is parsed at import.
 - **Controller, `pnpm check` on HEAD in a clean worktree:** exit 0, `format:check` exit 0; rules
-  243, plugin 716, session 15.
+  244, plugin 763, session 15.

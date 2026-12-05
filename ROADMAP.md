@@ -39,10 +39,12 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    [Character builder](#character-builder).
 4. **dnd5e-byLokianer: code quality.** Reduce complexity, steps 2 and 3 (see
    [Code quality](#code-quality)); afterwards turn the lint limits into errors and tighten them.
-5. **dnd5e-byLokianer: performance (planned).** Load the data (86 % of the 4.8 MB `main.js`) on
-   first use instead of at start-up; cache per file instead of rescanning the vault after each change.
-   Spec `docs/superpowers/specs/2026-12-05-performance-design.md`, plan
-   `docs/superpowers/plans/2026-12-05-performance-p1.md` (approved by the controller overnight).
+5. **dnd5e-byLokianer: performance.** P1 built 2026-12-05, awaiting the check: every data set is
+   parsed on first use (compile + eval of `main.js` 73.0 → 44.3 ms, relative desktop measurement);
+   own spells, own monsters, library, faction world and session history are cached per file instead
+   of rescanned after each change. Spec `docs/superpowers/specs/2026-12-05-performance-design.md`,
+   plan `docs/superpowers/plans/2026-12-05-performance-p1.md`. Still open: measure on a phone; the
+   bundle grew to 5.1 MB (escaped JSON strings).
 6. **Distribution (open).** A script installing a build into any vault; the release mirror
    repository and the submission to Obsidian's community directory (see
    [Before the directory](#before-the-community-directory)).
