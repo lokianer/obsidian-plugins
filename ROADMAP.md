@@ -35,7 +35,7 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    Design approved; C1 (engine, SRD 5.2.1 data, the sheet) and C1b (German SRD texts) built,
    C2 (the New character dialog) built 2026-11-21, C3 (level up, re-choosing a level, replacements,
    multiclassing, the wizard's spellbook) built 2026-12-04; all awaiting the check in Obsidian. C4 (play
-   state, rests) built 2026-12-05; the final review of the phase is open. See
+   state, rests) built 2026-12-05, awaiting the check; C5 (inventory) in progress. See
    [Character builder](#character-builder).
 4. **dnd5e-byLokianer: code quality.** Reduce complexity, steps 2 and 3 (see
    [Code quality](#code-quality)); afterwards turn the lint limits into errors and tighten them.
@@ -221,11 +221,15 @@ character sheet in layout A (D&D Beyond style) to play from; multiclassing.
       (`replace: { <choice>: [old, new] }` per entry), multiclass prerequisites, the wizard's
       spellbook, the Spells tab by class; example character Corin Vale (fighter 2 / wizard 1) and
       Sable's swapped invocation. Plan `2026-12-04-character-c3-level-up.md`.
-- [ ] **C4 — play state** (built 2026-12-05, awaiting the check; final review open): hit points, conditions, death saves,
+- [ ] **C4 — play state** (built 2026-12-05, final review fixed, awaiting the check): hit points, conditions, death saves,
       exhaustion, Heroic Inspiration, slots and resources on the sheet; the Battle tab keeps hit
       points in the character note; Short rest and Long rest dialogs, with the long-rest change of
       prepared spells as `rest_choices`. Example characters Wren, Sable, Corin and Orrin carry play state. Plan `2026-12-05-character-c4-play-state.md`.
-- [ ] **C5 — inventory**. **C6 — the books'
+- [ ] **C5 — inventory** (in progress since 2026-12-05): SRD 5.2.1 gear and magic items in English
+      and German, magic bonuses and attunement in the engine, coins, weight and manual bonuses, the
+      Inventory tab, Add item and Coins dialogs, starting equipment in the New character dialog.
+      Task 1 (gear data) built. Plan `2026-12-05-character-c5-inventory.md`.
+- [ ] **C6 — the books'
       subclasses, feats and backgrounds** as data with summaries. **C7 — 2014 content and mixing
       rule sets** (option 1b). Order and scope per the spec §9.
 
