@@ -7,6 +7,7 @@ import {
   emptyMonster,
   legendaryParagraph,
   monsterNoteText,
+  noteYaml,
   parseBonuses,
   statblockYaml,
 } from '../src/monsters/draft';
@@ -430,5 +431,20 @@ describe('own monsters', () => {
       (x) => x.name,
     );
     expect(found.map((x) => x.name)).toEqual(['Mire Hound']);
+  });
+
+  it('keeps a 2024 monster’s printed initiative in a note made from it (final review K5 M8)', () => {
+    const yaml = 'name: Mire Hound\nac: 13\nhp: 22\nstats: [12, 18, 12, 3, 12, 6]\ncr: "1/2"';
+    // Dex 18 would give +4; the block carries the printed +7.
+    const written = noteYaml({ yaml, initiative: 7 });
+    expect(written).toBe(`${yaml}\ninitiative: 7`);
+    const block = parseStatblock(parse(written));
+    expect(block.initiative).toBe(7);
+    expect(ownMonster('Monsters/Mire Hound.md', block, written)?.initiative).toBe(7);
+    // The monster builder writes it back; a monster without one keeps its block as it is.
+    expect(statblockYaml(block)).toContain('initiative: 7');
+    expect(noteYaml({ yaml })).toBe(yaml);
+    expect(noteYaml({ yaml: written, initiative: 7 })).toBe(written);
+    expect(ownMonster('x.md', parseStatblock(parse(yaml)), yaml)?.initiative).toBeUndefined();
   });
 });

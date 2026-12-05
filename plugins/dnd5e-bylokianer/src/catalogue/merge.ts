@@ -3,7 +3,7 @@
 
 import type { SrdMonster } from '../monsters/model';
 import type { SrdSpell } from '../spells/model';
-import type { BookKey, RulesSetting } from './books';
+import type { BookKey, Rules, RulesSetting } from './books';
 
 /** A book's full text for one entry, from a library note. */
 export interface LibrarySection {
@@ -52,13 +52,29 @@ interface Ranked {
   rules?: string;
 }
 
+/** The rule set a setting prefers: `both` leans to 2024. */
+const preferredOf = (rules: RulesSetting): Rules => (rules === '2014' ? '2014' : '2024');
+
 /** Entries in the order a name is looked up: own, SRD, the preferred rule set, the other one. */
 export function byPreference<E extends Ranked>(entries: readonly E[], rules: RulesSetting): E[] {
-  const preferred = rules === '2014' ? '2014' : '2024';
+  const preferred = preferredOf(rules);
   const rank = (s: E): number => {
     if (s.path !== undefined) return 0;
     if (s.source === undefined || s.source === 'srd') return 1;
     return s.rules === preferred ? 2 : 3;
+  };
+  return [...entries].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * Entries in the order a picker lists twins of one name: own, the preferred rule set (the SRD's
+ * entries are 2014), the other one.
+ */
+export function byRuleSet<E extends Ranked>(entries: readonly E[], rules: RulesSetting): E[] {
+  const preferred = preferredOf(rules);
+  const rank = (s: E): number => {
+    if (s.path !== undefined) return 0;
+    return (s.rules ?? '2014') === preferred ? 1 : 2;
   };
   return [...entries].sort((a, b) => rank(a) - rank(b));
 }

@@ -258,7 +258,7 @@ export class BattleStore implements BattleSource {
       pc,
       ac: num(fm.ac) ?? block?.ac ?? null,
       maxHp,
-      initBonus: num(fm.initiative) ?? modifier(dex),
+      initBonus: num(fm.initiative) ?? block?.initiative ?? modifier(dex),
       dex,
       path: file.path,
       monster: null,

@@ -6,7 +6,7 @@ import { MarkdownView, Notice, parseYaml } from 'obsidian';
 
 import { byPreference, withMonsterLibrary } from '../../catalogue/merge';
 import { CATALOGUE_MONSTERS } from '../../catalogue/monsters';
-import { monsterNoteText, statblockYaml } from '../../monsters/draft';
+import { monsterNoteText, noteYaml, statblockYaml } from '../../monsters/draft';
 import type { SrdMonster } from '../../monsters/model';
 import { ownIndex } from '../../monsters/own';
 import { SRD_MONSTERS } from '../../monsters/srd-monsters';
@@ -29,7 +29,7 @@ function isStatblock(yaml: string): boolean {
   }
 }
 
-const fence = (monster: SrdMonster) => `\`\`\`${BLOCK}\n${monster.yaml}\n\`\`\``;
+const fence = (monster: SrdMonster) => `\`\`\`${BLOCK}\n${noteYaml(monster)}\n\`\`\``;
 
 /** Every monster in the order a name finds it: SRD, catalogue (preferred rule set first), own. */
 export type MonsterList = () => readonly SrdMonster[];
@@ -62,7 +62,7 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
       .then(() => new Notice(t('monsters.inserted', { name: monster.name, note: file.basename })));
   };
   const makeNote = async (monster: SrdMonster) => {
-    const text = monsterNoteText(monster.name, monster.cr, monster.yaml, BLOCK);
+    const text = monsterNoteText(monster.name, monster.cr, noteYaml(monster), BLOCK);
     const path = await newNote(app, ctx.cache, folder(), monster.name, text);
     new Notice(t('monsters.created', { path }));
     ctx.openStatblocks.add(path);

@@ -234,21 +234,21 @@ export const DE_TEXTS_CR1: Readonly<Record<string, DeMonsterText>> = {
   },
   'giant-octopus': {
     traits: [
-      ['Atem anhalten', 'Außerhalb des Wassers kann der Krake 1 Stunde lang den Atem anhalten.'],
+      ['Atem anhalten', 'Außerhalb des Wassers kann der Oktopus 1 Stunde lang den Atem anhalten.'],
       [
         'Unterwassertarnung',
-        'Der Krake ist bei Geschicklichkeitswürfen (Heimlichkeit) unter Wasser im Vorteil.',
+        'Der Oktopus ist bei Geschicklichkeitswürfen (Heimlichkeit) unter Wasser im Vorteil.',
       ],
-      ['Wasseratmung', 'Der Krake kann nur unter Wasser atmen.'],
+      ['Wasseratmung', 'Der Oktopus kann nur unter Wasser atmen.'],
     ],
     actions: [
       [
         'Tentakel',
-        'Nahkampf-Waffenangriff: +5 auf Treffer, Reichweite 4,5 m, ein Ziel. Treffer: 10 (2W6 + 3) Wuchtschaden. Ist das Ziel eine Kreatur, wird es gepackt (Entkommen-SG 16). Bis der Griff endet, ist das Ziel festgesetzt, und der Krake kann seine Tentakel nicht gegen ein anderes Ziel einsetzen.',
+        'Nahkampf-Waffenangriff: +5 auf Treffer, Reichweite 4,5 m, ein Ziel. Treffer: 10 (2W6 + 3) Wuchtschaden. Ist das Ziel eine Kreatur, wird es gepackt (Entkommen-SG 16). Bis der Griff endet, ist das Ziel festgesetzt, und der Oktopus kann seine Tentakel nicht gegen ein anderes Ziel einsetzen.',
       ],
       [
         'Tintenwolke (Aufladung nach einer kurzen oder langen Rast)',
-        'Eine Tintenwolke mit 6 m Radius breitet sich rings um den Kraken aus, sofern er unter Wasser ist. Der Bereich ist 1 Minute lang komplett verschleiert, doch eine starke Strömung kann die Tinte zerstreuen. Nachdem er die Tinte ausgestoßen hat, kann der Krake die Aktion Spurten als Bonusaktion ausführen.',
+        'Eine Tintenwolke mit 6 m Radius breitet sich rings um den Oktopus aus, sofern er unter Wasser ist. Der Bereich ist 1 Minute lang komplett verschleiert, doch eine starke Strömung kann die Tinte zerstreuen. Nachdem er die Tinte ausgestoßen hat, kann der Oktopus die Aktion Spurten als Bonusaktion ausführen.',
       ],
     ],
   },

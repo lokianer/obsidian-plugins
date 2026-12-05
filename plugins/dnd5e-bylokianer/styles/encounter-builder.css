@@ -118,3 +118,9 @@
   padding: var(--size-4-1) 0;
   color: var(--text-muted);
 }
+
+/* The 2024 pill of a monster whose 2014 twin has the same name: at the end of its tile or row. */
+.dnd5e-encounter-builder .dnd5e-spells-rules {
+  flex: none;
+  margin-left: auto;
+}

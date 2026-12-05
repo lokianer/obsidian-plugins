@@ -3,6 +3,7 @@
 // choices the builder offers. Pure.
 
 import type { Bonus, Entry, Statblock } from '../npc/statblock';
+import type { SrdMonster } from './model';
 
 /** Every challenge rating, lowest first. */
 export const CRS = [
@@ -45,6 +46,7 @@ export function emptyMonster(): Statblock {
     hp: 4,
     hitDice: '1d8',
     speed: '30 ft.',
+    initiative: null,
     stats: [10, 10, 10, 10, 10, 10],
     saves: [],
     skills: [],
@@ -115,6 +117,7 @@ export function statblockYaml(b: Statblock): string {
   if (b.hp !== null) lines.push(`hp: ${b.hp}`);
   text('hit_dice', b.hitDice);
   text('speed', b.speed);
+  if (b.initiative !== null) lines.push(`initiative: ${b.initiative}`);
   if (b.stats !== null) lines.push(`stats: [${b.stats.join(', ')}]`);
   lines.push(...bonuses('saves', b.saves), ...bonuses('skillsaves', b.skills));
   text('damage_vulnerabilities', b.damageVulnerabilities);
@@ -151,4 +154,13 @@ export function monsterNoteText(
 ): string {
   const crLine = cr === null ? '' : `cr: ${q(cr)}\n`;
   return `---\ntype: monster\n${crLine}---\n\n# ${name.trim()}\n\n\`\`\`${fence}\n${yaml}\n\`\`\`\n`;
+}
+
+/**
+ * A monster's stat block for a note made from it (Make note, Insert): with a 2024 monster's
+ * printed initiative, so the note joins a fight with it rather than with the Dexterity modifier.
+ */
+export function noteYaml(m: Pick<SrdMonster, 'yaml' | 'initiative'>): string {
+  if (m.initiative === undefined || /^initiative:/m.test(m.yaml)) return m.yaml;
+  return `${m.yaml}\ninitiative: ${m.initiative}`;
 }

@@ -173,8 +173,9 @@ the maintainer's own PDFs. Spec `docs/superpowers/specs/2026-11-20-catalogues-de
 names (EN/DE) and summaries in our own words in the plugin; full texts only in the GM's private
 library notes (`type: library`), made outside the repository. Books so far: PHB 2014, DMG 2014, MM
 2014, Xanathar's, Tasha's, Monsters of the Multiverse, PHB 2024 (Italian), Heroes of Faerûn
-(image-only), Adventures in Faerûn, (K5) Monster Manual (2025), and (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
-Ravnica, Acquisitions Incorporated, Wildemount, Fizban's, Glory of Giants (image-only); The Book of
+(image-only), Adventures in Faerûn, (K4) Elemental Evil Player's Companion, Sword Coast, Volo's,
+Ravnica, Acquisitions Incorporated, Wildemount, Fizban's, Glory of Giants (image-only), and (K5)
+Monster Manual (2025); The Book of
 Many Things (no bestiary or spells in the copy) and Mordenkainen's Tome of Foes are still missing.
 
 - [ ] **K1 — spells** (built 2026-11-20, awaiting the check): 550 entries (phb14 43, xge 95, tce 21,

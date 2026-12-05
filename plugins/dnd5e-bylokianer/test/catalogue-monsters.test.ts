@@ -212,6 +212,26 @@ describe('the monster catalogue', () => {
     expect(wrong.map((m) => `${m.index}: ${m.nameDe}`)).toEqual([]);
   });
 
+  it('gives no 2024 monster the German name of a different SRD 5.1 monster (final review K5 m3)', () => {
+    // SRD 5.2.1 renamed these (poisonous to venomous, sea horse to seahorse); their German name
+    // is the one of their SRD 5.1 self, so a German line finds that one, by design.
+    const renamed = new Set([
+      'mm25/giant-seahorse',
+      'mm25/giant-venomous-snake',
+      'mm25/seahorse',
+      'mm25/swarm-of-venomous-snakes',
+      'mm25/venomous-snake',
+    ]);
+    const srd51 = new Map(SRD_MONSTERS.map((m) => [monsterName(m, 'de').toLowerCase(), m]));
+    const clash = CATALOGUE_MONSTERS.filter((m) => m.rules === '2024' && !renamed.has(m.index))
+      .map((m) => [m, srd51.get(monsterName(m, 'de').toLowerCase())] as const)
+      .filter(
+        ([m, other]) => other !== undefined && other.name.toLowerCase() !== m.name.toLowerCase(),
+      )
+      .map(([m, other]) => `${m.index} = ${other?.index}: ${monsterName(m, 'de')}`);
+    expect(clash).toEqual([]);
+  });
+
   it('lists no name twice within a rule set, in English or in German', () => {
     const seen = new Map<string, string>();
     const clash: string[] = [];

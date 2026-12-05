@@ -14,6 +14,8 @@ import {
   type EncounterDraft,
   rating,
 } from '../battle/budget';
+import type { RulesSetting } from '../catalogue/books';
+import { byRuleSet } from '../catalogue/merge';
 import type { T } from '../i18n/strings';
 import { filterMonsters, NO_FILTERS } from '../monsters/filter';
 import { encounterName, monsterName, typeLabel } from '../monsters/meta';
@@ -21,12 +23,14 @@ import type { SrdMonster } from '../monsters/model';
 import { experience } from '../npc/statblock';
 import type { Lang } from '../npc/races';
 import type { EncounterInfo, PartyMember } from './battle-store';
-import { pill, tile, tiles } from './ui/blocks';
+import { pill, rulesPill, tile, tiles } from './ui/blocks';
 
 export interface EncounterBuilderDeps {
   t: T;
   lang: Lang;
   monsters: readonly SrdMonster[];
+  /** The Rule set setting: of two monsters with one name, its rule set's is listed first. */
+  rules: RulesSetting;
   party: readonly PartyMember[];
   /** Show experience points (the setting); off, the budget shows only as a difficulty. */
   experience: boolean;
@@ -223,8 +227,11 @@ export class EncounterBuilderModal extends Modal {
     parent.empty();
     // A block without a challenge rating (a summoned spirit) has no place in an XP budget.
     const budgeted = this.deps.monsters.filter((m) => experience(m.cr) !== null);
-    const found = filterMonsters(budgeted, { ...NO_FILTERS, query: this.query }, (m) =>
-      monsterName(m, lang),
+    // The sort by challenge rating and name is stable: twins keep the Rule set setting's order.
+    const found = filterMonsters(
+      byRuleSet(budgeted, this.deps.rules),
+      { ...NO_FILTERS, query: this.query },
+      (m) => monsterName(m, lang),
     ).slice(0, TILES);
     for (const m of found) {
       const tile = parent.createEl('button', { cls: 'dnd5e-npc-tile' });
@@ -235,6 +242,7 @@ export class EncounterBuilderModal extends Modal {
         cls: 'dnd5e-npc-tile-line',
         text: `${this.withXp(t('monsters.cr', { cr: m.cr }), experience(m.cr) ?? 0)} · ${typeLabel(m.type, lang)}`,
       });
+      rulesPill(tile, m.rules);
       tile.addEventListener('click', () => this.add(m));
     }
   }
@@ -266,6 +274,7 @@ export class EncounterBuilderModal extends Modal {
           (experience(p.monster.cr) ?? 0) * p.count,
         ),
       });
+      rulesPill(row, p.monster.rules);
       const stepper = row.createDiv({ cls: 'dnd5e-encounter-stepper' });
       const step = (icon: string, label: string, by: number) => {
         const b = stepper.createEl('button', {

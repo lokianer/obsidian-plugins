@@ -63,6 +63,7 @@ import type { EncounterDraft } from '../../src/battle/budget';
 import type { PartyMember } from '../../src/obsidian/battle-store';
 import { MonsterManualView, type MonsterManualState } from '../../src/obsidian/monster-manual-view';
 import type { SrdMonster } from '../../src/monsters/model';
+import type { RulesSetting } from '../../src/catalogue/books';
 import { ownMonster } from '../../src/monsters/own';
 import { SRD_MONSTERS } from '../../src/monsters/srd-monsters';
 import { derive, type LevelEntry, loadRules, SRD_52 } from '@obsidian-plugins/rules';
@@ -2383,12 +2384,17 @@ describe('encounter builder', () => {
       { name: 'Orrin Quill', level: null },
     ],
     experience = true,
+    {
+      monsters = SRD_MONSTERS,
+      rules = 'both',
+    }: { monsters?: readonly SrdMonster[]; rules?: RulesSetting } = {},
   ) {
     const created: EncounterDraft[] = [];
     const modal = new EncounterBuilderModal(app, {
       t: createT(lang),
       lang,
-      monsters: SRD_MONSTERS,
+      monsters,
+      rules,
       party,
       experience,
       create: (draft) => {
@@ -2520,6 +2526,38 @@ describe('encounter builder', () => {
     expect(el.querySelector('.dnd5e-encounter-card .dnd5e-tile')).toBeNull();
     expect(el.querySelector('.dnd5e-encounter-rating')?.textContent).toBe('Moderate difficulty');
     expect(el.textContent).not.toContain('XP');
+  });
+
+  it('tells a 2014 monster from its 2024 twin and lists the Rule set setting first', async () => {
+    const owlbear = SRD_MONSTERS.find((m) => m.index === 'owlbear');
+    if (owlbear === undefined) throw new Error('no owlbear');
+    const twin: SrdMonster = { ...owlbear, index: 'mm25/owlbear', rules: '2024', source: 'mm25' };
+    const monsters = [...SRD_MONSTERS, twin];
+    // Each Owlbear tile by its rule set: the 2024 one carries the Monster Manual's pill.
+    const owlbears = (el: HTMLElement) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-monster-tiles .dnd5e-npc-tile')]
+        .filter((t) => t.querySelector('.dnd5e-npc-tile-name')?.textContent === 'Owlbear')
+        .map((t) => t.querySelector('.dnd5e-spells-rules')?.textContent ?? '2014');
+    for (const [rules, order] of [
+      ['2024', ['2024', '2014']],
+      ['both', ['2024', '2014']],
+      ['2014', ['2014', '2024']],
+    ] as const) {
+      const { el, type } = builder('en', undefined, true, { monsters, rules });
+      type('.dnd5e-npc-search', 'owlbe');
+      expect(owlbears(el)).toEqual(order);
+    }
+    const { el, created, type, tile, click } = builder('en', undefined, true, {
+      monsters,
+      rules: '2024',
+    });
+    type('.dnd5e-npc-search', 'owlbe');
+    click(tile('Owlbear'));
+    expect(texts(el, '.dnd5e-encounter-pick .dnd5e-spells-rules')).toEqual(['2024']);
+    type('.dnd5e-encounter-name', 'Owls');
+    click(el.querySelector('.mod-cta'));
+    await new Promise((r) => window.setTimeout(r, 0));
+    expect(created[0]?.monsters).toEqual([{ name: 'mm25/owlbear', count: 1 }]);
   });
 
   it('counts a party it is told about when the campaign has none, in German', () => {

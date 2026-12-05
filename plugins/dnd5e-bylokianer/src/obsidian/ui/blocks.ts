@@ -35,6 +35,11 @@ export function pill(parent: HTMLElement, text: string, active = false): HTMLEle
   return parent.createSpan({ cls: active ? ['dnd5e-pill', 'is-active'] : 'dnd5e-pill', text });
 }
 
+/** The `2024` pill of a 2024 entry in a list, telling it from a 2014 one of the same name. */
+export function rulesPill(parent: HTMLElement, rules: string | undefined): void {
+  if (rules === '2024') pill(parent, '2024').addClass('dnd5e-spells-rules');
+}
+
 /** A list beside its details; one column in narrow places. */
 export function split(parent: HTMLElement): { list: HTMLElement; details: HTMLElement } {
   const el = parent.createDiv({ cls: 'dnd5e-split' });

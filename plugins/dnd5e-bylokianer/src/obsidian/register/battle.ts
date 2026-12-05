@@ -79,6 +79,7 @@ export function registerBattle(
       t,
       lang: ctx.lang(),
       monsters: monsters(),
+      rules: ctx.settings().rules,
       party: await store.party(),
       experience: ctx.settings().experience,
       create: async (draft) => {

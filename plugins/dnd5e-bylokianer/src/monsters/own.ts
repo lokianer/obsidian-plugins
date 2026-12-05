@@ -27,6 +27,7 @@ export function ownMonster(path: string, block: Statblock, yaml: string): SrdMon
     size: block.size ?? 'Medium',
     ac: block.ac ?? 0,
     hp: block.hp ?? 0,
+    ...(block.initiative === null ? {} : { initiative: block.initiative }),
     moves: MOVES.filter((m) => new RegExp(`\\b${m}\\b`, 'i').test(speed)),
     legendary: block.legendaryActions.length > 0,
     spellcaster: block.traits.some((e) => /spellcasting/i.test(e.name)),
