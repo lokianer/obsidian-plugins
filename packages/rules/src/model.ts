@@ -210,6 +210,9 @@ export interface ArmorDef {
   dexMax: number | null;
   strength?: number;
   stealth: boolean;
+  /** Pounds; absent where the SRD prints "—". */
+  weight?: number;
+  cost?: Cost;
 }
 
 export interface WeaponDef {
@@ -222,6 +225,8 @@ export interface WeaponDef {
   properties: string[];
   mastery?: string;
   range?: [number, number];
+  weight?: number;
+  cost?: Cost;
 }
 
 export interface SkillDef {
@@ -234,6 +239,62 @@ export interface ToolDef {
   id: string;
   name: Text;
   category: 'artisans-tools' | 'musical-instrument' | 'gaming-set' | 'other';
+  weight?: number;
+  cost?: Cost;
+}
+
+export type Coin = 'cp' | 'sp' | 'ep' | 'gp' | 'pp';
+
+/** A price; `amount` may be a fraction of the coin for one piece of ammunition bought in bundles. */
+export interface Cost {
+  amount: number;
+  coin: Coin;
+}
+
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'very-rare' | 'legendary' | 'artifact';
+
+/** What makes an item magic: rarity, attunement, the armour or weapon it is made of, its effects. */
+export interface MagicDef {
+  rarity: Rarity;
+  attunement: boolean;
+  /** Who may attune to it ("by a Wizard"). */
+  attuneBy?: Text;
+  /** The armour or weapon it is made of: ids or categories; the first one the default. */
+  base?: { kind: 'armor' | 'weapon'; ids: string[] };
+  /** The bonus to AC (armour) or to attack and damage rolls (weapon). */
+  plus?: number;
+  grants: Grant[];
+  /** Its effect changes a number only partly: the rest is its text. */
+  partial?: boolean;
+}
+
+/**
+ * Adventuring gear, ammunition, a spellcasting focus, a pack or a magic item; armour, weapons and
+ * tools keep their own records. Weight in pounds, absent where the SRD prints "—".
+ */
+export interface ItemDef {
+  id: string;
+  name: Text;
+  category:
+    | 'gear'
+    | 'ammunition'
+    | 'focus'
+    | 'pack'
+    | 'armor'
+    | 'potion'
+    | 'ring'
+    | 'rod'
+    | 'scroll'
+    | 'staff'
+    | 'wand'
+    | 'weapon'
+    | 'wondrous';
+  weight?: number;
+  cost?: Cost;
+  /** What a pack holds: armour, weapon, tool or item ids. */
+  contents?: { item: string; quantity: number }[];
+  text?: Text;
+  magic?: MagicDef;
 }
 
 export interface LanguageDef {
@@ -255,6 +316,7 @@ export interface RulesData {
   skills: SkillDef[];
   tools: ToolDef[];
   languages: LanguageDef[];
+  items: ItemDef[];
   /** What every new character gets, whatever the class, species or background (2024). */
   creation: Feature[];
 }

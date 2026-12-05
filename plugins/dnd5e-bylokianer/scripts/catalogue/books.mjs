@@ -19,6 +19,7 @@ export const RULES = {
 	bgg: '2014',
 	bmt: '2014',
 	phb24: '2024',
+	mm25: '2024',
 	frhof: '2024',
 	fraif: '2024',
 };
@@ -42,6 +43,7 @@ export const ORDER = [
 	'bgg',
 	'bmt',
 	'phb24',
+	'mm25',
 	'frhof',
 	'fraif',
 ];

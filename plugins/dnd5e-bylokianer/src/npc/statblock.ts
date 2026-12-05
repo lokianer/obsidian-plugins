@@ -29,6 +29,8 @@ export interface Statblock {
   hp: number | null;
   hitDice: string | null;
   speed: string | null;
+  /** A 2024 monster's printed initiative modifier; without it, the Dexterity modifier counts. */
+  initiative: number | null;
   /** STR, DEX, CON, INT, WIS, CHA. */
   stats: number[] | null;
   saves: Bonus[];
@@ -66,6 +68,7 @@ const KNOWN = new Set([
   'hp',
   'hit_dice',
   'speed',
+  'initiative',
   'stats',
   'saves',
   'skillsaves',
@@ -171,6 +174,7 @@ export function parseStatblock(data: unknown): Statblock {
     hp: number('hp'),
     hitDice: text('hit_dice'),
     speed: text('speed'),
+    initiative: number('initiative'),
     stats,
     saves: bonuses('saves'),
     skills: bonuses('skillsaves'),

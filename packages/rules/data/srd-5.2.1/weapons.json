@@ -10,7 +10,12 @@
 		"damage": "1d4",
 		"type": "bludgeoning",
 		"properties": ["light"],
-		"mastery": "slow"
+		"mastery": "slow",
+		"weight": 2,
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "dagger",
@@ -24,7 +29,12 @@
 		"type": "piercing",
 		"properties": ["finesse", "light", "thrown"],
 		"mastery": "nick",
-		"range": [20, 60]
+		"range": [20, 60],
+		"weight": 1,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "greatclub",
@@ -37,7 +47,12 @@
 		"damage": "1d8",
 		"type": "bludgeoning",
 		"properties": ["two-handed"],
-		"mastery": "push"
+		"mastery": "push",
+		"weight": 10,
+		"cost": {
+			"amount": 2,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "handaxe",
@@ -51,7 +66,12 @@
 		"type": "slashing",
 		"properties": ["light", "thrown"],
 		"mastery": "vex",
-		"range": [20, 60]
+		"range": [20, 60],
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "javelin",
@@ -65,7 +85,12 @@
 		"type": "piercing",
 		"properties": ["thrown"],
 		"mastery": "slow",
-		"range": [30, 120]
+		"range": [30, 120],
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "light-hammer",
@@ -79,7 +104,12 @@
 		"type": "bludgeoning",
 		"properties": ["light", "thrown"],
 		"mastery": "nick",
-		"range": [20, 60]
+		"range": [20, 60],
+		"weight": 2,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "mace",
@@ -92,7 +122,12 @@
 		"damage": "1d6",
 		"type": "bludgeoning",
 		"properties": [],
-		"mastery": "sap"
+		"mastery": "sap",
+		"weight": 4,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "quarterstaff",
@@ -105,7 +140,12 @@
 		"damage": "1d6",
 		"type": "bludgeoning",
 		"properties": ["versatile"],
-		"mastery": "topple"
+		"mastery": "topple",
+		"weight": 4,
+		"cost": {
+			"amount": 2,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "sickle",
@@ -118,7 +158,12 @@
 		"damage": "1d4",
 		"type": "slashing",
 		"properties": ["light"],
-		"mastery": "nick"
+		"mastery": "nick",
+		"weight": 2,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "spear",
@@ -132,7 +177,12 @@
 		"type": "piercing",
 		"properties": ["thrown", "versatile"],
 		"mastery": "sap",
-		"range": [20, 60]
+		"range": [20, 60],
+		"weight": 3,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "dart",
@@ -146,7 +196,12 @@
 		"type": "piercing",
 		"properties": ["finesse", "thrown"],
 		"mastery": "vex",
-		"range": [20, 60]
+		"range": [20, 60],
+		"weight": 0.25,
+		"cost": {
+			"amount": 5,
+			"coin": "cp"
+		}
 	},
 	{
 		"id": "light-crossbow",
@@ -160,7 +215,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "loading", "two-handed"],
 		"mastery": "slow",
-		"range": [80, 320]
+		"range": [80, 320],
+		"weight": 5,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "shortbow",
@@ -174,7 +234,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "two-handed"],
 		"mastery": "vex",
-		"range": [80, 320]
+		"range": [80, 320],
+		"weight": 2,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "sling",
@@ -188,7 +253,11 @@
 		"type": "bludgeoning",
 		"properties": ["ammunition"],
 		"mastery": "slow",
-		"range": [30, 120]
+		"range": [30, 120],
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "battleaxe",
@@ -201,7 +270,12 @@
 		"damage": "1d8",
 		"type": "slashing",
 		"properties": ["versatile"],
-		"mastery": "topple"
+		"mastery": "topple",
+		"weight": 4,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "flail",
@@ -214,7 +288,12 @@
 		"damage": "1d8",
 		"type": "bludgeoning",
 		"properties": [],
-		"mastery": "sap"
+		"mastery": "sap",
+		"weight": 2,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "glaive",
@@ -227,7 +306,12 @@
 		"damage": "1d10",
 		"type": "slashing",
 		"properties": ["heavy", "reach", "two-handed"],
-		"mastery": "graze"
+		"mastery": "graze",
+		"weight": 6,
+		"cost": {
+			"amount": 20,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "greataxe",
@@ -240,7 +324,12 @@
 		"damage": "1d12",
 		"type": "slashing",
 		"properties": ["heavy", "two-handed"],
-		"mastery": "cleave"
+		"mastery": "cleave",
+		"weight": 7,
+		"cost": {
+			"amount": 30,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "greatsword",
@@ -253,7 +342,12 @@
 		"damage": "2d6",
 		"type": "slashing",
 		"properties": ["heavy", "two-handed"],
-		"mastery": "graze"
+		"mastery": "graze",
+		"weight": 6,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "halberd",
@@ -266,7 +360,12 @@
 		"damage": "1d10",
 		"type": "slashing",
 		"properties": ["heavy", "reach", "two-handed"],
-		"mastery": "cleave"
+		"mastery": "cleave",
+		"weight": 6,
+		"cost": {
+			"amount": 20,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "lance",
@@ -279,7 +378,12 @@
 		"damage": "1d10",
 		"type": "piercing",
 		"properties": ["heavy", "reach", "two-handed"],
-		"mastery": "topple"
+		"mastery": "topple",
+		"weight": 6,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "longsword",
@@ -292,7 +396,12 @@
 		"damage": "1d8",
 		"type": "slashing",
 		"properties": ["versatile"],
-		"mastery": "sap"
+		"mastery": "sap",
+		"weight": 3,
+		"cost": {
+			"amount": 15,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "maul",
@@ -305,7 +414,12 @@
 		"damage": "2d6",
 		"type": "bludgeoning",
 		"properties": ["heavy", "two-handed"],
-		"mastery": "topple"
+		"mastery": "topple",
+		"weight": 10,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "morningstar",
@@ -318,7 +432,12 @@
 		"damage": "1d8",
 		"type": "piercing",
 		"properties": [],
-		"mastery": "sap"
+		"mastery": "sap",
+		"weight": 4,
+		"cost": {
+			"amount": 15,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "pike",
@@ -331,7 +450,12 @@
 		"damage": "1d10",
 		"type": "piercing",
 		"properties": ["heavy", "reach", "two-handed"],
-		"mastery": "push"
+		"mastery": "push",
+		"weight": 18,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "rapier",
@@ -344,7 +468,12 @@
 		"damage": "1d8",
 		"type": "piercing",
 		"properties": ["finesse"],
-		"mastery": "vex"
+		"mastery": "vex",
+		"weight": 2,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "scimitar",
@@ -357,7 +486,12 @@
 		"damage": "1d6",
 		"type": "slashing",
 		"properties": ["finesse", "light"],
-		"mastery": "nick"
+		"mastery": "nick",
+		"weight": 3,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "shortsword",
@@ -370,7 +504,12 @@
 		"damage": "1d6",
 		"type": "piercing",
 		"properties": ["finesse", "light"],
-		"mastery": "vex"
+		"mastery": "vex",
+		"weight": 2,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "trident",
@@ -384,7 +523,12 @@
 		"type": "piercing",
 		"properties": ["thrown", "versatile"],
 		"mastery": "topple",
-		"range": [20, 60]
+		"range": [20, 60],
+		"weight": 4,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "warhammer",
@@ -397,7 +541,12 @@
 		"damage": "1d8",
 		"type": "bludgeoning",
 		"properties": ["versatile"],
-		"mastery": "push"
+		"mastery": "push",
+		"weight": 5,
+		"cost": {
+			"amount": 15,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "war-pick",
@@ -410,7 +559,12 @@
 		"damage": "1d8",
 		"type": "piercing",
 		"properties": ["versatile"],
-		"mastery": "sap"
+		"mastery": "sap",
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "whip",
@@ -423,7 +577,12 @@
 		"damage": "1d4",
 		"type": "slashing",
 		"properties": ["finesse", "reach"],
-		"mastery": "slow"
+		"mastery": "slow",
+		"weight": 3,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "blowgun",
@@ -437,7 +596,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "loading"],
 		"mastery": "vex",
-		"range": [25, 100]
+		"range": [25, 100],
+		"weight": 1,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "hand-crossbow",
@@ -451,7 +615,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "light", "loading"],
 		"mastery": "vex",
-		"range": [30, 120]
+		"range": [30, 120],
+		"weight": 3,
+		"cost": {
+			"amount": 75,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "heavy-crossbow",
@@ -465,7 +634,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "heavy", "loading", "two-handed"],
 		"mastery": "push",
-		"range": [100, 400]
+		"range": [100, 400],
+		"weight": 18,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "longbow",
@@ -479,7 +653,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "heavy", "two-handed"],
 		"mastery": "slow",
-		"range": [150, 600]
+		"range": [150, 600],
+		"weight": 2,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "musket",
@@ -493,7 +672,12 @@
 		"type": "piercing",
 		"properties": ["ammunition", "loading", "two-handed"],
 		"mastery": "slow",
-		"range": [40, 120]
+		"range": [40, 120],
+		"weight": 10,
+		"cost": {
+			"amount": 500,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "pistol",
@@ -507,6 +691,11 @@
 		"type": "piercing",
 		"properties": ["ammunition", "loading"],
 		"mastery": "vex",
-		"range": [30, 90]
+		"range": [30, 90],
+		"weight": 3,
+		"cost": {
+			"amount": 250,
+			"coin": "gp"
+		}
 	}
 ]

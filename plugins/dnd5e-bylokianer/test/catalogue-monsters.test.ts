@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { parseYaml } from 'obsidian';
 import { describe, expect, it } from 'vitest';
 
@@ -9,7 +11,17 @@ import { filterMonsters, NO_FILTERS, readFilters } from '../src/monsters/filter'
 import { encounterName, monsterName } from '../src/monsters/meta';
 import type { SrdMonster } from '../src/monsters/model';
 import { SRD_MONSTERS } from '../src/monsters/srd-monsters';
-import { parseStatblock } from '../src/npc/statblock';
+import { fromMonster } from '../src/obsidian/battle-store';
+import { modifier, parseStatblock, proficiencyBonus } from '../src/npc/statblock';
+
+/** The SRD 5.2.1 monsters' official names, English and German. */
+const srd52Names = (): { en: string; de: string }[] =>
+  JSON.parse(
+    readFileSync(
+      new URL('../scripts/catalogue/data/srd52-monster-names.json', import.meta.url),
+      'utf8',
+    ),
+  ) as { en: string; de: string }[];
 
 /** A stat block is YAML that reads as a mapping with a name. */
 const parses = (yaml: string): boolean => {
@@ -180,14 +192,44 @@ describe('the monster catalogue', () => {
   });
 
   it('holds no SRD monster in a 2014 book and no German name of another SRD monster', () => {
-    const deOf = new Map(SRD_MONSTERS.map((m) => [m.name.toLowerCase(), monsterName(m, 'de')]));
-    const srdByDe = new Set(SRD_MONSTERS.map((m) => monsterName(m, 'de').toLowerCase()));
-    const wrong = CATALOGUE_MONSTERS.filter((m) => {
-      const same = deOf.get(m.name.toLowerCase());
-      if (same !== undefined) return m.rules === '2014' || m.nameDe !== same;
-      return srdByDe.has((m.nameDe ?? '').toLowerCase());
-    }).map((m) => `${m.index}: ${m.nameDe}`);
-    expect(wrong).toEqual([]);
+    const srd51 = new Map(SRD_MONSTERS.map((m) => [m.name.toLowerCase(), monsterName(m, 'de')]));
+    const srd51De = new Set([...srd51.values()].map((de) => de.toLowerCase()));
+    const wrong = CATALOGUE_MONSTERS.filter((m) => m.rules === '2014').filter((m) => {
+      if (srd51.has(m.name.toLowerCase())) return true;
+      return srd51De.has((m.nameDe ?? '').toLowerCase());
+    });
+    expect(wrong.map((m) => `${m.index}: ${m.nameDe}`)).toEqual([]);
+  });
+
+  it('names a 2024 monster in SRD 5.2.1 by its official German name', () => {
+    const srd52 = new Map(srd52Names().map(({ en, de }) => [en.toLowerCase(), de] as const));
+    const srd52De = new Set([...srd52.values()].map((de) => de.toLowerCase()));
+    const wrong = CATALOGUE_MONSTERS.filter((m) => m.rules === '2024').filter((m) => {
+      const official = srd52.get(m.name.toLowerCase());
+      if (official !== undefined) return m.nameDe !== official;
+      return srd52De.has((m.nameDe ?? '').toLowerCase());
+    });
+    expect(wrong.map((m) => `${m.index}: ${m.nameDe}`)).toEqual([]);
+  });
+
+  it('gives no 2024 monster the German name of a different SRD 5.1 monster (final review K5 m3)', () => {
+    // SRD 5.2.1 renamed these (poisonous to venomous, sea horse to seahorse); their German name
+    // is the one of their SRD 5.1 self, so a German line finds that one, by design.
+    const renamed = new Set([
+      'mm25/giant-seahorse',
+      'mm25/giant-venomous-snake',
+      'mm25/seahorse',
+      'mm25/swarm-of-venomous-snakes',
+      'mm25/venomous-snake',
+    ]);
+    const srd51 = new Map(SRD_MONSTERS.map((m) => [monsterName(m, 'de').toLowerCase(), m]));
+    const clash = CATALOGUE_MONSTERS.filter((m) => m.rules === '2024' && !renamed.has(m.index))
+      .map((m) => [m, srd51.get(monsterName(m, 'de').toLowerCase())] as const)
+      .filter(
+        ([m, other]) => other !== undefined && other.name.toLowerCase() !== m.name.toLowerCase(),
+      )
+      .map(([m, other]) => `${m.index} = ${other?.index}: ${monsterName(m, 'de')}`);
+    expect(clash).toEqual([]);
   });
 
   it('lists no name twice within a rule set, in English or in German', () => {
@@ -205,5 +247,33 @@ describe('the monster catalogue', () => {
       }
     }
     expect(clash).toEqual([]);
+  });
+
+  it('joins a fight with its printed initiative, else its Dexterity modifier', () => {
+    expect(fromMonster({ ...ember, initiative: 7 }, null, 'enemy').initBonus).toBe(7);
+    expect(fromMonster(gloom, null, 'enemy').initBonus).toBe(2);
+  });
+
+  it('prints an initiative for every 2025 monster that is its Dexterity modifier plus 0, PB or 2 x PB', () => {
+    // The book prints these so; each was checked against its page image.
+    const printedSo: Record<string, number> = {
+      'mm25/archmage': 7,
+      'mm25/performer-legend': 10,
+      'mm25/performer-maestro': 8,
+      'mm25/swarm-of-lemures': -2,
+      'mm25/thri-kreen-psion': 6,
+    };
+    const mm25 = CATALOGUE_MONSTERS.filter((m) => m.source === 'mm25');
+    expect(mm25.filter((m) => !Number.isInteger(m.initiative))).toEqual([]);
+    const wrong = mm25.filter((m) => {
+      const pinned = printedSo[m.index];
+      if (pinned !== undefined) return m.initiative !== pinned;
+      const block = parseStatblock(parseYaml(m.yaml));
+      const pb = proficiencyBonus(m.cr) ?? 0;
+      const diff = (m.initiative ?? NaN) - modifier(block.stats?.[1] ?? 10);
+      return ![0, pb, 2 * pb].includes(diff);
+    });
+    expect(wrong.map((m) => `${m.index}: ${m.initiative}`)).toEqual([]);
+    expect(Object.keys(printedSo).every((k) => mm25.some((m) => m.index === k))).toBe(true);
   });
 });

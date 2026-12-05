@@ -47,7 +47,7 @@ import type { Lang } from '../npc/races';
 import { parseStatblock } from '../npc/statblock';
 import type { RollCheck } from './statblock-dice';
 import { renderStatblock } from './statblock-view';
-import { pill } from './ui/blocks';
+import { rulesPill } from './ui/blocks';
 
 export const MONSTER_VIEW = 'dnd5e-monster-manual';
 
@@ -415,7 +415,7 @@ export class MonsterManualView extends ItemView {
     if (m.legendary) mark('L', 'monsters.legendary');
     if (m.moves.includes('fly')) mark('✈', 'monsters.moves.fly');
     if (m.spellcaster) mark('✦', 'monsters.spellcaster');
-    if (m.rules === '2024') pill(marks, '2024').addClass('dnd5e-spells-rules');
+    rulesPill(marks, m.rules);
     if (m.path !== undefined) {
       marks.createSpan({ cls: ['dnd5e-spells-mark', 'is-own'], text: t('spells.own') });
     }

@@ -5,6 +5,7 @@ import type {
   BackgroundDef,
   ClassDef,
   FeatDef,
+  ItemDef,
   LanguageDef,
   RulesData,
   SkillDef,
@@ -26,6 +27,7 @@ export interface Rules {
   skill(id: string): SkillDef | undefined;
   tool(id: string): ToolDef | undefined;
   language(id: string): LanguageDef | undefined;
+  item(id: string): ItemDef | undefined;
 }
 
 const KEYS = [
@@ -39,6 +41,7 @@ const KEYS = [
   'skills',
   'tools',
   'languages',
+  'items',
   'creation',
 ] as const;
 
@@ -63,5 +66,6 @@ export function loadRules(sets: readonly RulesData[]): Rules {
     skill: index(data.skills),
     tool: index(data.tools),
     language: index(data.languages),
+    item: index(data.items),
   };
 }

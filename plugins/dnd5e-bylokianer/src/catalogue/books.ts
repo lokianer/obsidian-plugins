@@ -23,6 +23,7 @@ export type BookKey =
   | 'bgg'
   | 'bmt'
   | 'phb24'
+  | 'mm25'
   | 'frhof'
   | 'fraif';
 
@@ -90,6 +91,7 @@ export const BOOKS: Readonly<Record<BookKey, Book>> = {
   },
   bmt: { rules: '2014', en: 'The Book of Many Things', de: 'Das Buch der vielen Dinge' },
   phb24: { rules: '2024', en: "Player's Handbook (2024)", de: 'Spielerhandbuch (2024)' },
+  mm25: { rules: '2024', en: 'Monster Manual (2025)', de: 'Monsterhandbuch (2025)' },
   frhof: {
     rules: '2024',
     en: 'Forgotten Realms: Heroes of Faerûn',

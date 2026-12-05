@@ -477,5 +477,25 @@
 	],
 	"tools": [],
 	"languages": [],
+	"items": [
+		{
+			"id": "fixture-pack",
+			"name": {
+				"en": "Fixture Pack"
+			},
+			"category": "pack",
+			"weight": 2,
+			"cost": {
+				"amount": 5,
+				"coin": "gp"
+			},
+			"contents": [
+				{
+					"item": "dagger",
+					"quantity": 2
+				}
+			]
+		}
+	],
 	"creation": []
 }

@@ -10,7 +10,7 @@ import { BattleStore } from '../src/obsidian/battle-store';
 import type { WorldCache } from '../src/obsidian/world-cache';
 
 /** A vault of notes by path: the frontmatter on disk, and the (possibly stale) cached copy. */
-function stand(notes: Record<string, Record<string, unknown>>) {
+function stand(notes: Record<string, Record<string, unknown>>, texts: Record<string, string> = {}) {
   const disk = new Map(Object.entries(notes).map(([p, fm]) => [p, structuredClone(fm)]));
   const cached = new Map(Object.entries(notes).map(([p, fm]) => [p, structuredClone(fm)]));
   const file = (path: string) => {
@@ -23,7 +23,10 @@ function stand(notes: Record<string, Record<string, unknown>>) {
   };
   const writes: string[] = [];
   const app = {
-    vault: { getFileByPath: file, cachedRead: () => Promise.resolve('') },
+    vault: {
+      getFileByPath: file,
+      cachedRead: (f: { path: string }) => Promise.resolve(texts[f.path] ?? ''),
+    },
     metadataCache: {
       getFileCache: (f: { path: string }) => ({ frontmatter: cached.get(f.path) }),
       getFirstLinkpathDest: (name: string) => file(`${name}.md`),
@@ -147,5 +150,18 @@ describe('the battle store and character notes (C4)', () => {
     expect(store.played('Wren.md')).toBe(true);
     expect(store.played('Dagny.md')).toBe(false);
     expect(store.played('Mira.md')).toBe(false);
+  });
+});
+
+describe('the battle store and stat block notes (final review K5 M8)', () => {
+  it('takes the initiative a stat block carries over the Dexterity modifier', async () => {
+    const block = 'name: Mire Hound\nac: 13\nhp: 22\nstats: [12, 18, 12, 3, 12, 6]\ncr: "1/2"';
+    const note = (yaml: string) => `# Mire Hound\n\n\`\`\`dnd5e-statblock\n${yaml}\n\`\`\`\n`;
+    const { store } = stand(
+      { 'Mire Hound.md': { type: 'monster' }, 'Bog Wisp.md': { type: 'monster' } },
+      { 'Mire Hound.md': note(`${block}\ninitiative: 7`), 'Bog Wisp.md': note(block) },
+    );
+    expect((await store.fighter('Mire Hound', 'Fight.md'))?.initBonus).toBe(7);
+    expect((await store.fighter('Bog Wisp', 'Fight.md'))?.initBonus).toBe(4);
   });
 });

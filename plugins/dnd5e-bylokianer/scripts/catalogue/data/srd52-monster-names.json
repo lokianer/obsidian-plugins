@@ -1,0 +1,1322 @@
+[
+	{
+		"en": "Aboleth",
+		"de": "Aboleth"
+	},
+	{
+		"en": "Air Elemental",
+		"de": "Luftelementar"
+	},
+	{
+		"en": "Animated Armor",
+		"de": "Belebte Rüstung"
+	},
+	{
+		"en": "Animated Flying Sword",
+		"de": "Belebtes fliegendes Schwert"
+	},
+	{
+		"en": "Animated Rug of Smothering",
+		"de": "Belebter Teppich des Erstickens"
+	},
+	{
+		"en": "Ankheg",
+		"de": "Ankheg"
+	},
+	{
+		"en": "Assassin",
+		"de": "Assassine"
+	},
+	{
+		"en": "Awakened Shrub",
+		"de": "Erwachter Busch"
+	},
+	{
+		"en": "Awakened Tree",
+		"de": "Erwachter Baum"
+	},
+	{
+		"en": "Axe Beak",
+		"de": "Axtschnabel"
+	},
+	{
+		"en": "Azer Sentinel",
+		"de": "Azer-Wächter"
+	},
+	{
+		"en": "Balor",
+		"de": "Balor"
+	},
+	{
+		"en": "Bandit",
+		"de": "Bandit"
+	},
+	{
+		"en": "Bandit Captain",
+		"de": "Banditenhauptmann"
+	},
+	{
+		"en": "Barbed Devil",
+		"de": "Klingenteufel"
+	},
+	{
+		"en": "Basilisk",
+		"de": "Basilisk"
+	},
+	{
+		"en": "Bearded Devil",
+		"de": "Bartteufel"
+	},
+	{
+		"en": "Behir",
+		"de": "Behir"
+	},
+	{
+		"en": "Berserker",
+		"de": "Berserker"
+	},
+	{
+		"en": "Black Dragon Wyrmling",
+		"de": "Schwarzer Drachennestling"
+	},
+	{
+		"en": "Young Black Dragon",
+		"de": "Junger schwarzer Drache"
+	},
+	{
+		"en": "Adult Black Dragon",
+		"de": "Ausgewachsener schwarzer Drache"
+	},
+	{
+		"en": "Ancient Black Dragon",
+		"de": "Uralter schwarzer Drache"
+	},
+	{
+		"en": "Black Pudding",
+		"de": "Schwarzer Blob"
+	},
+	{
+		"en": "Blink Dog",
+		"de": "Flimmerhund"
+	},
+	{
+		"en": "Blue Dragon Wyrmling",
+		"de": "Blauer Drachennestling"
+	},
+	{
+		"en": "Young Blue Dragon",
+		"de": "Junger blauer Drache"
+	},
+	{
+		"en": "Adult Blue Dragon",
+		"de": "Ausgewachsener blauer Drache"
+	},
+	{
+		"en": "Ancient Blue Dragon",
+		"de": "Uralter blauer Drache"
+	},
+	{
+		"en": "Bone Devil",
+		"de": "Knochenteufel"
+	},
+	{
+		"en": "Brass Dragon Wyrmling",
+		"de": "Messingdrachennestling"
+	},
+	{
+		"en": "Young Brass Dragon",
+		"de": "Junger Messingdrache"
+	},
+	{
+		"en": "Adult Brass Dragon",
+		"de": "Ausgewachsener Messingdrache"
+	},
+	{
+		"en": "Ancient Brass Dragon",
+		"de": "Uralter Messingdrache"
+	},
+	{
+		"en": "Bronze Dragon Wyrmling",
+		"de": "Bronzedrachennestling"
+	},
+	{
+		"en": "Young Bronze Dragon",
+		"de": "Junger Bronzedrache"
+	},
+	{
+		"en": "Adult Bronze Dragon",
+		"de": "Ausgewachsener Bronzedrache"
+	},
+	{
+		"en": "Ancient Bronze Dragon",
+		"de": "Uralter Bronzedrache"
+	},
+	{
+		"en": "Bugbear Stalker",
+		"de": "Grottenschratpirscher"
+	},
+	{
+		"en": "Bugbear Warrior",
+		"de": "Grottenschratkrieger"
+	},
+	{
+		"en": "Bulette",
+		"de": "Landhai"
+	},
+	{
+		"en": "Centaur Trooper",
+		"de": "Zentaurensoldat"
+	},
+	{
+		"en": "Chain Devil",
+		"de": "Kettenteufel"
+	},
+	{
+		"en": "Chimera",
+		"de": "Chimäre"
+	},
+	{
+		"en": "Chuul",
+		"de": "Chuul"
+	},
+	{
+		"en": "Clay Golem",
+		"de": "Lehmgolem"
+	},
+	{
+		"en": "Cloaker",
+		"de": "Mantler"
+	},
+	{
+		"en": "Cloud Giant",
+		"de": "Wolkenriese"
+	},
+	{
+		"en": "Cockatrice",
+		"de": "Schreckhahn"
+	},
+	{
+		"en": "Commoner",
+		"de": "Gemeiner"
+	},
+	{
+		"en": "Copper Dragon Wyrmling",
+		"de": "Kupferdrachennestling"
+	},
+	{
+		"en": "Young Copper Dragon",
+		"de": "Junger Kupferdrache"
+	},
+	{
+		"en": "Adult Copper Dragon",
+		"de": "Ausgewachsener Kupferdrache"
+	},
+	{
+		"en": "Ancient Copper Dragon",
+		"de": "Uralter Kupferdrache"
+	},
+	{
+		"en": "Couatl",
+		"de": "Couatl"
+	},
+	{
+		"en": "Swarm of Crawling Claws",
+		"de": "Krabbelnde-Klauen-Schwarm"
+	},
+	{
+		"en": "Cultist",
+		"de": "Kultist"
+	},
+	{
+		"en": "Cultist Fanatic",
+		"de": "Kultistenfanatiker"
+	},
+	{
+		"en": "Darkmantle",
+		"de": "Düstermantel"
+	},
+	{
+		"en": "Death Dog",
+		"de": "Todeshund"
+	},
+	{
+		"en": "Deva",
+		"de": "Deva"
+	},
+	{
+		"en": "Djinni",
+		"de": "Dschinni"
+	},
+	{
+		"en": "Doppelganger",
+		"de": "Doppelgänger"
+	},
+	{
+		"en": "Dragon Turtle",
+		"de": "Drachenschildkröte"
+	},
+	{
+		"en": "Dretch",
+		"de": "Dretch"
+	},
+	{
+		"en": "Drider",
+		"de": "Drinne"
+	},
+	{
+		"en": "Druid",
+		"de": "Druide"
+	},
+	{
+		"en": "Dryad",
+		"de": "Dryade"
+	},
+	{
+		"en": "Earth Elemental",
+		"de": "Erdelementar"
+	},
+	{
+		"en": "Efreeti",
+		"de": "Ifrit"
+	},
+	{
+		"en": "Erinyes",
+		"de": "Erinnye"
+	},
+	{
+		"en": "Ettercap",
+		"de": "Atterkopp"
+	},
+	{
+		"en": "Ettin",
+		"de": "Ettin"
+	},
+	{
+		"en": "Fire Elemental",
+		"de": "Feuerelementar"
+	},
+	{
+		"en": "Fire Giant",
+		"de": "Feuerriese"
+	},
+	{
+		"en": "Flesh Golem",
+		"de": "Fleischgolem"
+	},
+	{
+		"en": "Frost Giant",
+		"de": "Frostriese"
+	},
+	{
+		"en": "Shrieker Fungus",
+		"de": "Kreischerpilz"
+	},
+	{
+		"en": "Violet Fungus",
+		"de": "Violetter Pilz"
+	},
+	{
+		"en": "Gargoyle",
+		"de": "Gargyl"
+	},
+	{
+		"en": "Gelatinous Cube",
+		"de": "Gallertwürfel"
+	},
+	{
+		"en": "Ghast",
+		"de": "Grul"
+	},
+	{
+		"en": "Ghost",
+		"de": "Geist"
+	},
+	{
+		"en": "Ghoul",
+		"de": "Ghul"
+	},
+	{
+		"en": "Gibbering Mouther",
+		"de": "Plapperndes Hundertmaul"
+	},
+	{
+		"en": "Glabrezu",
+		"de": "Glabrezu"
+	},
+	{
+		"en": "Gladiator",
+		"de": "Gladiator"
+	},
+	{
+		"en": "Gnoll Warrior",
+		"de": "Gnollkrieger"
+	},
+	{
+		"en": "Goblin Minion",
+		"de": "Goblin-Scherge"
+	},
+	{
+		"en": "Goblin Warrior",
+		"de": "Goblinkrieger"
+	},
+	{
+		"en": "Goblin Boss",
+		"de": "Goblin-Boss"
+	},
+	{
+		"en": "Gold Dragon Wyrmling",
+		"de": "Golddrachennestling"
+	},
+	{
+		"en": "Young Gold Dragon",
+		"de": "Junger Golddrache"
+	},
+	{
+		"en": "Adult Gold Dragon",
+		"de": "Ausgewachsener Golddrache"
+	},
+	{
+		"en": "Ancient Gold Dragon",
+		"de": "Uralter Golddrache"
+	},
+	{
+		"en": "Gorgon",
+		"de": "Gorgone"
+	},
+	{
+		"en": "Gray Ooze",
+		"de": "Grauschlick"
+	},
+	{
+		"en": "Green Dragon Wyrmling",
+		"de": "Grüner Drachennestling"
+	},
+	{
+		"en": "Young Green Dragon",
+		"de": "Junger grüner Drache"
+	},
+	{
+		"en": "Adult Green Dragon",
+		"de": "Ausgewachsener grüner Drache"
+	},
+	{
+		"en": "Ancient Green Dragon",
+		"de": "Uralter grüner Drache"
+	},
+	{
+		"en": "Green Hag",
+		"de": "Grüne Vettel"
+	},
+	{
+		"en": "Grick",
+		"de": "Grick"
+	},
+	{
+		"en": "Griffon",
+		"de": "Greif"
+	},
+	{
+		"en": "Grimlock",
+		"de": "Grimlock"
+	},
+	{
+		"en": "Guardian Naga",
+		"de": "Wächternaga"
+	},
+	{
+		"en": "Guard",
+		"de": "Wache"
+	},
+	{
+		"en": "Guard Captain",
+		"de": "Wachanführer"
+	},
+	{
+		"en": "Half-Dragon",
+		"de": "Halbdrache"
+	},
+	{
+		"en": "Harpy",
+		"de": "Harpyie"
+	},
+	{
+		"en": "Hell Hound",
+		"de": "Höllenhund"
+	},
+	{
+		"en": "Hezrou",
+		"de": "Hezrou"
+	},
+	{
+		"en": "Hill Giant",
+		"de": "Hügelriese"
+	},
+	{
+		"en": "Hippogriff",
+		"de": "Pferdegreif"
+	},
+	{
+		"en": "Hobgoblin Warrior",
+		"de": "Hobgoblin-Krieger"
+	},
+	{
+		"en": "Hobgoblin Captain",
+		"de": "Hobgoblin-Hauptmann"
+	},
+	{
+		"en": "Homunculus",
+		"de": "Homunkulus"
+	},
+	{
+		"en": "Horned Devil",
+		"de": "Hornteufel"
+	},
+	{
+		"en": "Hydra",
+		"de": "Hydra"
+	},
+	{
+		"en": "Ice Devil",
+		"de": "Eisteufel"
+	},
+	{
+		"en": "Imp",
+		"de": "Teufelchen"
+	},
+	{
+		"en": "Incubus",
+		"de": "Inkubus"
+	},
+	{
+		"en": "Invisible Stalker",
+		"de": "Unsichtbarer Pirscher"
+	},
+	{
+		"en": "Iron Golem",
+		"de": "Eisengolem"
+	},
+	{
+		"en": "Knight",
+		"de": "Ritter"
+	},
+	{
+		"en": "Kobold Warrior",
+		"de": "Koboldkrieger"
+	},
+	{
+		"en": "Kraken",
+		"de": "Krake"
+	},
+	{
+		"en": "Lamia",
+		"de": "Lamia"
+	},
+	{
+		"en": "Lemure",
+		"de": "Lemure"
+	},
+	{
+		"en": "Lich",
+		"de": "Lich"
+	},
+	{
+		"en": "Mage",
+		"de": "Magier"
+	},
+	{
+		"en": "Archmage",
+		"de": "Erzmagier"
+	},
+	{
+		"en": "Magmin",
+		"de": "Magmin"
+	},
+	{
+		"en": "Manticore",
+		"de": "Mantikor"
+	},
+	{
+		"en": "Marilith",
+		"de": "Marilith"
+	},
+	{
+		"en": "Medusa",
+		"de": "Medusa"
+	},
+	{
+		"en": "Dust Mephit",
+		"de": "Staub-Mephit"
+	},
+	{
+		"en": "Ice Mephit",
+		"de": "Eis-Mephit"
+	},
+	{
+		"en": "Magma Mephit",
+		"de": "Magma-Mephit"
+	},
+	{
+		"en": "Steam Mephit",
+		"de": "Dampf-Mephit"
+	},
+	{
+		"en": "Merfolk Skirmisher",
+		"de": "Meervolk-Scharmützler"
+	},
+	{
+		"en": "Merrow",
+		"de": "Seeoger"
+	},
+	{
+		"en": "Mimic",
+		"de": "Mimik"
+	},
+	{
+		"en": "Minotaur of Baphomet",
+		"de": "Minotaurus von Baphomet"
+	},
+	{
+		"en": "Mummy",
+		"de": "Mumie"
+	},
+	{
+		"en": "Mummy Lord",
+		"de": "Mumienfürst"
+	},
+	{
+		"en": "Nalfeshnee",
+		"de": "Nalfeshnee"
+	},
+	{
+		"en": "Night Hag",
+		"de": "Nachtvettel"
+	},
+	{
+		"en": "Nightmare",
+		"de": "Nachtmahr"
+	},
+	{
+		"en": "Noble",
+		"de": "Adeliger"
+	},
+	{
+		"en": "Ochre Jelly",
+		"de": "Ockergallerte"
+	},
+	{
+		"en": "Ogre",
+		"de": "Oger"
+	},
+	{
+		"en": "Oni",
+		"de": "Oni"
+	},
+	{
+		"en": "Otyugh",
+		"de": "Otyugh"
+	},
+	{
+		"en": "Owlbear",
+		"de": "Eulenbär"
+	},
+	{
+		"en": "Pegasus",
+		"de": "Pegasus"
+	},
+	{
+		"en": "Phase Spider",
+		"de": "Phasenspinne"
+	},
+	{
+		"en": "Pirate",
+		"de": "Pirat"
+	},
+	{
+		"en": "Pirate Captain",
+		"de": "Piratenkapitän"
+	},
+	{
+		"en": "Pit Fiend",
+		"de": "Höllenschlundteufel"
+	},
+	{
+		"en": "Planetar",
+		"de": "Planetar"
+	},
+	{
+		"en": "Priest Acolyte",
+		"de": "Priester-Akolyth"
+	},
+	{
+		"en": "Priest",
+		"de": "Priester"
+	},
+	{
+		"en": "Pseudodragon",
+		"de": "Pseudodrache"
+	},
+	{
+		"en": "Purple Worm",
+		"de": "Purpurwurm"
+	},
+	{
+		"en": "Quasit",
+		"de": "Quasit"
+	},
+	{
+		"en": "Rakshasa",
+		"de": "Rakshasa"
+	},
+	{
+		"en": "Red Dragon Wyrmling",
+		"de": "Roter Drachennestling"
+	},
+	{
+		"en": "Young Red Dragon",
+		"de": "Junger roter Drache"
+	},
+	{
+		"en": "Adult Red Dragon",
+		"de": "Ausgewachsener roter Drache"
+	},
+	{
+		"en": "Ancient Red Dragon",
+		"de": "Uralter roter Drache"
+	},
+	{
+		"en": "Remorhaz",
+		"de": "Remorhaz"
+	},
+	{
+		"en": "Roc",
+		"de": "Roch"
+	},
+	{
+		"en": "Roper",
+		"de": "Seiler"
+	},
+	{
+		"en": "Rust Monster",
+		"de": "Rostmonster"
+	},
+	{
+		"en": "Sahuagin Warrior",
+		"de": "Sahuagin-Krieger"
+	},
+	{
+		"en": "Salamander",
+		"de": "Salamander"
+	},
+	{
+		"en": "Satyr",
+		"de": "Satyr"
+	},
+	{
+		"en": "Scout",
+		"de": "Späher"
+	},
+	{
+		"en": "Sea Hag",
+		"de": "Seevettel"
+	},
+	{
+		"en": "Shadow",
+		"de": "Schatten"
+	},
+	{
+		"en": "Shambling Mound",
+		"de": "Modernder Schlurfer"
+	},
+	{
+		"en": "Shield Guardian",
+		"de": "Schildwächter"
+	},
+	{
+		"en": "Silver Dragon Wyrmling",
+		"de": "Silberdrachennestling"
+	},
+	{
+		"en": "Young Silver Dragon",
+		"de": "Junger Silberdrache"
+	},
+	{
+		"en": "Adult Silver Dragon",
+		"de": "Ausgewachsener Silberdrache"
+	},
+	{
+		"en": "Ancient Silver Dragon",
+		"de": "Uralter Silberdrache"
+	},
+	{
+		"en": "Skeleton",
+		"de": "Skelett"
+	},
+	{
+		"en": "Warhorse Skeleton",
+		"de": "Streitross-Skelett"
+	},
+	{
+		"en": "Minotaur Skeleton",
+		"de": "Minotaurus-Skelett"
+	},
+	{
+		"en": "Solar",
+		"de": "Solar"
+	},
+	{
+		"en": "Specter",
+		"de": "Schreckgespenst"
+	},
+	{
+		"en": "Sphinx of Wonder",
+		"de": "Sphinx des Wunders"
+	},
+	{
+		"en": "Sphinx of Lore",
+		"de": "Sphinx des Wissens"
+	},
+	{
+		"en": "Sphinx of Valor",
+		"de": "Sphinx der Tapferkeit"
+	},
+	{
+		"en": "Spirit Naga",
+		"de": "Geisternaga"
+	},
+	{
+		"en": "Sprite",
+		"de": "Feengeist"
+	},
+	{
+		"en": "Spy",
+		"de": "Spion"
+	},
+	{
+		"en": "Stirge",
+		"de": "Blutmücke"
+	},
+	{
+		"en": "Stone Giant",
+		"de": "Steinriese"
+	},
+	{
+		"en": "Stone Golem",
+		"de": "Steingolem"
+	},
+	{
+		"en": "Storm Giant",
+		"de": "Sturmriese"
+	},
+	{
+		"en": "Succubus",
+		"de": "Sukkubus"
+	},
+	{
+		"en": "Tarrasque",
+		"de": "Tarraske"
+	},
+	{
+		"en": "Tough",
+		"de": "Zäher"
+	},
+	{
+		"en": "Tough Boss",
+		"de": "Zäher-Boss"
+	},
+	{
+		"en": "Treant",
+		"de": "Baumhirte"
+	},
+	{
+		"en": "Troll",
+		"de": "Troll"
+	},
+	{
+		"en": "Troll Limb",
+		"de": "Trollgliedmaße"
+	},
+	{
+		"en": "Unicorn",
+		"de": "Einhorn"
+	},
+	{
+		"en": "Vampire Familiar",
+		"de": "Vampir-Vertrauter"
+	},
+	{
+		"en": "Vampire Spawn",
+		"de": "Vampirbrut"
+	},
+	{
+		"en": "Vampire",
+		"de": "Vampir"
+	},
+	{
+		"en": "Vrock",
+		"de": "Vrock"
+	},
+	{
+		"en": "Warrior Infantry",
+		"de": "Kriegerinfanterist"
+	},
+	{
+		"en": "Warrior Veteran",
+		"de": "Kriegerveteran"
+	},
+	{
+		"en": "Water Elemental",
+		"de": "Wasserelementar"
+	},
+	{
+		"en": "Werebear",
+		"de": "Werbär"
+	},
+	{
+		"en": "Wereboar",
+		"de": "Wereber"
+	},
+	{
+		"en": "Wererat",
+		"de": "Werratte"
+	},
+	{
+		"en": "Weretiger",
+		"de": "Wertiger"
+	},
+	{
+		"en": "Werewolf",
+		"de": "Werwolf"
+	},
+	{
+		"en": "White Dragon Wyrmling",
+		"de": "Weißer Drachennestling"
+	},
+	{
+		"en": "Young White Dragon",
+		"de": "Junger weißer Drache"
+	},
+	{
+		"en": "Adult White Dragon",
+		"de": "Ausgewachsener weißer Drache"
+	},
+	{
+		"en": "Ancient White Dragon",
+		"de": "Uralter weißer Drache"
+	},
+	{
+		"en": "Wight",
+		"de": "Gruftschrecken"
+	},
+	{
+		"en": "Will-o'-Wisp",
+		"de": "Irrlicht"
+	},
+	{
+		"en": "Winter Wolf",
+		"de": "Winterwolf"
+	},
+	{
+		"en": "Worg",
+		"de": "Worg"
+	},
+	{
+		"en": "Wraith",
+		"de": "Todesalb"
+	},
+	{
+		"en": "Wyvern",
+		"de": "Wyvern"
+	},
+	{
+		"en": "Xorn",
+		"de": "Xorn"
+	},
+	{
+		"en": "Zombie",
+		"de": "Zombie"
+	},
+	{
+		"en": "Ogre Zombie",
+		"de": "Ogerzombie"
+	},
+	{
+		"en": "Allosaurus",
+		"de": "Allosaurus"
+	},
+	{
+		"en": "Ankylosaurus",
+		"de": "Ankylosaurus"
+	},
+	{
+		"en": "Ape",
+		"de": "Menschenaffe"
+	},
+	{
+		"en": "Archelon",
+		"de": "Archelon"
+	},
+	{
+		"en": "Baboon",
+		"de": "Pavian"
+	},
+	{
+		"en": "Badger",
+		"de": "Dachs"
+	},
+	{
+		"en": "Bat",
+		"de": "Fledermaus"
+	},
+	{
+		"en": "Black Bear",
+		"de": "Schwarzbär"
+	},
+	{
+		"en": "Blood Hawk",
+		"de": "Blutfalke"
+	},
+	{
+		"en": "Boar",
+		"de": "Eber"
+	},
+	{
+		"en": "Brown Bear",
+		"de": "Braunbär"
+	},
+	{
+		"en": "Camel",
+		"de": "Kamel"
+	},
+	{
+		"en": "Cat",
+		"de": "Katze"
+	},
+	{
+		"en": "Constrictor Snake",
+		"de": "Würgeschlange"
+	},
+	{
+		"en": "Crab",
+		"de": "Krabbe"
+	},
+	{
+		"en": "Crocodile",
+		"de": "Krokodil"
+	},
+	{
+		"en": "Deer",
+		"de": "Reh"
+	},
+	{
+		"en": "Dire Wolf",
+		"de": "Schreckenswolf"
+	},
+	{
+		"en": "Draft Horse",
+		"de": "Zugpferd"
+	},
+	{
+		"en": "Eagle",
+		"de": "Adler"
+	},
+	{
+		"en": "Elephant",
+		"de": "Elefant"
+	},
+	{
+		"en": "Elk",
+		"de": "Elch"
+	},
+	{
+		"en": "Flying Snake",
+		"de": "Fliegende Schlange"
+	},
+	{
+		"en": "Frog",
+		"de": "Frosch"
+	},
+	{
+		"en": "Giant Ape",
+		"de": "Riesenaffe"
+	},
+	{
+		"en": "Giant Badger",
+		"de": "Riesendachs"
+	},
+	{
+		"en": "Giant Bat",
+		"de": "Riesenfledermaus"
+	},
+	{
+		"en": "Giant Boar",
+		"de": "Rieseneber"
+	},
+	{
+		"en": "Giant Centipede",
+		"de": "Riesentausendfüßler"
+	},
+	{
+		"en": "Giant Constrictor Snake",
+		"de": "Riesenwürgeschlange"
+	},
+	{
+		"en": "Giant Crab",
+		"de": "Riesenkrabbe"
+	},
+	{
+		"en": "Giant Crocodile",
+		"de": "Riesenkrokodil"
+	},
+	{
+		"en": "Giant Eagle",
+		"de": "Riesenadler"
+	},
+	{
+		"en": "Giant Elk",
+		"de": "Riesenelch"
+	},
+	{
+		"en": "Giant Fire Beetle",
+		"de": "Riesenfeuerkäfer"
+	},
+	{
+		"en": "Giant Frog",
+		"de": "Riesenfrosch"
+	},
+	{
+		"en": "Giant Goat",
+		"de": "Riesenziege"
+	},
+	{
+		"en": "Giant Hyena",
+		"de": "Riesenhyäne"
+	},
+	{
+		"en": "Giant Lizard",
+		"de": "Rieseneidechse"
+	},
+	{
+		"en": "Giant Octopus",
+		"de": "Riesenoktopus"
+	},
+	{
+		"en": "Giant Owl",
+		"de": "Rieseneule"
+	},
+	{
+		"en": "Giant Rat",
+		"de": "Riesenratte"
+	},
+	{
+		"en": "Giant Scorpion",
+		"de": "Riesenskorpion"
+	},
+	{
+		"en": "Giant Seahorse",
+		"de": "Riesenseepferdchen"
+	},
+	{
+		"en": "Giant Shark",
+		"de": "Riesenhai"
+	},
+	{
+		"en": "Giant Spider",
+		"de": "Riesenspinne"
+	},
+	{
+		"en": "Giant Toad",
+		"de": "Riesenkröte"
+	},
+	{
+		"en": "Giant Venomous Snake",
+		"de": "Riesengiftschlange"
+	},
+	{
+		"en": "Giant Vulture",
+		"de": "Riesengeier"
+	},
+	{
+		"en": "Giant Wasp",
+		"de": "Riesenwespe"
+	},
+	{
+		"en": "Giant Weasel",
+		"de": "Riesenwiesel"
+	},
+	{
+		"en": "Giant Wolf Spider",
+		"de": "Riesenwolfsspinne"
+	},
+	{
+		"en": "Goat",
+		"de": "Ziege"
+	},
+	{
+		"en": "Hawk",
+		"de": "Falke"
+	},
+	{
+		"en": "Hippopotamus",
+		"de": "Flusspferd"
+	},
+	{
+		"en": "Hunter Shark",
+		"de": "Jagdhai"
+	},
+	{
+		"en": "Hyena",
+		"de": "Hyäne"
+	},
+	{
+		"en": "Jackal",
+		"de": "Schakal"
+	},
+	{
+		"en": "Killer Whale",
+		"de": "Schwertwal"
+	},
+	{
+		"en": "Lion",
+		"de": "Löwe"
+	},
+	{
+		"en": "Lizard",
+		"de": "Eidechse"
+	},
+	{
+		"en": "Mammoth",
+		"de": "Mammut"
+	},
+	{
+		"en": "Mastiff",
+		"de": "Dogge"
+	},
+	{
+		"en": "Mule",
+		"de": "Maultier"
+	},
+	{
+		"en": "Octopus",
+		"de": "Oktopus"
+	},
+	{
+		"en": "Owl",
+		"de": "Eule"
+	},
+	{
+		"en": "Panther",
+		"de": "Panther"
+	},
+	{
+		"en": "Piranha",
+		"de": "Piranha"
+	},
+	{
+		"en": "Plesiosaurus",
+		"de": "Plesiosaurus"
+	},
+	{
+		"en": "Polar Bear",
+		"de": "Eisbär"
+	},
+	{
+		"en": "Pony",
+		"de": "Pony"
+	},
+	{
+		"en": "Pteranodon",
+		"de": "Pteranodon"
+	},
+	{
+		"en": "Rat",
+		"de": "Ratte"
+	},
+	{
+		"en": "Raven",
+		"de": "Rabe"
+	},
+	{
+		"en": "Reef Shark",
+		"de": "Riffhai"
+	},
+	{
+		"en": "Rhinoceros",
+		"de": "Nashorn"
+	},
+	{
+		"en": "Riding Horse",
+		"de": "Reitpferd"
+	},
+	{
+		"en": "Saber-Toothed Tiger",
+		"de": "Säbelzahntiger"
+	},
+	{
+		"en": "Scorpion",
+		"de": "Skorpion"
+	},
+	{
+		"en": "Seahorse",
+		"de": "Seepferdchen"
+	},
+	{
+		"en": "Spider",
+		"de": "Spinne"
+	},
+	{
+		"en": "Swarm of Bats",
+		"de": "Fledermausschwarm"
+	},
+	{
+		"en": "Swarm of Insects",
+		"de": "Insektenschwarm"
+	},
+	{
+		"en": "Swarm of Piranhas",
+		"de": "Piranhaschwarm"
+	},
+	{
+		"en": "Swarm of Rats",
+		"de": "Rattenschwarm"
+	},
+	{
+		"en": "Swarm of Ravens",
+		"de": "Rabenschwarm"
+	},
+	{
+		"en": "Swarm of Venomous Snakes",
+		"de": "Giftschlangenschwarm"
+	},
+	{
+		"en": "Tiger",
+		"de": "Tiger"
+	},
+	{
+		"en": "Triceratops",
+		"de": "Triceratops"
+	},
+	{
+		"en": "Tyrannosaurus Rex",
+		"de": "Tyrannosaurus Rex"
+	},
+	{
+		"en": "Venomous Snake",
+		"de": "Giftschlange"
+	},
+	{
+		"en": "Vulture",
+		"de": "Geier"
+	},
+	{
+		"en": "Warhorse",
+		"de": "Streitross"
+	},
+	{
+		"en": "Weasel",
+		"de": "Wiesel"
+	},
+	{
+		"en": "Wolf",
+		"de": "Wolf"
+	}
+]

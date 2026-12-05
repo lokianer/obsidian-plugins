@@ -22,6 +22,8 @@ export interface SrdMonster {
   yaml: string;
   /** An own monster's note; absent for the SRD's monsters. */
   path?: string;
+  /** A 2024 catalogue entry's printed initiative modifier. */
+  initiative?: number;
   /** The rule set; set on catalogue entries. */
   rules?: Rules;
   /** The book a catalogue entry comes from; absent for the SRD's and own monsters. */

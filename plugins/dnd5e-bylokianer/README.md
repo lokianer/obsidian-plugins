@@ -361,21 +361,30 @@ Ravnica, Acquisitions Incorporated, Explorer's Guide to Wildemount, Fizban's Tre
 Bigby Presents: Glory of Giants (vehicles are left out; a reprint keeps one entry under the newest
 book), and the Monster Manual (2025), 2024 rules, whose 503 monsters are all catalogue entries (the
 plugin ships only the SRD 5.1's monsters): 1,209 entries with their facts (size, type, AC, hit points, speeds,
-the six abilities, challenge rating, initiative, legendary, spellcaster), an English and a German name, and a
+the six abilities, challenge rating, legendary, spellcaster, and for the Monster Manual (2025) the
+printed initiative), an English and a German name, and a
 short summary in the plugin's own words in both languages. A catalogue card shows the stat block
 the facts allow — header, abilities and challenge — with the summary; the traits and actions come
 from a library note. Like the Spellbook, two more filters narrow the list (rule set and book),
 2024 rows carry a "2024" pill, and the encounter builder and Add to combat find catalogue monsters
-too (the Rule set setting decides which version a name means; the own monster comes first, and
-for a name in both rule sets the encounter builder writes the picked one's key, such as
-`fraif/drow-priestess-of-lolth`; nothing is merged across rule sets). Initiative is a fact: a 2024
-monster joins a fight with its printed initiative, an older one with its Dexterity modifier. German
+too; nothing is merged across rule sets. A plain name in an encounter note finds the own monster
+first, then the SRD's, then the catalogue's: an SRD name such as `Owlbear` keeps the SRD 5.1 block
+on every setting, and the Rule set setting decides only between two catalogue versions of a name
+(a 2014 book's and a 2024 book's). The encounter builder lists both versions of a name, the
+setting's rule set first and the 2024 one with the "2024" pill, and writes the picked one's key
+when a name is in both, such as `mm25/owlbear` or `fraif/drow-priestess-of-lolth`. A Monster
+Manual (2025) monster joins a fight with its printed initiative; every other monster (the SRD's,
+the 2014 books', Adventures in Faerûn's) with its Dexterity modifier. **Make note** and **Insert**
+write the printed initiative into the stat block as `initiative:`, and a stat block's
+`initiative:` counts in a fight over the Dexterity modifier; the card and the short block do not
+show initiative yet. German
 names of 2024 books are the official SRD 5.2.1 ones where the monster is in it, else the SRD 5.1's. Summoned spirits and companions (Tasha's) and a few DMG blocks
 print no challenge rating: they show "CR —", can join a fight, and stay out of the encounter
 builder's budget.
 
 **Library notes** for monsters work like the Spellbook's: a `type: library` note with the book's
-key as `source:` (`mm14`, `dmg14`, `tce`, `mpmm`, `fraif`, `mm25`) holds one `##` section per monster,
+key as `source:` (`mm14`, `dmg14`, `vgm`, `ggr`, `ai`, `egw`, `tce`, `ftd`, `mpmm`, `bgg`, `mm25`,
+`fraif`) holds one `##` section per monster,
 named as its English name, with the stat block as a `dnd5e-statblock` (or `statblock`) block. The
 card then shows that full block in place of the short one.
 
@@ -743,7 +752,8 @@ MIT — see [LICENSE](LICENSE).
   (and transcribed for the NPCs); the texts are the SRD's (see Attribution below).
 - **SRD 5.2.1** (Wizards of the Coast, CC-BY-4.0): the encounter builder's XP Budget per Character
   table; it was read from `downfallx/dnd-5e-srd-markdown` (a CC-BY-4.0 Markdown conversion of the
-  SRD 5.2.1) to check the numbers.
+  SRD 5.2.1) to check the numbers. The English and official German names of its monsters
+  (`scripts/catalogue/data/srd52-monster-names.json`) name the 2024 catalogue monsters it holds.
 - **d3-force** (ISC licence): bundled as a library for the faction graph's layout.
 
 **Only inspired or compatible** — no code taken; the plugin reads or writes their formats, or
@@ -762,7 +772,8 @@ borrows an idea, with its own implementation:
 - **Open5e, 5etools, 5e-bits JSON**: the monster and spell import reads these file shapes; no code
   from those projects.
 - The German texts (spell and monster names and texts, the German stat block lines) are this
-  plugin's own translation, under CC-BY-4.0 like the SRD.
+  plugin's own translation, under CC-BY-4.0 like the SRD, except the German names of 2024 monsters
+  the SRD 5.2.1 holds: those are the official German SRD 5.2.1 names (see Attribution below).
 
 ## Attribution
 
@@ -774,14 +785,16 @@ https://creativecommons.org/licenses/by/4.0/legalcode. See `src/npc/NOTICE.md` (
 licence).
 
 The character rules (classes, subclasses, species, backgrounds, feats, armour, weapons and their
-feature texts, `packages/rules/data/srd-5.2.1/`) and the encounter builder's XP Budget per
-Character table are taken from the System Reference Document
+feature texts, `packages/rules/data/srd-5.2.1/`), the encounter builder's XP Budget per
+Character table and the monster names in `scripts/catalogue/data/srd52-monster-names.json` are
+taken from the System Reference Document
 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
 https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International
 License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-The German rules texts of the character builder (the `de` fields of those data files) are the
-official German SRD 5.2.1, not this plugin's own translation (unlike the German spell and monster
-texts). Its attribution statement:
+The German rules texts of the character builder (the `de` fields of those data files) and the
+German names of the 2024 catalogue monsters the SRD 5.2.1 holds (the `de` names of that list,
+shipped as `nameDe` in `src/catalogue/monsters.ts`) are the official German SRD 5.2.1, not this
+plugin's own translation (unlike the German spell and monster texts). Its attribution statement:
 
 > Dieses Werk enthält Material aus dem Systemreferenzdokument 5.2.1 („SRD 5.2.1“) von Wizards of the Coast LLC, verfügbar unter https://www.dndbeyond.com/srd. Das SRD 5.2.1 ist lizenziert gemäß Creative Commons Namensnennung 4.0 International Public License (verfügbar unter https://creativecommons.org/licenses/by/4.0/legalcode.de).

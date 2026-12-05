@@ -44,7 +44,7 @@ import {
 } from '../spells/meta';
 import type { School, SrdSpell } from '../spells/model';
 import { SRD_SPELLS } from '../spells/srd-spells';
-import { pill, sectionHead, tile, tiles } from './ui/blocks';
+import { pill, rulesPill, sectionHead, tile, tiles } from './ui/blocks';
 
 export const SPELLBOOK_VIEW = 'dnd5e-spellbook';
 
@@ -434,7 +434,7 @@ export class SpellbookView extends ItemView {
     if (spell.path !== undefined) {
       marks.createSpan({ cls: ['dnd5e-spells-mark', 'is-own'], text: this.deps.t('spells.own') });
     }
-    if (spell.rules === '2024') pill(marks, '2024').addClass('dnd5e-spells-rules');
+    rulesPill(marks, spell.rules);
     row.addEventListener('click', () => this.pick(spell.index, true));
   }
 
