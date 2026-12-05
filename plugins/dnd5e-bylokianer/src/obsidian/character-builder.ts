@@ -9,9 +9,11 @@ import {
   type Character,
   type ChoiceSlot,
   derive,
+  itemName,
   levelOptions,
   local,
   type Rules,
+  type StartingChoose,
 } from '@obsidian-plugins/rules';
 import { type App, Component, Modal, Notice, Setting } from 'obsidian';
 
@@ -20,24 +22,21 @@ import {
   type CharacterDraft,
   draftProblems,
   emptyDraft,
+  type EquipmentSide,
   heldElsewhere,
+  pickOptions,
   POINT_BUDGET,
   POINT_COSTS,
   rollAbilities,
   STANDARD_ARRAY,
+  startingOptions,
   toCharacter,
 } from '../character/draft';
 import type { StringKey, T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import type { SrdSpell } from '../spells/model';
-import {
-  abilityColumn,
-  builtTiles,
-  feetText,
-  keyTiles,
-  sheetHead,
-  signed,
-} from './character-sheet-view';
+import { abilityColumn, builtTiles, feetText, keyTiles, sheetHead } from './character-sheet-view';
+import { signed } from './sheet-play';
 import { drawSlot, pill, type SlotDeps, slotName, tile } from './choice-slots';
 import { sectionHead } from './ui/blocks';
 
@@ -60,12 +59,25 @@ export interface CharacterBuilderDeps {
 const METHODS: readonly AbilityMethod[] = ['standard', 'point-buy', 'rolled', 'typed'];
 
 /** The row of the class's table that holds the starting equipment, in either language. */
-function startingEquipment(table: string): string {
+function startingText(table: string): string {
   for (const line of table.split('\n')) {
     const cells = line.split('|').map((c) => c.trim());
     if (/equipment|ausrüstung/i.test(cells[1] ?? '')) return cells[2] ?? '';
   }
   return '';
+}
+
+/**
+ * An item's name as read rather than as the gear table sorts it: "Clothes, Traveler’s" is
+ * "Traveler’s Clothes"; in German "Kleidung, Reise" is "Reisekleidung" and "Kleidung, fein"
+ * "Kleidung (fein)".
+ */
+function displayName(name: string, lang: Lang): string {
+  const parts = name.split(', ');
+  if (parts.length !== 2) return name;
+  const [head, tail] = parts as [string, string];
+  if (lang === 'en') return `${tail} ${head}`;
+  return /^\p{Lu}/u.test(tail) ? `${tail}${head.toLowerCase()}` : `${head} (${tail})`;
 }
 
 export class CharacterBuilderModal extends Modal {
@@ -174,7 +186,7 @@ export class CharacterBuilderModal extends Modal {
         this.abilityList(b.abilities, ', '),
         {
           selected: this.draft.background === b.id,
-          click: () => this.set(() => (this.draft.background = b.id)),
+          click: () => this.set(() => this.choose('background', b.id)),
         },
       );
     }
@@ -185,7 +197,7 @@ export class CharacterBuilderModal extends Modal {
       const line = `${t('characterBuilder.hitDie', { n: c.hitDie })} · ${this.abilityList(c.primary, ' / ')}`;
       tile(classes, 'swords', local(c.name, this.deps.lang), line, {
         selected: this.draft.class === c.id,
-        click: () => this.set(() => (this.draft.class = c.id)),
+        click: () => this.set(() => this.choose('class', c.id)),
       });
     }
 
@@ -201,6 +213,23 @@ export class CharacterBuilderModal extends Modal {
 
     form.scrollTop = scroll;
     this.drawPreview();
+  }
+
+  /** Takes another class or background; its starting equipment starts over. */
+  private choose(side: EquipmentSide, id: string): void {
+    const d = this.draft;
+    if (d[side] === id) return;
+    d[side] = id;
+    this.takeOption(side, null);
+  }
+
+  /** Takes a starting equipment option of a side; the side's picks start over. */
+  private takeOption(side: EquipmentSide, at: number | null): void {
+    const { equipment } = this.draft;
+    equipment[side] = at;
+    for (const key of Object.keys(equipment.picks)) {
+      if (key.startsWith(`${side}/`)) delete equipment.picks[key];
+    }
   }
 
   /** Changes the draft, then draws everything again. */
@@ -355,57 +384,96 @@ export class CharacterBuilderModal extends Modal {
   // ── the equipment ──────────────────────────────────────────────────────────────────────────
 
   private drawEquipment(form: HTMLElement): void {
-    const { t, rules, lang } = this.deps;
+    const { rules, lang } = this.deps;
     const d = this.draft;
     const box = form.createDiv({ cls: 'dnd5e-cb-equipment' });
     const cls = rules.class(d.class);
     const background = rules.background(d.background);
-    const classText = cls?.features.find((f) => f.id === `${cls.id}-core`);
-    const backgroundText = background?.features.find((f) => f.id === `${background.id}-equipment`);
-    const texts: [string, string][] = [];
-    if (cls !== undefined && classText !== undefined) {
-      texts.push([local(cls.name, lang), startingEquipment(local(classText.text, lang))]);
+    if (cls !== undefined) {
+      const core = cls.features.find((f) => f.id === `${cls.id}-core`);
+      const text = core === undefined ? '' : startingText(local(core.text, lang));
+      this.drawSide(box, 'class', local(cls.name, lang), text);
     }
-    if (background !== undefined && backgroundText !== undefined) {
-      texts.push([local(background.name, lang), local(backgroundText.text, lang)]);
-    }
-    for (const [name, markdown] of texts) {
-      if (markdown === '') continue;
-      const block = box.createDiv({ cls: 'dnd5e-cb-equip-text' });
-      block.createDiv({ cls: 'dnd5e-builder-label', text: name });
-      const body = block.createDiv({ cls: 'markdown-rendered' });
-      this.deps.render(markdown, body, this.equipment!);
-    }
-
-    box.createDiv({ cls: 'dnd5e-builder-label', text: t('characterBuilder.armor') });
-    const armor = box.createDiv({ cls: ['dnd5e-npc-tiles', 'dnd5e-cb-armor'] });
-    tile(armor, 'shirt', t('characterBuilder.noArmor'), '', {
-      selected: d.armor === null,
-      click: () => this.set(() => (d.armor = null)),
-    });
-    for (const a of rules.data.armor.filter((x) => x.category !== 'shield')) {
-      const line = `${t('sheet.ac')} ${a.ac} · ${t(`characterBuilder.armor.${a.category}` as StringKey)}`;
-      tile(armor, 'shield', local(a.name, lang), line, {
-        selected: d.armor === a.id,
-        click: () => this.set(() => (d.armor = d.armor === a.id ? null : a.id)),
-      });
-    }
-    const shield = box.createDiv({ cls: ['dnd5e-builder-flags', 'dnd5e-cb-shield'] });
-    pill(shield, t('characterBuilder.shield'), d.shield, () =>
-      this.set(() => (d.shield = !d.shield)),
-    );
-
-    box.createDiv({ cls: 'dnd5e-builder-label', text: t('characterBuilder.weapons') });
-    const weapons = box.createDiv({ cls: ['dnd5e-builder-flags', 'dnd5e-cb-weapons'] });
-    for (const w of rules.data.weapons) {
-      pill(weapons, local(w.name, lang), d.weapons.includes(w.id), () =>
-        this.set(() => {
-          d.weapons = d.weapons.includes(w.id)
-            ? d.weapons.filter((x) => x !== w.id)
-            : [...d.weapons, w.id];
-        }),
+    if (background !== undefined) {
+      const own = background.features.find((f) => f.id === `${background.id}-equipment`);
+      this.drawSide(
+        box,
+        'background',
+        local(background.name, lang),
+        own ? local(own.text, lang) : '',
       );
     }
+  }
+
+  /**
+   * One side's starting equipment: the printed text, a pill per option (A, B, …), and what the taken
+   * option holds, with a select for each "of your choice" item.
+   */
+  private drawSide(box: HTMLElement, side: EquipmentSide, name: string, markdown: string): void {
+    const { t, rules, lang } = this.deps;
+    const d = this.draft;
+    const options = startingOptions(d, rules, side);
+    const block = box.createDiv({ cls: ['dnd5e-cb-equip-side', `dnd5e-cb-equip-${side}`] });
+    block.createDiv({ cls: 'dnd5e-builder-label', text: name });
+    if (markdown !== '') {
+      const text = block.createDiv({ cls: ['dnd5e-cb-equip-text', 'markdown-rendered'] });
+      this.deps.render(markdown, text, this.equipment!);
+    }
+    if (options.length === 0) return;
+    const pills = block.createDiv({ cls: ['dnd5e-builder-flags', 'dnd5e-cb-options'] });
+    options.forEach((_, i) => {
+      const letter = String.fromCharCode(65 + i);
+      pill(pills, t('characterBuilder.option', { letter }), d.equipment[side] === i, () =>
+        this.set(() => this.takeOption(side, d.equipment[side] === i ? null : i)),
+      ).addClass('dnd5e-cb-option');
+    });
+    const at = d.equipment[side];
+    const option = at === null ? undefined : options[at];
+    if (option === undefined) return;
+    const list = block.createEl('ul', { cls: 'dnd5e-cb-option-items' });
+    option.items.forEach((entry, i) => {
+      const row = list.createEl('li');
+      const count = entry.quantity === 1 ? '' : `${entry.quantity} × `;
+      if (entry.choose === undefined) {
+        row.setText(`${count}${this.itemText(entry.item ?? '')}`);
+        return;
+      }
+      // The label and the select wrap together inside the list item, which keeps its bullet.
+      const pick = row.createDiv({ cls: 'dnd5e-cb-pick' });
+      const label = `${count}${this.chooseName(entry.choose)}`;
+      pick.createSpan({ text: label });
+      const select = pick.createEl('select', { cls: 'dropdown', attr: { 'aria-label': label } });
+      select.createEl('option', { text: t('characterBuilder.pick'), attr: { value: '' } });
+      const picks = pickOptions(entry.choose, rules).map((id) => ({ id, text: this.itemText(id) }));
+      picks.sort((a, b) => a.text.localeCompare(b.text, lang));
+      for (const { id, text } of picks) select.createEl('option', { text, attr: { value: id } });
+      const key = `${side}/${i}`;
+      select.value = d.equipment.picks[key] ?? '';
+      select.addEventListener('change', () =>
+        this.set(() => {
+          if (select.value === '') delete d.equipment.picks[key];
+          else d.equipment.picks[key] = select.value;
+        }),
+      );
+    });
+    if (option.gp > 0) list.createEl('li', { text: `${option.gp} ${t('sheet.coin.gp')}` });
+  }
+
+  /** An item's name in the dialog's language, as read. */
+  private itemText(id: string): string {
+    const { rules, lang } = this.deps;
+    return displayName(local(itemName({ item: id }, rules), lang), lang);
+  }
+
+  /** What an "of your choice" item is: "Musical Instrument", "Artisan's Tools or Musical Instrument". */
+  private chooseName(choose: StartingChoose | StartingChoose[]): string {
+    const { t } = this.deps;
+    const kinds = Array.isArray(choose) ? choose : [choose];
+    return kinds
+      .map((k) =>
+        k === 'holy-symbol' ? t('characterBuilder.holySymbol') : t(`addItem.cat.${k}` as StringKey),
+      )
+      .join(t('characterBuilder.or'));
   }
 
   // ── the preview ────────────────────────────────────────────────────────────────────────────
@@ -413,6 +481,8 @@ export class CharacterBuilderModal extends Modal {
   /** The sentence for a problem code of `draftProblems`. */
   private problem(code: string, slots: ChoiceSlot[]): string {
     const { t } = this.deps;
+    if (code.startsWith('equipment:'))
+      return this.equipmentProblem(code.slice('equipment:'.length));
     if (!code.startsWith('choice:')) return t(`characterBuilder.problem.${code}` as StringKey);
     const slot = slots.find((s) => s.key === code.slice('choice:'.length));
     if (slot === undefined) return code;
@@ -430,6 +500,24 @@ export class CharacterBuilderModal extends Modal {
     return slot.chosen.length < slot.wanted
       ? t('characterBuilder.problem.choice', { n: slot.wanted - slot.chosen.length, what })
       : t('characterBuilder.problem.each', { what });
+  }
+
+  /** The sentence for `equipment:<side>` or `equipment:<side>/<position>`. */
+  private equipmentProblem(code: string): string {
+    const { t, rules, lang } = this.deps;
+    const [side, position] = code.split('/') as [EquipmentSide, string | undefined];
+    if (position === undefined) {
+      const def =
+        side === 'class' ? rules.class(this.draft.class) : rules.background(this.draft.background);
+      return t('characterBuilder.problem.equipment', { what: def ? local(def.name, lang) : side });
+    }
+    const at = this.draft.equipment[side];
+    const entry =
+      at === null
+        ? undefined
+        : startingOptions(this.draft, rules, side)[at]?.items[Number(position)];
+    const what = entry?.choose === undefined ? code : this.chooseName(entry.choose);
+    return t('characterBuilder.problem.pick', { what });
   }
 
   private drawPreview(): void {

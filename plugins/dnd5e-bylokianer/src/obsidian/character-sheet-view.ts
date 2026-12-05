@@ -23,6 +23,8 @@ import {
 } from '@obsidian-plugins/rules';
 import { type Component, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 
+import type { Belongings } from '../character/inventory-note';
+import { numeric } from '../character/lenient';
 import type { SheetData } from '../character/note';
 import { readPlay } from '../character/play-note';
 import {
@@ -45,10 +47,12 @@ import {
   deathSaves,
   dots,
   playStrip,
+  signed,
   spendPact,
   spendResource,
   spendSlots,
 } from './sheet-play';
+import { ABILITY_NAMES, inventoryTab, isInventoryCode } from './sheet-inventory';
 import { checkButton, type RollCheck } from './statblock-dice';
 import { pill, sectionHead, tile, tiles } from './ui/blocks';
 
@@ -75,13 +79,18 @@ export interface CharacterSheetDeps {
   play: (path: string, change: (s: PlayState) => PlayState) => void;
   /** Opens the Short or Long rest of a built character. */
   rest: (path: string, kind: 'short' | 'long') => void;
+  /** Writes a change of the inventory, coins or bonuses into the note at `path`. */
+  inventory: (path: string, change: (b: Belongings) => Belongings) => void;
+  /** Opens the Add item dialog for the note at `path`. */
+  addItem: (path: string) => void;
+  /** Opens the Coins dialog for the note at `path`. */
+  coins: (path: string) => void;
+  /** Asks `text` under `title`; resolves true when confirmed with `ok`. */
+  confirm: (title: string, text: string, ok: string) => Promise<boolean>;
 }
 
 const TABS = ['actions', 'spells', 'features', 'inventory', 'skills', 'notes', 'levels'] as const;
 type Tab = (typeof TABS)[number];
-
-/** `+3`, `+0`, `−1` (a true minus sign). */
-export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 
 /** A length in feet; in meters (feet × 0.3) for German. */
 export function feetText(feet: number, lang: Lang, t: T): string {
@@ -151,15 +160,6 @@ export function abilityColumn(
     modifier(box, i, value);
   });
 }
-
-const ABILITY_NAMES: Record<string, [string, string]> = {
-  str: ['Strength', 'Stärke'],
-  dex: ['Dexterity', 'Geschicklichkeit'],
-  con: ['Constitution', 'Konstitution'],
-  int: ['Intelligence', 'Intelligenz'],
-  wis: ['Wisdom', 'Weisheit'],
-  cha: ['Charisma', 'Charisma'],
-};
 
 const SENSES: Record<string, [string, string]> = {
   darkvision: ['Darkvision', 'Dunkelsicht'],
@@ -431,10 +431,12 @@ export class CharacterSheetView extends ItemView {
       [this.nameOf(character.species), classes, character.rules].join(' · '),
       sheet.hp.total,
     );
-    if (sheet.missing.length > 0) {
+    // What the inventory gets wrong shows in words on the Inventory tab.
+    const missing = sheet.missing.filter((code) => !isInventoryCode(code));
+    if (missing.length > 0) {
       el.createDiv({
         cls: 'dnd5e-cs-warning',
-        text: t('sheet.missing', { what: sheet.missing.join(', ') }),
+        text: t('sheet.missing', { what: missing.join(', ') }),
       });
     }
     if (sheet.unknown.length > 0) {
@@ -507,7 +509,7 @@ export class CharacterSheetView extends ItemView {
     if (this.tab === 'actions') this.actions(el, data, sheet, state);
     else if (this.tab === 'spells') this.spells(el, data, sheet, state);
     else if (this.tab === 'features') this.features(el, sheet);
-    else if (this.tab === 'inventory') this.inventory(el, data);
+    else if (this.tab === 'inventory') this.inventory(el, data, sheet);
     else if (this.tab === 'skills') this.skills(el, data.name, sheet);
     else if (this.tab === 'notes') this.notes(el, data);
     else this.levels(el, data, sheet);
@@ -680,20 +682,27 @@ export class CharacterSheetView extends ItemView {
     el.createDiv({ cls: 'dnd5e-cs-muted dnd5e-cs-attribution', text: this.deps.t('sheet.srd') });
   }
 
-  private inventory(el: HTMLElement, data: SheetData): void {
-    const { t } = this.deps;
-    const items = data.character?.inventory ?? [];
-    if (items.length === 0) {
-      el.createDiv({ cls: 'dnd5e-cs-muted', text: t('sheet.noItems') });
-      return;
-    }
-    for (const item of items) {
-      const row = el.createDiv({ cls: 'dnd5e-cs-item' });
-      const quantity =
-        item.quantity !== undefined && item.quantity > 1 ? ` × ${item.quantity}` : '';
-      row.createSpan({ text: `${this.nameOf(item.item)}${quantity}` });
-      if (item.equipped === true) pill(row, t('sheet.equipped'), true);
-    }
+  /** The Inventory tab; `sheet` null for a hand-written note. */
+  private inventory(el: HTMLElement, data: SheetData, sheet: Sheet | null): void {
+    const { path, frontmatter } = data;
+    const written = (frontmatter.abilities as Record<string, unknown> | undefined)?.str;
+    inventoryTab(
+      el,
+      {
+        t: this.deps.t,
+        lang: this.lang(),
+        rules: this.deps.rules(),
+        render: this.deps.render,
+        component: this,
+        change: (change) => this.deps.inventory(path, change),
+        addItem: () => this.deps.addItem(path),
+        coins: () => this.deps.coins(path),
+        confirm: this.deps.confirm,
+      },
+      frontmatter,
+      sheet,
+      sheet?.abilities.str.score ?? numeric(written) ?? null,
+    );
   }
 
   private skills(el: HTMLElement, who: string, sheet: Sheet): void {
@@ -839,5 +848,7 @@ export class CharacterSheetView extends ItemView {
     };
     list('sheet.saves', saves, 'saves');
     list('sheet.tab.skills', skills, 'skills');
+    sectionHead(el, this.deps.t('sheet.tab.inventory'));
+    this.inventory(el, data, null);
   }
 }

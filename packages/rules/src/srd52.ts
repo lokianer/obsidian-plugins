@@ -8,6 +8,7 @@ import creation from '../data/srd-5.2.1/creation.json';
 import feats from '../data/srd-5.2.1/feats.json';
 import items from '../data/srd-5.2.1/items.json';
 import languages from '../data/srd-5.2.1/languages.json';
+import magicItems from '../data/srd-5.2.1/magic-items.json';
 import skills from '../data/srd-5.2.1/skills.json';
 import species from '../data/srd-5.2.1/species.json';
 import subclasses from '../data/srd-5.2.1/subclasses.json';
@@ -26,6 +27,6 @@ export const SRD_52 = {
   skills,
   tools,
   languages,
-  items,
+  items: [...items, ...magicItems],
   creation,
 } as unknown as RulesData;

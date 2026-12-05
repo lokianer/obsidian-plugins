@@ -2,6 +2,7 @@ import { derive, loadRules, restOptions, shortRest, SRD_52 } from '@obsidian-plu
 import { describe, expect, it } from 'vitest';
 
 import { computedKeys, differs, readCharacter } from '../src/character/note';
+import { readInventory } from '../src/character/inventory-note';
 import { readPlay } from '../src/character/play-note';
 import { loadExampleVault } from './fixture';
 
@@ -136,7 +137,7 @@ describe('the character note', () => {
     expect(character?.inventory).toEqual([
       { item: 'leather', equipped: true },
       { item: 'dagger', equipped: true },
-      { item: 'rope', equipped: false },
+      { item: 'rope' },
     ]);
   });
 
@@ -264,5 +265,36 @@ describe('the character note', () => {
     const orrin = note('Orrin Quill');
     expect(readCharacter(orrin)).toBeNull();
     expect(readPlay(orrin)).toMatchObject({ problems: [], state: { hp: 30 } });
+  });
+
+  it('gives the party belongings that read cleanly and count in the numbers', () => {
+    const note = (name: string) => {
+      const fm = loadExampleVault().find((n) => n.path.endsWith(`Party/${name}.md`))?.frontmatter;
+      if (fm === undefined) throw new Error(`no ${name} in the example vault`);
+      return fm;
+    };
+    for (const name of ['Wren Ashdown', 'Sable Thorn', 'Corin Vale']) {
+      const fm = note(name);
+      expect(readInventory(fm).problems).toEqual([]);
+      const sheet = derive(readCharacter(fm)!, rules);
+      expect(sheet).toMatchObject({ missing: [], unknown: [] });
+      expect(differs(fm, keys(fm))).toBe(false);
+    }
+    const corin = derive(readCharacter(note('Corin Vale'))!, rules);
+    expect(corin.attunement.used).toBe(1);
+    expect(note('Corin Vale').ac).toBe(17);
+    expect(note('Corin Vale').saves).toEqual({ str: 6, con: 5 });
+    expect(readInventory(note('Corin Vale')).state.coins).toEqual({ gp: 37, sp: 8 });
+    const wren = readInventory(note('Wren Ashdown')).state;
+    expect(wren.coins).toEqual({ gp: 19 });
+    expect(wren.items.find((e) => e.item === 'potion-of-healing')?.quantity).toBe(2);
+    expect(wren.items.some((e) => e.name === "Teacher's lute" && (e.text ?? '') !== '')).toBe(true);
+    expect(derive(readCharacter(note('Sable Thorn'))!, rules).attunement.used).toBe(1);
+
+    // Orrin is hand-written: his belongings are the whole of what he has.
+    const orrin = readInventory(note('Orrin Quill'));
+    expect(orrin.problems).toEqual([]);
+    expect(orrin.state.items).toHaveLength(2);
+    expect(orrin.state.coins).toEqual({ gp: 45, sp: 12 });
   });
 });

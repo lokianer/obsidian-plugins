@@ -71,11 +71,23 @@ export function spellcasting(
     grant.kind === 'spellcasting' && p.owner !== null ? [{ grant, owner: p.owner }] : [],
   );
   const levelOf = (owner: string) => classes.find((c) => c.id === owner)?.level ?? 0;
+  // Items (Robe of the Archmagi) and manual bonuses add to every class's attack and DC.
+  let attack = 0;
+  let dc = 0;
+  for (const { grant } of ctx.grants) {
+    if (grant.kind !== 'spell-bonus') continue;
+    attack += grant.attack;
+    dc += grant.dc;
+  }
+  for (const b of ctx.bonuses) {
+    if (b.to === 'spell-attack') attack += b.value;
+    if (b.to === 'spell-dc') dc += b.value;
+  }
   const spellcasting = casting.map(({ grant, owner }): Spellcasting => ({
     class: owner,
     ability: grant.ability,
-    dc: 8 + proficiency + mod[grant.ability],
-    attack: proficiency + mod[grant.ability],
+    dc: 8 + proficiency + mod[grant.ability] + dc,
+    attack: proficiency + mod[grant.ability] + attack,
     prepared: ctx.amount(grant.prepared, owner),
     cantrips: ctx.amount(grant.cantrips, owner),
     list: grant.list,

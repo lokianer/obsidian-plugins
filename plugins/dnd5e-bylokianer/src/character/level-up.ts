@@ -16,7 +16,8 @@ import {
 } from '@obsidian-plugins/rules';
 
 import type { StringKey } from '../i18n/strings';
-import { isRecord, readCharacter } from './note';
+import { isRecord } from './lenient';
+import { readCharacter } from './note';
 import { playChange } from './play-note';
 
 // ── shared with the level-1 draft ───────────────────────────────────────────────────────────

@@ -2,10 +2,11 @@
 // choices and unknown ids are reported on the sheet, never thrown. Pure.
 
 import { type Ability, ABILITIES, modifier, proficiencyBonus } from './basics';
-import type { Character, Sheet, SheetFeature, Value } from './character';
+import type { Bonus, Character, Sheet, SheetFeature, Value } from './character';
 import { bookValues, collect, growingValues, type Held, heldSteps, type Placed } from './collect';
-import { armorClass, attacks, worn } from './combat';
+import { armorClass, attacks } from './combat';
 import type { Rules } from './data';
+import { activeBonuses, BONUS_TARGETS, inventoryEffects, recordOf } from './items';
 import type { Amount, Choice, Grant } from './model';
 import { multiclassBlockers } from './multiclass';
 import { resources, spellcasting } from './spellcasting';
@@ -17,8 +18,16 @@ const sum = (sources: Value['sources']): Value => ({
 
 const key = (p: Placed, choiceId: string) => `${p.feature.id}/${choiceId}`;
 
-/** The scores after every increase, in the order they were gained; each capped by its maximum. */
-function scores(character: Character, placed: readonly Placed[]): Record<Ability, number> {
+/**
+ * The scores after every increase, in the order they were gained (features, then items), each
+ * capped by its maximum; then the items that set a score; then the manual bonuses, at most 30.
+ */
+function scores(
+  character: Character,
+  placed: readonly Placed[],
+  items: readonly { grant: Grant }[],
+  bonuses: readonly Bonus[],
+): Record<Ability, number> {
   const score = { ...character.abilities };
   const raise = (ability: Ability, value: number, max = 20) => {
     if (score[ability] < max) score[ability] = Math.min(max, score[ability] + value);
@@ -32,6 +41,18 @@ function scores(character: Character, placed: readonly Placed[]): Record<Ability
         if ((allowed as string[]).includes(value)) raise(value as Ability, 1, choice.from.max);
       }
     }
+  }
+  for (const { grant } of items) {
+    if (grant.kind === 'ability') raise(grant.ability, grant.value, grant.max);
+  }
+  for (const { grant } of items) {
+    if (grant.kind === 'ability-set') {
+      score[grant.ability] = Math.max(score[grant.ability], grant.value);
+    }
+  }
+  for (const b of bonuses) {
+    const a = ABILITIES.find((x) => x === b.to);
+    if (a !== undefined) score[a] = Math.min(30, score[a] + b.value);
   }
   return score;
 }
@@ -53,7 +74,17 @@ export function derive(character: Character, rules: Rules): Sheet {
   const { placed, classes, unknown } = collect(character, rules);
   const level = character.levels.length;
   const proficiency = proficiencyBonus(level);
-  const score = scores(character, placed);
+  const featureGrants = placed.flatMap((p) => p.feature.grants.map((grant) => ({ grant })));
+  const bonuses = activeBonuses(character, rules, featureGrants);
+  // The body armour is picked with Dexterity: first the Dexterity without item grants; again if
+  // the items that count change it (no SRD armour does, but another item may).
+  const dexWith = (items: readonly { grant: Grant }[]) =>
+    modifier(scores(character, placed, items, bonuses).dex);
+  const before = dexWith([]);
+  let inventory = inventoryEffects(character, rules, featureGrants, before);
+  const after = dexWith(inventory.grants);
+  if (after !== before) inventory = inventoryEffects(character, rules, featureGrants, after);
+  const score = scores(character, placed, inventory.grants, bonuses);
   const mod = Object.fromEntries(ABILITIES.map((a) => [a, modifier(score[a])])) as Record<
     Ability,
     number
@@ -105,24 +136,27 @@ export function derive(character: Character, rules: Rules): Sheet {
   const expertiseChoices: { p: Placed; choice: Choice; listed: string[] | null; held: Held[] }[] =
     [];
 
+  /** A feature's or an item's grant. */
+  const take = (grant: Grant, p: Placed) => {
+    grants.push({ grant, p });
+    if (grant.kind === 'proficiency') {
+      for (const id of grant.ids) from(grant.what, id, null);
+      if (grant.what === 'save') for (const id of grant.ids) saves.add(id);
+      else if (grant.what === 'skill') for (const id of grant.ids) skills.add(id);
+      else add(lists[grant.what], grant.ids);
+    } else if (grant.kind === 'expertise') for (const id of grant.ids) expertise.add(id);
+    else if (grant.kind === 'half-proficiency') half = true;
+    else if (grant.kind === 'initiative') {
+      initiative.push({ label: p.from, value: amount(grant.add, p.owner) });
+    } else if (grant.kind === 'hp') {
+      hpGrants.push({ label: p.feature.id, value: grant.perLevel * classLevel(p.owner) });
+    } else if (grant.kind === 'sense') {
+      senses.set(grant.id, Math.max(senses.get(grant.id) ?? 0, grant.range));
+    } else if (grant.kind === 'resistance') for (const id of grant.ids) resistances.add(id);
+  };
+
   for (const p of placed) {
-    for (const grant of p.feature.grants) {
-      grants.push({ grant, p });
-      if (grant.kind === 'proficiency') {
-        for (const id of grant.ids) from(grant.what, id, null);
-        if (grant.what === 'save') for (const id of grant.ids) saves.add(id);
-        else if (grant.what === 'skill') for (const id of grant.ids) skills.add(id);
-        else add(lists[grant.what], grant.ids);
-      } else if (grant.kind === 'expertise') for (const id of grant.ids) expertise.add(id);
-      else if (grant.kind === 'half-proficiency') half = true;
-      else if (grant.kind === 'initiative') {
-        initiative.push({ label: p.from, value: amount(grant.add, p.owner) });
-      } else if (grant.kind === 'hp') {
-        hpGrants.push({ label: p.feature.id, value: grant.perLevel * classLevel(p.owner) });
-      } else if (grant.kind === 'sense') {
-        senses.set(grant.id, Math.max(senses.get(grant.id) ?? 0, grant.range));
-      } else if (grant.kind === 'resistance') for (const id of grant.ids) resistances.add(id);
-    }
+    for (const grant of p.feature.grants) take(grant, p);
     for (const choice of p.feature.choices) {
       const growing = growingValues(character, p.owner, p.feature, choice);
       const held = heldSteps(character, p.owner, p.feature, choice, p.at);
@@ -182,6 +216,8 @@ export function derive(character: Character, rules: Rules): Sheet {
     }
   }
 
+  for (const { grant, p } of inventory.grants) take(grant, p);
+
   // Expertise needs proficiency; no more is asked than there are proficient skills for it.
   for (const { p, choice, listed, held } of expertiseChoices) {
     const values = held.map((h) => h.value);
@@ -228,6 +264,13 @@ export function derive(character: Character, rules: Rules): Sheet {
       const proficient = saves.has(a);
       const sources: Value['sources'] = [{ label: a, value: mod[a] }];
       if (proficient) sources.push({ label: 'proficiency', value: proficiency });
+      for (const { grant, p } of grants) {
+        if (grant.kind === 'save-bonus') sources.push({ label: p.feature.id, value: grant.value });
+      }
+      for (const b of bonuses) {
+        if (b.to === 'saves' || b.to === `${a}-save`)
+          sources.push({ label: 'bonus', value: b.value });
+      }
       return [a, { ...sum(sources), proficient }];
     }),
   ) as Sheet['saves'];
@@ -263,13 +306,14 @@ export function derive(character: Character, rules: Rules): Sheet {
   if (level > 0) hp.push({ label: 'con', value: mod.con * level });
   hp.push(...hpGrants);
 
-  const armor = worn(character, rules);
   const species = rules.species(character.species);
   let speed = species?.speed ?? 30;
   for (const { grant, p } of grants) {
     if (grant.kind !== 'speed') continue;
-    if (grant.when === 'no-armor' && (armor.body !== null || armor.shield)) continue;
-    if (grant.when === 'no-heavy-armor' && armor.body?.category === 'heavy') continue;
+    if (grant.when === 'no-armor' && (inventory.body !== null || inventory.shield !== null)) {
+      continue;
+    }
+    if (grant.when === 'no-heavy-armor' && inventory.body?.def.category === 'heavy') continue;
     speed += amount(grant.value, p.owner);
   }
 
@@ -280,15 +324,18 @@ export function derive(character: Character, rules: Rules): Sheet {
     level: p.feature.level,
     from: p.from,
   }));
-  for (const bonus of character.bonuses) {
+  for (const bonus of bonuses) {
     if (bonus.to === 'initiative') initiative.push({ label: 'bonus', value: bonus.value });
     if (bonus.to === 'hp') hp.push({ label: 'bonus', value: bonus.value });
     if (bonus.to === 'speed') speed += bonus.value;
-  }
-  for (const item of character.inventory) {
-    if (rules.armor(item.item) === undefined && rules.weapon(item.item) === undefined) {
-      if (!unknown.includes(item.item)) unknown.push(item.item);
+    if (!BONUS_TARGETS.includes(bonus.to) && !missing.includes(`bonus ${bonus.to}`)) {
+      missing.push(`bonus ${bonus.to}`);
     }
+  }
+  missing.push(...inventory.problems);
+  for (const { item: id } of character.inventory) {
+    if (id === undefined || unknown.includes(id)) continue;
+    if (recordOf(id, rules) === undefined) unknown.push(id);
   }
 
   const context = {
@@ -299,6 +346,7 @@ export function derive(character: Character, rules: Rules): Sheet {
     amount,
     classLevel,
     grants,
+    bonuses,
     lists,
     known,
     book,
@@ -322,8 +370,8 @@ export function derive(character: Character, rules: Rules): Sheet {
     senses: [...senses].map(([id, range]) => ({ id, range })),
     resistances: [...resistances],
     hp: sum(hp),
-    ac: armorClass(context, armor),
-    attacks: attacks(context),
+    ac: armorClass(context, inventory),
+    attacks: attacks(context, inventory.weapons),
     spellcasting: casting.spellcasting,
     slots: casting.slots,
     pact: casting.pact,
@@ -343,6 +391,8 @@ export function derive(character: Character, rules: Rules): Sheet {
     features,
     proficiencies: lists,
     masteries,
+    items: inventory.items,
+    attunement: inventory.attunement,
     missing,
     unknown,
   };
@@ -358,6 +408,8 @@ export interface Context {
   /** The owning class's level, or the character level for null. */
   classLevel: (owner: string | null) => number;
   grants: { grant: Grant; p: Placed }[];
+  /** The manual bonuses and those of the equipped own items. */
+  bonuses: Bonus[];
   lists: Sheet['proficiencies'];
   /** The spell ids chosen, by class. */
   known: Map<string, string[]>;

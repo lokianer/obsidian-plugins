@@ -2,7 +2,7 @@
 // every level table complete. Returns readable problems; none means the data is sound. Pure.
 
 import type { Rules } from './data';
-import type { Feature, Grant, Text } from './model';
+import type { Feature, Grant, StartingOption, Text } from './model';
 
 const byLevelProblem = (where: string, value: unknown): string | null =>
   typeof value === 'object' &&
@@ -25,6 +25,31 @@ function weaponIds(rules: Rules): Set<string> {
   }
   return ids;
 }
+
+/** Every grant kind; the type makes sure none is missing. */
+const GRANT_KINDS = new Set<string>(
+  Object.keys({
+    proficiency: 1,
+    expertise: 1,
+    ability: 1,
+    speed: 1,
+    'ac-bonus': 1,
+    'ability-set': 1,
+    'save-bonus': 1,
+    'spell-bonus': 1,
+    attunement: 1,
+    'attack-bonus': 1,
+    resistance: 1,
+    scale: 1,
+    sense: 1,
+    initiative: 1,
+    hp: 1,
+    ac: 1,
+    resource: 1,
+    'half-proficiency': 1,
+    spellcasting: 1,
+  } satisfies Record<Grant['kind'], 1>),
+);
 
 function grantProblems(where: string, grant: Grant, rules: Rules): string[] {
   const found: (string | null)[] = [];
@@ -123,7 +148,9 @@ export function germanProblems(text: Text): string[] {
   if (de.trim() === '') return ['no German text'];
   const found: string[] = [];
   const german = new Set(diceOf(de, GERMAN_DIE));
-  for (const die of new Set(diceOf(text.en, ENGLISH_DIE))) {
+  // A natural 20 ("roll a 20 on the d20") is often just "eine 20 würfelst" in German.
+  const english = text.en.replace(/\b20 on the d20\b/g, '20');
+  for (const die of new Set(diceOf(english, ENGLISH_DIE))) {
     if (!german.has(die)) found.push(`die ${die} missing in the German text`);
   }
   if (IMPERIAL.test(de)) found.push('imperial unit left in the German text');
@@ -171,13 +198,52 @@ export function checkRules(rules: Rules): string[] {
     if (kind !== undefined && kind !== 'item') found.push(`item id '${id}' is also a ${kind} id`);
     carried.set(id, 'item');
   }
+  const bases = {
+    armor: new Set([...data.armor.map((a) => a.id), 'light', 'medium', 'heavy', 'shield']),
+    weapon: new Set([...data.weapons.map((w) => w.id), 'simple', 'martial', 'any']),
+  };
   for (const item of data.items) {
+    const where = `item ${item.id}`;
     for (const { item: content } of item.contents ?? []) {
-      if (!carried.has(content)) found.push(`item ${item.id}: unknown content '${content}'`);
+      if (!carried.has(content)) found.push(`${where}: unknown content '${content}'`);
+    }
+    if (item.weapon !== undefined && rules.weapon(item.weapon) === undefined) {
+      found.push(`${where}: unknown weapon '${item.weapon}'`);
+    }
+    const magic = item.magic;
+    if (magic !== undefined) {
+      const base = magic.base;
+      for (const id of base?.ids ?? []) {
+        if (!bases[base!.kind].has(id)) found.push(`${where}: unknown ${base!.kind} base '${id}'`);
+      }
+      const plus = magic.plus;
+      if (plus !== undefined && (!Number.isInteger(plus) || plus < 1 || plus > 3)) {
+        found.push(`${where}: plus ${plus} is not 1 to 3`);
+      }
+      for (const grant of magic.grants) {
+        if (GRANT_KINDS.has(grant.kind)) found.push(...grantProblems(where, grant, rules));
+        else found.push(`${where}: unknown grant kind '${grant.kind}'`);
+      }
+    }
+    if (item.text?.de !== undefined) {
+      found.push(...germanProblems(item.text).map((p) => `${where}: ${p}`));
     }
   }
 
+  /** A starting option names known items, at least one of each, and no negative gold. */
+  const equipmentProblems = (where: string, options: readonly StartingOption[] = []) =>
+    options.flatMap(({ items, gp }, i) => {
+      const at = `${where} equipment ${String.fromCharCode(65 + i)}`;
+      const out = items.flatMap(({ item, choose, quantity }) => [
+        ...(item === undefined && choose === undefined ? [`${at}: neither item nor choose`] : []),
+        ...(item !== undefined && !carried.has(item) ? [`${at}: unknown item '${item}'`] : []),
+        ...(Number.isInteger(quantity) && quantity >= 1 ? [] : [`${at}: quantity ${quantity}`]),
+      ]);
+      return gp >= 0 ? out : [...out, `${at}: gp ${gp}`];
+    });
+
   for (const c of data.classes) {
+    found.push(...equipmentProblems(`class ${c.id}`, c.equipment));
     for (const f of c.features) found.push(...featureProblems(`class ${c.id}`, f, rules));
     for (const g of c.multiclass.grants) {
       found.push(...grantProblems(`class ${c.id} multiclass`, g, rules));
@@ -202,6 +268,7 @@ export function checkRules(rules: Rules): string[] {
     if (b.feat !== '' && rules.feat(b.feat) === undefined) {
       found.push(`background ${b.id}: unknown feat '${b.feat}'`);
     }
+    found.push(...equipmentProblems(`background ${b.id}`, b.equipment));
     for (const f of b.features) found.push(...featureProblems(`background ${b.id}`, f, rules));
   }
   for (const f of data.creation) found.push(...featureProblems('creation', f, rules));

@@ -8,9 +8,12 @@ import {
   draftProblems,
   emptyDraft,
   heldElsewhere,
+  pickOptions,
   rollAbilities,
+  startingEquipment,
   toCharacter,
 } from '../src/character/draft';
+import { readInventory } from '../src/character/inventory-note';
 import { computedKeys, differs, readCharacter } from '../src/character/note';
 
 const rules = loadRules([SRD_52]);
@@ -44,6 +47,11 @@ function fill(draft: CharacterDraft): CharacterDraft {
     }
     if (!filled) break;
   }
+  // The starting equipment, where none is chosen: the gold only (the last option).
+  const gold = (options: readonly unknown[] = []) =>
+    options.length === 0 ? null : options.length - 1;
+  draft.equipment.class ??= gold(rules.class(draft.class)?.equipment);
+  draft.equipment.background ??= gold(rules.background(draft.background)?.equipment);
   return draft;
 }
 
@@ -56,9 +64,8 @@ function humanFighter(): CharacterDraft {
   d.class = 'fighter';
   d.method = 'standard';
   d.abilities = { str: 15, dex: 13, con: 14, int: 8, wis: 10, cha: 12 };
-  d.armor = 'chain-mail';
-  d.shield = true;
-  d.weapons = ['longsword'];
+  // Fighter A (chain mail, greatsword, flail, 8 javelins, pack, 4 GP), soldier B (50 GP).
+  d.equipment = { class: 0, background: 1, picks: {} };
   return fill(d);
 }
 
@@ -70,7 +77,12 @@ describe('toCharacter', () => {
     expect(c.rules).toBe('2024');
     expect(c.levels).toHaveLength(1);
     expect(c.levels[0]).toMatchObject({ class: 'fighter', hp: 'max' });
-    expect(c.inventory.every((i) => i.equipped === true)).toBe(true);
+    expect(c.inventory.filter((i) => i.equipped === true).map((i) => i.item)).toEqual([
+      'chain-mail',
+      'greatsword',
+      'flail',
+      'javelin',
+    ]);
     expect(derive(c, rules).missing).toEqual([]);
   });
 
@@ -240,5 +252,124 @@ describe('characterNoteText', () => {
     expect(differs(fm, keys!)).toBe(false);
     expect(text).toContain('# Brin Holt');
     expect(text).toMatch(/abilities: \{ str: 15,/);
+  });
+});
+
+describe('starting equipment', () => {
+  const equipment = (d: CharacterDraft) =>
+    draftProblems(d, rules).filter((p) => p.startsWith('equipment'));
+  function draft(cls: string, background: string): CharacterDraft {
+    const d = emptyDraft();
+    d.name = 'Brin Holt';
+    d.species = 'human';
+    d.class = cls;
+    d.background = background;
+    d.abilities = { str: 15, dex: 13, con: 14, int: 8, wis: 10, cha: 12 };
+    d.equipment = { class: 0, background: 0, picks: {} };
+    return fill(d);
+  }
+
+  it('equips the weapons, unpacks the pack and adds both options’ gold', () => {
+    const d = draft('barbarian', 'acolyte');
+    d.equipment.picks['background/2'] = 'holy-symbol-amulet';
+    expect(draftProblems(d, rules)).toEqual([]);
+    const { items, gp } = startingEquipment(d, rules);
+    expect(gp).toBe(15 + 8);
+    expect(items).toEqual([
+      { item: 'greataxe', equipped: true },
+      { item: 'handaxe', quantity: 4, equipped: true },
+      { item: 'backpack' },
+      { item: 'bedroll' },
+      { item: 'oil', quantity: 2 },
+      { item: 'rations', quantity: 10 },
+      { item: 'rope' },
+      { item: 'tinderbox' },
+      { item: 'torch', quantity: 10 },
+      { item: 'waterskin' },
+      { item: 'calligraphers-supplies' },
+      { item: 'book' },
+      { item: 'holy-symbol-amulet' },
+      { item: 'parchment', quantity: 10 },
+      { item: 'robe' },
+    ]);
+    expect(toCharacter(d, rules).inventory).toEqual(items);
+    expect(derive(toCharacter(d, rules), rules).missing).toEqual([]);
+  });
+
+  it('writes the gold as coins and the items as the inventory, read back the same', () => {
+    const d = draft('barbarian', 'acolyte');
+    d.equipment.picks['background/2'] = 'holy-symbol-reliquary';
+    const text = characterNoteText(d, rules);
+    const fm = parse(text.split('---')[1]!) as Record<string, unknown>;
+    expect(text).toContain('coins: { gp: 23 }');
+    expect(text).toContain('  - { item: handaxe, quantity: 4, equipped: true }');
+    expect(readInventory(fm)).toEqual({
+      state: { items: startingEquipment(d, rules).items, coins: { gp: 23 }, bonuses: [] },
+      problems: [],
+    });
+    expect(readCharacter(fm)).toEqual(toCharacter(d, rules));
+  });
+
+  it('gives only gold for B and B, and no coins key without gold', () => {
+    const d = draft('barbarian', 'acolyte');
+    d.equipment = { class: 1, background: 1, picks: {} };
+    expect(startingEquipment(d, rules)).toEqual({ items: [], gp: 75 + 50 });
+    const fm = parse(characterNoteText(d, rules).split('---')[1]!) as Record<string, unknown>;
+    expect(fm.coins).toEqual({ gp: 125 });
+    expect(fm.inventory).toBeUndefined();
+  });
+
+  it('stacks what both options hold, equipped with equipped', () => {
+    const d = draft('rogue', 'criminal');
+    const { items } = startingEquipment(d, rules);
+    expect(items.filter((i) => i.item === 'dagger')).toEqual([
+      { item: 'dagger', quantity: 4, equipped: true },
+    ]);
+    expect(items.filter((i) => i.item === 'thieves-tools')).toEqual([
+      { item: 'thieves-tools', quantity: 2 },
+    ]);
+  });
+
+  it('reports an option not chosen and an instrument not picked', () => {
+    // The bard's spells are not filled here (no spell list in the rules data): only these codes.
+    const d = draft('bard', 'sage');
+    d.equipment = { class: null, background: null, picks: {} };
+    expect(equipment(d)).toEqual(['equipment:class', 'equipment:background']);
+    d.equipment.class = 0;
+    d.equipment.background = 1;
+    expect(equipment(d)).toEqual(['equipment:class/2']);
+    expect(startingEquipment(d, rules).items.map((i) => i.item)).not.toContain(undefined);
+    d.equipment.picks['class/2'] = 'flute';
+    expect(equipment(d)).toEqual([]);
+    expect(startingEquipment(d, rules).items).toContainEqual({ item: 'flute' });
+  });
+
+  it('ignores a pick the item does not offer, and an option the class does not have', () => {
+    const d = draft('bard', 'sage');
+    d.equipment.picks['class/2'] = 'dice-set';
+    expect(equipment(d)).toContain('equipment:class/2');
+    expect(startingEquipment(d, rules).items).not.toContainEqual({ item: 'dice-set' });
+    d.equipment.class = 2;
+    expect(equipment(d)).toContain('equipment:class');
+  });
+
+  it('equips the druid’s staff focus, which attacks as a Quarterstaff and weighs once', () => {
+    const d = draft('druid', 'sage');
+    d.equipment.background = 1;
+    const { items } = startingEquipment(d, rules);
+    expect(items).toContainEqual({ item: 'druidic-focus-wooden-staff', equipped: true });
+    expect(items.some((i) => i.item === 'quarterstaff')).toBe(false);
+    const sheet = derive(toCharacter(d, rules), rules);
+    expect(sheet.attacks.map((a) => a.name.en)).toEqual(['Sickle', 'Quarterstaff']);
+  });
+
+  it('offers the tools of a category, both for the monk, and the forms of a holy symbol', () => {
+    expect(pickOptions('musical-instrument', rules)).toHaveLength(10);
+    expect(pickOptions(['artisans-tools', 'musical-instrument'], rules)).toHaveLength(17 + 10);
+    expect(pickOptions('holy-symbol', rules)).toEqual([
+      'holy-symbol-amulet',
+      'holy-symbol-emblem',
+      'holy-symbol-reliquary',
+    ]);
   });
 });

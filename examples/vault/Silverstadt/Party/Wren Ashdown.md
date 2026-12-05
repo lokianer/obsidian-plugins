@@ -45,6 +45,10 @@ levels:
 inventory:
   - { item: leather, equipped: true }
   - { item: dagger, equipped: true }
+  - { item: potion-of-healing, quantity: 2 }
+  - name: Teacher's lute
+    text: A battered lute with a cracked belly, the first thing Wren ever stole and the last she would sell.
+coins: { gp: 19 }
 hp_temp: 4
 spent:
   slots: { 1: 1 }

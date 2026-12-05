@@ -5,8 +5,12 @@ import {
   ABILITIES,
   type Ability,
   type Character,
+  equippable,
+  type InventoryEntry,
   levelOptions,
   type Rules,
+  type StartingChoose,
+  type StartingOption,
 } from '@obsidian-plugins/rules';
 
 import { isPlainSafe } from '../yaml/scalar';
@@ -27,10 +31,19 @@ export interface CharacterDraft {
   rolled: number[];
   /** By slot key; creation slots and the first level's slots together. */
   choices: Record<string, string[]>;
-  armor: string | null;
-  shield: boolean;
-  weapons: string[];
+  /**
+   * The starting equipment: the option (A = 0, B = 1, …) taken of the class's and of the
+   * background's, and the "of your choice" items by `<class|background>/<position in the option>`.
+   */
+  equipment: {
+    class: number | null;
+    background: number | null;
+    picks: Record<string, string>;
+  };
 }
+
+export type EquipmentSide = 'class' | 'background';
+const SIDES: readonly EquipmentSide[] = ['class', 'background'];
 
 export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const POINT_COSTS: Record<number, number> = {
@@ -56,9 +69,7 @@ export function emptyDraft(): CharacterDraft {
     abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
     rolled: [],
     choices: {},
-    armor: null,
-    shield: false,
-    weapons: [],
+    equipment: { class: null, background: null, picks: {} },
   };
 }
 
@@ -70,17 +81,93 @@ export function rollAbilities(roll: () => number): number[] {
   });
 }
 
+// ── the starting equipment ───────────────────────────────────────────────────────────────────
+
+/** The starting equipment options of the draft's class or background; none while it has none. */
+export function startingOptions(
+  draft: CharacterDraft,
+  rules: Rules,
+  side: EquipmentSide,
+): StartingOption[] {
+  const def = side === 'class' ? rules.class(draft.class) : rules.background(draft.background);
+  return def?.equipment ?? [];
+}
+
+/** The option taken of a side; undefined when none is, or the index is not one of its options. */
+function taken(draft: CharacterDraft, rules: Rules, side: EquipmentSide) {
+  const at = draft.equipment[side];
+  return at === null ? undefined : startingOptions(draft, rules, side)[at];
+}
+
+/** The ids an "of your choice" item offers: the tools of its categories, or the holy symbols. */
+export function pickOptions(choose: StartingChoose | StartingChoose[], rules: Rules): string[] {
+  return (Array.isArray(choose) ? choose : [choose]).flatMap((kind) =>
+    kind === 'holy-symbol'
+      ? rules.data.items.filter((i) => i.id.startsWith('holy-symbol-')).map((i) => i.id)
+      : rules.data.tools.filter((t) => t.category === kind).map((t) => t.id),
+  );
+}
+
+/** The id an option's item stands for: its own, or the pick when that is one it offers. */
+function itemId(
+  draft: CharacterDraft,
+  rules: Rules,
+  side: EquipmentSide,
+  entry: StartingOption['items'][number],
+  position: number,
+): string | undefined {
+  if (entry.choose === undefined) return entry.item;
+  const pick = draft.equipment.picks[`${side}/${position}`];
+  return pick !== undefined && pickOptions(entry.choose, rules).includes(pick) ? pick : undefined;
+}
+
+/**
+ * What the taken options give: the inventory, with what can be equipped (`equippable`: armour,
+ * shields, weapons, a staff focus, which is also a Quarterstaff) equipped, packs
+ * unpacked and the same item stacked (equipped onto equipped), and the gold. An item not yet picked
+ * is left out.
+ */
+export function startingEquipment(
+  draft: CharacterDraft,
+  rules: Rules,
+): { items: InventoryEntry[]; gp: number } {
+  const items: InventoryEntry[] = [];
+  const add = (item: string, quantity: number) => {
+    const equipped = equippable({ item }, rules);
+    const same = items.find((e) => e.item === item && (e.equipped === true) === equipped);
+    if (same !== undefined) same.quantity = (same.quantity ?? 1) + quantity;
+    else {
+      items.push({
+        item,
+        ...(quantity === 1 ? {} : { quantity }),
+        ...(equipped ? { equipped: true } : {}),
+      });
+    }
+  };
+  let gp = 0;
+  for (const side of SIDES) {
+    const option = taken(draft, rules, side);
+    if (option === undefined) continue;
+    gp += option.gp;
+    option.items.forEach((entry, i) => {
+      const id = itemId(draft, rules, side, entry, i);
+      if (id === undefined) return;
+      const contents = rules.item(id)?.contents;
+      if (contents === undefined) add(id, entry.quantity);
+      else for (const c of contents) add(c.item, c.quantity * entry.quantity);
+    });
+  }
+  return { items, gp };
+}
+
 // ── the character ────────────────────────────────────────────────────────────────────────────
 
 function build(
   draft: CharacterDraft,
+  inventory: InventoryEntry[],
   creation: Record<string, string[]>,
   first: Record<string, string[]>,
 ): Character {
-  const inventory: Character['inventory'] = [];
-  if (draft.armor !== null) inventory.push({ item: draft.armor, equipped: true });
-  if (draft.shield) inventory.push({ item: 'shield', equipped: true });
-  for (const item of draft.weapons) inventory.push({ item, equipped: true });
   return {
     rules: '2024',
     species: draft.species,
@@ -99,10 +186,14 @@ function build(
  * feat's own) is found by building again (`settle`).
  */
 export function toCharacter(draft: CharacterDraft, rules: Rules): Character {
+  return characterOf(draft, rules, startingEquipment(draft, rules).items);
+}
+
+function characterOf(draft: CharacterDraft, rules: Rules, items: InventoryEntry[]): Character {
   return settle(
     [draft.choices, draft.choices],
     [null, 1],
-    ([creation, first]) => build(draft, creation!, first!),
+    ([creation, first]) => build(draft, items, creation!, first!),
     rules,
   );
 }
@@ -139,13 +230,26 @@ export function heldElsewhere(draft: CharacterDraft, rules: Rules, key: string):
   return unqualified(c, rules, key in c.choices ? null : 1, key);
 }
 
-/** Stable codes: `name`, `species`, `background`, `class`, `abilities`, `choice:<key>`. */
+/**
+ * Stable codes: `name`, `species`, `background`, `class`, `equipment:<side>` (no option taken),
+ * `equipment:<side>/<position>` (an item not picked), `abilities`, `choice:<key>`.
+ */
 export function draftProblems(draft: CharacterDraft, rules: Rules): string[] {
   const problems: string[] = [];
   if (draft.name.trim() === '') problems.push('name');
   if (draft.species === '') problems.push('species');
   if (draft.background === '') problems.push('background');
   if (draft.class === '') problems.push('class');
+  for (const side of SIDES) {
+    const options = startingOptions(draft, rules, side);
+    const option = taken(draft, rules, side);
+    if (options.length > 0 && option === undefined) problems.push(`equipment:${side}`);
+    option?.items.forEach((entry, i) => {
+      if (entry.choose !== undefined && itemId(draft, rules, side, entry, i) === undefined) {
+        problems.push(`equipment:${side}/${i}`);
+      }
+    });
+  }
   if (abilitiesBroken(draft)) problems.push('abilities');
   const c = toCharacter(draft, rules);
   for (const slot of [...levelOptions(c, rules, null), ...levelOptions(c, rules, 1)]) {
@@ -178,7 +282,8 @@ function choiceLines(choices: Record<string, string[]>, indent: string): string[
 
 /** The note a drafted character is written as; `readCharacter` reads it back. */
 export function characterNoteText(draft: CharacterDraft, rules: Rules): string {
-  const c = toCharacter(draft, rules);
+  const { items, gp } = startingEquipment(draft, rules);
+  const c = characterOf(draft, rules, items);
   const level = c.levels[0]!;
   const lines = ['---', 'type: character'];
   if (draft.player.trim() !== '') lines.push(`player: ${JSON.stringify(draft.player.trim())}`);
@@ -197,6 +302,7 @@ export function characterNoteText(draft: CharacterDraft, rules: Rules): string {
     lines.push('inventory:');
     for (const i of c.inventory) lines.push(`  - ${flow(i)}`);
   }
+  if (gp > 0) lines.push(`coins: ${flow({ gp })}`);
   for (const [key, value] of Object.entries(computedKeys(c, rules) ?? {})) {
     lines.push(`${key}: ${flow(value)}`);
   }

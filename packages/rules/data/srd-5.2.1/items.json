@@ -1397,6 +1397,19 @@
 		}
 	},
 	{
+		"id": "spellbook",
+		"name": {
+			"en": "Spellbook",
+			"de": "Zauberbuch"
+		},
+		"category": "gear",
+		"weight": 3,
+		"text": {
+			"en": "Your wizardly apprenticeship culminated in the creation of a unique book: your spellbook. It is a Tiny object that weighs 3 pounds, contains 100 pages, and can be read only by you or someone casting Identify. You determine the book's appearance and materials, such as a gilt-edged tome or a collection of vellum bound with twine.",
+			"de": "Die Krönung deiner magischen Ausbildung bestand in der Erschaffung eines Buchs – deines Zauberbuchs. Dieses ist ein winziger Gegenstand, der 1,5 Kilogramm wiegt, 100 Seiten enthält und nur von dir oder jemandem, der den Zauber Identifizieren wirkt, gelesen werden kann. Du bestimmst Erscheinungsbild und Materialien des Buchs. Lege fest, ob es sich beispielsweise um einen Folianten mit Blattgold oder eine Sammlung von verzwirnten Pergamentseiten handelt."
+		}
+	},
+	{
 		"id": "spikes-iron",
 		"name": {
 			"en": "Spikes, Iron",
@@ -1673,6 +1686,7 @@
 			"de": "Arkaner Fokus (Stab)"
 		},
 		"category": "focus",
+		"weapon": "quarterstaff",
 		"weight": 4,
 		"cost": {
 			"amount": 5,
@@ -1723,6 +1737,7 @@
 			"de": "Druidischer Fokus (Holzstab)"
 		},
 		"category": "focus",
+		"weapon": "quarterstaff",
 		"weight": 4,
 		"cost": {
 			"amount": 5,

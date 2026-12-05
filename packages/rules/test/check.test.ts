@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../data/fixture/fixture.json';
-import { checkRules, germanProblems, loadRules, local, type RulesData } from '../src/index';
+import {
+  checkRules,
+  germanProblems,
+  type Grant,
+  loadRules,
+  local,
+  type RulesData,
+} from '../src/index';
 
 const base = fixture as RulesData;
 const copy = (): RulesData => structuredClone(base);
@@ -63,6 +70,85 @@ describe('the data check', () => {
     const data = copy();
     data.items[0]!.contents!.push({ item: 'nope', quantity: 2 });
     expect(checkRules(loadRules([data]))).toEqual(["item fixture-pack: unknown content 'nope'"]);
+  });
+
+  it('reports an item that is also an unknown weapon', () => {
+    const data = copy();
+    data.items.push({
+      id: 'odd-staff',
+      name: { en: 'Odd Staff' },
+      category: 'focus',
+      weapon: 'nope',
+    });
+    expect(checkRules(loadRules([data]))).toEqual(["item odd-staff: unknown weapon 'nope'"]);
+  });
+
+  it('reports starting equipment naming an unknown item or a count below one', () => {
+    const data = copy();
+    data.classes[0]!.equipment = [
+      {
+        items: [
+          { item: 'nope', quantity: 1 },
+          { choose: 'musical-instrument', quantity: 0 },
+        ],
+        gp: 5,
+      },
+    ];
+    data.backgrounds[0]!.equipment = [{ items: [{ quantity: 1 }], gp: -1 }];
+    expect(checkRules(loadRules([data]))).toEqual([
+      "class tester equipment A: unknown item 'nope'",
+      'class tester equipment A: quantity 0',
+      'background fixture-bg equipment A: neither item nor choose',
+      'background fixture-bg equipment A: gp -1',
+    ]);
+  });
+
+  it('reports a magic item with an unknown base, a plus out of range or an unknown grant', () => {
+    const data = copy();
+    data.items.push(
+      {
+        id: 'good-blade',
+        name: { en: 'Good Blade' },
+        category: 'weapon',
+        magic: {
+          rarity: 'rare',
+          attunement: false,
+          base: { kind: 'weapon', ids: ['dagger', 'martial', 'any'] },
+          plus: 2,
+          grants: [{ kind: 'save-bonus', value: 1 }],
+        },
+      },
+      {
+        id: 'bad-mail',
+        name: { en: 'Bad Mail' },
+        category: 'armor',
+        magic: {
+          rarity: 'rare',
+          attunement: true,
+          base: { kind: 'armor', ids: ['dagger', 'heavy'] },
+          plus: 4,
+          grants: [{ kind: 'flight' } as unknown as Grant],
+        },
+      },
+    );
+    expect(checkRules(loadRules([data]))).toEqual([
+      "item bad-mail: unknown armor base 'dagger'",
+      'item bad-mail: plus 4 is not 1 to 3',
+      "item bad-mail: unknown grant kind 'flight'",
+    ]);
+  });
+
+  it('checks the German of an item text', () => {
+    const data = copy();
+    data.items.push({
+      id: 'charm',
+      name: { en: 'Charm', de: 'Zauber' },
+      category: 'wondrous',
+      text: { en: 'You regain 1d6 Hit Points.', de: 'Du erhältst Trefferpunkte zurück.' },
+    });
+    expect(checkRules(loadRules([data]))).toEqual([
+      'item charm: die 1W6 missing in the German text',
+    ]);
   });
 
   it('reports a level table that is not 20 long', () => {
@@ -164,6 +250,11 @@ describe('the German text check', () => {
     expect(problems('roll a d20', 'würfle einen W20 und addiere den W20')).toEqual([]);
     expect(problems('Roll.', 'Wirf einen W20.')).toEqual([]);
     expect(problems('2d6 damage', '1W6 Schaden')).toHaveLength(1);
+  });
+
+  it('does not need the d20 of a natural 20 in the German text', () => {
+    expect(problems('roll a 20 on the d20', 'eine 20 würfelst')).toEqual([]);
+    expect(problems('roll a 20 on the d20 and 1d6', 'eine 20 würfelst')).toHaveLength(1);
   });
 
   it('does not mistake German words for units', () => {

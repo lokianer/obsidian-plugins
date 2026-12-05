@@ -4,16 +4,33 @@
 // numbers; writing only when a key differs keeps the change event from looping. The sheet opens
 // from a command or a character note's file menu.
 
-import { canRest, derive, loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
+import {
+  canRest,
+  type Coin,
+  derive,
+  loadRules,
+  local,
+  type Rules,
+  SRD_52,
+} from '@obsidian-plugins/rules';
 import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
+import {
+  addEntries,
+  type Belongings,
+  inventoryChange,
+  readInventory,
+  stepCoins,
+} from '../../character/inventory-note';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
 import { playChange, readPlay, writeRest } from '../../character/play-note';
 import { roll } from '../../dice/formula';
+import { AddItemModal } from '../add-item';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
+import { CoinsModal, type CoinsResult } from '../coins-modal';
 import { confirm } from '../confirm';
 import { cryptoRandom } from '../deck-view';
 import { LevelUpModal } from '../level-up';
@@ -131,6 +148,91 @@ export function restDialog(ctx: Context, rules: () => Rules) {
   };
 }
 
+/**
+ * Writes an inventory change into the note at `path`, against the note as it stands then; resolves
+ * true when it was written. Says so when the write fails or the note refuses it (its `inventory`,
+ * `coins` or `bonuses` cannot be read); a change that changes nothing (an attunement over the
+ * limit) writes nothing, silently.
+ */
+export function inventoryWriter(ctx: Context) {
+  const { t } = ctx;
+  const { app } = ctx.plugin;
+  return (path: string, change: (b: Belongings) => Belongings): Promise<boolean> => {
+    const failed = () => {
+      new Notice(t('sheet.inventoryFailed'));
+      return false;
+    };
+    const file = app.vault.getFileByPath(path);
+    if (file === null) return Promise.resolve(failed());
+    let refused = false;
+    let wrote = false;
+    return app.fileManager
+      .processFrontMatter(file, (fm: Record<string, unknown>) => {
+        // An operation returns its input when it changes nothing.
+        let same = false;
+        const written = inventoryChange(fm, (b) => {
+          const next = change(b);
+          same = next === b;
+          return next;
+        });
+        refused = !written && !same;
+        wrote = written;
+      })
+      .then(() => (refused ? failed() : wrote), failed);
+  };
+}
+
+/**
+ * The Coins dialog's change: `stepCoins` against the note at `path` as it stands, handing back
+ * whether it was written and the coins the note holds then (null when the note's coins cannot be
+ * read).
+ */
+export function coinsChange(write: ReturnType<typeof inventoryWriter>, path: string) {
+  return async (delta: Partial<Record<Coin, number>>): Promise<CoinsResult> => {
+    let coins: Partial<Record<Coin, number>> | null = null;
+    let same = false;
+    const written = await write(path, (b) => {
+      const next = stepCoins(delta)(b);
+      same = next === b;
+      coins = next.coins;
+      return next;
+    });
+    return { written, coins: written || same ? coins : null };
+  };
+}
+
+/** The Add item and Coins dialogs of the note at `path`, each change written with `write`. */
+function inventoryDialogs(
+  ctx: Context,
+  rules: () => Rules,
+  render: Render,
+  write: ReturnType<typeof inventoryWriter>,
+) {
+  const { t } = ctx;
+  const { app } = ctx.plugin;
+  return {
+    addItem: (path: string) =>
+      new AddItemModal(app, {
+        t,
+        lang: ctx.lang(),
+        rules: rules(),
+        render,
+        add: async (entries) => {
+          if (!(await write(path, addEntries(entries)))) throw new Error('not written');
+        },
+      }).open(),
+    coins: (path: string) => {
+      const file = app.vault.getFileByPath(path);
+      if (file === null) return;
+      new CoinsModal(app, {
+        t,
+        coins: readInventory(app.metadataCache.getFileCache(file)?.frontmatter).state.coins,
+        change: coinsChange(write, path),
+      }).open();
+    },
+  };
+}
+
 export function registerCharacters(ctx: Context): void {
   const { plugin, t } = ctx;
   const { app } = plugin;
@@ -158,6 +260,7 @@ export function registerCharacters(ctx: Context): void {
   );
 
   const rest = restDialog(ctx, rules);
+  const write = inventoryWriter(ctx);
 
   plugin.registerView(
     CHARACTER_VIEW,
@@ -203,6 +306,9 @@ export function registerCharacters(ctx: Context): void {
             .catch(failed);
         },
         rest,
+        inventory: (path, change) => void write(path, change),
+        ...inventoryDialogs(ctx, rules, render, write),
+        confirm: (title, text, ok) => confirm(app, t, title, text, ok),
       }),
   );
 

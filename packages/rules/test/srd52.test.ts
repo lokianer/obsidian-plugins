@@ -9,6 +9,7 @@ import {
   type Grant,
   loadRules,
   SRD_52,
+  type StartingOption,
   type Text,
 } from '../src/index';
 
@@ -579,5 +580,257 @@ describe('equipment (C5)', () => {
   it('gives every carried thing its own id', () => {
     const ids = carried().map((e) => e.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+});
+
+describe('magic items (C5)', () => {
+  const magic = SRD_52.items.filter((i) => i.magic !== undefined);
+  const item = (id: string) => {
+    const found = rules.item(id);
+    if (found?.magic === undefined) throw new Error(`no magic item ${id}`);
+    return { ...found, magic: found.magic };
+  };
+
+  it('has one record per magic item and per variant of the SRD', () => {
+    // 258 headings in "Magic Items A–Z"; variants as records of their own (call 3): +1/+2/+3 of
+    // ammunition, armor, shield, weapon and the Wand of the War Mage, six giants for the belt and the
+    // potion, four Potions of Healing and four Horns of Valhalla, ten Spell Scrolls, ten Rings of
+    // Resistance, six Feather Tokens, nine Figurines of Wondrous Power and fourteen Ioun Stones.
+    expect(magic.length).toBe(328);
+  });
+
+  it('reads the protections and the scores set by an item', () => {
+    expect(item('ring-of-protection').magic).toMatchObject({
+      rarity: 'rare',
+      attunement: true,
+      grants: [
+        { kind: 'ac-bonus', value: 1 },
+        { kind: 'save-bonus', value: 1 },
+      ],
+    });
+    expect(item('cloak-of-protection').magic).toMatchObject({
+      rarity: 'uncommon',
+      attunement: true,
+      grants: [
+        { kind: 'ac-bonus', value: 1 },
+        { kind: 'save-bonus', value: 1 },
+      ],
+    });
+    expect(item('bracers-of-defense').magic.grants).toEqual([
+      { kind: 'ac-bonus', value: 2, when: 'unarmored' },
+    ]);
+    const sets = (id: string) => item(id).magic.grants.filter((g) => g.kind === 'ability-set');
+    expect(sets('gauntlets-of-ogre-power')).toEqual([
+      { kind: 'ability-set', ability: 'str', value: 19 },
+    ]);
+    expect(sets('amulet-of-health')).toEqual([{ kind: 'ability-set', ability: 'con', value: 19 }]);
+    expect(sets('headband-of-intellect')).toEqual([
+      { kind: 'ability-set', ability: 'int', value: 19 },
+    ]);
+    const belts = Object.fromEntries(
+      ['hill', 'frost', 'stone', 'fire', 'cloud', 'storm'].map((giant) => [
+        giant,
+        sets(`belt-of-giant-strength-${giant}`)[0]?.value,
+      ]),
+    );
+    expect(belts).toEqual({ hill: 21, frost: 23, stone: 23, fire: 25, cloud: 27, storm: 29 });
+    expect(item('belt-of-giant-strength-storm').name.de).toBe('Gürtel der Riesenstärke (Sturm)');
+  });
+
+  it('makes +1, +2 and +3 weapons, armour and shields of any base', () => {
+    const rarities = ['uncommon', 'rare', 'very-rare'];
+    for (const n of [1, 2, 3]) {
+      expect(item(`weapon-plus-${n}`).magic).toMatchObject({
+        rarity: rarities[n - 1],
+        attunement: false,
+        base: { kind: 'weapon', ids: ['any'] },
+        plus: n,
+      });
+    }
+    expect(item('armor-plus-1').magic).toMatchObject({
+      rarity: 'rare',
+      attunement: false,
+      base: { kind: 'armor', ids: ['light', 'medium', 'heavy'] },
+      plus: 1,
+    });
+    expect(item('shield-plus-1').magic).toMatchObject({
+      rarity: 'uncommon',
+      attunement: false,
+      base: { kind: 'armor', ids: ['shield'] },
+      plus: 1,
+    });
+    expect(item('berserker-axe').magic.base?.ids).toEqual(['battleaxe', 'greataxe', 'halberd']);
+  });
+
+  it('reads spell bonuses, senses and what it does not calculate', () => {
+    expect(item('wand-of-the-war-mage-plus-1').magic.grants).toEqual([
+      { kind: 'spell-bonus', attack: 1, dc: 0 },
+    ]);
+    expect(item('robe-of-the-archmagi').magic.grants).toContainEqual({
+      kind: 'spell-bonus',
+      attack: 2,
+      dc: 2,
+    });
+    expect(item('staff-of-power').magic).toMatchObject({
+      base: { kind: 'weapon', ids: ['quarterstaff'] },
+      plus: 2,
+      grants: [
+        { kind: 'ac-bonus', value: 2 },
+        { kind: 'save-bonus', value: 2 },
+        { kind: 'spell-bonus', attack: 2, dc: 0 },
+      ],
+    });
+    expect(item('goggles-of-night').magic.grants).toEqual([
+      { kind: 'sense', id: 'darkvision', range: 60 },
+    ]);
+    expect(item('ammunition-plus-1').magic).toMatchObject({ plus: 1, partial: true });
+  });
+
+  it('prices the Potion of Healing and the first Spell Scrolls as the gear table does', () => {
+    expect(item('potion-of-healing')).toMatchObject({
+      category: 'potion',
+      weight: 0.5,
+      cost: { amount: 50, coin: 'gp' },
+      magic: { rarity: 'common' },
+    });
+    expect(item('spell-scroll-cantrip').cost).toEqual({ amount: 30, coin: 'gp' });
+    expect(item('spell-scroll-1').cost).toEqual({ amount: 50, coin: 'gp' });
+    expect(item('spell-scroll-9').magic.rarity).toBe('legendary');
+  });
+
+  it('requires attunement exactly where the type line says so', () => {
+    for (const i of magic) {
+      const typeLine = (text = '') => text.split('\n')[0]!;
+      expect(/Requires Attunement/.test(typeLine(i.text?.en)), i.id).toBe(i.magic!.attunement);
+      expect(/erfordert Einstimmung/.test(typeLine(i.text?.de)), i.id).toBe(i.magic!.attunement);
+    }
+    expect(item('hat-of-many-spells').magic.attuneBy).toEqual({
+      en: 'by a Wizard',
+      de: 'durch einen Magier',
+    });
+  });
+
+  it('has every name and text in German and reads every number', () => {
+    expect(JSON.stringify(magic)).not.toContain('TODO');
+    for (const i of magic) {
+      expect(i.name.de, i.id).toBeTruthy();
+      expect(i.text?.de, i.id).toBeTruthy();
+    }
+    const problems = magic.flatMap((i) => germanProblems(i.text!).map((p) => `${i.id}: ${p}`));
+    expect(problems).toEqual([]);
+  });
+
+  it('lets the Thief attune to four items', () => {
+    const thief = rules.subclass('rogue/thief');
+    const device = thief?.features.find((f) => f.id === 'thief-use-magic-device');
+    expect(device?.grants).toContainEqual({ kind: 'attunement', max: 4 });
+  });
+});
+
+describe('starting equipment (C5)', () => {
+  type Expected = StartingOption['items'][number];
+  /** Lower case, without apostrophes. */
+  const fold = (s: string) => s.replace(/[’']/g, '').toLowerCase();
+  /** Names printed differently from the record they stand for. */
+  const ALIAS: Record<string, string> = {
+    'druidic focus (quarterstaff)': 'druidic-focus-wooden-staff',
+    'arcane focus (quarterstaff)': 'arcane-focus-staff',
+    'travelers clothes': 'clothes-travelers',
+  };
+  /** The "of your choice" items: the record's `choose`. */
+  const CHOOSE: [RegExp, StartingOption['items'][number]['choose']][] = [
+    [/^musical instrument of your choice$/, 'musical-instrument'],
+    [/^gaming set \(same as above\)$/, 'gaming-set'],
+    [/^artisans tools or musical instrument chosen/, ['artisans-tools', 'musical-instrument']],
+    [/^holy symbol$/, 'holy-symbol'],
+  ];
+  const records = () => [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools, ...SRD_52.items];
+  /** The id of a printed name: as printed, singular, or without its parenthesis (`Book (prayers)`). */
+  const idOf = (name: string): string | undefined => {
+    const wanted = [
+      name,
+      name.replace(/es$/, ''),
+      name.replace(/s$/, ''),
+      name.replace(/ \(.*\)$/, ''),
+    ];
+    for (const w of wanted) {
+      const found = ALIAS[w] ?? records().find((r) => fold(r.name.en) === w)?.id;
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  /** The options a "Choose A or B: (A) …; or (B) …" text prints, item by item. */
+  const printed = (text: string): StartingOption[] =>
+    text
+      .replace(/^.*?Choose A[^:]*:\s*/, '')
+      .replace(/\s*\|\s*$/, '')
+      .split(/;\s*(?:or\s+)?(?=\([A-C]\))/)
+      .map((option) => {
+        const out: StartingOption = { items: [], gp: 0 };
+        for (const raw of option.replace(/^\([A-C]\)\s*/, '').split(/,\s*(?:and\s+)?/)) {
+          const part = fold(raw.trim());
+          const gp = /^(\d+) gp$/.exec(part);
+          if (gp !== null) {
+            out.gp = Number(gp[1]);
+            continue;
+          }
+          const sheets = /^(.*) \((\d+) sheets\)$/.exec(part);
+          const counted = /^(\d+) (.*)$/.exec(part);
+          const [name, quantity] =
+            sheets !== null
+              ? [sheets[1]!, Number(sheets[2])]
+              : counted !== null
+                ? [counted[2]!, Number(counted[1])]
+                : [part, 1];
+          const choose = CHOOSE.find(([re]) => re.test(name))?.[1];
+          const entry: Expected =
+            choose !== undefined
+              ? { choose, quantity }
+              : { item: idOf(name) ?? `?${name}`, quantity };
+          out.items.push(entry);
+        }
+        return out;
+      });
+  const startingText = (classId: string) => {
+    const core = rules.class(classId)?.features.find((f) => f.id === `${classId}-core`);
+    const row = core?.text.en.split('\n').find((l) => l.includes('Starting Equipment')) ?? '';
+    return row.slice(row.indexOf('Choose'));
+  };
+
+  it('gives every class and background its options as printed', () => {
+    for (const c of SRD_52.classes) {
+      expect(c.equipment, c.id).toEqual(printed(startingText(c.id)));
+    }
+    for (const b of SRD_52.backgrounds) {
+      const text = b.features.find((f) => f.id === `${b.id}-equipment`)?.text.en ?? '';
+      expect(b.equipment, b.id).toEqual(printed(text));
+    }
+  });
+
+  it('gives the barbarian a greataxe, four handaxes, a pack and 15 GP, or 75 GP', () => {
+    expect(rules.class('barbarian')?.equipment).toEqual([
+      {
+        items: [
+          { item: 'greataxe', quantity: 1 },
+          { item: 'handaxe', quantity: 4 },
+          { item: 'explorers-pack', quantity: 1 },
+        ],
+        gp: 15,
+      },
+      { items: [], gp: 75 },
+    ]);
+    expect(rules.class('bard')?.equipment?.[0]?.items).toContainEqual({
+      choose: 'musical-instrument',
+      quantity: 1,
+    });
+    expect(rules.class('fighter')?.equipment?.map((o) => o.gp)).toEqual([4, 11, 155]);
+  });
+
+  it('has the wizard’s spellbook as an item', () => {
+    expect(rules.item('spellbook')).toMatchObject({
+      category: 'gear',
+      weight: 3,
+      name: { en: 'Spellbook', de: 'Zauberbuch' },
+    });
   });
 });

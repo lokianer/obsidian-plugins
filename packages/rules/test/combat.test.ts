@@ -61,6 +61,13 @@ describe('armour class', () => {
     expect(derive(ring, plain).ac.sources).toContainEqual({ label: 'bonus', value: 1 });
     expect(derive(ring, plain).ac.total).toBe(15);
   });
+
+  it('adds an unarmoured bonus only without armour and shield', () => {
+    const bracers = rulesWith({ kind: 'ac-bonus', value: 2, when: 'unarmored' });
+    expect(derive(tester({}, []), bracers).ac.total).toBe(15);
+    expect(derive(tester({}, ['shield']), bracers).ac.total).toBe(15);
+    expect(derive(tester({}, ['leather']), bracers).ac.total).toBe(14);
+  });
 });
 
 describe('attacks', () => {

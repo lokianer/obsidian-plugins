@@ -1,0 +1,355 @@
+/* The Inventory tab of the character sheet: the summary (coins, attunement, weight, the Coins and
+   Add item buttons), the entries as rows that wrap (name and pills, then the controls), and the
+   bonuses with their form. Buttons are at least 32 px tap targets. */
+
+.dnd5e-inv {
+  font-size: 16px;
+}
+
+.dnd5e-inv-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-3);
+  margin-bottom: var(--size-4-3);
+}
+
+.dnd5e-inv-summary > .dnd5e-tiles {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dnd5e-inv-summary .dnd5e-tile {
+  min-width: 64px;
+  padding: var(--size-4-1) var(--size-4-2);
+}
+
+.dnd5e-inv-summary .dnd5e-tile-value {
+  font-size: 1.15em;
+  white-space: nowrap;
+}
+
+.dnd5e-inv-stats .dnd5e-tile.is-over .dnd5e-tile-value {
+  color: var(--text-warning);
+}
+
+.dnd5e-inv-total {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.dnd5e-inv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-left: auto;
+}
+
+.dnd5e-inv-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1) var(--size-4-2);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dnd5e-inv-head {
+  display: flex;
+  flex: 1 1 14em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1) var(--size-4-2);
+  min-width: 0;
+}
+
+.dnd5e-inv-name {
+  overflow-wrap: anywhere;
+}
+
+.dnd5e-inv-partial {
+  color: var(--text-warning);
+}
+
+.dnd5e-inv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.dnd5e-inv button {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 16px;
+}
+
+.dnd5e-inv .dnd5e-inv-equip.is-active,
+.dnd5e-inv .dnd5e-inv-attune.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.dnd5e-inv button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dnd5e-inv-text {
+  flex: 1 1 100%;
+}
+
+.dnd5e-inv-text > summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.dnd5e-inv-text-body {
+  padding: var(--size-4-1) 0 0 var(--size-4-4);
+}
+
+.dnd5e-inv-bonus {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+}
+
+.dnd5e-inv-bonus-text {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.dnd5e-inv-bonus-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+.dnd5e-inv-bonus-form select,
+.dnd5e-inv-bonus-form input {
+  font-size: 16px;
+}
+
+.dnd5e-inv-bonus-form select {
+  max-width: 100%;
+}
+
+.dnd5e-inv-bonus-value {
+  width: 5em;
+}
+
+.dnd5e-inv-bonus-why {
+  flex: 1 1 10em;
+  min-width: 0;
+}
+
+/* The Add item dialog: tabs, the search and filter pills, the results beside the picked item's
+   details (one column in narrow places), and the own item form. */
+.modal.dnd5e-ai-modal {
+  width: min(960px, 94vw);
+}
+
+.dnd5e-ai,
+.dnd5e-coins {
+  font-size: 16px;
+}
+
+.dnd5e-ai button,
+.dnd5e-ai input,
+.dnd5e-ai select,
+.dnd5e-ai textarea,
+.dnd5e-coins button,
+.dnd5e-coins input {
+  min-height: 32px;
+  font-size: 16px;
+}
+
+.dnd5e-ai button:disabled,
+.dnd5e-coins button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dnd5e-ai-tabs,
+.dnd5e-ai-kinds {
+  margin-bottom: var(--size-4-3);
+}
+
+.dnd5e-ai-search input {
+  width: 100%;
+  margin-bottom: var(--size-4-2);
+}
+
+.dnd5e-ai-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.dnd5e-ai button.dnd5e-ai-result {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: auto;
+  padding: var(--size-4-1) var(--size-4-2);
+  border-radius: var(--radius-s);
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  white-space: normal;
+}
+
+.dnd5e-ai button.dnd5e-ai-result:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dnd5e-ai button.dnd5e-ai-result.is-selected {
+  background: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+}
+
+.dnd5e-ai-result-name {
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+
+.dnd5e-ai-result-meta,
+.dnd5e-ai-facts,
+.dnd5e-ai-more {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.dnd5e-ai-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-ai-name {
+  font-size: 1.25em;
+  font-weight: var(--font-bold);
+  overflow-wrap: anywhere;
+}
+
+.dnd5e-ai-text {
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.dnd5e-ai-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-3);
+}
+
+.dnd5e-ai-of,
+.dnd5e-ai-quantity,
+.dnd5e-ai-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.dnd5e-ai-of select {
+  max-width: 100%;
+}
+
+.dnd5e-ai-quantity input {
+  width: 5em;
+}
+
+.dnd5e-ai-added {
+  color: var(--text-success, var(--text-accent));
+}
+
+.dnd5e-ai-own {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  max-width: 640px;
+}
+
+.dnd5e-ai-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dnd5e-ai-label {
+  color: var(--text-muted);
+}
+
+.dnd5e-ai-bonus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-ai-bonus select {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+.dnd5e-ai-bonus input {
+  width: 5em;
+}
+
+.dnd5e-ai-bonus-add {
+  align-self: flex-start;
+}
+
+/* The Coins dialog: one row per coin (name, field, what is held), then Gain and Spend. */
+.dnd5e-coins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.dnd5e-coins-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-coins-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1) var(--size-4-3);
+}
+
+.dnd5e-coins-name {
+  flex: 1 1 11em;
+}
+
+.dnd5e-coins-row input {
+  width: 6em;
+}
+
+.dnd5e-coins-held {
+  min-width: 7em;
+  color: var(--text-muted);
+}
+
+.dnd5e-coins-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-coins-status.is-warning {
+  color: var(--text-warning);
+}

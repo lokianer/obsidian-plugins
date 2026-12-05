@@ -27,6 +27,29 @@
 				}
 			]
 		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "greataxe",
+						"quantity": 1
+					},
+					{
+						"item": "handaxe",
+						"quantity": 4
+					},
+					{
+						"item": "explorers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 15
+			},
+			{
+				"items": [],
+				"gp": 75
+			}
+		],
 		"features": [
 			{
 				"id": "barbarian-core",
@@ -625,6 +648,33 @@
 				}
 			]
 		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "leather",
+						"quantity": 1
+					},
+					{
+						"item": "dagger",
+						"quantity": 2
+					},
+					{
+						"choose": "musical-instrument",
+						"quantity": 1
+					},
+					{
+						"item": "entertainers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 19
+			},
+			{
+				"items": [],
+				"gp": 90
+			}
+		],
 		"features": [
 			{
 				"id": "bard-core",
@@ -1152,6 +1202,37 @@
 				}
 			]
 		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "chain-shirt",
+						"quantity": 1
+					},
+					{
+						"item": "shield",
+						"quantity": 1
+					},
+					{
+						"item": "mace",
+						"quantity": 1
+					},
+					{
+						"choose": "holy-symbol",
+						"quantity": 1
+					},
+					{
+						"item": "priests-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 7
+			},
+			{
+				"items": [],
+				"gp": 110
+			}
+		],
 		"features": [
 			{
 				"id": "cleric-core",
@@ -2208,7 +2289,42 @@
 					"ids": ["light", "shield"]
 				}
 			]
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "leather",
+						"quantity": 1
+					},
+					{
+						"item": "shield",
+						"quantity": 1
+					},
+					{
+						"item": "sickle",
+						"quantity": 1
+					},
+					{
+						"item": "druidic-focus-wooden-staff",
+						"quantity": 1
+					},
+					{
+						"item": "explorers-pack",
+						"quantity": 1
+					},
+					{
+						"item": "herbalism-kit",
+						"quantity": 1
+					}
+				],
+				"gp": 9
+			},
+			{
+				"items": [],
+				"gp": 50
+			}
+		]
 	},
 	{
 		"id": "fighter",
@@ -2759,7 +2875,71 @@
 					"ids": ["light", "medium", "shield"]
 				}
 			]
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "chain-mail",
+						"quantity": 1
+					},
+					{
+						"item": "greatsword",
+						"quantity": 1
+					},
+					{
+						"item": "flail",
+						"quantity": 1
+					},
+					{
+						"item": "javelin",
+						"quantity": 8
+					},
+					{
+						"item": "dungeoneers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 4
+			},
+			{
+				"items": [
+					{
+						"item": "studded-leather",
+						"quantity": 1
+					},
+					{
+						"item": "scimitar",
+						"quantity": 1
+					},
+					{
+						"item": "shortsword",
+						"quantity": 1
+					},
+					{
+						"item": "longbow",
+						"quantity": 1
+					},
+					{
+						"item": "arrows",
+						"quantity": 20
+					},
+					{
+						"item": "quiver",
+						"quantity": 1
+					},
+					{
+						"item": "dungeoneers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 11
+			},
+			{
+				"items": [],
+				"gp": 155
+			}
+		]
 	},
 	{
 		"id": "monk",
@@ -3361,7 +3541,34 @@
 				"wis": 13
 			},
 			"grants": []
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "spear",
+						"quantity": 1
+					},
+					{
+						"item": "dagger",
+						"quantity": 5
+					},
+					{
+						"choose": ["artisans-tools", "musical-instrument"],
+						"quantity": 1
+					},
+					{
+						"item": "explorers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 11
+			},
+			{
+				"items": [],
+				"gp": 50
+			}
+		]
 	},
 	{
 		"id": "paladin",
@@ -3954,7 +4161,42 @@
 					"ids": ["light", "medium", "shield"]
 				}
 			]
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "chain-mail",
+						"quantity": 1
+					},
+					{
+						"item": "shield",
+						"quantity": 1
+					},
+					{
+						"item": "longsword",
+						"quantity": 1
+					},
+					{
+						"item": "javelin",
+						"quantity": 6
+					},
+					{
+						"choose": "holy-symbol",
+						"quantity": 1
+					},
+					{
+						"item": "priests-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 9
+			},
+			{
+				"items": [],
+				"gp": 150
+			}
+		]
 	},
 	{
 		"id": "ranger",
@@ -4612,7 +4854,50 @@
 					}
 				}
 			]
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "studded-leather",
+						"quantity": 1
+					},
+					{
+						"item": "scimitar",
+						"quantity": 1
+					},
+					{
+						"item": "shortsword",
+						"quantity": 1
+					},
+					{
+						"item": "longbow",
+						"quantity": 1
+					},
+					{
+						"item": "arrows",
+						"quantity": 20
+					},
+					{
+						"item": "quiver",
+						"quantity": 1
+					},
+					{
+						"item": "druidic-focus-sprig-of-mistletoe",
+						"quantity": 1
+					},
+					{
+						"item": "explorers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 7
+			},
+			{
+				"items": [],
+				"gp": 150
+			}
+		]
 	},
 	{
 		"id": "rogue",
@@ -5247,7 +5532,50 @@
 					}
 				}
 			]
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "leather",
+						"quantity": 1
+					},
+					{
+						"item": "dagger",
+						"quantity": 2
+					},
+					{
+						"item": "shortsword",
+						"quantity": 1
+					},
+					{
+						"item": "shortbow",
+						"quantity": 1
+					},
+					{
+						"item": "arrows",
+						"quantity": 20
+					},
+					{
+						"item": "quiver",
+						"quantity": 1
+					},
+					{
+						"item": "thieves-tools",
+						"quantity": 1
+					},
+					{
+						"item": "burglars-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 8
+			},
+			{
+				"items": [],
+				"gp": 100
+			}
+		]
 	},
 	{
 		"id": "sorcerer",
@@ -5819,7 +6147,34 @@
 				"cha": 13
 			},
 			"grants": []
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "spear",
+						"quantity": 1
+					},
+					{
+						"item": "dagger",
+						"quantity": 2
+					},
+					{
+						"item": "arcane-focus-crystal",
+						"quantity": 1
+					},
+					{
+						"item": "dungeoneers-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 28
+			},
+			{
+				"items": [],
+				"gp": 50
+			}
+		]
 	},
 	{
 		"id": "warlock",
@@ -6842,7 +7197,42 @@
 					"ids": ["light"]
 				}
 			]
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "leather",
+						"quantity": 1
+					},
+					{
+						"item": "sickle",
+						"quantity": 1
+					},
+					{
+						"item": "dagger",
+						"quantity": 2
+					},
+					{
+						"item": "arcane-focus-orb",
+						"quantity": 1
+					},
+					{
+						"item": "book",
+						"quantity": 1
+					},
+					{
+						"item": "scholars-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 15
+			},
+			{
+				"items": [],
+				"gp": 100
+			}
+		]
 	},
 	{
 		"id": "wizard",
@@ -7279,6 +7669,37 @@
 				"int": 13
 			},
 			"grants": []
-		}
+		},
+		"equipment": [
+			{
+				"items": [
+					{
+						"item": "dagger",
+						"quantity": 2
+					},
+					{
+						"item": "arcane-focus-staff",
+						"quantity": 1
+					},
+					{
+						"item": "robe",
+						"quantity": 1
+					},
+					{
+						"item": "spellbook",
+						"quantity": 1
+					},
+					{
+						"item": "scholars-pack",
+						"quantity": 1
+					}
+				],
+				"gp": 5
+			},
+			{
+				"items": [],
+				"gp": 55
+			}
+		]
 	}
 ]

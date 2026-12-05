@@ -14,7 +14,7 @@ phase plans in `docs/superpowers/plans/` and each plugin's `DECISIONS.md`.
 
 | Plugin                                            | State                                                     | Released                                                                                                        |
 | ------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C4, K4, K5 built | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
+| [dnd5e-byLokianer](plugins/dnd5e-bylokianer/)     | Seven modules accepted; V4–V6, K1–K3, C1–C5, K4, K5 built | [0.1.0](https://github.com/lokianer/obsidian-plugins/releases/tag/dnd5e-bylokianer-0.1.0) on GitHub, 2026-10-26 |
 | [Daggerheart plugin](#daggerheart-plugin-planned) | Planned: research done, design not started, no code yet   | —                                                                                                               |
 
 Neither plugin is in Obsidian's community directory yet.
@@ -35,12 +35,14 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    Design approved; C1 (engine, SRD 5.2.1 data, the sheet) and C1b (German SRD texts) built,
    C2 (the New character dialog) built 2026-11-21, C3 (level up, re-choosing a level, replacements,
    multiclassing, the wizard's spellbook) built 2026-12-04; all awaiting the check in Obsidian. C4 (play
-   state, rests) built 2026-12-05, awaiting the check; C5 (inventory) in progress. See
+   state, rests) and C5 (inventory) built 2026-12-05, awaiting the check. See
    [Character builder](#character-builder).
 4. **dnd5e-byLokianer: code quality.** Reduce complexity, steps 2 and 3 (see
    [Code quality](#code-quality)); afterwards turn the lint limits into errors and tighten them.
-5. **dnd5e-byLokianer: performance (open).** Load the SRD data (80 % of the 2 MB `main.js`) on first
-   use instead of at start-up; cache per file instead of rescanning the vault after each change.
+5. **dnd5e-byLokianer: performance (planned).** Load the data (86 % of the 4.8 MB `main.js`) on
+   first use instead of at start-up; cache per file instead of rescanning the vault after each change.
+   Spec `docs/superpowers/specs/2026-12-05-performance-design.md`, plan
+   `docs/superpowers/plans/2026-12-05-performance-p1.md` (approved by the controller overnight).
 6. **Distribution (open).** A script installing a build into any vault; the release mirror
    repository and the submission to Obsidian's community directory (see
    [Before the directory](#before-the-community-directory)).
@@ -225,10 +227,10 @@ character sheet in layout A (D&D Beyond style) to play from; multiclassing.
       exhaustion, Heroic Inspiration, slots and resources on the sheet; the Battle tab keeps hit
       points in the character note; Short rest and Long rest dialogs, with the long-rest change of
       prepared spells as `rest_choices`. Example characters Wren, Sable, Corin and Orrin carry play state. Plan `2026-12-05-character-c4-play-state.md`.
-- [ ] **C5 — inventory** (in progress since 2026-12-05): SRD 5.2.1 gear and magic items in English
+- [ ] **C5 — inventory** (built 2026-12-05, final review fixed, awaiting the check): SRD 5.2.1 gear and magic items in English
       and German, magic bonuses and attunement in the engine, coins, weight and manual bonuses, the
       Inventory tab, Add item and Coins dialogs, starting equipment in the New character dialog.
-      Task 1 (gear data) built. Plan `2026-12-05-character-c5-inventory.md`.
+      Example characters Corin, Wren, Sable and Orrin carry belongings. Plan `2026-12-05-character-c5-inventory.md`.
 - [ ] **C6 — the books'
       subclasses, feats and backgrounds** as data with summaries. **C7 — 2014 content and mixing
       rule sets** (option 1b). Order and scope per the spec §9.

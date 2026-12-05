@@ -16,6 +16,11 @@ relations:
   # a player character can hold relations too: he owes Mira 300 gp
   Mira Voss: -2
   Corvin Marsh: 2
+inventory:
+  - name: Ledger of debts
+    text: Every favour the party owes, in Orrin's own cramped hand.
+  - { name: Silver flask, quantity: 2 }
+coins: { gp: 45, sp: 12 }
 tags:
   - pc
 ---

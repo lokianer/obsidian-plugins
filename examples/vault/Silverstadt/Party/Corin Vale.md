@@ -32,7 +32,10 @@ levels:
       wizard-spellcasting/spells: [magic-missile, shield, sleep, mage-armor]
 inventory:
   - { item: chain-mail, equipped: true }
-  - { item: longsword, equipped: true }
+  - { item: weapon-plus-1, of: longsword, equipped: true }
+  - { item: ring-of-protection, equipped: true, attuned: true }
+  - { item: rope }
+coins: { gp: 37, sp: 8 }
 spent:
   hit_dice: { d10: 1 }
   second-wind: 1
@@ -46,12 +49,12 @@ hp_current: 26
 class: fighter 2 / wizard 1
 subclass: ''
 level: 3
-ac: 16
+ac: 17
 hp: 26
 initiative: 3
 passive_perception: 12
 race: human
-saves: { str: 5, con: 4 }
+saves: { str: 6, con: 5 }
 skills: { acrobatics: 3, athletics: 5, history: 3, intimidation: 1, perception: 2 }
 tags:
   - pc

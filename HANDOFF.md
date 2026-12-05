@@ -21,39 +21,30 @@ capable model.
 
 - **C4**, character builder, play state: **done**, including the final review and its fixes.
 - **K5**, catalogues, the Monster Manual (2025): **done**, including the final review and its fixes.
-- **C5**, character builder, inventory: **in progress**. Plan
-  `docs/superpowers/plans/2026-12-05-character-c5-inventory.md` (`c244e84`). Its 15 calls were
-  approved by the controller.
+- **C5**, character builder, inventory: **done**, including the final review and its fixes
+  (`521185e`…`30410b7`).
+- **P1**, performance: spec and plan written and approved by the controller (`ca073e3`); not started.
 
 ## Where to continue
 
-1. **C5: continue.**
-   - The ledger is `.superpowers/sdd/2026-12-05-character-c5-inventory/progress.md`. It is
-     git-ignored, so a cloud session uses `git log` and this file.
-   - Task 1 (gear data, `521185e`) is built; its task review is pending.
-   - Then Tasks 2-8, the final review, push.
+1. **P1, performance.** Plan `docs/superpowers/plans/2026-12-05-performance-p1.md`, spec
+   `docs/superpowers/specs/2026-12-05-performance-design.md`. Measured: `main.js` 4.8 MB, 86 % data,
+   about 76 ms to compile and evaluate on a desktop. Approach: each data set as a JSON string parsed
+   on first use (a small esbuild `?raw` plugin), vault caches updated per file. The ledger
+   `.superpowers/sdd/2026-12-05-performance-p1/` holds the controller's rulings; Task 1 is next.
 2. **The maintainer's check in Obsidian.** Run `pnpm --filter dnd5e-bylokianer install-example`.
-   - **C4, the sheet** (Wren, Sable, Corin, Orrin):
-     - hit points through the dialog (Damage, Heal, Temporary);
-     - conditions as pills; exhaustion lowers the rolls, not the ability modifiers;
-     - death-save ticks at 0 HP;
-     - slot and resource dots; Heroic Inspiration;
-     - Short rest (Hit Point Dice rolled in the dialog) and Long rest (with Corin's spell change);
-     - Level up raises the current hit points with the maximum.
-   - **C4, the Battle tab:**
-     - a character's hit points, temporary hit points, conditions, death saves and exhaustion follow
-       the fight;
-     - a fight writes only what changed;
-     - Start reads the notes as they are now;
-     - an edit in the note reaches a running fight.
-     - Only Obsidian can show one case: a late, duplicate change event re-reading an older value while
-       a newer write is still in flight.
-   - **K5:**
-     - 2025 monsters in the Monster Manual tab, with German names from the official SRD 5.2.1;
-     - in the encounter builder a 2014 and a 2025 twin show a rule-set pill, and the Rule set
-       setting's version comes first;
-     - a 2025 monster joins a fight with its printed initiative, also from a note made with "Make
-       note".
+   - **C5, inventory** (Corin, Wren, Sable, Orrin):
+     - the Inventory tab: Equip / Equipped, Attune / Attuned, "Attuned n / 3", coins, weight
+       against capacity, manual bonuses with their × ;
+     - Corin's AC falls to 12 when he takes off the chain mail;
+     - Add item: search in English or German ("Langschwert +1" finds Weapon, +1 with Longsword
+       preselected under Made of), filters, own item;
+     - Coins: spend more than held is refused;
+     - New character: starting equipment A or B for class and background; a druid's or wizard's
+       staff focus attacks as a quarterstaff; "Anfangsausrüstung" in German.
+   - **C4, the sheet and the Battle tab** (as in the previous handoff): hit points dialog, conditions,
+     death saves, rests, the Battle tab writing only changed fields.
+   - **K5:** 2025 monsters with German names from the SRD 5.2.1; the rule-set pill on twins.
 3. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
    maintainer's go-ahead.
 
@@ -61,97 +52,86 @@ capable model.
 
 - **C4:**
   - The Battle tab writes a note as a diff of the changed fields, and re-reads the notes at Start and
-    when a C4 fight is restored. This was the final review's critical finding.
-  - Level up raises `hp_current` by the rise of the maximum, and removing a level clamps it. The
-    final reviewer had declined to judge this.
+    when a C4 fight is restored.
+  - Level up raises `hp_current` by the rise of the maximum; removing a level clamps it.
   - Heroic Inspiration on a long rest goes only to 2024 humans.
-  - German terms follow the German SRD 5.2.1 data: Trefferpunktewürfel, Misserfolge, Heldische
+  - German terms follow the German SRD 5.2.1: Trefferpunktewürfel, Misserfolge, Heldische
     Inspiration, W20-Prüfungen, Waffenbeherrschung.
 - **K5:**
-  - A 2025 monster carries its official SRD 5.2.1 German name; the plan had said SRD 5.1 first. For
-    the same reason the SRD 5.1 Octopus and Giant Octopus are now "Oktopus" and "Riesenoktopus", and
-    "Krake" now finds the Kraken.
-  - Missing blocks were added by hand from page images (seven in all); the index's 503 names are all
-    matched.
-  - Values printed in the book that do not fit their own numbers are kept as printed, with a note:
-    Ancient White Dragon Cha 14 with +4, and five initiatives.
-- **C5:** the plan's 15 calls were approved as written. They include:
-  - full SRD 5.2.1 item texts in English and German, which adds about 0.5 MB to `main.js`;
-  - attunement at most 3, or 4 for a Thief from level 13;
-  - starting equipment (option A or B) replacing the New character dialog's armour and weapon pickers.
+  - A 2025 monster carries its official SRD 5.2.1 German name; the SRD 5.1 Octopus is "Oktopus", so
+    "Krake" finds the Kraken.
+  - Seven missing blocks were added by hand from page images; printed values that do not fit their
+    own numbers are kept as printed, with a note.
+- **C5:**
+  - The plan's 15 calls approved as written (SRD item texts in English and German, attunement 3 or 4
+    for a Thief from level 13, starting equipment A/B replacing the armour and weapon pickers).
+  - **One attunement rule** for engine, tab and dialogs: an entry counts when it is attuned and it is
+    either a magic item that requires attunement or an own item. An attuned own item over the limit
+    adds nothing, like a magic item.
+  - An armour's or shield's bonus counts only when that item is the one counted for AC; the best
+    body armour is chosen with Dexterity counted.
+  - A generic focus or holy symbol in starting equipment lets the player pick the form.
+  - The druid's and wizard's staff focus is one item that is also a quarterstaff (SRD: "also a
+    Quarterstaff"): equipped at creation, it attacks as a Quarterstaff.
+  - "Made of" for a magic weapon or armour preselects the base the search names; otherwise Add stays
+    disabled until a base is chosen.
+  - `equipped: yes` / `attuned: true` written by hand read as true; other values are reported.
+  - Extra fields written on a rules item (`name`, `bonuses`, `of`) are reported and kept.
+  - Sable carries a Wand of the War Mage +1; the Rod of the Pact Keeper is not in the SRD 5.2.1.
+- **P1:** the approach (JSON strings parsed on first use; no compression, no deferred modules) and
+  the assumption that Obsidian cannot `import()` a sibling file.
 
 ## Open questions for the maintainer
 
 - At the end of 2026-12-04 the maintainer wrote "Wenn du alles fertig hast, müssen wir leider was
-  machen, aber melde dich dann" ("when you're done with everything, there's unfortunately something
-  we need to do; tell me then"). It is still unknown what that is.
+  machen, aber melde dich dann". It is still unknown what that is.
 - Official German titles for EEPC, SCAG, GGR, AI and EGW (English for now).
 - Encode Thoughts (Ravnica): the book prints no class list; the catalogue guesses one.
 - Missing copies: Mordenkainen's Tome of Foes, and a complete The Book of Many Things.
 
 ## State of the working tree
 
-- `main`, pushed up to and including this handoff's commit. C5 Task 1 (`521185e`) is in it; its task
-  review comes next.
+- `main`, pushed up to and including this handoff's commit. Clean.
 - The private `Obsidian Plugins Vault/` is git-ignored. Its daily note of 2026-12-05 carries the
   story of the night.
-- **Private, outside the repository:**
-  - `D:\03 Projekte\Code\Loki\dnd5e-library\work\`: dumps, batches, `norm/`, page renders,
-    `mm25-ledger.md`, `mm25-reconcile.md`, and the C5 work under `c5/`.
-  - The library note "Monster Manual (2025) - Monsters.md" (503 monsters).
-  - The book PDFs stay in the maintainer's Downloads.
+- Scratchpad worktree folders that Windows could not delete (paths too long) are unregistered
+  (`git worktree prune`); they are outside the repository.
+- **Private, outside the repository:** `D:\03 Projekte\Code\Loki\dnd5e-library\work\` (dumps,
+  batches, page renders, K5 ledgers, C5 work under `c5/`); the book PDFs stay in Downloads.
 
 ## Done this session
 
-- **rules:**
-  - The play model (`play.ts`): damage with critical hits at 0, healing, temporary hit points, death
-    saves, `isDead`, `shortRest`, `longRest`.
-  - Rest data, `restOptions` and the `rested` snapshot.
-  - SRD 5.2.1 adventuring gear, packs, ammunition and focuses, plus cost and weight for armour,
-    weapons and tools (C5 Task 1).
-- **Plugin, C4:**
-  - `character/play-note.ts` (play keys, `writeRest`).
-  - `battle/note-sync.ts` and diff writes from the Battle tab; `battle/conditions.ts`.
-  - The sheet's play strip and the hit points dialog.
-  - The rest dialogs `obsidian/rest.ts`.
-  - Level writes keep `hp_current` in step.
-- **Plugin, K5:**
-  - Key `mm25`, 503 monsters, 1,209 catalogue monsters in all.
-  - `initiative` as a fact and as a stat block key.
-  - The 2024 OCR extractor with number checks; the check script accepts blocks that have only
-    reactions.
-  - German names from `srd52-monster-names.json` (CC-BY, credited in the README).
-  - A shared `rulesPill` helper, used by the Monster Manual tab, the Spellbook and the encounter
-    builder.
-- **Example vault:** play state on Wren, Sable, Corin (Second Wind spent, a long-rest spell snapshot)
-  and Orrin; Home.md rows "Play state", "Rests" and "Hit points in a fight".
+- **C4** (play state) and **K5** (Monster Manual 2025): see the roadmap and the plugin's CHANGELOG.
+- **C5, rules:** 91 gear items with cost and weight; 328 SRD 5.2.1 magic items in English and German;
+  items in the engine (+N weapons and armour, grants such as ability-set, save-bonus, spell-bonus,
+  attunement), manual bonuses, coins, weight and carrying capacity, `equippable`, `attunes`.
+- **C5, plugin:** inventory, coins and bonuses in the character note (`inventory-note.ts`); the
+  Inventory tab; the Add item and Coins dialogs; starting equipment A/B in the New character dialog.
+- **Example vault:** belongings on Corin, Wren, Sable and Orrin; Home.md rows for inventory.
 
 ## Deferred minors (none blocks)
 
-- **C4:**
-  - Adopting a note change measures against two maxima.
-  - A C4 note whose play keys were all cleared by hand restores like a pre-C4 fight.
-  - Re-choosing an earlier level only clamps `hp_current`.
-  - The hit points dialog has no critical-hit option.
-  - A rolled Hit Point Die cannot be taken back.
-  - Some Notices have no test.
-- **K5:**
-  - German names of one creature differ between 2014 and 2025 (official terms differ).
-  - The extractor's minors: importing the script runs its CLI, `anchors()` runs twice, a form-feed
-    `^`, and the loose `/printed so/i`.
-  - The Monster Manual tab renders every row on each filter change (about 1,543 rows; measure on a
-    phone before a release).
-  - About 930 KB of eager catalogue data in `main.js` (roadmap item 5, lazy loading).
+- **C4:** adopting a note change measures against two maxima; a note whose play keys were all
+  cleared restores like a pre-C4 fight; the hit points dialog has no critical-hit option; a rolled
+  Hit Point Die cannot be taken back.
+- **K5:** German names of one creature differ between 2014 and 2025; extractor minors; the Monster
+  Manual tab renders every row per filter change.
+- **C5:**
+  - no hint of inventory problems on the other tabs; an open item description closes when the sheet
+    redraws;
+  - item names differ between the New character dialog ("Reisekleidung") and the sheet ("Kleidung,
+    Reise"); a staff focus attacks under the name "Quarterstaff";
+  - the soldier's gaming set and the monk's tool are free picks, not tied to the chosen proficiency;
+    the book's topic is not kept; holy symbols are found by id prefix;
+  - magic ammunition has no Made of (no base in the data);
+  - `main.js` grew by about 0.62 MB (P1 addresses size and start-up).
 
 ## Verification
 
-- **C4:**
-  - Every task was reviewed. Tasks 2, 4, 6 and 7 had one fix round, Task 5 had two.
-  - The final review found 1 critical, 1 important and 11 minor issues. They were fixed in one pass
-    (`76dd89d`), each with a test that failed first.
-- **K5:**
-  - Every block was checked against page images; the index's 503 names are matched.
-  - The final review found 0 critical issues and 1 important one, fixed in `51f6e4e`. Its own
-    eight-word check found 0 shared runs in all 503 summaries.
+- **C5:** every task reviewed; Tasks 3, 5, 6 and 7 had one fix round. Task 7's review checked the
+  A/B items and gold of all 12 classes and 4 backgrounds against the SRD 5.2.1: exact. The final
+  review found 0 critical, 1 important (no Equip for a staff focus) and 8 minor issues; fixed in
+  one pass (`30410b7`), each code fix with a test that failed first. The reviewer's probe: the
+  example characters derive with no problems; 328 magic items derive 20 times in 18 ms.
 - **Controller, `pnpm check` on HEAD in a clean worktree:** exit 0, `format:check` exit 0; rules
-  184, plugin 642, session 15.
+  243, plugin 716, session 15.

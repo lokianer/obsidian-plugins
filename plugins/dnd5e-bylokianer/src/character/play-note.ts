@@ -14,19 +14,8 @@ import {
 import { srdCondition } from '../battle/conditions';
 import type { Condition } from '../battle/fight';
 import { typeOf } from '../campaign/scope';
-import { isRecord, readCharacter, readSnapshot, same } from './note';
-
-/** A number, or a string that is one; undefined otherwise. */
-function numeric(v: unknown): number | undefined {
-  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
-  return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
-}
-
-/** A whole number of at least 0; undefined otherwise. */
-function count(v: unknown): number | undefined {
-  const n = numeric(v);
-  return n !== undefined && Number.isInteger(n) && n >= 0 ? n : undefined;
-}
+import { count, isRecord, same } from './lenient';
+import { readCharacter, readSnapshot } from './note';
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 

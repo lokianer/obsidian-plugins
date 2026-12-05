@@ -62,6 +62,32 @@ prints a page as rows with x coordinates). Output: `dnd5e-library/work/c5/out/<n
     type line ("Wondrous Item, Rare (Requires Attunement by a Wizard)": `rarity`, `attunement`,
     `attuneBy`); `base` for an item made of armour or a weapon; grants only of the kinds the model
     lists, `partial: true` when the text changes a number the grants do not cover.
+    - **Source:** "Magic Items A–Z", English PDF pages 209–253, German PDF pages 242–294 (258
+      headings each). Read with the PDF's fonts (headings, the italic type line, bold run-ins,
+      table cells), not from pdftotext; every English heading is paired with its German one and
+      checked by hand, and every record has as many paragraphs in German as in English.
+    - **Variants** (one record each, the item's whole text): `<item>-plus-1/2/3` for "+1, +2, or
+      +3" items (Ammunition, Armor, Shield, Weapon, Wand of the War Mage), the six giants of the
+      Belt and the Potion of Giant Strength (frost and stone separate), `potion-of-healing` and its
+      `-greater`, `-superior`, `-supreme`, `spell-scroll-cantrip` and `-1` … `-9`, the four Horns of
+      Valhalla, the ten Rings of Resistance (by damage type). Feather Tokens, Figurines of Wondrous
+      Power and Ioun Stones are one record per kind with the shared text and the kind's own section.
+      Names: `Weapon, +1` / `Waffe +1`, `Belt of Giant Strength (Hill)`, `Spell Scroll (Level 1)` /
+      `Zauberschriftrolle (1. Grad)`, `Ioun Stone (Agility)` / `Ioun-Stein (Agilität)`.
+    - **Text:** the type line first, in italics, then the entry; spell and item names in italics
+      and run-in headings in bold as printed; a stat block (Giant Fly, Avatar of Death) as bold
+      lines with an ability table.
+    - **Attunement:** `attuneBy` is the type line's "by …" (`by a Wizard` / `durch einen Magier`).
+    - **Base:** "Any Light, Medium, or Heavy" → `light`, `medium`, `heavy`; "Any Simple or
+      Martial" → `any`; "Any Melee Weapon" → every melee weapon id; named armour or weapons → their
+      ids; staffs and the Rod of Lordly Might that are wielded as a weapon get that weapon as base.
+      Ammunition has no base (it is an item, not a weapon): its `+N` is `partial`.
+    - **Cost and weight** only where the Adventuring Gear table prints them (Potion of Healing,
+      Spell Scroll Cantrip and Level 1); a magic weapon or armour weighs what its base weighs.
+    - **Grants** only for an effect that holds while the item is worn, held or attuned; activated
+      effects, consumables, tomes and manuals are text. An unknown damage type (Armor of
+      Resistance, Dragon Scale Mail), movement other than walking (swim, climb, fly), immunities,
+      proficiencies and bonuses to checks or damage only make the item `partial`.
 13. **Check your output** parses as JSON and follows the model. Report: the files written, the
     number of records per category, and every `TODO`.
 
