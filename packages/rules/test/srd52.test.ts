@@ -581,3 +581,147 @@ describe('equipment (C5)', () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 });
+
+describe('magic items (C5)', () => {
+  const magic = SRD_52.items.filter((i) => i.magic !== undefined);
+  const item = (id: string) => {
+    const found = rules.item(id);
+    if (found?.magic === undefined) throw new Error(`no magic item ${id}`);
+    return { ...found, magic: found.magic };
+  };
+
+  it('has one record per magic item and per variant of the SRD', () => {
+    // 258 headings in "Magic Items A–Z"; variants as records of their own (call 3): +1/+2/+3 of
+    // ammunition, armor, shield, weapon and the Wand of the War Mage, six giants for the belt and the
+    // potion, four Potions of Healing and four Horns of Valhalla, ten Spell Scrolls, ten Rings of
+    // Resistance, six Feather Tokens, nine Figurines of Wondrous Power and fourteen Ioun Stones.
+    expect(magic.length).toBe(328);
+  });
+
+  it('reads the protections and the scores set by an item', () => {
+    expect(item('ring-of-protection').magic).toMatchObject({
+      rarity: 'rare',
+      attunement: true,
+      grants: [
+        { kind: 'ac-bonus', value: 1 },
+        { kind: 'save-bonus', value: 1 },
+      ],
+    });
+    expect(item('cloak-of-protection').magic).toMatchObject({
+      rarity: 'uncommon',
+      attunement: true,
+      grants: [
+        { kind: 'ac-bonus', value: 1 },
+        { kind: 'save-bonus', value: 1 },
+      ],
+    });
+    expect(item('bracers-of-defense').magic.grants).toEqual([
+      { kind: 'ac-bonus', value: 2, when: 'unarmored' },
+    ]);
+    const sets = (id: string) => item(id).magic.grants.filter((g) => g.kind === 'ability-set');
+    expect(sets('gauntlets-of-ogre-power')).toEqual([
+      { kind: 'ability-set', ability: 'str', value: 19 },
+    ]);
+    expect(sets('amulet-of-health')).toEqual([{ kind: 'ability-set', ability: 'con', value: 19 }]);
+    expect(sets('headband-of-intellect')).toEqual([
+      { kind: 'ability-set', ability: 'int', value: 19 },
+    ]);
+    const belts = Object.fromEntries(
+      ['hill', 'frost', 'stone', 'fire', 'cloud', 'storm'].map((giant) => [
+        giant,
+        sets(`belt-of-giant-strength-${giant}`)[0]?.value,
+      ]),
+    );
+    expect(belts).toEqual({ hill: 21, frost: 23, stone: 23, fire: 25, cloud: 27, storm: 29 });
+    expect(item('belt-of-giant-strength-storm').name.de).toBe('Gürtel der Riesenstärke (Sturm)');
+  });
+
+  it('makes +1, +2 and +3 weapons, armour and shields of any base', () => {
+    const rarities = ['uncommon', 'rare', 'very-rare'];
+    for (const n of [1, 2, 3]) {
+      expect(item(`weapon-plus-${n}`).magic).toMatchObject({
+        rarity: rarities[n - 1],
+        attunement: false,
+        base: { kind: 'weapon', ids: ['any'] },
+        plus: n,
+      });
+    }
+    expect(item('armor-plus-1').magic).toMatchObject({
+      rarity: 'rare',
+      attunement: false,
+      base: { kind: 'armor', ids: ['light', 'medium', 'heavy'] },
+      plus: 1,
+    });
+    expect(item('shield-plus-1').magic).toMatchObject({
+      rarity: 'uncommon',
+      attunement: false,
+      base: { kind: 'armor', ids: ['shield'] },
+      plus: 1,
+    });
+    expect(item('berserker-axe').magic.base?.ids).toEqual(['battleaxe', 'greataxe', 'halberd']);
+  });
+
+  it('reads spell bonuses, senses and what it does not calculate', () => {
+    expect(item('wand-of-the-war-mage-plus-1').magic.grants).toEqual([
+      { kind: 'spell-bonus', attack: 1, dc: 0 },
+    ]);
+    expect(item('robe-of-the-archmagi').magic.grants).toContainEqual({
+      kind: 'spell-bonus',
+      attack: 2,
+      dc: 2,
+    });
+    expect(item('staff-of-power').magic).toMatchObject({
+      base: { kind: 'weapon', ids: ['quarterstaff'] },
+      plus: 2,
+      grants: [
+        { kind: 'ac-bonus', value: 2 },
+        { kind: 'save-bonus', value: 2 },
+        { kind: 'spell-bonus', attack: 2, dc: 0 },
+      ],
+    });
+    expect(item('goggles-of-night').magic.grants).toEqual([
+      { kind: 'sense', id: 'darkvision', range: 60 },
+    ]);
+    expect(item('ammunition-plus-1').magic).toMatchObject({ plus: 1, partial: true });
+  });
+
+  it('prices the Potion of Healing and the first Spell Scrolls as the gear table does', () => {
+    expect(item('potion-of-healing')).toMatchObject({
+      category: 'potion',
+      weight: 0.5,
+      cost: { amount: 50, coin: 'gp' },
+      magic: { rarity: 'common' },
+    });
+    expect(item('spell-scroll-cantrip').cost).toEqual({ amount: 30, coin: 'gp' });
+    expect(item('spell-scroll-1').cost).toEqual({ amount: 50, coin: 'gp' });
+    expect(item('spell-scroll-9').magic.rarity).toBe('legendary');
+  });
+
+  it('requires attunement exactly where the type line says so', () => {
+    for (const i of magic) {
+      const typeLine = (text = '') => text.split('\n')[0]!;
+      expect(/Requires Attunement/.test(typeLine(i.text?.en)), i.id).toBe(i.magic!.attunement);
+      expect(/erfordert Einstimmung/.test(typeLine(i.text?.de)), i.id).toBe(i.magic!.attunement);
+    }
+    expect(item('hat-of-many-spells').magic.attuneBy).toEqual({
+      en: 'by a Wizard',
+      de: 'durch einen Magier',
+    });
+  });
+
+  it('has every name and text in German and reads every number', () => {
+    expect(JSON.stringify(magic)).not.toContain('TODO');
+    for (const i of magic) {
+      expect(i.name.de, i.id).toBeTruthy();
+      expect(i.text?.de, i.id).toBeTruthy();
+    }
+    const problems = magic.flatMap((i) => germanProblems(i.text!).map((p) => `${i.id}: ${p}`));
+    expect(problems).toEqual([]);
+  });
+
+  it('lets the Thief attune to four items', () => {
+    const thief = rules.subclass('rogue/thief');
+    const device = thief?.features.find((f) => f.id === 'thief-use-magic-device');
+    expect(device?.grants).toContainEqual({ kind: 'attunement', max: 4 });
+  });
+});

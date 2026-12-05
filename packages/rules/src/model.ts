@@ -34,8 +34,19 @@ export type Grant =
   | { kind: 'ability'; ability: Ability; value: number; max?: number }
   /** Walking speed added; `when` limits it (Fast Movement, Unarmored Movement). */
   | { kind: 'speed'; value: Amount; when?: 'no-armor' | 'no-heavy-armor' }
-  /** A flat bonus to AC, only while wearing armour when `when` says so (Defense). */
-  | { kind: 'ac-bonus'; value: number; when?: 'armored' }
+  /**
+   * A flat bonus to AC; `armored` only while wearing armour (Defense), `unarmored` only without
+   * armour and shield (Bracers of Defense).
+   */
+  | { kind: 'ac-bonus'; value: number; when?: 'armored' | 'unarmored' }
+  /** The score becomes `value` when it is lower (Gauntlets of Ogre Power). */
+  | { kind: 'ability-set'; ability: Ability; value: number }
+  /** A bonus to every saving throw (Ring of Protection). */
+  | { kind: 'save-bonus'; value: number }
+  /** A bonus to the spell attack bonus and the spell save DC (Robe of the Archmagi). */
+  | { kind: 'spell-bonus'; attack: number; dc: number }
+  /** The most magic items the character can be attuned to (Use Magic Device). */
+  | { kind: 'attunement'; max: number }
   /** A bonus to attack rolls with ranged or melee weapons (Archery). */
   | { kind: 'attack-bonus'; value: number; ranged: boolean }
   | { kind: 'resistance'; ids: string[] }
