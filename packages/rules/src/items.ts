@@ -108,6 +108,16 @@ export function attunementLimit(grants: readonly { grant: Grant }[]): number {
   );
 }
 
+/**
+ * Whether an entry takes an attunement slot while attuned: a magic item that requires attunement,
+ * or an own item (marked attuned by the player, so meant to need it). Any other item never does,
+ * even with `attuned: true`.
+ */
+export function needsAttunement(entry: InventoryEntry, rules: Rules): boolean {
+  if (entry.item === undefined) return true;
+  return rules.item(entry.item)?.magic?.attunement === true;
+}
+
 export interface InventoryEffects {
   /** The body armour counted for AC: the best total of the equipped ones. */
   body: { def: ArmorDef; plus: number; label: string } | null;
@@ -125,7 +135,8 @@ export interface InventoryEffects {
 
 /**
  * What the inventory puts on the sheet. A magic item counts while equipped and, when it requires
- * attunement, attuned within the limit (the first distinct ids in note order, one copy each);
+ * attunement, attuned within the limit (the first distinct ids in note order, one copy each; an
+ * own item attuned takes a slot too, as `own:<name>`);
  * armour and weapons count as their base whenever equipped, attuned or not. A magic armour's or
  * shield's grants count only while it is the one counted for AC: the body armour with the best
  * total, `dex` (the Dexterity modifier) included.
@@ -145,12 +156,13 @@ export function inventoryEffects(
   const rows = character.inventory.map((entry) => {
     const def = entry.item === undefined ? undefined : rules.item(entry.item);
     const magic = def?.magic;
-    const needs = magic?.attunement === true;
+    const needs = needsAttunement(entry, rules);
     let bound = false;
-    if (def !== undefined && needs && entry.attuned === true) {
-      if (attuned.includes(def.id)) report(`attunement ${def.id}`);
+    if (needs && entry.attuned === true) {
+      const key = entry.item ?? `own:${entry.name ?? ''}`;
+      if (attuned.includes(key)) report(`attunement ${key}`);
       else {
-        attuned.push(def.id);
+        attuned.push(key);
         if (attuned.length > max) report('attunement');
         else bound = true;
       }

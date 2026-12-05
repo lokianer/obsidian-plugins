@@ -1,3 +1,4 @@
+import { loadRules, SRD_52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -32,6 +33,7 @@ const handEdited = (): Record<string, unknown> => ({
 });
 
 const ref = (index: number, key: string) => ({ index, key });
+const rules = loadRules([SRD_52]);
 
 describe('readInventory', () => {
   it("reads Corin's example note: two entries, no coins", () => {
@@ -191,7 +193,7 @@ describe('writing a hand-edited inventory (Review Focus 2)', () => {
       bonuses: [{ to: 'ac', value: 1, why: 'Blessing' }],
     };
     inventoryChange(fm, removeEntry(ref(0, 'rope')));
-    inventoryChange(fm, removeBonus(0));
+    inventoryChange(fm, removeBonus({ index: 0, bonus: { to: 'ac', value: 1, why: 'Blessing' } }));
     expect(fm).toEqual({});
   });
 });
@@ -222,13 +224,50 @@ describe('two writers on one inventory (Review Focus 1)', () => {
         { item: 'amulet-of-health', equipped: true },
       ],
     };
-    const first = setAttuned(ref(2, 'wand-of-the-war-mage-plus-1'), true, 3);
-    const second = setAttuned(ref(3, 'amulet-of-health'), true, 3);
+    const first = setAttuned(ref(2, 'wand-of-the-war-mage-plus-1'), true, 3, rules);
+    const second = setAttuned(ref(3, 'amulet-of-health'), true, 3, rules);
     expect(inventoryChange(fm, first)).toBe(true);
     const b = readInventory(fm).state;
     expect(second(b)).toBe(b);
     expect(inventoryChange(fm, second)).toBe(false);
     expect(readInventory(fm).state.items.filter((e) => e.attuned === true)).toHaveLength(3);
+  });
+
+  it('removes a bonus once, however often the click comes', () => {
+    const fm = {
+      bonuses: [
+        { to: 'ac', value: 1, why: 'Blessing' },
+        { to: 'ac', value: 1, why: 'Shrine' },
+        { to: 'speed', value: 10 },
+      ],
+    };
+    const remove = removeBonus({ index: 0, bonus: { to: 'ac', value: 1, why: 'Blessing' } });
+    expect(inventoryChange(fm, remove)).toBe(true);
+    expect(inventoryChange(fm, remove)).toBe(false);
+    expect(fm.bonuses).toEqual([
+      { to: 'ac', value: 1, why: 'Shrine' },
+      { to: 'speed', value: 10 },
+    ]);
+  });
+
+  it('counts only items that need attunement toward the limit', () => {
+    const b: Belongings = {
+      items: [
+        { item: 'ring-of-protection', attuned: true },
+        { item: 'cloak-of-protection', attuned: true },
+        { item: 'weapon-plus-1', of: 'dagger', attuned: true },
+        { name: 'Lucky coin', attuned: true },
+        { item: 'amulet-of-health' },
+      ],
+      coins: {},
+      bonuses: [],
+    };
+    // Ring, cloak and the own coin: three; the +1 weapon needs no attunement.
+    expect(setAttuned(ref(4, 'amulet-of-health'), true, 3, rules)(b)).toBe(b);
+    const lighter = { ...b, items: b.items.filter((e) => e.name === undefined) };
+    expect(setAttuned(ref(3, 'amulet-of-health'), true, 3, rules)(lighter).items[3]?.attuned).toBe(
+      true,
+    );
   });
 
   it('refuses to attune a second copy of an item', () => {
@@ -237,8 +276,8 @@ describe('two writers on one inventory (Review Focus 1)', () => {
       coins: {},
       bonuses: [],
     };
-    expect(setAttuned(ref(1, 'ring-of-protection'), true, 3)(b)).toBe(b);
-    expect(setAttuned(ref(0, 'ring-of-protection'), false, 3)(b).items[0]).toEqual({
+    expect(setAttuned(ref(1, 'ring-of-protection'), true, 3, rules)(b)).toBe(b);
+    expect(setAttuned(ref(0, 'ring-of-protection'), false, 3, rules)(b).items[0]).toEqual({
       item: 'ring-of-protection',
     });
   });
@@ -273,7 +312,7 @@ describe('references and operations', () => {
     for (const change of [
       stepQuantity(gone, 1),
       setEquipped(gone, true),
-      setAttuned(gone, true, 3),
+      setAttuned(gone, true, 3, rules),
       removeEntry(gone),
     ]) {
       expect(change(b)).toBe(b);
@@ -340,9 +379,13 @@ describe('references and operations', () => {
       { to: 'speed', value: 10 },
       5,
     ]);
-    inventoryChange(fm, removeBonus(0));
+    const blessing = { index: 0, bonus: { to: 'ac', value: 1, why: 'Blessing' } };
+    inventoryChange(fm, removeBonus(blessing));
     expect(fm.bonuses).toEqual([{ to: 'speed', value: 10 }, 5]);
     const b = readInventory(fm).state;
-    expect(removeBonus(4)(b)).toBe(b);
+    expect(
+      removeBonus({ index: 4, bonus: { to: 'speed', value: 10, why: '' } })(b).bonuses,
+    ).toEqual([]);
+    expect(removeBonus(blessing)(b)).toBe(b);
   });
 });

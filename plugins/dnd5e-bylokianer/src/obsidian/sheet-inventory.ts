@@ -132,10 +132,10 @@ export function inventoryTab(
         ];
   const root = el.createDiv({ cls: 'dnd5e-inv' });
   warnings(root, deps, problems, codes, attunement.max);
-  summary(root, deps, state, attunement.max, strength);
+  summary(root, deps, state, attunement, strength);
   if (items.length === 0) root.createDiv({ cls: 'dnd5e-cs-muted', text: t('sheet.noItems') });
   const list = root.createDiv({ cls: 'dnd5e-inv-list' });
-  for (const item of items) entry(list, deps, state, item, attunement.max, sheet !== null);
+  for (const item of items) entry(list, deps, state, item, attunement, sheet !== null);
   bonuses(root, deps, state.bonuses);
 }
 
@@ -150,7 +150,9 @@ function warnings(
   const { t, lang, rules } = deps;
   const lines: string[] = [];
   if (problems.length > 0) lines.push(t('sheet.playUnreadable', { what: problems.join(', ') }));
-  const name = (id: string) => local(itemName({ item: id }, rules), lang);
+  // An own item's code carries `own:<name>`.
+  const name = (id: string) =>
+    id.startsWith('own:') ? id.slice(4) : local(itemName({ item: id }, rules), lang);
   const words = (code: string) => {
     const of = /^item (.+): of$/.exec(code);
     if (of !== null) return t('sheet.inventory.noBase', { item: name(of[1]!) });
@@ -169,16 +171,12 @@ function warnings(
   for (const line of lines) el.createDiv({ cls: 'dnd5e-cs-warning dnd5e-inv-warning', text: line });
 }
 
-/** The distinct items attuned to, counted as `setAttuned` counts them. */
-const attunedKeys = (b: Belongings) =>
-  new Set(b.items.filter((e) => e.attuned === true).map(entryKey));
-
 /** The coins held, their total, attunement and weight; the Coins and Add item buttons. */
 function summary(
   el: HTMLElement,
   deps: InventoryTabDeps,
   state: Belongings,
-  max: number,
+  attunement: { used: number; max: number },
   strength: number | null,
 ): void {
   const { t, lang, rules } = deps;
@@ -195,7 +193,7 @@ function summary(
   }
   const stats = tiles(box);
   stats.addClass('dnd5e-inv-stats');
-  tile(stats, `${attunedKeys(state).size} / ${max}`, t('sheet.inventory.attuned'));
+  tile(stats, `${attunement.used} / ${attunement.max}`, t('sheet.inventory.attuned'));
   const { weight, capacity } = carried(
     { inventory: state.items },
     rules,
@@ -230,7 +228,7 @@ function entry(
   deps: InventoryTabDeps,
   state: Belongings,
   item: SheetItem,
-  max: number,
+  attunement: { used: number; max: number },
   built: boolean,
 ): void {
   const { t, lang } = deps;
@@ -251,7 +249,7 @@ function entry(
     p.addClass('dnd5e-inv-partial');
     p.setAttr('title', t('sheet.inventory.partialHint'));
   }
-  controls(row.createDiv({ cls: 'dnd5e-inv-controls' }), deps, state, item, e, max, name);
+  controls(row.createDiv({ cls: 'dnd5e-inv-controls' }), deps, state, item, e, attunement, name);
   const def = item.def;
   const text =
     e.item === undefined
@@ -273,7 +271,7 @@ function controls(
   state: Belongings,
   item: SheetItem,
   e: InventoryEntry,
-  max: number,
+  attunement: { used: number; max: number },
   name: string,
 ): void {
   const { t, rules, change } = deps;
@@ -302,13 +300,22 @@ function controls(
     rules.weapon(id) !== undefined ||
     rules.item(id)?.magic !== undefined
   ) {
-    toggle(el, 'dnd5e-inv-equip', t('sheet.inventory.equip'), item.equipped, (on) =>
-      change(setEquipped(ref, on)),
+    toggle(
+      el,
+      'dnd5e-inv-equip',
+      [t('sheet.inventory.equip'), t('sheet.inventory.equipped')],
+      item.equipped,
+      (on) => change(setEquipped(ref, on)),
     );
   }
-  if (item.needsAttunement || own) {
-    const attune = toggle(el, 'dnd5e-inv-attune', t('sheet.inventory.attune'), item.attuned, (on) =>
-      change(setAttuned(ref, on, max)),
+  if (item.needsAttunement) {
+    const { used, max } = attunement;
+    const attune = toggle(
+      el,
+      'dnd5e-inv-attune',
+      [t('sheet.inventory.attune'), t('sheet.inventory.attunedOn')],
+      item.attuned,
+      (on) => change(setAttuned(ref, on, max, rules)),
     );
     // The reasons `setAttuned` refuses, checked again when the change is written.
     const copy = state.items.some(
@@ -318,12 +325,12 @@ function controls(
       ? null
       : copy
         ? t('sheet.inventory.attuneCopy')
-        : attunedKeys(state).size >= max
+        : used >= max
           ? t('sheet.inventory.attuneFull', { max })
           : null;
     if (why !== null) {
       attune.disabled = true;
-      attune.setAttr('aria-label', why);
+      attune.setAttr('aria-description', why);
       attune.setAttr('title', why);
     }
   }
@@ -343,15 +350,18 @@ function controls(
   );
 }
 
-/** A toggle button: pressed while `on`; a click asks for the other value. */
+/** A toggle button named by its state (`[off, on]`): pressed while `on`; a click asks for the other value. */
 function toggle(
   parent: HTMLElement,
   cls: string,
-  text: string,
+  [off, onText]: [string, string],
   on: boolean,
   set: (on: boolean) => void,
 ): HTMLButtonElement {
-  const b = parent.createEl('button', { cls: on ? `${cls} is-active` : cls, text });
+  const b = parent.createEl('button', {
+    cls: on ? `${cls} is-active` : cls,
+    text: on ? onText : off,
+  });
   b.setAttr('aria-pressed', String(on));
   b.addEventListener('click', () => set(!on));
   return b;
@@ -371,7 +381,7 @@ function bonuses(el: HTMLElement, deps: InventoryTabDeps, list: Bonus[]): void {
       'dnd5e-inv-bonus-remove',
       '×',
       t('sheet.inventory.bonusRemove', { to: target }),
-    ).addEventListener('click', () => change(removeBonus(i)));
+    ).addEventListener('click', () => change(removeBonus({ index: i, bonus: b })));
   });
 
   const form = el.createDiv({ cls: 'dnd5e-inv-bonus-form' });

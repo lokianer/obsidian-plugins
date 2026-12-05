@@ -11,6 +11,7 @@ import {
   type InventoryEntry,
   itemName,
   loadRules,
+  needsAttunement,
   SRD_52,
 } from '../src/index';
 
@@ -171,6 +172,26 @@ describe('attunement', () => {
     expect(sheet.missing).toEqual(['attunement']);
     expect(sheet.attunement).toEqual({ used: 4, max: 3 });
     expect(sheet.items.map((i) => i.counted)).toEqual([true, true, false, false, true, false]);
+  });
+
+  it('counts an attuned own item, never a magic item that needs no attunement', () => {
+    const coin: InventoryEntry = { name: 'Lucky coin', attuned: true };
+    const sheet = derive(wren(worn('weapon-plus-1', { of: 'dagger' }), coin), srd);
+    expect(sheet.attunement).toEqual({ used: 1, max: 3 });
+    expect(sheet.missing).not.toContain('attunement');
+    expect(sheet.items.map((i) => i.needsAttunement).slice(-2)).toEqual([false, true]);
+    expect(needsAttunement({ item: 'ring-of-protection' }, srd)).toBe(true);
+    expect(needsAttunement({ item: 'bag-of-holding' }, srd)).toBe(false);
+    expect(needsAttunement({ name: 'Lucky coin' }, srd)).toBe(true);
+  });
+
+  it('reports a fourth attunement written by hand, an own item included', () => {
+    const rings = ['ring-of-evasion', 'ring-of-free-action', 'ring-of-warmth'].map((id) =>
+      worn(id),
+    );
+    const sheet = derive(wren({ name: 'Lucky coin', attuned: true }, ...rings), srd);
+    expect(sheet.attunement).toEqual({ used: 4, max: 3 });
+    expect(sheet.missing).toContain('attunement');
   });
 
   it('attunes to one copy of an item only', () => {

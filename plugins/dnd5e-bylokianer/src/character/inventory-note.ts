@@ -3,7 +3,13 @@
 // what it was written as). Pure; every writer calls `inventoryChange` inside `processFrontMatter`
 // with one of the operations below, so two quick clicks compose.
 
-import type { Bonus, Coin, InventoryEntry } from '@obsidian-plugins/rules';
+import {
+  type Bonus,
+  type Coin,
+  type InventoryEntry,
+  needsAttunement,
+  type Rules,
+} from '@obsidian-plugins/rules';
 
 import { count, isRecord, numeric, same } from './lenient';
 
@@ -372,14 +378,17 @@ export const setEquipped = (ref: EntryRef, on: boolean): Change =>
   update(ref, (e) => ({ ...e, equipped: on }));
 
 /**
- * Attunes an entry, or ends it; refused when `max` distinct items are attuned already or another
- * copy of the item is.
+ * Attunes an entry, or ends it; refused when `max` distinct items take attunement slots already or
+ * another copy of the item is attuned. Only entries that need attunement count (`needsAttunement`:
+ * magic items that require it, own items), as on the sheet.
  */
-export const setAttuned = (ref: EntryRef, on: boolean, max: number): Change =>
+export const setAttuned = (ref: EntryRef, on: boolean, max: number, rules: Rules): Change =>
   update(ref, (e, b, at) => {
-    if (!on || e.attuned === true) return { ...e, attuned: on };
+    if (!on || e.attuned === true || !needsAttunement(e, rules)) return { ...e, attuned: on };
     const key = entryKey(e);
-    const others = b.items.filter((x, i) => i !== at && x.attuned === true).map(entryKey);
+    const others = b.items
+      .filter((x, i) => i !== at && x.attuned === true && needsAttunement(x, rules))
+      .map(entryKey);
     return others.includes(key) || new Set(others).size >= max ? e : { ...e, attuned: true };
   });
 
@@ -408,9 +417,20 @@ export const addBonus =
   (bonus: Bonus): Change =>
   (b) => ({ ...b, bonuses: [...b.bonuses, bonus] });
 
+/** A bonus as the sheet saw it: its position, checked by its `to`, `value` and `why`. */
+export interface BonusRef {
+  index: number;
+  bonus: Bonus;
+}
+
+/** Removes the bonus a ref points at (the equal one nearest its index); `b` itself when none is. */
 export const removeBonus =
-  (index: number): Change =>
-  (b) =>
-    index < 0 || index >= b.bonuses.length
-      ? b
-      : { ...b, bonuses: b.bonuses.filter((_, i) => i !== index) };
+  (ref: BonusRef): Change =>
+  (b) => {
+    let at: number | undefined;
+    b.bonuses.forEach((x, i) => {
+      if (!same(x, ref.bonus)) return;
+      if (at === undefined || Math.abs(i - ref.index) < Math.abs(at - ref.index)) at = i;
+    });
+    return at === undefined ? b : { ...b, bonuses: b.bonuses.filter((_, i) => i !== at) };
+  };

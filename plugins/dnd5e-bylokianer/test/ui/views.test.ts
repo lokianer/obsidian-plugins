@@ -3760,9 +3760,11 @@ describe('character sheet', () => {
       tab(el, 'Inventory');
       expect(stat(el, 'Attuned')).toBe('1 / 3');
       const ring = row(el, 'Ring of Protection');
-      expect(texts(ring, '.dnd5e-inv-counted')).toEqual(['on the sheet']);
+      expect(texts(ring, '.dnd5e-inv-counted')).toEqual(['counted']);
+      expect(texts(ring, '.dnd5e-inv-equip')).toEqual(['Equipped']);
       const attune = ring.querySelector<HTMLButtonElement>('.dnd5e-inv-attune')!;
       expect(attune.getAttribute('aria-pressed')).toBe('true');
+      expect(attune.textContent).toBe('Attuned');
       click(attune);
       expect(inventory).toHaveBeenCalledTimes(1);
       expect(inventory.mock.calls[0]?.[0]).toBe(`${PARTY_DIR}/Corin Vale.md`);
@@ -3800,7 +3802,9 @@ describe('character sheet', () => {
         '.dnd5e-inv-attune',
       )!;
       expect(fourth.disabled).toBe(true);
-      expect(fourth.getAttribute('aria-label')).toBe(
+      expect(fourth.textContent).toBe('Attune');
+      expect(fourth.hasAttribute('aria-label')).toBe(false);
+      expect(fourth.getAttribute('aria-description')).toBe(
         'Attuned to 3 items already: end an attunement first.',
       );
       // Two attuned when drawn, a third attuned elsewhere before the write: the change refuses.
@@ -3812,6 +3816,34 @@ describe('character sheet', () => {
       const now = readInventory(corin([...three, bracers])).state;
       expect(change(now)).toBe(now);
       expect(change(readInventory(fm).state).items[4]?.attuned).toBe(true);
+    });
+
+    it('counts the attunement as the sheet does: an own item yes, a +1 weapon no', async () => {
+      const fm = corin([
+        RING,
+        { item: 'weapon-plus-1', of: 'dagger', equipped: true, attuned: true },
+        { name: 'Lucky coin', attuned: true },
+        { name: 'Charm' },
+      ]);
+      const { el } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      expect(stat(el, 'Attuned')).toBe('2 / 3');
+      expect(row(el, 'Dagger +1').querySelector('.dnd5e-inv-attune')).toBeNull();
+      expect(row(el, 'Charm').querySelector<HTMLButtonElement>('.dnd5e-inv-attune')?.disabled).toBe(
+        false,
+      );
+      const over = corin([
+        RING,
+        { item: 'cloak-of-protection', attuned: true },
+        { item: 'amulet-of-health', attuned: true },
+        { name: 'Lucky coin', attuned: true },
+      ]);
+      const hand = await open('Corin Vale', 'en', over);
+      tab(hand.el, 'Inventory');
+      expect(stat(hand.el, 'Attuned')).toBe('4 / 3');
+      expect(texts(hand.el, '.dnd5e-inv-warning')).toContain(
+        'More items attuned than allowed (3): only the first count.',
+      );
     });
 
     it('asks before removing, and shows the coins held with their total', async () => {
@@ -3887,8 +3919,14 @@ describe('character sheet', () => {
       const { el, inventory } = await open('Corin Vale', 'en', fm);
       tab(el, 'Inventory');
       expect(texts(el, '.dnd5e-inv-bonus-text')).toEqual(['+1 AC — blessing']);
+      // Two quick clicks before the redraw remove it once.
       click(el.querySelector('.dnd5e-inv-bonus-remove'));
-      expect(applied(fm, inventory).bonuses).toEqual([]);
+      click(el.querySelector('.dnd5e-inv-bonus-remove'));
+      const two = { ...readInventory(fm).state };
+      two.bonuses = [...two.bonuses, { to: 'speed', value: 10, why: '' }];
+      const after = inventory.mock.calls.reduce((b, [, change]) => change(b), two);
+      expect(after.bonuses).toEqual([{ to: 'speed', value: 10, why: '' }]);
+      inventory.mockClear();
       const form = el.querySelector<HTMLElement>('.dnd5e-inv-bonus-form')!;
       const select = form.querySelector('select')!;
       expect([...select.options].map((o) => o.text)).toContain('Strength save');
@@ -3903,7 +3941,7 @@ describe('character sheet', () => {
       expect(add.disabled).toBe(false);
       why!.value = 'Stone of Good Luck';
       click(add);
-      expect(inventory.mock.calls[1]![1](readInventory(fm).state).bonuses[1]).toEqual({
+      expect(inventory.mock.calls[0]![1](readInventory(fm).state).bonuses[1]).toEqual({
         to: 'str-save',
         value: 2,
         why: 'Stone of Good Luck',
@@ -3920,6 +3958,11 @@ describe('character sheet', () => {
       expect(texts(el, '.dnd5e-inv-coins .dnd5e-tile-label')).toEqual(['GM']);
       expect(texts(el, '.dnd5e-inv-total')).toEqual(['≈ 50 GM']);
       expect(texts(el, '.dnd5e-inv-name')).toContain('Ring des Schutzes');
+      const ring = row(el, 'Ring des Schutzes');
+      expect(texts(ring, '.dnd5e-inv-counted')).toEqual(['eingerechnet']);
+      expect(texts(ring, '.dnd5e-inv-equip')).toEqual(['Angelegt']);
+      expect(texts(ring, '.dnd5e-inv-attune')).toEqual(['Eingestimmt']);
+      expect(texts(row(el, 'Kettenpanzer'), '.dnd5e-inv-equip')).toEqual(['Angelegt']);
     });
 
     describe('writing', () => {

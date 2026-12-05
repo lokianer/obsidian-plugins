@@ -12,6 +12,7 @@ export {
   type InventoryEffects,
   inventoryEffects,
   itemName,
+  needsAttunement,
 } from './items';
 export { multiclassBlockers } from './multiclass';
 export { levelOptions, restOptions, type ChoiceSlot } from './options';
