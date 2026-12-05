@@ -5,6 +5,7 @@ import {
   type Bonus,
   BONUS_TARGETS,
   carried,
+  catalogue,
   type Character,
   coinValue,
   derive,
@@ -12,6 +13,7 @@ import {
   itemName,
   loadRules,
   needsAttunement,
+  searchCatalogue,
   SRD_52,
 } from '../src/index';
 
@@ -449,5 +451,62 @@ describe('weight and coins', () => {
   it('values coins in gold', () => {
     expect(coinValue({ gp: 1, sp: 5, cp: 50, pp: 1 })).toBe(12);
     expect(coinValue({ ep: 3 })).toBe(1.5);
+  });
+});
+
+describe('the catalogue', () => {
+  const list = catalogue(srd);
+  const ids = (found: typeof list) => found.map((e) => e.id);
+
+  it('lists every armour, weapon, tool and item once, sorted by English name', () => {
+    const all = [...srd.data.armor, ...srd.data.weapons, ...srd.data.tools, ...srd.data.items];
+    expect(list).toHaveLength(new Set(all.map((d) => d.id)).size);
+    expect(new Set(ids(list)).size).toBe(list.length);
+    const names = list.map((e) => e.name.en);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
+    const kind = (id: string) => list.find((e) => e.id === id)?.kind;
+    expect([kind('longsword'), kind('chain-mail'), kind('thieves-tools'), kind('rope')]).toEqual([
+      'weapon',
+      'armor',
+      'tool',
+      'gear',
+    ]);
+    expect(kind('ring-of-protection')).toBe('magic');
+    expect(list.find((e) => e.id === 'rope')?.def).toBe(srd.item('rope'));
+  });
+
+  it('knows what a magic item may be made of', () => {
+    const bases = (id: string) => list.find((e) => e.id === id)?.bases?.map((b) => b.id);
+    expect(bases('weapon-plus-1')).toEqual(srd.data.weapons.map((w) => w.id));
+    expect(bases('armor-plus-1')).toEqual(
+      srd.data.armor.filter((a) => a.category !== 'shield').map((a) => a.id),
+    );
+    expect(bases('staff-of-power')).toEqual(['quarterstaff']);
+    expect(bases('ring-of-protection')).toBeUndefined();
+  });
+
+  it('finds every word of the query in the English or German name, case and accents folded', () => {
+    expect(ids(searchCatalogue(list, 'ring prot', 'all', 'en'))).toContain('ring-of-protection');
+    expect(ids(searchCatalogue(list, 'schutz', 'all', 'de'))).toContain('ring-of-protection');
+    expect(ids(searchCatalogue(list, 'RUSTUNG gepolst', 'armor', 'de'))).toEqual(['padded']);
+    expect(ids(searchCatalogue(list, 'explorers', 'all', 'en'))).toEqual(['explorers-pack']);
+    expect(ids(searchCatalogue(list, 'long', 'magic', 'en'))).not.toContain('longsword');
+    expect(ids(searchCatalogue(list, 'long', 'weapon', 'en'))).toContain('longsword');
+    expect(searchCatalogue(list, '', 'tool', 'en')).toHaveLength(srd.data.tools.length);
+  });
+
+  it("finds a magic item by its base's name (Longsword +1)", () => {
+    const found = ids(searchCatalogue(list, 'longsword +1', 'all', 'en'));
+    expect(found).toContain('weapon-plus-1');
+    expect(found).not.toContain('armor-plus-1');
+    expect(ids(searchCatalogue(list, 'flammenzunge langschwert', 'all', 'de'))).toEqual([
+      'flame-tongue',
+    ]);
+    expect(ids(searchCatalogue(list, 'langschwert', 'all', 'de'))[0]).toBe('longsword');
+  });
+
+  it('sorts by the German name in German', () => {
+    const names = searchCatalogue(list, '', 'armor', 'de').map((e) => e.name.de ?? e.name.en);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'de')));
   });
 });

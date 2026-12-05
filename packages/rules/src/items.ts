@@ -5,7 +5,7 @@ import { ABILITIES } from './basics';
 import type { Bonus, Character, InventoryEntry, SheetItem } from './character';
 import type { Placed } from './collect';
 import type { Rules } from './data';
-import type { ArmorDef, Coin, Grant, ItemDef, Text, WeaponDef } from './model';
+import type { ArmorDef, Coin, Grant, ItemDef, Text, ToolDef, WeaponDef } from './model';
 
 /** What a manual bonus may go to; any other target is reported as `bonus <to>`. */
 export const BONUS_TARGETS: readonly string[] = [
@@ -307,4 +307,82 @@ export function carried(
   }
   for (const c of Object.keys(IN_CP) as Coin[]) weight += (coins[c] ?? 0) / 50;
   return { weight: Math.round(weight * 1000) / 1000, capacity: strength * 15 };
+}
+
+/** A catalogue entry's kind: the Add item dialog's filters. */
+export type ItemKind = 'weapon' | 'armor' | 'gear' | 'tool' | 'magic';
+
+export interface CatalogueEntry {
+  id: string;
+  name: Text;
+  kind: ItemKind;
+  def: ItemDef | ArmorDef | WeaponDef | ToolDef;
+  /** What a magic item with a `base` may be made of, as `baseOf` accepts it, in data order. */
+  bases?: { id: string; name: Text }[];
+}
+
+/** The armour or weapons a magic item's `base` allows. */
+function basesOf(def: ItemDef, rules: Rules): { id: string; name: Text }[] | undefined {
+  const base = def.magic?.base;
+  if (base === undefined) return undefined;
+  const { ids } = base;
+  const list: (ArmorDef | WeaponDef)[] =
+    base.kind === 'armor'
+      ? rules.data.armor.filter((a) => ids.includes(a.id) || ids.includes(a.category))
+      : rules.data.weapons.filter(
+          (w) => ids.includes('any') || ids.includes(w.id) || ids.includes(w.category),
+        );
+  return list.map((d) => ({ id: d.id, name: d.name }));
+}
+
+/** Every armour, weapon, tool and item once (the first record of an id), sorted by English name. */
+export function catalogue(rules: Rules): CatalogueEntry[] {
+  const seen = new Set<string>();
+  const out: CatalogueEntry[] = [];
+  const add = (def: CatalogueEntry['def'], kind: ItemKind, bases?: CatalogueEntry['bases']) => {
+    if (seen.has(def.id)) return;
+    seen.add(def.id);
+    out.push({ id: def.id, name: def.name, kind, def, ...(bases === undefined ? {} : { bases }) });
+  };
+  for (const def of rules.data.items) {
+    add(def, def.magic === undefined ? 'gear' : 'magic', basesOf(def, rules));
+  }
+  for (const def of rules.data.armor) add(def, 'armor');
+  for (const def of rules.data.weapons) add(def, 'weapon');
+  for (const def of rules.data.tools) add(def, 'tool');
+  return out.sort((a, b) => a.name.en.localeCompare(b.name.en, 'en'));
+}
+
+/** Lower case, without accents and apostrophes: `Explorer’s` is `explorers`, `Rüstung` `rustung`. */
+const fold = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').toLowerCase();
+
+/**
+ * The entries of `kind` whose English or German name holds every word of the query, then the magic
+ * items that match with their base's name (`longsword +1`); in German each part sorted by the
+ * German name.
+ */
+export function searchCatalogue(
+  list: readonly CatalogueEntry[],
+  query: string,
+  kind: ItemKind | 'all',
+  lang: 'en' | 'de',
+): CatalogueEntry[] {
+  const words = fold(query)
+    .split(/\s+/)
+    .filter((w) => w !== '');
+  const names = (t: Text) => fold(`${t.en} ${t.de ?? ''}`);
+  const holds = (text: string) => words.every((w) => text.includes(w));
+  const named: CatalogueEntry[] = [];
+  const byBase: CatalogueEntry[] = [];
+  for (const e of list) {
+    if (kind !== 'all' && e.kind !== kind) continue;
+    const own = names(e.name);
+    if (holds(own)) named.push(e);
+    else if ((e.bases ?? []).some((b) => holds(`${own} ${names(b.name)}`))) byBase.push(e);
+  }
+  if (lang === 'en') return [...named, ...byBase];
+  const de = (a: CatalogueEntry, b: CatalogueEntry) =>
+    (a.name.de ?? a.name.en).localeCompare(b.name.de ?? b.name.en, 'de');
+  return [...named.sort(de), ...byBase.sort(de)];
 }

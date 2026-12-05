@@ -70,7 +70,7 @@ export const ABILITY_NAMES: Record<string, [string, string]> = {
 const COINS: readonly Coin[] = ['cp', 'sp', 'ep', 'gp', 'pp'];
 
 /** A number rounded to `places`, with a decimal comma for German. */
-const decimal = (n: number, places: number, lang: Lang) => {
+export const decimal = (n: number, places: number, lang: Lang) => {
   const f = 10 ** places;
   const s = String(Math.round(n * f) / f);
   return lang === 'de' ? s.replace('.', ',') : s;
@@ -85,7 +85,7 @@ function button(parent: HTMLElement, cls: string, text: string, label: string): 
 }
 
 /** A bonus target's UI name: `AC`, `Strength save`; an unknown one as written. */
-function targetName(to: string, t: T, lang: Lang): string {
+export function targetName(to: string, t: T, lang: Lang): string {
   const fixed = new Map<string, StringKey>([
     ['ac', 'sheet.ac'],
     ['initiative', 'sheet.initiative'],

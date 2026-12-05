@@ -8,11 +8,15 @@ export {
   attunementLimit,
   BONUS_TARGETS,
   carried,
+  catalogue,
+  type CatalogueEntry,
   coinValue,
   type InventoryEffects,
   inventoryEffects,
+  type ItemKind,
   itemName,
   needsAttunement,
+  searchCatalogue,
 } from './items';
 export { multiclassBlockers } from './multiclass';
 export { levelOptions, restOptions, type ChoiceSlot } from './options';
