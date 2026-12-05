@@ -25,7 +25,6 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
   const { plugin, t } = ctx;
   const { app } = plugin;
   const ownSpells = new OwnSpells(plugin);
-  app.workspace.onLayoutReady(() => void ownSpells.reload());
   let catalogue: SrdSpell[] | null = null;
   const catalogueList = () => (catalogue ??= withLibrary(catalogueSpells(), library.sections));
   library.onChange(() => (catalogue = null));
@@ -96,5 +95,9 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
     }).open();
   plugin.addCommand({ id: 'new-spell', name: t('command.newSpell'), callback: newSpell });
 
-  return (el) => linkSpells(el, findSpells, (index) => void openSpell(index));
+  // Own spells and library notes are read first, so the first stat block opened links them too.
+  return (el) =>
+    void Promise.all([ownSpells.ensureLoaded(), library.ensureLoaded()]).then(() =>
+      linkSpells(el, findSpells, (index) => void openSpell(index)),
+    );
 }

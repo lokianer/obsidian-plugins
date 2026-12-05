@@ -35,7 +35,6 @@ export default class Dnd5ePlugin extends Plugin {
     registerFactions(ctx);
     // The GM's library notes: the full texts of the catalogue's spells and monsters.
     const library = new Library(this);
-    this.app.workspace.onLayoutReady(() => void library.reload());
     const spells = registerSpells(ctx, library);
     const monsters = registerMonsters(ctx, spells, library);
     registerDeck(ctx);

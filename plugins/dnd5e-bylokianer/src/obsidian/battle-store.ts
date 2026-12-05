@@ -72,7 +72,7 @@ export class BattleStore implements BattleSource {
   constructor(
     private readonly plugin: Plugin,
     private readonly cache: WorldCache,
-    private readonly monsters: () => readonly SrdMonster[],
+    private readonly monsters: () => Promise<readonly SrdMonster[]>,
   ) {}
 
   async encounters(): Promise<EncounterInfo[]> {
@@ -148,7 +148,7 @@ export class BattleStore implements BattleSource {
 
   async statblock(fighter: Fighter): Promise<Statblock | null> {
     if (fighter.monster !== null) {
-      const m = this.monsters().find((x) => x.index === fighter.monster);
+      const m = (await this.monsters()).find((x) => x.index === fighter.monster);
       return m === undefined ? null : parseStatblock(parseYaml(m.yaml));
     }
     if (fighter.path === null) return null;
@@ -164,7 +164,7 @@ export class BattleStore implements BattleSource {
   }
 
   async fighter(name: string, encounter: string): Promise<Fighter | null> {
-    const m = this.monster(name);
+    const m = await this.monster(name);
     if (m !== undefined) return fromMonster(m, null, 'enemy');
     const file = this.plugin.app.metadataCache.getFirstLinkpathDest(name.trim(), encounter);
     if (!(file instanceof TFile) || file.extension !== 'md') return null;
@@ -201,9 +201,9 @@ export class BattleStore implements BattleSource {
     return file !== null && hasPlay(this.plugin.app.metadataCache.getFileCache(file)?.frontmatter);
   }
 
-  private monster(name: string): SrdMonster | undefined {
+  private async monster(name: string): Promise<SrdMonster | undefined> {
     const key = name.trim().toLowerCase();
-    return this.monsters().find(
+    return (await this.monsters()).find(
       (x) =>
         x.name.toLowerCase() === key ||
         monsterName(x, 'de').toLowerCase() === key ||
@@ -226,7 +226,7 @@ export class BattleStore implements BattleSource {
         one = plain(s.link, s.side ?? 'enemy');
       }
     } else if (s.kind === 'monster') {
-      const m = this.monster(s.monster);
+      const m = await this.monster(s.monster);
       one =
         m === undefined
           ? plain(s.name ?? s.monster, s.side ?? 'enemy')

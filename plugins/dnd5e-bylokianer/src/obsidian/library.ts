@@ -1,73 +1,40 @@
 // The GM's library notes: every note with `type: library` and a `source:` book key, cut into its
-// `##` sections, read once and again only after one of them changed. Listeners (the Spellbook)
-// hear about each change.
+// `##` sections, scanned on first use and afterwards read again one note at a time when its metadata
+// changed. Listeners (the Spellbook, the Monster Manual) hear about each change.
 
-import { debounce, type Plugin, type TFile } from 'obsidian';
+import type { Plugin, TFile } from 'obsidian';
 
 import { typeOf } from '../campaign/scope';
 import { isBookKey } from '../catalogue/books';
 import { librarySections } from '../catalogue/library';
 import type { LibrarySection } from '../catalogue/merge';
+import { VaultIndex } from './vault-index';
 
-export class Library {
-  private found = new Map<string, LibrarySection>();
-  private paths = new Set<string>();
-  private runs = 0;
-  private readonly listeners = new Set<() => void>();
-  private readonly schedule = debounce(() => void this.reload(), 250, true);
+type Sections = ReadonlyMap<string, LibrarySection>;
 
-  constructor(private readonly plugin: Plugin) {
-    const { app } = plugin;
-    const touched = (file: TFile) =>
-      typeOf(app.metadataCache.getFileCache(file)?.frontmatter) === 'library' ||
-      this.paths.has(file.path);
-    plugin.registerEvent(
-      app.metadataCache.on('changed', (file) => {
-        if (touched(file)) this.schedule();
-      }),
-    );
-    plugin.registerEvent(
-      app.metadataCache.on('deleted', (file) => {
-        if (this.paths.has(file.path)) this.schedule();
-      }),
-    );
-    // A renamed note keeps its sections, but its new path must be known for later changes.
-    plugin.registerEvent(
-      app.vault.on('rename', (_file, oldPath) => {
-        if (this.paths.has(oldPath)) this.schedule();
-      }),
-    );
+export class Library extends VaultIndex<Sections> {
+  private merged: Sections = new Map();
+  private mergedFrom: readonly Sections[] | null = null;
+
+  constructor(plugin: Plugin) {
+    super(plugin, (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]));
   }
 
   /** Every section of every library note, keyed `<book>/<slug>`. */
-  get sections(): ReadonlyMap<string, LibrarySection> {
-    return this.found;
-  }
-
-  onChange(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-
-  async reload(): Promise<void> {
-    // Of overlapping reloads only the last one started may land: it read the newest notes.
-    const run = ++this.runs;
-    const { vault, metadataCache } = this.plugin.app;
-    const found = new Map<string, LibrarySection>();
-    const paths = new Set<string>();
-    for (const file of vault.getMarkdownFiles()) {
-      const frontmatter = metadataCache.getFileCache(file)?.frontmatter;
-      const source: unknown = frontmatter?.source;
-      if (typeOf(frontmatter) !== 'library' || !isBookKey(source)) continue;
-      paths.add(file.path);
-      for (const [key, section] of librarySections(source, await vault.cachedRead(file))) {
-        found.set(key, section);
-      }
+  get sections(): Sections {
+    void this.ensureLoaded();
+    const notes = this.index.values();
+    if (notes !== this.mergedFrom) {
+      this.merged = new Map(notes.flatMap((note) => [...note]));
+      this.mergedFrom = notes;
     }
-    if (run !== this.runs) return;
-    const changed = this.paths.size > 0 || paths.size > 0;
-    this.found = found;
-    this.paths = paths;
-    if (changed) for (const listener of this.listeners) listener();
+    return this.merged;
+  }
+
+  protected async read(file: TFile): Promise<Sections | null> {
+    const frontmatter = this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
+    const source: unknown = frontmatter?.source;
+    if (typeOf(frontmatter) !== 'library' || !isBookKey(source)) return null;
+    return librarySections(source, await this.plugin.app.vault.cachedRead(file));
   }
 }

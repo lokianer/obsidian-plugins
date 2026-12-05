@@ -31,8 +31,11 @@ function isStatblock(yaml: string): boolean {
 
 const fence = (monster: SrdMonster) => `\`\`\`${BLOCK}\n${noteYaml(monster)}\n\`\`\``;
 
-/** Every monster in the order a name finds it: SRD, catalogue (preferred rule set first), own. */
-export type MonsterList = () => readonly SrdMonster[];
+/**
+ * Every monster in the order a name finds it: own, SRD, catalogue (preferred rule set first) —
+ * once the own monsters and the library notes are read.
+ */
+export type MonsterList = () => Promise<readonly SrdMonster[]>;
 
 export function registerMonsters(ctx: Context, spells: SpellLinker, library: Library): MonsterList {
   const { plugin, t, later } = ctx;
@@ -70,7 +73,6 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
   };
 
   const ownMonsters = new OwnMonsters(plugin);
-  app.workspace.onLayoutReady(() => void ownMonsters.reload());
   let catalogue: SrdMonster[] | null = null;
   const catalogueList = () =>
     (catalogue ??= withMonsterLibrary(catalogueMonsters(), library.sections, isStatblock));
@@ -136,9 +138,12 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
   plugin.addCommand({ id: 'new-monster', name: t('command.newMonster'), callback: newMonster });
 
   // A name in an encounter finds the GM's own monster first, then the SRD's, then the catalogue's.
-  return () => [
-    ...ownMonsters.list,
-    ...srdMonsters(),
-    ...byPreference(catalogueList(), ctx.settings().rules),
-  ];
+  return async () => {
+    await Promise.all([ownMonsters.ensureLoaded(), library.ensureLoaded()]);
+    return [
+      ...ownMonsters.list,
+      ...srdMonsters(),
+      ...byPreference(catalogueList(), ctx.settings().rules),
+    ];
+  };
 }

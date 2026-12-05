@@ -41,7 +41,9 @@ function stand(notes: Record<string, Record<string, unknown>>, texts: Record<str
       },
     },
   };
-  const store = new BattleStore({ app } as unknown as Plugin, {} as WorldCache, () => []);
+  const store = new BattleStore({ app } as unknown as Plugin, {} as WorldCache, () =>
+    Promise.resolve([]),
+  );
   return { store, disk, cached, writes };
 }
 
