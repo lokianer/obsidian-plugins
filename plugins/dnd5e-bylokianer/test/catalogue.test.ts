@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { BOOKS, type BookKey, isBookKey, type RulesSetting } from '../src/catalogue/books';
 import { catalogueSlug, librarySections } from '../src/catalogue/library';
 import { byPreference, withLibrary } from '../src/catalogue/merge';
-import { CATALOGUE_SPELLS } from '../src/catalogue/spells';
+import { catalogueSpells } from '../src/catalogue/data';
+import { srdSpells } from '../src/spells/data';
 import { filterSpells, NO_FILTERS, readFilters } from '../src/spells/filter';
 import { spellFinder } from '../src/spells/links';
 import { spellName, spellText } from '../src/spells/meta';
 import type { SrdSpell } from '../src/spells/model';
-import { SRD_SPELLS } from '../src/spells/srd-spells';
 
 // Invented spells: no text from any book.
 const base: SrdSpell = {
@@ -175,9 +175,9 @@ describe('library notes', () => {
 
 describe('the spell catalogue', () => {
   it('has unique keys, a book and rule set, two summaries and no book text on every entry', () => {
-    const keys = new Set(CATALOGUE_SPELLS.map((s) => s.index));
-    expect(keys.size).toBe(CATALOGUE_SPELLS.length);
-    for (const spell of CATALOGUE_SPELLS) {
+    const keys = new Set(catalogueSpells().map((s) => s.index));
+    expect(keys.size).toBe(catalogueSpells().length);
+    for (const spell of catalogueSpells()) {
       expect(spell.index).toBe(`${spell.source}/${catalogueSlug(spell.name)}`);
       expect(isBookKey(spell.source)).toBe(true);
       expect(spell.rules).toBe(BOOKS[spell.source as BookKey].rules);
@@ -191,8 +191,8 @@ describe('the spell catalogue', () => {
   });
 
   it('holds no SRD spell of the same rule set', () => {
-    const srd = new Set(SRD_SPELLS.map((s) => s.name.toLowerCase()));
-    const clash = CATALOGUE_SPELLS.filter(
+    const srd = new Set(srdSpells().map((s) => s.name.toLowerCase()));
+    const clash = catalogueSpells().filter(
       (s) => s.rules === '2014' && srd.has(s.name.toLowerCase()),
     );
     expect(clash.map((s) => s.index)).toEqual([]);
@@ -207,20 +207,22 @@ describe('catalogue names', () => {
   });
 
   it('gives no entry the German name of a different SRD spell, and a 2024 version the SRD’s', () => {
-    const deOf = new Map(SRD_SPELLS.map((s) => [s.name.toLowerCase(), spellName(s, 'de')]));
-    const srdByDe = new Map(SRD_SPELLS.map((s) => [spellName(s, 'de').toLowerCase(), s.name]));
-    const wrong = CATALOGUE_SPELLS.filter((s) => {
-      const same = deOf.get(s.name.toLowerCase());
-      if (same !== undefined) return s.nameDe !== same;
-      return srdByDe.has((s.nameDe ?? '').toLowerCase());
-    }).map((s) => `${s.index}: ${s.nameDe}`);
+    const deOf = new Map(srdSpells().map((s) => [s.name.toLowerCase(), spellName(s, 'de')]));
+    const srdByDe = new Map(srdSpells().map((s) => [spellName(s, 'de').toLowerCase(), s.name]));
+    const wrong = catalogueSpells()
+      .filter((s) => {
+        const same = deOf.get(s.name.toLowerCase());
+        if (same !== undefined) return s.nameDe !== same;
+        return srdByDe.has((s.nameDe ?? '').toLowerCase());
+      })
+      .map((s) => `${s.index}: ${s.nameDe}`);
     expect(wrong).toEqual([]);
   });
 
   it('lists no spell name twice within a rule set, in English or in German', () => {
     const seen = new Map<string, string>();
     const clash: string[] = [];
-    for (const s of CATALOGUE_SPELLS) {
+    for (const s of catalogueSpells()) {
       for (const [lang, name] of [
         ['en', s.name],
         ['de', s.nameDe ?? s.name],

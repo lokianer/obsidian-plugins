@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { BOOKS, type BookKey, isBookKey } from '../src/catalogue/books';
 import { catalogueSlug } from '../src/catalogue/library';
 import { withMonsterLibrary } from '../src/catalogue/merge';
-import { CATALOGUE_MONSTERS } from '../src/catalogue/monsters';
+import { catalogueMonsters } from '../src/catalogue/data';
+import { srdMonsters } from '../src/monsters/data';
 import { filterMonsters, NO_FILTERS, readFilters } from '../src/monsters/filter';
 import { encounterName, monsterName } from '../src/monsters/meta';
 import type { SrdMonster } from '../src/monsters/model';
-import { SRD_MONSTERS } from '../src/monsters/srd-monsters';
 import { fromMonster } from '../src/obsidian/battle-store';
 import { modifier, parseStatblock, proficiencyBonus } from '../src/npc/statblock';
 
@@ -174,9 +174,9 @@ describe('catalogue monsters', () => {
 
 describe('the monster catalogue', () => {
   it('has unique keys, a book and rule set, two summaries and a stat block that parses', () => {
-    const keys = new Set(CATALOGUE_MONSTERS.map((m) => m.index));
-    expect(keys.size).toBe(CATALOGUE_MONSTERS.length);
-    for (const m of CATALOGUE_MONSTERS) {
+    const keys = new Set(catalogueMonsters().map((m) => m.index));
+    expect(keys.size).toBe(catalogueMonsters().length);
+    for (const m of catalogueMonsters()) {
       expect(m.index).toBe(`${m.source}/${catalogueSlug(m.name)}`);
       expect(m.source !== undefined && isBookKey(m.source)).toBe(true);
       expect(m.rules).toBe(BOOKS[m.source as BookKey].rules);
@@ -192,23 +192,27 @@ describe('the monster catalogue', () => {
   });
 
   it('holds no SRD monster in a 2014 book and no German name of another SRD monster', () => {
-    const srd51 = new Map(SRD_MONSTERS.map((m) => [m.name.toLowerCase(), monsterName(m, 'de')]));
+    const srd51 = new Map(srdMonsters().map((m) => [m.name.toLowerCase(), monsterName(m, 'de')]));
     const srd51De = new Set([...srd51.values()].map((de) => de.toLowerCase()));
-    const wrong = CATALOGUE_MONSTERS.filter((m) => m.rules === '2014').filter((m) => {
-      if (srd51.has(m.name.toLowerCase())) return true;
-      return srd51De.has((m.nameDe ?? '').toLowerCase());
-    });
+    const wrong = catalogueMonsters()
+      .filter((m) => m.rules === '2014')
+      .filter((m) => {
+        if (srd51.has(m.name.toLowerCase())) return true;
+        return srd51De.has((m.nameDe ?? '').toLowerCase());
+      });
     expect(wrong.map((m) => `${m.index}: ${m.nameDe}`)).toEqual([]);
   });
 
   it('names a 2024 monster in SRD 5.2.1 by its official German name', () => {
     const srd52 = new Map(srd52Names().map(({ en, de }) => [en.toLowerCase(), de] as const));
     const srd52De = new Set([...srd52.values()].map((de) => de.toLowerCase()));
-    const wrong = CATALOGUE_MONSTERS.filter((m) => m.rules === '2024').filter((m) => {
-      const official = srd52.get(m.name.toLowerCase());
-      if (official !== undefined) return m.nameDe !== official;
-      return srd52De.has((m.nameDe ?? '').toLowerCase());
-    });
+    const wrong = catalogueMonsters()
+      .filter((m) => m.rules === '2024')
+      .filter((m) => {
+        const official = srd52.get(m.name.toLowerCase());
+        if (official !== undefined) return m.nameDe !== official;
+        return srd52De.has((m.nameDe ?? '').toLowerCase());
+      });
     expect(wrong.map((m) => `${m.index}: ${m.nameDe}`)).toEqual([]);
   });
 
@@ -222,8 +226,9 @@ describe('the monster catalogue', () => {
       'mm25/swarm-of-venomous-snakes',
       'mm25/venomous-snake',
     ]);
-    const srd51 = new Map(SRD_MONSTERS.map((m) => [monsterName(m, 'de').toLowerCase(), m]));
-    const clash = CATALOGUE_MONSTERS.filter((m) => m.rules === '2024' && !renamed.has(m.index))
+    const srd51 = new Map(srdMonsters().map((m) => [monsterName(m, 'de').toLowerCase(), m]));
+    const clash = catalogueMonsters()
+      .filter((m) => m.rules === '2024' && !renamed.has(m.index))
       .map((m) => [m, srd51.get(monsterName(m, 'de').toLowerCase())] as const)
       .filter(
         ([m, other]) => other !== undefined && other.name.toLowerCase() !== m.name.toLowerCase(),
@@ -235,7 +240,7 @@ describe('the monster catalogue', () => {
   it('lists no name twice within a rule set, in English or in German', () => {
     const seen = new Map<string, string>();
     const clash: string[] = [];
-    for (const m of CATALOGUE_MONSTERS) {
+    for (const m of catalogueMonsters()) {
       for (const [lang, name] of [
         ['en', m.name],
         ['de', m.nameDe ?? m.name],
@@ -263,7 +268,7 @@ describe('the monster catalogue', () => {
       'mm25/swarm-of-lemures': -2,
       'mm25/thri-kreen-psion': 6,
     };
-    const mm25 = CATALOGUE_MONSTERS.filter((m) => m.source === 'mm25');
+    const mm25 = catalogueMonsters().filter((m) => m.source === 'mm25');
     expect(mm25.filter((m) => !Number.isInteger(m.initiative))).toEqual([]);
     const wrong = mm25.filter((m) => {
       const pinned = printedSo[m.index];

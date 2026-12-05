@@ -4,12 +4,12 @@
 import { Notice } from 'obsidian';
 
 import { byPreference, withLibrary } from '../../catalogue/merge';
-import { CATALOGUE_SPELLS } from '../../catalogue/spells';
+import { catalogueSpells } from '../../catalogue/data';
 import { spellNoteText } from '../../spells/draft';
+import { srdSpells } from '../../spells/data';
 import type { SrdSpell } from '../../spells/model';
 import { spellFinder } from '../../spells/links';
 import { ownIndex } from '../../spells/own';
-import { SRD_SPELLS } from '../../spells/srd-spells';
 import type { Library } from '../library';
 import { newNote } from '../new-note';
 import { OwnSpells } from '../own-spells';
@@ -27,7 +27,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
   const ownSpells = new OwnSpells(plugin);
   app.workspace.onLayoutReady(() => void ownSpells.reload());
   let catalogue: SrdSpell[] | null = null;
-  const catalogueSpells = () => (catalogue ??= withLibrary(CATALOGUE_SPELLS, library.sections));
+  const catalogueList = () => (catalogue ??= withLibrary(catalogueSpells(), library.sections));
   library.onChange(() => (catalogue = null));
   let finder: ReturnType<typeof spellFinder> | null = null;
   let finderRules = ctx.settings().rules;
@@ -38,7 +38,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
     if (rules !== finderRules) finder = null;
     finderRules = rules;
     finder ??= spellFinder(
-      byPreference([...SRD_SPELLS, ...catalogueSpells(), ...ownSpells.list], rules),
+      byPreference([...srdSpells(), ...catalogueList(), ...ownSpells.list], rules),
     );
     return finder(text);
   };
@@ -53,7 +53,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
         saveState: (spellbook) => void ctx.save({ ...ctx.settings(), spellbook }),
         own: () => ownSpells.list,
         onOwnChange: (listener) => ownSpells.onChange(listener),
-        catalogue: catalogueSpells,
+        catalogue: catalogueList,
         onCatalogueChange: (listener) => library.onChange(listener),
         openNote: (path) => ctx.openNote(path),
         newSpell: () => newSpell(),
@@ -77,7 +77,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
     new SpellBuilderModal(app, {
       t,
       lang: ctx.lang(),
-      spells: SRD_SPELLS,
+      spells: srdSpells(),
       create: async (draft) => {
         const settings = ctx.settings();
         const path = await newNote(

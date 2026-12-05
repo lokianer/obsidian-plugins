@@ -16,10 +16,9 @@ if (!book || !workDir || /obsidian-plugins/i.test(workDir)) {
 	process.exit(1);
 }
 
-const srdSource = readFileSync(new URL('../../src/spells/srd-spells.ts', import.meta.url), 'utf8');
-const srdNames = [...srdSource.matchAll(/^ {4}name: '((?:[^'\\]|\\.)*)',/gm)].map((m) =>
-	m[1].replace(/\\'/g, "'"),
-);
+const srdNames = JSON.parse(
+	readFileSync(new URL('../../src/spells/srd-spells.json', import.meta.url), 'utf8'),
+).map((s) => s.name);
 const key = (s) => s.toUpperCase().replace(/[^A-Z]/g, '');
 const srd = new Set(srdNames.map(key));
 

@@ -6,7 +6,7 @@
 import type { Lang } from '../npc/races';
 import type { Bonus, Entry, Statblock } from '../npc/statblock';
 import { DE_NAMES } from './de';
-import { DE_TEXTS } from './de-texts';
+import { deMonsterTexts } from './data';
 import type { DeEntry, Movement, SrdMonster } from './model';
 
 export const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'] as const;
@@ -338,7 +338,7 @@ const or = (value: string | null, map: (v: string) => string): string | null =>
  * entries do not match it one for one (an own monster, an edited block) stays as it is.
  */
 export function germanTexts(block: Statblock, index: string): Statblock {
-  const de = DE_TEXTS[index];
+  const de = deMonsterTexts()[index];
   if (de === undefined) return block;
   const swap = (list: Entry[], rows: readonly DeEntry[] | undefined): Entry[] =>
     rows !== undefined && rows.length === list.length

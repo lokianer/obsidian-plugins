@@ -5,11 +5,11 @@
 import { MarkdownView, Notice, parseYaml } from 'obsidian';
 
 import { byPreference, withMonsterLibrary } from '../../catalogue/merge';
-import { CATALOGUE_MONSTERS } from '../../catalogue/monsters';
+import { catalogueMonsters } from '../../catalogue/data';
 import { monsterNoteText, noteYaml, statblockYaml } from '../../monsters/draft';
 import type { SrdMonster } from '../../monsters/model';
 import { ownIndex } from '../../monsters/own';
-import { SRD_MONSTERS } from '../../monsters/srd-monsters';
+import { srdMonsters } from '../../monsters/data';
 import { BLOCK } from '../../npc/statblock';
 import type { Library } from '../library';
 import { MonsterBuilderModal } from '../monster-builder';
@@ -72,8 +72,8 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
   const ownMonsters = new OwnMonsters(plugin);
   app.workspace.onLayoutReady(() => void ownMonsters.reload());
   let catalogue: SrdMonster[] | null = null;
-  const catalogueMonsters = () =>
-    (catalogue ??= withMonsterLibrary(CATALOGUE_MONSTERS, library.sections, isStatblock));
+  const catalogueList = () =>
+    (catalogue ??= withMonsterLibrary(catalogueMonsters(), library.sections, isStatblock));
   library.onChange(() => (catalogue = null));
   plugin.registerView(
     MONSTER_VIEW,
@@ -87,7 +87,7 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
         insert,
         own: () => ownMonsters.list,
         onOwnChange: (listener) => ownMonsters.onChange(listener),
-        catalogue: catalogueMonsters,
+        catalogue: catalogueList,
         onCatalogueChange: (listener) => library.onChange(listener),
         openNote: (path) => ctx.openNote(path),
         newMonster: () => newMonster(),
@@ -109,7 +109,7 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
     new MonsterBuilderModal(app, {
       t,
       lang: ctx.lang(),
-      monsters: SRD_MONSTERS,
+      monsters: srdMonsters(),
       createAll: async (blocks) => {
         for (const block of blocks) {
           const name = (block.name ?? '').trim();
@@ -138,7 +138,7 @@ export function registerMonsters(ctx: Context, spells: SpellLinker, library: Lib
   // A name in an encounter finds the GM's own monster first, then the SRD's, then the catalogue's.
   return () => [
     ...ownMonsters.list,
-    ...SRD_MONSTERS,
-    ...byPreference(catalogueMonsters(), ctx.settings().rules),
+    ...srdMonsters(),
+    ...byPreference(catalogueList(), ctx.settings().rules),
   ];
 }

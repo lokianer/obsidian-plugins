@@ -20,26 +20,25 @@ import {
   NO_FILTERS,
   readFilters,
 } from '../src/monsters/filter';
-import { DE_TEXTS } from '../src/monsters/de-texts';
+import { deMonsterTexts, srdMonsters } from '../src/monsters/data';
+import { srdSpells } from '../src/spells/data';
 import { germanBlock, germanTexts, monsterName } from '../src/monsters/meta';
 import { spellFinder } from '../src/spells/links';
-import { SRD_SPELLS } from '../src/spells/srd-spells';
 import type { SrdMonster } from '../src/monsters/model';
-import { SRD_MONSTERS } from '../src/monsters/srd-monsters';
 import { SRD_NPCS } from '../src/npc/srd';
 import { findStatblocks, parseStatblock, type Statblock } from '../src/npc/statblock';
 
 const block = (index: string): Statblock => {
-  const m = SRD_MONSTERS.find((x) => x.index === index);
+  const m = srdMonsters().find((x) => x.index === index);
   if (m === undefined) throw new Error(index);
   return parseStatblock(parse(m.yaml));
 };
 
 describe('SRD monsters', () => {
   it('has the 334 monsters, each a stat block that reads cleanly', () => {
-    expect(SRD_MONSTERS).toHaveLength(334);
-    expect(new Set(SRD_MONSTERS.map((m) => m.index)).size).toBe(334);
-    for (const m of SRD_MONSTERS) {
+    expect(srdMonsters()).toHaveLength(334);
+    expect(new Set(srdMonsters().map((m) => m.index)).size).toBe(334);
+    for (const m of srdMonsters()) {
       const b = parseStatblock(parse(m.yaml));
       expect(b.unreadable, m.index).toEqual([]);
       expect(b.name, m.index).toBe(m.name);
@@ -131,19 +130,23 @@ describe('SRD monsters', () => {
   });
 
   it('carries the list and filter fields', () => {
-    const dragon = SRD_MONSTERS.find((m) => m.index === 'adult-red-dragon');
+    const dragon = srdMonsters().find((m) => m.index === 'adult-red-dragon');
     expect(dragon).toMatchObject({ legendary: true, spellcaster: false, moves: ['fly', 'climb'] });
-    expect(SRD_MONSTERS.find((m) => m.index === 'lich')?.spellcaster).toBe(true);
-    expect(SRD_MONSTERS.find((m) => m.index === 'swarm-of-bats')?.type).toBe('swarm');
-    expect(SRD_MONSTERS.filter((m) => m.legendary)).toHaveLength(32);
+    expect(srdMonsters().find((m) => m.index === 'lich')?.spellcaster).toBe(true);
+    expect(srdMonsters().find((m) => m.index === 'swarm-of-bats')?.type).toBe('swarm');
+    expect(srdMonsters().filter((m) => m.legendary)).toHaveLength(32);
   });
 });
 
 describe('German monster names and meta', () => {
   it('names every monster in German, none twice', () => {
-    expect(Object.keys(DE_NAMES).sort()).toEqual(SRD_MONSTERS.map((m) => m.index).sort());
+    expect(Object.keys(DE_NAMES).sort()).toEqual(
+      srdMonsters()
+        .map((m) => m.index)
+        .sort(),
+    );
     expect(new Set(Object.values(DE_NAMES)).size).toBe(334);
-    const dragon = SRD_MONSTERS.find((m) => m.index === 'adult-red-dragon');
+    const dragon = srdMonsters().find((m) => m.index === 'adult-red-dragon');
     if (dragon === undefined) throw new Error('no dragon');
     expect(monsterName(dragon, 'de')).toBe('Ausgewachsener Roter Drache');
     expect(monsterName(dragon, 'en')).toBe('Adult Red Dragon');
@@ -185,7 +188,7 @@ describe('German monster names and meta', () => {
   it('leaves no English words in any monster’s German header and lines', () => {
     const english =
       /(?<!\p{L})(ft|feet|fly|swim|climb|burrow|hover|Perception|darkvision|blindsight|truesight|tremorsense|Common|understands|speak|languages?|any|alignment|lawful|chaotic|good|evil|unaligned|armor|natural|shield|from|nonmagical|weapons|fire|cold|poison|acid|charmed|frightened|poisoned|exhaustion|prone|telepathy)(?!\p{L})/u;
-    for (const m of SRD_MONSTERS) {
+    for (const m of srdMonsters()) {
       const de = germanBlock(block(m.index), '');
       for (const value of [
         de.size,
@@ -218,10 +221,14 @@ describe('German monster texts (M2)', () => {
     [...text.matchAll(pattern)].map((x) => x[1]).sort();
 
   it('translates every trait, action, reaction and legendary action of all 334, one for one', () => {
-    expect(Object.keys(DE_TEXTS).sort()).toEqual(SRD_MONSTERS.map((m) => m.index).sort());
-    for (const m of SRD_MONSTERS) {
+    expect(Object.keys(deMonsterTexts()).sort()).toEqual(
+      srdMonsters()
+        .map((m) => m.index)
+        .sort(),
+    );
+    for (const m of srdMonsters()) {
       const en = block(m.index);
-      const de = DE_TEXTS[m.index] ?? {};
+      const de = deMonsterTexts()[m.index] ?? {};
       for (const k of LISTS) {
         expect(de[k]?.length ?? 0, `${m.index} ${k}`).toBe(en[k].length);
       }
@@ -236,7 +243,7 @@ describe('German monster texts (M2)', () => {
   });
 
   it('keeps every die, attack bonus and DC of the English text', () => {
-    for (const m of SRD_MONSTERS) {
+    for (const m of srdMonsters()) {
       for (const { en, de } of pairs(m)) {
         const where = `${m.index}: ${en.name}`;
         expect(all(/(\d+)W(\d+)/g, de.desc).join(), where).toBe(
@@ -256,7 +263,7 @@ describe('German monster texts (M2)', () => {
     const imperial =
       /(?<!\p{L})(feet|foot|ft\.|miles?|pounds?|inch(es)?|Fuß|Meilen?|Pfund|Zoll)(?!\p{L})/u;
     const english = /\b(the|and|with|creature|target|damage|saving throw|its|hit points)\b/;
-    for (const m of SRD_MONSTERS) {
+    for (const m of srdMonsters()) {
       for (const { de } of pairs(m)) {
         expect(`${de.name} ${de.desc}`, m.index).not.toMatch(imperial);
         expect(`${de.name} ${de.desc}`, m.index).not.toMatch(english);
@@ -265,8 +272,8 @@ describe('German monster texts (M2)', () => {
   });
 
   it('names the spells of every Spellcasting entry so the spellbook links them', () => {
-    const find = spellFinder(SRD_SPELLS);
-    for (const m of SRD_MONSTERS) {
+    const find = spellFinder(srdSpells());
+    for (const m of srdMonsters()) {
       for (const { en, de } of pairs(m)) {
         if (!/spellcasting/i.test(en.name)) continue;
         const names = (text: string) =>
@@ -303,7 +310,7 @@ describe('Monster Manual filters', () => {
   const name = (m: SrdMonster) => m.name;
 
   it('sorts by challenge rating, then name, and bands the ratings', () => {
-    const all = filterMonsters(SRD_MONSTERS, NO_FILTERS, name);
+    const all = filterMonsters(srdMonsters(), NO_FILTERS, name);
     expect(all).toHaveLength(334);
     expect(all[0]?.cr).toBe('0');
     expect(all[all.length - 1]?.name).toBe('Tarrasque');
@@ -320,13 +327,13 @@ describe('Monster Manual filters', () => {
       '17',
       '17',
     ]);
-    const counts = bandCounts(SRD_MONSTERS, NO_FILTERS);
+    const counts = bandCounts(srdMonsters(), NO_FILTERS);
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(334);
   });
 
   it('combines bands, types, sizes, movement, legendary and spellcasting', () => {
     const shown = filterMonsters(
-      SRD_MONSTERS,
+      srdMonsters(),
       { ...NO_FILTERS, bands: ['17'], types: ['dragon'], moves: ['swim'], legendary: true },
       name,
     );
@@ -334,16 +341,16 @@ describe('Monster Manual filters', () => {
     expect(shown.every((m) => m.type === 'dragon' && m.legendary && m.moves.includes('swim'))).toBe(
       true,
     );
-    const casters = filterMonsters(SRD_MONSTERS, { ...NO_FILTERS, spellcaster: true }, name);
+    const casters = filterMonsters(srdMonsters(), { ...NO_FILTERS, spellcaster: true }, name);
     expect(casters.map((m) => m.index)).toContain('lich');
     expect(casters.map((m) => m.index)).not.toContain('goblin');
-    const tiny = filterMonsters(SRD_MONSTERS, { ...NO_FILTERS, sizes: ['Tiny', 'Small'] }, name);
+    const tiny = filterMonsters(srdMonsters(), { ...NO_FILTERS, sizes: ['Tiny', 'Small'] }, name);
     expect(tiny.every((m) => m.size === 'Tiny' || m.size === 'Small')).toBe(true);
   });
 
   it('finds English and German names, ignoring case and accents', () => {
     const find = (query: string) =>
-      filterMonsters(SRD_MONSTERS, { ...NO_FILTERS, query }, name).map((m) => m.index);
+      filterMonsters(srdMonsters(), { ...NO_FILTERS, query }, name).map((m) => m.index);
     expect(find('owlb')).toEqual(['owlbear']);
     expect(find('eulenbar')).toEqual(['owlbear']);
     expect(find('roter drache')).toContain('adult-red-dragon');
@@ -361,7 +368,7 @@ describe('Monster Manual filters', () => {
 
 describe('monster builder drafts', () => {
   it('writes every SRD monster back as a block that reads the same', () => {
-    for (const m of SRD_MONSTERS) {
+    for (const m of srdMonsters()) {
       const b = parseStatblock(parse(m.yaml));
       const again = parseStatblock(parse(statblockYaml(b)));
       expect({ ...again, extra: {} }, m.index).toEqual({ ...b, extra: {} });
@@ -426,7 +433,7 @@ describe('own monsters', () => {
     });
     expect(ownMonster('x.md', parseStatblock(parse('ac: 3')), 'ac: 3')).toBeNull();
     const found = filterMonsters(
-      [...SRD_MONSTERS, m as SrdMonster],
+      [...srdMonsters(), m as SrdMonster],
       { ...NO_FILTERS, query: 'mire' },
       (x) => x.name,
     );

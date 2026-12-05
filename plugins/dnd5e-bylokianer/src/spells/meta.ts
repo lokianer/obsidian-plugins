@@ -4,7 +4,7 @@
 
 import type { Lang } from '../npc/races';
 import { DE_NAMES } from './de';
-import { DE_TEXTS } from './de-texts';
+import { deSpellTexts } from './data';
 import type { Ability, School, SpellClass, SrdSpell } from './model';
 
 export const SCHOOLS: readonly School[] = [
@@ -283,7 +283,7 @@ export function spellText(
   if (spell.summary !== undefined) {
     return { text: spell.summary[lang], higher: '', material: spell.material };
   }
-  const de = lang === 'de' ? DE_TEXTS[spell.index] : undefined;
+  const de = lang === 'de' ? deSpellTexts()[spell.index] : undefined;
   return {
     text: de?.text ?? spell.text,
     higher: de?.higher ?? spell.higher,
