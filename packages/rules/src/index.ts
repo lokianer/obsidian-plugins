@@ -4,6 +4,15 @@ export type * from './character';
 export * from './check';
 export * from './data';
 export { derive } from './derive';
+export {
+  attunementLimit,
+  BONUS_TARGETS,
+  carried,
+  coinValue,
+  type InventoryEffects,
+  inventoryEffects,
+  itemName,
+} from './items';
 export { multiclassBlockers } from './multiclass';
 export { levelOptions, restOptions, type ChoiceSlot } from './options';
 export * from './play';

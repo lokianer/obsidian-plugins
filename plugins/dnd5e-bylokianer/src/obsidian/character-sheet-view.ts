@@ -691,7 +691,8 @@ export class CharacterSheetView extends ItemView {
       const row = el.createDiv({ cls: 'dnd5e-cs-item' });
       const quantity =
         item.quantity !== undefined && item.quantity > 1 ? ` × ${item.quantity}` : '';
-      row.createSpan({ text: `${this.nameOf(item.item)}${quantity}` });
+      const name = item.item === undefined ? (item.name ?? '') : this.nameOf(item.item);
+      row.createSpan({ text: `${name}${quantity}` });
       if (item.equipped === true) pill(row, t('sheet.equipped'), true);
     }
   }

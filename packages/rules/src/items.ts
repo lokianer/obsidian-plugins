@@ -1,0 +1,286 @@
+// The inventory: item names, which items count (equipped, attuned within the limit, a usable
+// base), the armour, shield and weapons they make, their grants, weight and coins. Pure.
+
+import { ABILITIES } from './basics';
+import type { Bonus, Character, InventoryEntry, SheetItem } from './character';
+import type { Placed } from './collect';
+import type { Rules } from './data';
+import type { ArmorDef, Coin, Grant, ItemDef, Text, WeaponDef } from './model';
+
+/** What a manual bonus may go to; any other target is reported as `bonus <to>`. */
+export const BONUS_TARGETS: readonly string[] = [
+  'ac',
+  'initiative',
+  'hp',
+  'speed',
+  'attack',
+  'damage',
+  'saves',
+  ...ABILITIES.map((a) => `${a}-save`),
+  ...ABILITIES,
+  'spell-attack',
+  'spell-dc',
+];
+
+/** The generic magic items named after their base: `weapon-plus-1` of a longsword is `Longsword +1`. */
+const GENERIC = /^(?:armor|shield|weapon|ammunition)-plus-(\d)$/;
+
+type Base = ArmorDef | WeaponDef | ItemDef;
+
+/**
+ * The armour, weapon or ammunition a magic item is made of: its `of`, or the only one its record
+ * allows. Undefined when it has none (a ring); null when it needs one and `of` is missing or does
+ * not fit (`weapon-plus-1` of plate).
+ */
+function baseOf(
+  entry: InventoryEntry,
+  def: ItemDef,
+  rules: Rules,
+): { armor: ArmorDef } | { weapon: WeaponDef } | { ammunition: ItemDef } | null | undefined {
+  const base = def.magic?.base;
+  if (base === undefined) {
+    if (entry.of === undefined) return undefined;
+    const ammunition = def.id.startsWith('ammunition-') ? rules.item(entry.of) : undefined;
+    return ammunition?.category === 'ammunition' ? { ammunition } : null;
+  }
+  const id = entry.of ?? (base.ids.length === 1 ? base.ids[0] : undefined);
+  if (id === undefined) return null;
+  if (base.kind === 'armor') {
+    const armor = rules.armor(id);
+    return armor !== undefined && (base.ids.includes(armor.id) || base.ids.includes(armor.category))
+      ? { armor }
+      : null;
+  }
+  const weapon = rules.weapon(id);
+  return weapon !== undefined &&
+    (base.ids.includes('any') || base.ids.includes(weapon.id) || base.ids.includes(weapon.category))
+    ? { weapon }
+    : null;
+}
+
+const baseDef = (base: ReturnType<typeof baseOf>): Base | undefined =>
+  base == null
+    ? undefined
+    : 'armor' in base
+      ? base.armor
+      : 'weapon' in base
+        ? base.weapon
+        : base.ammunition;
+
+/** The armour, weapon, tool or item record of an id. */
+const recordOf = (id: string, rules: Rules) =>
+  rules.item(id) ?? rules.armor(id) ?? rules.weapon(id) ?? rules.tool(id);
+
+/**
+ * An entry's name: an own item's name; `Longsword +1` for a generic `+N` with its base; `Flame
+ * Tongue (Longsword)` for a named item with its base; else the record's name, or the raw id.
+ */
+export function itemName(entry: InventoryEntry, rules: Rules): Text {
+  if (entry.item === undefined) return { en: entry.name ?? '' };
+  const def = rules.item(entry.item);
+  const base =
+    def === undefined || entry.of === undefined ? undefined : baseDef(baseOf(entry, def, rules));
+  if (def === undefined || base === undefined) {
+    return recordOf(entry.item, rules)?.name ?? { en: entry.item };
+  }
+  const plus = GENERIC.exec(def.id)?.[1];
+  const join = (item: string, of: string) =>
+    plus === undefined ? `${item} (${of})` : `${of} +${plus}`;
+  const name: Text = { en: join(def.name.en, base.name.en) };
+  if (def.name.de !== undefined && base.name.de !== undefined) {
+    name.de = join(def.name.de, base.name.de);
+  }
+  return name;
+}
+
+/** The most magic items the character can attune to: 3, or the highest `attunement` grant. */
+export function attunementLimit(grants: readonly { grant: Grant }[]): number {
+  return grants.reduce(
+    (n, { grant }) => (grant.kind === 'attunement' ? Math.max(n, grant.max) : n),
+    3,
+  );
+}
+
+export interface InventoryEffects {
+  /** The body armour counted for AC: the best total of the equipped ones. */
+  body: { def: ArmorDef; plus: number; label: string } | null;
+  /** The shield counted for AC: the best of the equipped ones. */
+  shield: { plus: number; label: string } | null;
+  /** One per equipped weapon, magic or not. */
+  weapons: { def: WeaponDef; plus: number; label: string; name: Text }[];
+  /** The grants of the magic items that count, each placed as a feature with the item's id. */
+  grants: { grant: Grant; p: Placed }[];
+  /** `item <id>: of`, `attunement`, `attunement <id>`. */
+  problems: string[];
+  attunement: { used: number; max: number };
+  items: SheetItem[];
+}
+
+/**
+ * What the inventory puts on the sheet. A magic item counts while equipped and, when it requires
+ * attunement, attuned within the limit (the first distinct ids in note order, one copy each);
+ * armour and weapons count as their base whenever equipped, attuned or not. A magic armour's or
+ * shield's grants count only while it is the one counted for AC.
+ */
+export function inventoryEffects(
+  character: Character,
+  rules: Rules,
+  grants: readonly { grant: Grant }[],
+): InventoryEffects {
+  const max = attunementLimit(grants);
+  const problems: string[] = [];
+  const report = (code: string) => {
+    if (!problems.includes(code)) problems.push(code);
+  };
+  const attuned: string[] = [];
+  const rows = character.inventory.map((entry) => {
+    const def = entry.item === undefined ? undefined : rules.item(entry.item);
+    const magic = def?.magic;
+    const needs = magic?.attunement === true;
+    let bound = false;
+    if (def !== undefined && needs && entry.attuned === true) {
+      if (attuned.includes(def.id)) report(`attunement ${def.id}`);
+      else {
+        attuned.push(def.id);
+        if (attuned.length > max) report('attunement');
+        else bound = true;
+      }
+    }
+    const base = def === undefined ? undefined : baseOf(entry, def, rules);
+    if (def !== undefined && base === null) report(`item ${def.id}: of`);
+    // A plain armour or weapon id, or a magic item's usable base.
+    const plain = def === undefined ? entry.item : undefined;
+    const armor =
+      plain !== undefined
+        ? rules.armor(plain)
+        : base != null && 'armor' in base
+          ? base.armor
+          : undefined;
+    const weapon =
+      plain !== undefined
+        ? rules.weapon(plain)
+        : base != null && 'weapon' in base
+          ? base.weapon
+          : undefined;
+    const equipped = entry.equipped === true;
+    // Its magic counts: equipped, attuned when it must be, made of something usable.
+    const active = magic !== undefined && equipped && base !== null && (!needs || bound);
+    const plus = active ? (magic.plus ?? 0) : 0;
+    const ownAc = active
+      ? magic.grants.reduce(
+          (n, g) => (g.kind === 'ac-bonus' && g.when !== 'unarmored' ? n + g.value : n),
+          0,
+        )
+      : 0;
+    return { entry, def, magic, needs, armor, weapon, equipped, active, plus, ownAc };
+  });
+  type Row = (typeof rows)[number];
+
+  const best = (shield: boolean) =>
+    rows.reduce<{ row: Row; total: number } | null>((top, row) => {
+      if (!row.equipped || row.armor === undefined) return top;
+      if ((row.armor.category === 'shield') !== shield) return top;
+      const total = (shield ? 2 : row.armor.ac) + row.plus + row.ownAc;
+      return top === null || total > top.total ? { row, total } : top;
+    }, null)?.row;
+  const body = best(false);
+  const shield = best(true);
+  const label = (row: Row) => row.entry.item ?? '';
+
+  const itemGrants: { grant: Grant; p: Placed }[] = [];
+  for (const row of rows) {
+    const { def, magic } = row;
+    if (!row.active || def === undefined || magic === undefined) continue;
+    if (row.armor !== undefined && row !== body && row !== shield) continue;
+    const feature = {
+      id: def.id,
+      name: def.name,
+      level: 1,
+      text: def.text ?? def.name,
+      grants: magic.grants,
+      choices: [],
+    };
+    const p: Placed = { feature, from: 'item', choices: {}, at: null, owner: null };
+    for (const grant of feature.grants) itemGrants.push({ grant, p });
+  }
+
+  const items = rows.map((row, index): SheetItem => {
+    const { entry } = row;
+    const counted =
+      entry.item === undefined
+        ? row.equipped && (entry.bonuses?.length ?? 0) > 0
+        : row.armor !== undefined
+          ? row === body || row === shield
+          : row.weapon !== undefined
+            ? row.equipped
+            : row.active && (row.magic?.grants.length ?? 0) > 0;
+    return {
+      index,
+      name: itemName(entry, rules),
+      quantity: entry.quantity ?? 1,
+      equipped: row.equipped,
+      attuned: entry.attuned === true,
+      needsAttunement: row.needs,
+      counted,
+      partial: row.magic?.partial === true,
+      def: entry.item === undefined ? null : (recordOf(entry.item, rules) ?? null),
+    };
+  });
+
+  return {
+    body:
+      body?.armor === undefined ? null : { def: body.armor, plus: body.plus, label: label(body) },
+    shield: shield === undefined ? null : { plus: shield.plus, label: label(shield) },
+    weapons: rows.flatMap((row) =>
+      row.equipped && row.weapon !== undefined
+        ? [{ def: row.weapon, plus: row.plus, label: label(row), name: itemName(row.entry, rules) }]
+        : [],
+    ),
+    grants: itemGrants,
+    problems,
+    attunement: { used: attuned.length, max },
+    items,
+  };
+}
+
+/** The character's manual bonuses and those of its equipped own items. */
+export function activeBonuses(character: Character): Bonus[] {
+  return [
+    ...character.bonuses,
+    ...character.inventory.flatMap((entry) =>
+      entry.item === undefined && entry.equipped === true ? (entry.bonuses ?? []) : [],
+    ),
+  ];
+}
+
+/** Copper pieces per coin. */
+const IN_CP: Record<Coin, number> = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
+
+/** What the coins are worth, in gold pieces. */
+export function coinValue(coins: Partial<Record<Coin, number>>): number {
+  const cp = (Object.keys(IN_CP) as Coin[]).reduce((n, c) => n + (coins[c] ?? 0) * IN_CP[c], 0);
+  return cp / 100;
+}
+
+/**
+ * The weight carried, in pounds: each entry's weight (a magic item's base when it has none) times
+ * its quantity, and the coins at 50 to the pound; against the carrying capacity, Strength × 15.
+ */
+export function carried(
+  character: Character,
+  rules: Rules,
+  coins: Partial<Record<Coin, number>>,
+  strength: number,
+): { weight: number; capacity: number } {
+  let weight = 0;
+  for (const entry of character.inventory) {
+    if (entry.item === undefined) continue;
+    const def = rules.item(entry.item);
+    const each =
+      recordOf(entry.item, rules)?.weight ??
+      (def === undefined ? undefined : baseDef(baseOf(entry, def, rules))?.weight);
+    weight += (each ?? 0) * (entry.quantity ?? 1);
+  }
+  for (const c of Object.keys(IN_CP) as Coin[]) weight += (coins[c] ?? 0) / 50;
+  return { weight: Math.round(weight * 1000) / 1000, capacity: strength * 15 };
+}

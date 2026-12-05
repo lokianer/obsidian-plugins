@@ -1,7 +1,32 @@
 // A character as its note stores it (the choices), and its sheet as the engine computes it.
 
 import type { Ability, RuleSet } from './basics';
-import type { Recharge, Text } from './model';
+import type { ArmorDef, ItemDef, Recharge, Text, ToolDef, WeaponDef } from './model';
+
+/**
+ * A bonus the engine does not model, by target (`BONUS_TARGETS`): `{ to: 'ac', value: 1, why:
+ * 'Blessing' }`.
+ */
+export interface Bonus {
+  to: string;
+  value: number;
+  why: string;
+}
+
+/**
+ * One inventory entry: a rules item (`item`, with `of` the armour or weapon a magic item is made
+ * of) or an own item (`name`, `text`, `bonuses`). Defaults: quantity 1, not equipped, not attuned.
+ */
+export interface InventoryEntry {
+  item?: string;
+  name?: string;
+  of?: string;
+  quantity?: number;
+  equipped?: boolean;
+  attuned?: boolean;
+  text?: string;
+  bonuses?: Bonus[];
+}
 
 /** One level: the class it was taken in, its hit points, and every choice made at it. */
 export interface LevelEntry {
@@ -26,9 +51,9 @@ export interface Character {
   levels: LevelEntry[];
   /** The species', background's and origin feat's choices, by `<feature id>/<choice id>`. */
   choices: Record<string, string[]>;
-  inventory: { item: string; equipped?: boolean; quantity?: number }[];
-  /** What the engine does not model: `{ to: 'ac', value: 1, why: 'Ring of Protection' }`. */
-  bonuses: { to: string; value: number; why: string }[];
+  inventory: InventoryEntry[];
+  /** What the engine does not model. */
+  bonuses: Bonus[];
   /**
    * What a choice marked `rest` holds after the last Long Rest, by `<feature id>/<choice id>`:
    * the character level it was taken at and the whole list it holds from then on.
@@ -89,6 +114,23 @@ export interface SheetFeature {
   from: string;
 }
 
+/** One inventory entry on the sheet. */
+export interface SheetItem {
+  /** Its position in the inventory. */
+  index: number;
+  name: Text;
+  quantity: number;
+  equipped: boolean;
+  attuned: boolean;
+  needsAttunement: boolean;
+  /** Its effect is on the sheet now. */
+  counted: boolean;
+  /** Its effect changes a number only partly: the rest is its text. */
+  partial: boolean;
+  /** The rules record; null for an own item or an unknown id. */
+  def: ItemDef | ArmorDef | WeaponDef | ToolDef | null;
+}
+
 export interface Sheet {
   /** The rule set the character is built under. */
   rules: RuleSet;
@@ -119,7 +161,14 @@ export interface Sheet {
   features: SheetFeature[];
   proficiencies: Record<'armor' | 'weapon' | 'tool' | 'language', string[]>;
   masteries: string[];
-  /** Choices not made yet: `level 3: bard-subclass/subclass`, or `<key>` for creation. */
+  items: SheetItem[];
+  /** Distinct magic items attuned to, and the most allowed. */
+  attunement: { used: number; max: number };
+  /**
+   * Choices not made yet: `level 3: bard-subclass/subclass`, or `<key>` for creation; and what the
+   * inventory gets wrong: `item <id>: of` (no usable base), `attunement` (too many),
+   * `attunement <id>` (a second copy), `bonus <to>` (an unknown target).
+   */
   missing: string[];
   /** Ids the rules do not know: a class, subclass, feat, option or item. */
   unknown: string[];

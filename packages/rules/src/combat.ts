@@ -1,40 +1,23 @@
 // Armour class and weapon attacks. Pure.
 
-import type { Attack, Character, Value } from './character';
-import type { Rules } from './data';
+import type { Attack, Value } from './character';
 import type { Context } from './derive';
-import type { ArmorDef } from './model';
+import type { InventoryEffects } from './items';
 
 const sum = (sources: Value['sources']): Value => ({
   total: sources.reduce((n, s) => n + s.value, 0),
   sources,
 });
 
-/** The equipped body armour and whether a shield is equipped. */
-export function worn(
-  character: Character,
-  rules: Rules,
-): { body: ArmorDef | null; shield: boolean } {
-  let body: ArmorDef | null = null;
-  let shield = false;
-  for (const item of character.inventory) {
-    if (item.equipped !== true) continue;
-    const armor = rules.armor(item.item);
-    if (armor?.category === 'shield') shield = true;
-    else if (armor !== undefined && (body === null || armor.ac > body.ac)) body = armor;
-  }
-  return { body, shield };
-}
-
 /**
  * The best of: the worn armour, each unarmoured formula, and 10 + Dexterity; then the shield,
  * AC bonuses and manual bonuses.
  */
-export function armorClass(ctx: Context, armor: ReturnType<typeof worn>): Value {
+export function armorClass(ctx: Context, armor: InventoryEffects): Value {
   const { mod } = ctx;
   const candidates: { sources: Value['sources']; shield: boolean }[] = [];
   if (armor.body !== null) {
-    const { body } = armor;
+    const body = armor.body.def;
     // Heavy armour takes no Dexterity at all, not even a penalty.
     const dex =
       body.category === 'heavy'
@@ -42,7 +25,7 @@ export function armorClass(ctx: Context, armor: ReturnType<typeof worn>): Value 
         : body.dexMax === null
           ? mod.dex
           : Math.min(mod.dex, body.dexMax);
-    const sources = [{ label: body.id, value: body.ac }];
+    const sources = [{ label: armor.body.label, value: body.ac + armor.body.plus }];
     if (dex !== 0) sources.push({ label: 'dex', value: dex });
     candidates.push({ sources, shield: true });
   } else {
@@ -54,7 +37,7 @@ export function armorClass(ctx: Context, armor: ReturnType<typeof worn>): Value 
       shield: true,
     });
     for (const { grant } of ctx.grants) {
-      if (grant.kind !== 'ac' || (armor.shield && !grant.shield)) continue;
+      if (grant.kind !== 'ac' || (armor.shield !== null && !grant.shield)) continue;
       candidates.push({
         sources: [
           { label: grant.id, value: grant.base },
@@ -66,13 +49,16 @@ export function armorClass(ctx: Context, armor: ReturnType<typeof worn>): Value 
   }
   const best = candidates.reduce((a, b) => (sum(b.sources).total > sum(a.sources).total ? b : a));
   const sources = [...best.sources];
-  if (armor.shield && best.shield) sources.push({ label: 'shield', value: 2 });
+  if (armor.shield !== null && best.shield) {
+    sources.push({ label: armor.shield.label, value: 2 + armor.shield.plus });
+  }
   for (const { grant, p } of ctx.grants) {
     if (grant.kind !== 'ac-bonus') continue;
     if (grant.when === 'armored' && armor.body === null) continue;
+    if (grant.when === 'unarmored' && (armor.body !== null || armor.shield !== null)) continue;
     sources.push({ label: p.feature.id, value: grant.value });
   }
-  for (const bonus of ctx.character.bonuses) {
+  for (const bonus of ctx.bonuses) {
     if (bonus.to === 'ac') sources.push({ label: 'bonus', value: bonus.value });
   }
   return sum(sources);
@@ -80,12 +66,11 @@ export function armorClass(ctx: Context, armor: ReturnType<typeof worn>): Value 
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? String(n) : '');
 
-/** One attack per equipped weapon. */
-export function attacks(ctx: Context): Attack[] {
-  const { mod, rules } = ctx;
-  return ctx.character.inventory.flatMap((item) => {
-    const weapon = item.equipped === true ? rules.weapon(item.item) : undefined;
-    if (weapon === undefined) return [];
+/** One attack per equipped weapon, with its +N and the manual attack and damage bonuses. */
+export function attacks(ctx: Context, weapons: InventoryEffects['weapons']): Attack[] {
+  const { mod } = ctx;
+  const manual = (to: string) => ctx.bonuses.filter((b) => b.to === to);
+  return weapons.map(({ def: weapon, plus, label, name }) => {
     const finesse = weapon.properties.includes('finesse');
     const ability = weapon.ranged ? 'dex' : finesse && mod.dex > mod.str ? 'dex' : 'str';
     // Trained by category (`martial`), by weapon (`longsword`) or by category with a property
@@ -98,22 +83,23 @@ export function attacks(ctx: Context): Attack[] {
     const proficient = trained.some((id) => ctx.lists.weapon.includes(id));
     const toHit = [{ label: ability as string, value: mod[ability] }];
     if (proficient) toHit.push({ label: 'proficiency', value: ctx.proficiency });
+    if (plus !== 0) toHit.push({ label, value: plus });
     for (const { grant, p } of ctx.grants) {
       if (grant.kind === 'attack-bonus' && grant.ranged === weapon.ranged) {
         toHit.push({ label: p.feature.id, value: grant.value });
       }
     }
-    return [
-      {
-        id: weapon.id,
-        name: weapon.name,
-        toHit: sum(toHit),
-        damage: `${weapon.damage}${signed(mod[ability])}`,
-        type: weapon.type,
-        properties: weapon.properties,
-        mastery: weapon.mastery ?? null,
-        proficient,
-      },
-    ];
+    for (const b of manual('attack')) toHit.push({ label: 'bonus', value: b.value });
+    const damage = manual('damage').reduce((n, b) => n + b.value, mod[ability] + plus);
+    return {
+      id: weapon.id,
+      name,
+      toHit: sum(toHit),
+      damage: `${weapon.damage}${signed(damage)}`,
+      type: weapon.type,
+      properties: weapon.properties,
+      mastery: weapon.mastery ?? null,
+      proficient,
+    };
   });
 }

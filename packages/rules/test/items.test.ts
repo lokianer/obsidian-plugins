@@ -1,0 +1,399 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  attunementLimit,
+  type Bonus,
+  BONUS_TARGETS,
+  carried,
+  type Character,
+  coinValue,
+  derive,
+  type InventoryEntry,
+  itemName,
+  loadRules,
+  SRD_52,
+} from '../src/index';
+
+const srd = loadRules([SRD_52]);
+
+/** Wren Ashdown (reference.test.ts): halfling bard 6, Dex 16, with leather and a dagger. */
+function wren(...extra: InventoryEntry[]): Character {
+  return {
+    rules: '2024',
+    species: 'halfling',
+    background: 'criminal',
+    abilities: { str: 8, dex: 14, con: 12, int: 10, wis: 13, cha: 15 },
+    choices: {
+      'criminal-ability-scores/abilities': ['dex', 'dex', 'con'],
+      'origin-languages/languages': ['elvish', 'halfling'],
+    },
+    levels: [
+      {
+        class: 'bard',
+        hp: 'max',
+        choices: {
+          'bard-core/skills': ['deception', 'performance', 'persuasion'],
+          'bard-core/tools': ['lute', 'flute', 'drum'],
+          'bard-spellcasting/cantrips': ['vicious-mockery', 'minor-illusion'],
+          'bard-spellcasting/spells': ['healing-word', 'charm-person', 'thunderwave', 'sleep'],
+        },
+      },
+      {
+        class: 'bard',
+        hp: 'average',
+        choices: {
+          'bard-expertise/expertise': ['persuasion', 'deception'],
+          'bard-spellcasting/spells': ['detect-magic'],
+        },
+      },
+      {
+        class: 'bard',
+        hp: 'average',
+        choices: {
+          'bard-subclass/subclass': ['bard/college-of-lore'],
+          'lore-bonus-proficiencies/skills': ['arcana', 'insight', 'perception'],
+          'bard-spellcasting/spells': ['shatter'],
+        },
+      },
+      {
+        class: 'bard',
+        hp: 'average',
+        choices: {
+          'bard-asi-4/feat': ['ability-score-improvement'],
+          'ability-score-improvement/abilities': ['cha', 'cha'],
+          'bard-spellcasting/cantrips': ['mage-hand'],
+          'bard-spellcasting/spells': ['invisibility'],
+        },
+      },
+      {
+        class: 'bard',
+        hp: 'average',
+        choices: { 'bard-spellcasting/spells': ['hypnotic-pattern', 'dispel-magic'] },
+      },
+      { class: 'bard', hp: 'average', choices: { 'bard-spellcasting/spells': ['sending'] } },
+    ],
+    inventory: [{ item: 'leather', equipped: true }, { item: 'dagger', equipped: true }, ...extra],
+    bonuses: [],
+  };
+}
+
+const hero = (
+  species: string,
+  background: string,
+  classes: [string, number][],
+  inventory: InventoryEntry[],
+  abilities: Partial<Character['abilities']> = {},
+): Character => ({
+  rules: '2024',
+  species,
+  background,
+  abilities: { str: 16, dex: 14, con: 14, int: 12, wis: 10, cha: 16, ...abilities },
+  choices: {},
+  levels: classes.flatMap(([cls, n]) =>
+    Array.from({ length: n }, () => ({ class: cls, hp: 'average' as const, choices: {} })),
+  ),
+  inventory,
+  bonuses: [],
+});
+
+/** Corin Vale: human soldier, fighter 2 / wizard 1, Str 16. */
+const corin = (inventory: InventoryEntry[]) =>
+  hero(
+    'human',
+    'soldier',
+    [
+      ['fighter', 2],
+      ['wizard', 1],
+    ],
+    inventory,
+  );
+
+/** Sable Thorn: tiefling sage, warlock 5, Cha 16. */
+const sable = (inventory: InventoryEntry[]) =>
+  hero('tiefling', 'sage', [['warlock', 5]], inventory);
+
+const worn = (item: string, more: Partial<InventoryEntry> = {}): InventoryEntry => ({
+  item,
+  equipped: true,
+  attuned: true,
+  ...more,
+});
+
+describe('itemName', () => {
+  it('names a generic +N by its base, a named item with its base, an own item by its name', () => {
+    expect(itemName({ item: 'weapon-plus-1', of: 'longsword' }, srd)).toEqual({
+      en: 'Longsword +1',
+      de: 'Langschwert +1',
+    });
+    expect(itemName({ item: 'armor-plus-2', of: 'chain-mail' }, srd).en).toBe('Chain Mail +2');
+    expect(itemName({ item: 'flame-tongue', of: 'longsword' }, srd)).toEqual({
+      en: 'Flame Tongue (Longsword)',
+      de: 'Flammenzunge (Langschwert)',
+    });
+    expect(itemName({ name: 'Silver locket' }, srd)).toEqual({ en: 'Silver locket' });
+    expect(itemName({ item: 'weapon-plus-1' }, srd).en).toBe('Weapon, +1');
+    expect(itemName({ item: 'rope' }, srd).en).toBe(srd.item('rope')?.name.en);
+    expect(itemName({ item: 'leather' }, srd).en).toBe('Leather Armor');
+    expect(itemName({ item: 'no-such-thing' }, srd)).toEqual({ en: 'no-such-thing' });
+  });
+});
+
+describe('attunement', () => {
+  it('is 3, or the highest attunement grant', () => {
+    expect(attunementLimit([])).toBe(3);
+    expect(attunementLimit([{ grant: { kind: 'attunement', max: 4 } }])).toBe(4);
+  });
+
+  it('counts an item that needs attunement only while equipped and attuned', () => {
+    const plain = derive(wren(), srd);
+    const ring = derive(wren(worn('ring-of-protection')), srd);
+    expect(ring.ac.total).toBe(plain.ac.total + 1);
+    expect(ring.ac.sources).toContainEqual({ label: 'ring-of-protection', value: 1 });
+    for (const a of ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const) {
+      expect(ring.saves[a].total).toBe(plain.saves[a].total + 1);
+    }
+    expect(ring.attunement).toEqual({ used: 1, max: 3 });
+    const notAttuned = derive(wren(worn('ring-of-protection', { attuned: false })), srd);
+    expect(notAttuned.ac.total).toBe(plain.ac.total);
+    expect(notAttuned.saves.dex.total).toBe(plain.saves.dex.total);
+    const notEquipped = derive(wren(worn('ring-of-protection', { equipped: false })), srd);
+    expect(notEquipped.ac.total).toBe(plain.ac.total);
+    expect(notEquipped.attunement).toEqual({ used: 1, max: 3 });
+  });
+
+  it('counts the first three attuned items in note order and reports a fourth', () => {
+    const rings = ['ring-of-evasion', 'ring-of-free-action', 'ring-of-warmth'].map((id) =>
+      worn(id),
+    );
+    const sheet = derive(wren(...rings, worn('ring-of-protection')), srd);
+    expect(sheet.resistances).toContain('cold');
+    expect(sheet.ac.total).toBe(14);
+    expect(sheet.missing).toEqual(['attunement']);
+    expect(sheet.attunement).toEqual({ used: 4, max: 3 });
+    expect(sheet.items.map((i) => i.counted)).toEqual([true, true, false, false, true, false]);
+  });
+
+  it('attunes to one copy of an item only', () => {
+    const sheet = derive(wren(worn('ring-of-protection'), worn('ring-of-protection')), srd);
+    expect(sheet.ac.total).toBe(15);
+    expect(sheet.missing).toEqual(['attunement ring-of-protection']);
+  });
+
+  it('lets a Thief 13 attune to four', () => {
+    const thief = hero(
+      'human',
+      'criminal',
+      [['rogue', 13]],
+      ['ring-of-evasion', 'ring-of-free-action', 'ring-of-warmth', 'ring-of-protection'].map((id) =>
+        worn(id),
+      ),
+    );
+    thief.levels[2]!.choices = { 'rogue-subclass/subclass': ['rogue/thief'] };
+    const sheet = derive(thief, srd);
+    expect(sheet.missing).not.toContain('attunement');
+    expect(sheet.attunement).toEqual({ used: 4, max: 4 });
+    expect(sheet.ac.sources).toContainEqual({ label: 'ring-of-protection', value: 1 });
+  });
+});
+
+describe('magic weapons and armour', () => {
+  it('adds +N to a weapon attack and its damage, proficient as the base weapon', () => {
+    const plain = derive(corin([{ item: 'longsword', equipped: true }]), srd).attacks[0]!;
+    expect(plain.damage).toBe('1d8+3');
+    const [sword] = derive(
+      corin([{ item: 'weapon-plus-1', of: 'longsword', equipped: true }]),
+      srd,
+    ).attacks;
+    expect(sword).toMatchObject({
+      id: 'longsword',
+      name: { en: 'Longsword +1' },
+      damage: '1d8+4',
+      proficient: true,
+    });
+    expect(sword?.toHit.total).toBe(plain.toHit.total + 1);
+    expect(sword?.toHit.sources).toContainEqual({ label: 'weapon-plus-1', value: 1 });
+  });
+
+  it('uses the only base without an `of` (Staff of Power) and reports an unusable one', () => {
+    const staff = derive(sable([worn('staff-of-power')]), srd);
+    expect(staff.attacks[0]).toMatchObject({ id: 'quarterstaff', damage: '1d6+5' });
+    for (const of of [undefined, 'plate', 'lute']) {
+      const entry: InventoryEntry = { item: 'weapon-plus-1', equipped: true };
+      if (of !== undefined) entry.of = of;
+      const sheet = derive(wren(entry), srd);
+      expect(sheet.attacks.map((a) => a.id)).toEqual(['dagger']);
+      expect(sheet.missing).toEqual(['item weapon-plus-1: of']);
+      expect(sheet.items[2]).toMatchObject({ counted: false, name: { en: 'Weapon, +1' } });
+    }
+    const armour = derive(wren({ item: 'armor-plus-1', of: 'longsword', equipped: true }), srd);
+    expect(armour.ac.total).toBe(14);
+    expect(armour.missing).toEqual(['item armor-plus-1: of']);
+  });
+
+  it('wears the best body armour, each with its own +N', () => {
+    const sheet = derive(
+      wren(
+        { item: 'chain-mail', equipped: true },
+        { item: 'armor-plus-1', of: 'leather', equipped: true },
+      ),
+      srd,
+    );
+    expect(sheet.ac.total).toBe(16);
+    expect(sheet.ac.sources).toEqual([{ label: 'chain-mail', value: 16 }]);
+    const studded = derive(
+      wren({ item: 'armor-plus-3', of: 'studded-leather', equipped: true }),
+      srd,
+    );
+    expect(studded.ac.sources).toEqual([
+      { label: 'armor-plus-3', value: 15 },
+      { label: 'dex', value: 3 },
+    ]);
+  });
+
+  it("adds a magic armour's own AC bonus only while it is the armour counted", () => {
+    const alone = derive(wren(worn('dwarven-plate', { of: 'plate' })), srd);
+    expect(alone.ac.total).toBe(20);
+    expect(alone.ac.sources).toContainEqual({ label: 'dwarven-plate', value: 2 });
+    const beside = derive(
+      wren(worn('dwarven-plate', { of: 'half-plate' }), { item: 'plate', equipped: true }),
+      srd,
+    );
+    expect(beside.ac.total).toBe(18);
+    expect(beside.ac.sources).toEqual([{ label: 'plate', value: 18 }]);
+  });
+
+  it('counts one shield, the best', () => {
+    const sheet = derive(
+      wren({ item: 'shield', equipped: true }, { item: 'shield-plus-2', equipped: true }),
+      srd,
+    );
+    expect(sheet.ac.total).toBe(18);
+    expect(sheet.ac.sources).toContainEqual({ label: 'shield-plus-2', value: 4 });
+    expect(sheet.items.map((i) => i.counted)).toEqual([true, true, false, true]);
+  });
+
+  it('adds Bracers of Defense only without armour and shield', () => {
+    const bare = (...items: InventoryEntry[]) => {
+      const c = wren(...items);
+      c.inventory = c.inventory.filter((i) => i.item !== 'leather');
+      return derive(c, srd).ac.total;
+    };
+    expect(bare()).toBe(13);
+    expect(bare(worn('bracers-of-defense'))).toBe(15);
+    expect(bare(worn('bracers-of-defense'), { item: 'shield', equipped: true })).toBe(15);
+    expect(derive(wren(worn('bracers-of-defense')), srd).ac.total).toBe(14);
+  });
+});
+
+describe('ability and spell items', () => {
+  it('sets a lower score (Gauntlets of Ogre Power), never lowers one', () => {
+    expect(derive(wren(worn('gauntlets-of-ogre-power')), srd).abilities.str.score).toBe(19);
+    const strong = wren(worn('gauntlets-of-ogre-power'));
+    strong.abilities.str = 20;
+    expect(derive(strong, srd).abilities.str.score).toBe(20);
+  });
+
+  it('adds a spell bonus to every spellcasting class (Robe of the Archmagi)', () => {
+    const plain = derive(sable([]), srd).spellcasting[0]!;
+    const robed = derive(sable([worn('robe-of-the-archmagi')]), srd).spellcasting[0]!;
+    expect([robed.dc, robed.attack]).toEqual([plain.dc + 2, plain.attack + 2]);
+  });
+});
+
+describe('manual bonuses', () => {
+  const withBonuses = (...bonuses: Omit<Bonus, 'why'>[]) => {
+    const c = wren();
+    c.bonuses = bonuses.map((b) => ({ ...b, why: '' }));
+    return derive(c, srd);
+  };
+  const plain = derive(wren(), srd);
+
+  it('knows its targets', () => {
+    expect(BONUS_TARGETS).toEqual(
+      expect.arrayContaining(['ac', 'attack', 'damage', 'saves', 'dex-save', 'dex', 'spell-dc']),
+    );
+  });
+
+  it('raises a score (at most 30), and what follows it', () => {
+    const sheet = withBonuses({ to: 'dex', value: 2 });
+    expect(sheet.abilities.dex.score).toBe(18);
+    expect(sheet.saves.dex.total).toBe(plain.saves.dex.total + 1);
+    expect(sheet.skills.stealth?.total).toBe((plain.skills.stealth?.total ?? 0) + 1);
+    expect(sheet.ac.total).toBe(plain.ac.total + 1);
+    expect(withBonuses({ to: 'dex', value: 20 }).abilities.dex.score).toBe(30);
+  });
+
+  it('adds to attacks, damage, saves, a save and spellcasting', () => {
+    const sheet = withBonuses(
+      { to: 'attack', value: 1 },
+      { to: 'damage', value: 2 },
+      { to: 'saves', value: 1 },
+      { to: 'wis-save', value: 1 },
+      { to: 'spell-attack', value: 1 },
+      { to: 'spell-dc', value: 2 },
+    );
+    expect(sheet.attacks[0]?.toHit.total).toBe(plain.attacks[0]!.toHit.total + 1);
+    expect(sheet.attacks[0]?.damage).toBe('1d4+5');
+    expect(sheet.saves.str.total).toBe(plain.saves.str.total + 1);
+    expect(sheet.saves.wis.total).toBe(plain.saves.wis.total + 2);
+    expect(sheet.spellcasting[0]).toMatchObject({
+      attack: plain.spellcasting[0]!.attack + 1,
+      dc: plain.spellcasting[0]!.dc + 2,
+    });
+    expect(sheet.missing).toEqual([]);
+  });
+
+  it('reports an unknown target', () => {
+    const sheet = withBonuses({ to: 'armour', value: 1 });
+    expect(sheet.missing).toEqual(['bonus armour']);
+    expect(sheet.ac.total).toBe(plain.ac.total);
+  });
+
+  it("counts an own item's bonuses while it is equipped", () => {
+    const own = (equipped: boolean) =>
+      derive(
+        wren({ name: 'Lucky charm', equipped, bonuses: [{ to: 'ac', value: 1, why: '' }] }),
+        srd,
+      );
+    expect(own(true).ac.total).toBe(plain.ac.total + 1);
+    expect(own(false).ac.total).toBe(plain.ac.total);
+    expect(own(true).items[2]).toMatchObject({ counted: true, def: null });
+  });
+});
+
+describe('the inventory on the sheet', () => {
+  it('lists every entry with what counts', () => {
+    const sheet = derive(
+      wren({ item: 'rope', quantity: 2 }, { item: 'ammunition-plus-1', of: 'arrows' }),
+      srd,
+    );
+    expect(sheet.items.map((i) => [i.index, i.name.en, i.quantity, i.counted, i.partial])).toEqual([
+      [0, 'Leather Armor', 1, true, false],
+      [1, 'Dagger', 1, true, false],
+      [2, srd.item('rope')?.name.en, 2, false, false],
+      [3, 'Arrows +1', 1, false, true],
+    ]);
+    expect(sheet.items[0]?.def).toBe(srd.armor('leather'));
+    expect(sheet.unknown).toEqual([]);
+  });
+
+  it('reports an id the rules do not know', () => {
+    expect(derive(wren({ item: 'no-such-thing' }), srd).unknown).toEqual(['no-such-thing']);
+  });
+});
+
+describe('weight and coins', () => {
+  it('adds the weights and the coins against Strength × 15', () => {
+    const c = corin([
+      { item: 'chain-mail', equipped: true },
+      { item: 'longsword', equipped: true },
+    ]);
+    expect(carried(c, srd, { gp: 50 }, 16)).toEqual({ weight: 59, capacity: 240 });
+    expect(carried(corin([{ item: 'arrows', quantity: 20 }]), srd, {}, 10).weight).toBe(1);
+  });
+
+  it('values coins in gold', () => {
+    expect(coinValue({ gp: 1, sp: 5, cp: 50, pp: 1 })).toBe(12);
+    expect(coinValue({ ep: 3 })).toBe(1.5);
+  });
+});
