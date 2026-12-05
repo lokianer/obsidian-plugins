@@ -73,7 +73,13 @@ import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
 import { HitPointsModal } from '../../src/obsidian/hp-modal';
 import { readPlay, writeRest } from '../../src/character/play-note';
 import { RestModal, type RestDeps } from '../../src/obsidian/rest';
-import { restDialog } from '../../src/obsidian/register/character';
+import { inventoryWriter, restDialog } from '../../src/obsidian/register/character';
+import {
+  type Belongings,
+  inventoryChange,
+  readInventory,
+  stepCoins,
+} from '../../src/character/inventory-note';
 import type { Context } from '../../src/obsidian/register/context';
 import type { PlayState } from '@obsidian-plugins/rules';
 import { linkSpells } from '../../src/obsidian/spell-links';
@@ -2819,6 +2825,10 @@ describe('character sheet', () => {
     const removeLevel = vi.fn();
     const play = vi.fn<(path: string, change: (s: PlayState) => PlayState) => void>();
     const rest = vi.fn();
+    const inventory = vi.fn<(path: string, change: (b: Belongings) => Belongings) => void>();
+    const addItem = vi.fn();
+    const coins = vi.fn();
+    const confirm = vi.fn(() => Promise.resolve(true));
     const path = `${PARTY_DIR}/${name}.md`;
     const view = new CharacterSheetView({} as WorkspaceLeaf, {
       t: createT(lang),
@@ -2839,6 +2849,10 @@ describe('character sheet', () => {
       removeLevel,
       play,
       rest,
+      inventory,
+      addItem,
+      coins,
+      confirm,
     });
     root.appendChild(view.contentEl);
     await view.setState({ path }, { history: false });
@@ -2862,6 +2876,10 @@ describe('character sheet', () => {
       rest,
       changed,
       all,
+      inventory,
+      addItem,
+      coins,
+      confirm,
     };
   };
   const tab = (el: HTMLElement, name: string) =>
@@ -3693,6 +3711,253 @@ describe('character sheet', () => {
         expect(fm.rest_choices).toEqual({ [SPELLS]: 'x' });
         expect(notices).toEqual([
           'The rest was saved, the changed choices were not: rest_choices in the note cannot be read.',
+        ]);
+      });
+    });
+  });
+
+  describe('inventory', () => {
+    /** Corin with more entries (and keys) in his note. */
+    const corin = (
+      inventory: unknown[],
+      more: Record<string, unknown> = {},
+    ): Record<string, unknown> => ({
+      ...structuredClone(front('Corin Vale')),
+      inventory: [
+        { item: 'chain-mail', equipped: true },
+        { item: 'longsword', equipped: true },
+        ...inventory,
+      ],
+      ...more,
+    });
+    const row = (el: HTMLElement, name: string) => {
+      const found = [...el.querySelectorAll<HTMLElement>('.dnd5e-inv-item')].find(
+        (r) => r.querySelector('.dnd5e-inv-name')?.textContent?.startsWith(name) === true,
+      );
+      if (found === undefined) throw new Error(`no row ${name}`);
+      return found;
+    };
+    const stat = (el: HTMLElement, label: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-inv-stats .dnd5e-tile')]
+        .find((tl) => tl.querySelector('.dnd5e-tile-label')?.textContent === label)
+        ?.querySelector('.dnd5e-tile-value')?.textContent;
+    type Inventory = { mock: { calls: [string, (b: Belongings) => Belongings][] } };
+    /** Every inventory change so far applied in turn to the note's belongings. */
+    const applied = (fm: Record<string, unknown>, inventory: Inventory) =>
+      inventory.mock.calls.reduce((b, [, change]) => change(b), readInventory(fm).state);
+    const RING = { item: 'ring-of-protection', equipped: true, attuned: true };
+    const click = (target: Element | null | undefined) => {
+      if (!target) throw new Error('nothing to click');
+      target.dispatchEvent(new MouseEvent('click'));
+    };
+
+    it('shows an attuned ring on the sheet and ends the attunement', async () => {
+      const fm = corin([RING]);
+      const { el, inventory } = await open('Corin Vale', 'en', fm);
+      const without = await open('Corin Vale', 'en', corin([]));
+      const ac = (e: HTMLElement) => Number(texts(e, '.dnd5e-cs-tiles .dnd5e-tile-value')[0]);
+      expect(ac(el)).toBe(ac(without.el) + 1);
+      tab(el, 'Inventory');
+      expect(stat(el, 'Attuned')).toBe('1 / 3');
+      const ring = row(el, 'Ring of Protection');
+      expect(texts(ring, '.dnd5e-inv-counted')).toEqual(['on the sheet']);
+      const attune = ring.querySelector<HTMLButtonElement>('.dnd5e-inv-attune')!;
+      expect(attune.getAttribute('aria-pressed')).toBe('true');
+      click(attune);
+      expect(inventory).toHaveBeenCalledTimes(1);
+      expect(inventory.mock.calls[0]?.[0]).toBe(`${PARTY_DIR}/Corin Vale.md`);
+      expect(applied(fm, inventory).items[2]).toEqual({
+        item: 'ring-of-protection',
+        equipped: true,
+      });
+    });
+
+    it('steps a quantity relative to the note, so two clicks give two more', async () => {
+      const fm = corin([{ item: 'dagger', quantity: 2 }]);
+      const { el, inventory } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      const dagger = row(el, 'Dagger');
+      expect(texts(dagger, '.dnd5e-inv-name')).toEqual(['Dagger × 2']);
+      click(dagger.querySelector('.dnd5e-inv-more'));
+      expect(inventory.mock.calls[0]![1](readInventory(fm).state).items[2]?.quantity).toBe(3);
+      click(dagger.querySelector('.dnd5e-inv-more'));
+      expect(applied(fm, inventory).items[2]?.quantity).toBe(4);
+      const less = row(el, 'Longsword').querySelector<HTMLButtonElement>('.dnd5e-inv-less');
+      expect(less?.disabled).toBe(true);
+    });
+
+    it('disables a fourth attunement; the change checks the limit again in the note', async () => {
+      const three = [
+        RING,
+        { item: 'cloak-of-protection', equipped: true, attuned: true },
+        { item: 'amulet-of-health', equipped: true, attuned: true },
+      ];
+      const bracers = { item: 'bracers-of-defense' };
+      const full = await open('Corin Vale', 'en', corin([...three, bracers]));
+      tab(full.el, 'Inventory');
+      expect(stat(full.el, 'Attuned')).toBe('3 / 3');
+      const fourth = row(full.el, 'Bracers of Defense').querySelector<HTMLButtonElement>(
+        '.dnd5e-inv-attune',
+      )!;
+      expect(fourth.disabled).toBe(true);
+      expect(fourth.getAttribute('aria-label')).toBe(
+        'Attuned to 3 items already: end an attunement first.',
+      );
+      // Two attuned when drawn, a third attuned elsewhere before the write: the change refuses.
+      const fm = corin([...three.slice(0, 2), bracers]);
+      const { el, inventory } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      click(row(el, 'Bracers of Defense').querySelector('.dnd5e-inv-attune'));
+      const change = inventory.mock.calls[0]![1];
+      const now = readInventory(corin([...three, bracers])).state;
+      expect(change(now)).toBe(now);
+      expect(change(readInventory(fm).state).items[4]?.attuned).toBe(true);
+    });
+
+    it('asks before removing, and shows the coins held with their total', async () => {
+      const fm = corin([{ item: 'dagger' }], { coins: { gp: 120, sp: 4 } });
+      const { el, inventory, confirm } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      expect(texts(el, '.dnd5e-inv-coins .dnd5e-tile-label')).toEqual(['SP', 'GP']);
+      expect(texts(el, '.dnd5e-inv-coins .dnd5e-tile-value')).toEqual(['4', '120']);
+      expect(texts(el, '.dnd5e-inv-total')).toEqual(['≈ 120.4 GP']);
+      confirm.mockResolvedValueOnce(false);
+      click(row(el, 'Dagger').querySelector('.dnd5e-inv-remove'));
+      await Promise.resolve();
+      expect(confirm).toHaveBeenCalledWith(
+        'Remove item',
+        'Remove Dagger from the inventory?',
+        'Remove',
+      );
+      expect(inventory).not.toHaveBeenCalled();
+      click(row(el, 'Dagger').querySelector('.dnd5e-inv-remove'));
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(inventory).toHaveBeenCalledTimes(1);
+      expect(applied(fm, inventory).items.map((e) => e.item)).toEqual(['chain-mail', 'longsword']);
+    });
+
+    it('opens the Coins and Add item dialogs', async () => {
+      const { el, coins, addItem } = await open('Corin Vale', 'en', corin([]));
+      tab(el, 'Inventory');
+      click(el.querySelector('.dnd5e-inv-coins-button'));
+      click(el.querySelector('.dnd5e-inv-add'));
+      expect(coins).toHaveBeenCalledWith(`${PARTY_DIR}/Corin Vale.md`);
+      expect(addItem).toHaveBeenCalledWith(`${PARTY_DIR}/Corin Vale.md`);
+    });
+
+    it("shows and edits a hand-written note's inventory, never its AC", async () => {
+      const fm: Record<string, unknown> = {
+        ...structuredClone(front('Orrin Quill')),
+        inventory: ['rapier', { name: 'Lucky coin', text: 'From **Mira**.' }],
+        coins: { gp: 12, cp: 50 },
+      };
+      const { el, inventory } = await open('Orrin Quill', 'en', fm);
+      expect(texts(el, '.dnd5e-inv-name')).toEqual(['Rapier', 'Lucky coin']);
+      expect(texts(el, '.dnd5e-inv-total')).toEqual(['≈ 12.5 GP']);
+      expect(texts(row(el, 'Lucky coin'), '.dnd5e-inv-text-body')).toEqual(['From **Mira**.']);
+      expect(el.querySelectorAll('.dnd5e-inv-counted')).toHaveLength(0);
+      click(row(el, 'Rapier').querySelector('.dnd5e-inv-equip'));
+      const written = structuredClone(fm);
+      expect(inventoryChange(written, inventory.mock.calls[0]![1])).toBe(true);
+      expect(written.inventory).toEqual([
+        { item: 'rapier', equipped: true },
+        (fm.inventory as unknown[])[1],
+      ]);
+      expect(written.ac).toBe(14);
+    });
+
+    it('says in words what the inventory gets wrong', async () => {
+      const fm = corin([], {
+        inventory: [{ item: 'weapon-plus-1', equipped: true }, 42],
+        bonuses: [{ to: 'luck', value: 1 }],
+      });
+      const { el } = await open('Corin Vale', 'en', fm);
+      expect(texts(el, '.dnd5e-cs-warning').join(' ')).not.toContain('weapon-plus-1');
+      tab(el, 'Inventory');
+      expect(texts(el, '.dnd5e-inv-warning')).toEqual([
+        'Could not read: inventory 2',
+        'Weapon, +1 adds nothing: the note does not say which armor or weapon it is made of (of).',
+        'A bonus to "luck" adds nothing: no such target.',
+      ]);
+    });
+
+    it('lists, adds and removes bonuses', async () => {
+      const fm = corin([], { bonuses: [{ to: 'ac', value: 1, why: 'blessing' }] });
+      const { el, inventory } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      expect(texts(el, '.dnd5e-inv-bonus-text')).toEqual(['+1 AC — blessing']);
+      click(el.querySelector('.dnd5e-inv-bonus-remove'));
+      expect(applied(fm, inventory).bonuses).toEqual([]);
+      const form = el.querySelector<HTMLElement>('.dnd5e-inv-bonus-form')!;
+      const select = form.querySelector('select')!;
+      expect([...select.options].map((o) => o.text)).toContain('Strength save');
+      select.value = 'str-save';
+      const [value, why] = [...form.querySelectorAll('input')];
+      const add = form.querySelector<HTMLButtonElement>('button')!;
+      value!.value = 'x';
+      value!.dispatchEvent(new Event('input'));
+      expect(add.disabled).toBe(true);
+      value!.value = '2';
+      value!.dispatchEvent(new Event('input'));
+      expect(add.disabled).toBe(false);
+      why!.value = 'Stone of Good Luck';
+      click(add);
+      expect(inventory.mock.calls[1]![1](readInventory(fm).state).bonuses[1]).toEqual({
+        to: 'str-save',
+        value: 2,
+        why: 'Stone of Good Luck',
+      });
+    });
+
+    it('speaks German: Einstimmung, Traglast, GM, kilograms', async () => {
+      const fm = corin([RING], { coins: { gp: 50 } });
+      const { el } = await open('Corin Vale', 'de', fm);
+      tab(el, 'Ausrüstung');
+      expect(stat(el, 'Einstimmung')).toBe('1 / 3');
+      // Chain mail 55 lb, longsword 3 lb, 50 gp 1 lb: 59 lb of Strength 17 × 15 = 255 lb.
+      expect(stat(el, 'Traglast')).toBe('29,5 / 127,5 kg');
+      expect(texts(el, '.dnd5e-inv-coins .dnd5e-tile-label')).toEqual(['GM']);
+      expect(texts(el, '.dnd5e-inv-total')).toEqual(['≈ 50 GM']);
+      expect(texts(el, '.dnd5e-inv-name')).toContain('Ring des Schutzes');
+    });
+
+    describe('writing', () => {
+      const PATH = `${PARTY_DIR}/Corin Vale.md`;
+      const writer = (fm: Record<string, unknown>) => {
+        const fake = {
+          vault: { getFileByPath: (p: string) => (p === PATH ? { path: p } : null) },
+          fileManager: {
+            processFrontMatter: (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
+              fn(fm);
+              return Promise.resolve();
+            },
+          },
+        };
+        return inventoryWriter({ t, plugin: { app: fake } } as unknown as Context);
+      };
+      const settle = async () => {
+        for (let i = 0; i < 3; i++) await Promise.resolve();
+      };
+
+      it('writes a change, and says nothing for one that changes nothing', async () => {
+        const fm = corin([], { coins: { gp: 3 } });
+        notices.length = 0;
+        writer(fm)(PATH, stepCoins({ gp: 2 }));
+        writer(fm)(PATH, stepCoins({ gp: -9 }));
+        await settle();
+        expect(fm.coins).toEqual({ gp: 5 });
+        expect(notices).toEqual([]);
+      });
+
+      it('says so when the note refuses the change', async () => {
+        const fm = corin([], { coins: 120 });
+        notices.length = 0;
+        writer(fm)(PATH, stepCoins({ gp: 2 }));
+        await settle();
+        expect(fm.coins).toBe(120);
+        expect(notices).toEqual([
+          "Could not write the change: the note's inventory, coins or bonuses cannot be read.",
         ]);
       });
     });

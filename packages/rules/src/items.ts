@@ -131,7 +131,7 @@ export interface InventoryEffects {
  * total, `dex` (the Dexterity modifier) included.
  */
 export function inventoryEffects(
-  character: Character,
+  character: Pick<Character, 'inventory'>,
   rules: Rules,
   grants: readonly { grant: Grant }[],
   dex = 0,
@@ -279,7 +279,7 @@ export function coinValue(coins: Partial<Record<Coin, number>>): number {
  * its quantity, and the coins at 50 to the pound; against the carrying capacity, Strength × 15.
  */
 export function carried(
-  character: Character,
+  character: Pick<Character, 'inventory'>,
   rules: Rules,
   coins: Partial<Record<Coin, number>>,
   strength: number,

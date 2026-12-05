@@ -97,7 +97,6 @@
 .dnd5e-cs-skill,
 .dnd5e-cs-attack,
 .dnd5e-cs-resource,
-.dnd5e-cs-item,
 .dnd5e-cs-level {
   display: flex;
   flex-wrap: wrap;

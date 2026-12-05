@@ -9,6 +9,7 @@ import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
+import { type Belongings, inventoryChange } from '../../character/inventory-note';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
 import { playChange, readPlay, writeRest } from '../../character/play-note';
 import { roll } from '../../dice/formula';
@@ -131,6 +132,39 @@ export function restDialog(ctx: Context, rules: () => Rules) {
   };
 }
 
+/**
+ * Writes an inventory change into the note at `path`, against the note as it stands then. Says so
+ * when the write fails or the note refuses it (its `inventory`, `coins` or `bonuses` cannot be
+ * read); a change that changes nothing (an attunement over the limit) writes nothing, silently.
+ */
+export function inventoryWriter(ctx: Context) {
+  const { t } = ctx;
+  const { app } = ctx.plugin;
+  return (path: string, change: (b: Belongings) => Belongings): void => {
+    const failed = () => new Notice(t('sheet.inventoryFailed'));
+    const file = app.vault.getFileByPath(path);
+    if (file === null) {
+      failed();
+      return;
+    }
+    let refused = false;
+    app.fileManager
+      .processFrontMatter(file, (fm: Record<string, unknown>) => {
+        // An operation returns its input when it changes nothing.
+        let same = false;
+        const written = inventoryChange(fm, (b) => {
+          const next = change(b);
+          same = next === b;
+          return next;
+        });
+        refused = !written && !same;
+      })
+      .then(() => {
+        if (refused) failed();
+      }, failed);
+  };
+}
+
 export function registerCharacters(ctx: Context): void {
   const { plugin, t } = ctx;
   const { app } = plugin;
@@ -203,6 +237,11 @@ export function registerCharacters(ctx: Context): void {
             .catch(failed);
         },
         rest,
+        inventory: inventoryWriter(ctx),
+        // The Add item and Coins dialogs come with the next slice.
+        addItem: () => undefined,
+        coins: () => undefined,
+        confirm: (title, text, ok) => confirm(app, t, title, text, ok),
       }),
   );
 

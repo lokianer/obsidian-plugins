@@ -11,6 +11,9 @@ import { pill } from './ui/blocks';
 
 export type Change = (s: PlayState) => PlayState;
 
+/** `+3`, `+0`, `−1` (a true minus sign). */
+export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
+
 /**
  * A new count from the count the note has when the change is written: every control changes the
  * state relative to it, so clicks made before the sheet redraws all count.

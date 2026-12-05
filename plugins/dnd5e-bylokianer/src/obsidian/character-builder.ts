@@ -30,14 +30,8 @@ import {
 import type { StringKey, T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import type { SrdSpell } from '../spells/model';
-import {
-  abilityColumn,
-  builtTiles,
-  feetText,
-  keyTiles,
-  sheetHead,
-  signed,
-} from './character-sheet-view';
+import { abilityColumn, builtTiles, feetText, keyTiles, sheetHead } from './character-sheet-view';
+import { signed } from './sheet-play';
 import { drawSlot, pill, type SlotDeps, slotName, tile } from './choice-slots';
 import { sectionHead } from './ui/blocks';
 
