@@ -8,6 +8,25 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Inventory** (character builder, phase C5): the SRD 5.2.1 adventuring gear, armour, weapons and
+  tools with cost and weight, and 328 magic items with attunement, in English and German, in
+  `packages/rules`. The engine counts equipped magic items: `+N` armour, shields and weapons, rings,
+  cloaks, bracers and the like in Armor Class, saving throws, attacks, spell attacks and DCs, the best
+  body armour with Dexterity, attunement (three items, one rule for the sheet and the engine), weight
+  carried and coins. Anything it cannot calculate in full is marked "not calculated", never wrong.
+- **Keys** `inventory` (SRD ids, `of`, `quantity`, `equipped`, `attuned`, own items with `name`, `text`
+  and `bonuses`), `coins` and `bonuses` (manual bonuses to AC, initiative, hit points, speed, attacks,
+  damage, saves, abilities, spell attack and DC), read leniently and written line by line.
+- **Inventory tab** on the character sheet (also for hand-written notes): equip, attune, quantity,
+  descriptions, coin tiles, weight against capacity, manual bonuses, with the Add item and Coins
+  dialogs (search the SRD in both languages; own items; Gain and Spend).
+- **Starting equipment** in the New character dialog: the class's and the background's printed options
+  (A, B, C) with picks for "of your choice" items; the items land in `inventory`, the gold in `coins`.
+  Replaces the armour, shield and weapon pickers.
+- **Example vault:** Corin (Ring of Protection, Longsword +1, coins), Wren (two Potions of Healing, an
+  own lute, coins), Sable (Wand of the War Mage +1) and the hand-written Orrin with belongings; four
+  rows in `Home.md`.
+
 - **Play state** (character builder, phase C4): the character sheet tracks hit points (a small
   dialog: Damage, Heal, Temporary), conditions, death saves, exhaustion, Heroic Inspiration, spell
   and Pact Magic slots, resources and Hit Point Dice, stored as `hp_current`, `hp_temp`, `spent`,

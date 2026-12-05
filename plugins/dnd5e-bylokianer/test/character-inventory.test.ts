@@ -36,13 +36,15 @@ const ref = (index: number, key: string) => ({ index, key });
 const rules = loadRules([SRD_52]);
 
 describe('readInventory', () => {
-  it("reads Corin's example note: two entries, no coins", () => {
+  it("reads Corin's example note: four entries, coins", () => {
     const { state, problems } = readInventory(party('Corin Vale'));
     expect(state.items).toEqual([
       { item: 'chain-mail', equipped: true },
-      { item: 'longsword', equipped: true },
+      { item: 'weapon-plus-1', of: 'longsword', equipped: true },
+      { item: 'ring-of-protection', equipped: true, attuned: true },
+      { item: 'rope' },
     ]);
-    expect(state.coins).toEqual({});
+    expect(state.coins).toEqual({ gp: 37, sp: 8 });
     expect(state.bonuses).toEqual([]);
     expect(problems).toEqual([]);
   });

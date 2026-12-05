@@ -48,6 +48,7 @@ inventory:
   - { item: leather, equipped: true }
   - { item: dagger, equipped: true }
   - { item: sickle, equipped: true }
+  - { item: wand-of-the-war-mage-plus-1, equipped: true, attuned: true }
 spent: { pact: 1 }
 conditions: [poisoned]
 hp_current: 38

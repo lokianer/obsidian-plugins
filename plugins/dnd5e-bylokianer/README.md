@@ -594,7 +594,43 @@ into the **Folder for built characters** (Settings, default `Party`, inside the 
 scores: the standard array, point buy (27 points), rolled (4d6, drop the lowest) or typed (3-18).
 Spells come from the plugin's SRD spell list filtered by class and level. Choices whose count grows
 with the level (Eldritch Invocations, Metamagic, spells) are stored per level as what that level adds.
-Only the 2024 rules in the dialog for now; the starting equipment is shown as text.
+Starting equipment: the class and the background each offer their printed options (A, B, C); take
+one and the items land in `inventory` (armour, shield and weapons equipped, packs unpacked) and the
+gold in `coins`. Items printed as "of your choice" (an instrument, a holy symbol) take a pick from a
+list. Only the 2024 rules in the dialog for now.
+
+**Inventory.** The Inventory tab lists what a character carries, in the order of the note: name and
+quantity, **Equip**, **Attune** (for a magic item that requires attunement and for your own items),
+plus and minus for the quantity, a description and a remove button. The tiles show the coins held (and
+their worth in gold), attunement (`used / 3`) and the weight carried against the capacity of 15 pounds per point of
+Strength (no penalties are applied). **Add item** searches the SRD 5.2.1 gear, armour, weapons,
+tools and magic items (English and German names) or takes an own item with free text and optional
+bonuses; a generic item (Weapon, +1) asks what it is made of. **Coins** gains and spends coins
+(cp, sp, ep, gp, pp) and refuses to spend more than is held. Hand-written notes get the same panel.
+Three keys hold it all, plain YAML:
+
+```yaml
+inventory:
+  - { item: chain-mail, equipped: true } # an SRD id; armour and weapons count when equipped
+  - { item: weapon-plus-1, of: longsword, equipped: true } # a generic magic item says what it is made of
+  - { item: ring-of-protection, equipped: true, attuned: true }
+  - { item: potion-of-healing, quantity: 2 }
+  - name: Teacher's lute # an own item: a name, free text, optional bonuses
+    text: A battered lute.
+    bonuses: [{ to: ac, value: 1, why: Teacher's lute }]
+coins: { gp: 37, sp: 8 } # cp, sp, ep, gp, pp; zero is left out
+bonuses: # manual bonuses on the sheet
+  - { to: initiative, value: 2, why: Alert }
+```
+
+A bonus goes `to` one of `ac`, `initiative`, `hp`, `speed`, `attack`, `damage`, `saves`, a save
+(`str-save` ... `cha-save`), an ability (`str` ... `cha`), `spell-attack` or `spell-dc`; any other
+target is reported on the sheet, never silently ignored. A magic item that is equipped (and attuned,
+where it requires attunement) adds its bonus to Armor Class, saving throws, attacks and so on: the
+best body armour with its Dexterity is counted, `+N` weapons add to attack and damage, and an item
+the engine cannot calculate in full is marked "not calculated". At most three items may be attuned;
+a fourth is refused. An entry without a name or an id, or a value the plugin cannot read, is
+reported on the tab and left in the note untouched.
 
 **Level up, Choose again, Remove.** On the sheet's Levels tab (and with the command **Level up
 character**) **Level up** opens a dialog for the next level: the class (the character's own or any

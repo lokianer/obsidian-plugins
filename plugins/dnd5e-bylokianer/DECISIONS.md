@@ -1200,6 +1200,39 @@ Plan `docs/superpowers/plans/2026-12-04-catalogue-k4-more-books.md`.
   concentration in the note (the fight tracks it, the note does not); adopting a note's change
   against the note's maximum now rather than the combatant's maximum from load (final review M6).
 
+## 2026-12-05 · Character builder C5: inventory
+
+- **Keys.** `inventory` (list of entries `{ item | name, of?, quantity?, equipped?, attuned?, text?,
+bonuses? }`), `coins: { cp, sp, ep, gp, pp }`, `bonuses: [{ to, value, why }]`. English keys, plain
+  YAML a reader without the plugin understands. Defaults are left out (`quantity: 1`, not equipped,
+  zero coins); a string entry is an id.
+- **Data.** SRD 5.2.1 gear, armour, weapons and tools with cost and weight (`items.json`), 328 magic
+  items with their text in English and German and their effect as grants (`magic-items.json`); the
+  generic `armor|shield|weapon|ammunition-plus-N` items name their base with `of`. The attribution line
+  on the sheet covers the item texts. Rod of the Pact Keeper is not in SRD 5.2.1; the example uses the
+  Wand of the War Mage +1.
+- **Equipped is what counts.** Armour, shield and weapons count for AC and attacks only when equipped; of
+  several body armours the best total (with Dexterity) counts. An `ac-bonus` of an armour or shield
+  item counts only with that item as the counted body armour or shield.
+- **One attunement rule** for the sheet and the engine: an item is attuned when it is marked attuned and
+  is a magic item that requires attunement or an own item. Three at most; a second attuned copy of the same
+  item is reported (`attunement <id>`). The toggle refuses the fourth.
+- **No silent wrong numbers.** What the engine cannot calculate is reported (`item <id>: of`,
+  `attunement`, `bonus <to>`) and shown as "not calculated", never guessed.
+- **Own items** carry free text and optional bonuses, counted only while equipped; homebrew items the
+  player attunes need attunement.
+- **Manual bonuses** go to a fixed list of targets; an unknown target is reported, not applied.
+- **Weight and coins.** Weight is the sum of weights times quantity against 15 pounds per point of Strength
+  (kilograms at half the pounds in German); a coin's worth in gold by the SRD rates. Coins refuse a spend beyond what is held.
+- **Made of** is preselected from the search: a base typed in the search is taken, otherwise the select is
+  empty and Add stays disabled until one is chosen.
+- **Starting equipment** is data per class and background (typed by hand from the printed text, checked
+  against it by a test); "of your choice" items take a pick from the matching records (tools of a
+  category, holy symbols). The SRD gear table has no Spellbook; it is added as a record.
+- **Left out:** mounts, vehicles, services and trade goods; buying and selling; change making;
+  encumbrance penalties; magic ammunition on attacks; charges of wands and staffs as dots; tomes as
+  automatic increases; the SRD 5.1 item texts (C7); lazy loading of the item data (roadmap item 5).
+
 ## 2026-12-05 · Catalogues K5: the Monster Manual (2025)
 
 Plan `docs/superpowers/plans/2026-12-05-catalogue-k5-monster-manual-2025.md`.
