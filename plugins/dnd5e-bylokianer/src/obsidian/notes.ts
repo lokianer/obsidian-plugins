@@ -1,6 +1,6 @@
-// The adapter's read side: every Markdown note with its cached frontmatter, as the core expects.
+// The adapter's read side: a Markdown note with its cached frontmatter, as the core expects.
 
-import type { App, CachedMetadata } from 'obsidian';
+import type { App, CachedMetadata, TFile } from 'obsidian';
 
 import { hasFrontmatterContent } from '../frontmatter';
 import type { NoteInput } from '../types';
@@ -14,16 +14,13 @@ function mayBeBroken(cache: CachedMetadata | null): boolean {
   );
 }
 
-export async function collectNotes(app: App): Promise<NoteInput[]> {
-  return Promise.all(
-    app.vault.getMarkdownFiles().map(async (file): Promise<NoteInput> => {
-      const cache = app.metadataCache.getFileCache(file);
-      const note: NoteInput = { path: file.path, frontmatter: cache?.frontmatter };
-      // Only these few notes are read: an empty block parses to nothing too and is fine.
-      if (mayBeBroken(cache) && hasFrontmatterContent(await app.vault.cachedRead(file))) {
-        note.frontmatterBroken = true;
-      }
-      return note;
-    }),
-  );
+/** A note with its cached frontmatter; its text is read only when that frontmatter may be broken. */
+export async function noteInput(app: App, file: TFile): Promise<NoteInput> {
+  const cache = app.metadataCache.getFileCache(file);
+  const note: NoteInput = { path: file.path, frontmatter: cache?.frontmatter };
+  // Only these few notes are read: an empty block parses to nothing too and is fine.
+  if (mayBeBroken(cache) && hasFrontmatterContent(await app.vault.cachedRead(file))) {
+    note.frontmatterBroken = true;
+  }
+  return note;
 }

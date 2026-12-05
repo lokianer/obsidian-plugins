@@ -85,12 +85,21 @@ class NextSessionModal extends Modal {
   }
 }
 
+interface ParsedSession {
+  session: number;
+  entries: LogEntry[];
+  mtime: number;
+  size: number;
+}
+
 export class SessionLog {
   /** One open notice per relation, so fiddling with a slider offers one line, not many. */
   private readonly pending = new Map<string, { notice: Notice; change: ValueChange }>();
-  private readonly parsed = new Map<string, { session: number; entries: LogEntry[] }>();
+  /** Each session note's log lines, kept until its modification time or size changes. */
+  private parsed = new Map<string, ParsedSession>();
   private history: HistoryEntry[] = [];
   private loaded = false;
+  private reloads = 0;
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -309,22 +318,28 @@ export class SessionLog {
     );
   }
 
+  /** Re-parses only the session notes that are new or changed on disk, then the history. */
   private async reload(): Promise<void> {
     const world = this.cache.current;
     if (world === null || world.campaign === null) return;
+    const run = ++this.reloads;
     const { vault } = this.plugin.app;
-    const sessions = this.sessions(world);
-    this.parsed.clear();
-    for (const s of sessions) {
+    const parsed = new Map<string, ParsedSession>();
+    for (const s of this.sessions(world)) {
       const file = vault.getFileByPath(s.path);
-      if (file instanceof TFile) {
-        this.parsed.set(s.path, {
-          session: s.session,
-          entries: parseLog(await vault.cachedRead(file)),
-        });
-      }
+      if (!(file instanceof TFile)) continue;
+      const { mtime, size } = file.stat;
+      const old = this.parsed.get(s.path);
+      const entries =
+        old !== undefined && old.mtime === mtime && old.size === size
+          ? old.entries
+          : parseLog(await vault.cachedRead(file));
+      parsed.set(s.path, { session: s.session, entries, mtime, size });
     }
-    this.history = buildHistory(world, [...this.parsed.values()]);
+    // A newer reload started meanwhile: it lands instead.
+    if (run !== this.reloads) return;
+    this.parsed = parsed;
+    this.history = buildHistory(world, [...parsed.values()]);
     this.loaded = true;
     for (const listener of this.listeners) listener();
   }

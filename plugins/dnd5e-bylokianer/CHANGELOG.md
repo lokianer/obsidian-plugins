@@ -72,6 +72,20 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Changed
 
+- **Faster start-up** (performance, phase P1). The SRD and catalogue monsters and spells, their German
+  texts and the SRD 5.2.1 rules data ship in `main.js` as JSON text and are parsed the first time a
+  tab, dialog or sheet reads them, each set on its own. Loading `main.js` (compile and evaluate,
+  median of five runs on the desktop) went from 73.0 ms (64.1 + 8.9) to 44.3 ms (42.9 + 1.4).
+  `main.js` grows from 4,830,123 to 5,087,309 bytes, because the JSON's quotes are escaped inside the
+  strings.
+- **An edit costs work for that note only.** Own spells, own monsters and library notes are scanned the
+  first time they are needed, not at start-up; afterwards a changed, deleted or renamed note is read
+  again on its own. The faction world is rebuilt only when a note's frontmatter changed or a note
+  came, went or moved, never for typing in a note's body; the session history re-reads only the
+  session notes that changed.
+- Own spells and own monsters come in path order (the views sort them anyway); of two library notes
+  with the same section, the first by path wins.
+
 - **Wizard notes need a spellbook.** A built wizard note written before C3 has no
   `wizard-spellcasting/spellbook`; the sheet now reports it as missing. Add the six (plus two per
   further level) spells with **Choose again** on the wizard's levels.
