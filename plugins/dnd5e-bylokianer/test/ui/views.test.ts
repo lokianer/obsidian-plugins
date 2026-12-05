@@ -66,11 +66,11 @@ import type { SrdMonster } from '../../src/monsters/model';
 import type { RulesSetting } from '../../src/catalogue/books';
 import { ownMonster } from '../../src/monsters/own';
 import { srdMonsters } from '../../src/monsters/data';
-import { srdSpells } from '../../src/spells/data';
+import { builderSpells, characterSpells, srd52Spells, srdSpells } from '../../src/spells/data';
 import { derive, type LevelEntry, loadRules, type Rules, srd52 } from '@obsidian-plugins/rules';
 import { bookRules } from '../book-fixture';
 import { catalogueSpells } from '../../src/catalogue/data';
-import { spellResolver } from '../../src/spells/lookup';
+import { heldSpell, spellResolver } from '../../src/spells/lookup';
 import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
@@ -111,6 +111,8 @@ const vault = join(import.meta.dirname, '../../../../examples/vault');
 const notes = loadExampleVault();
 const world = buildWorld(notes);
 const t = createT('en');
+/** The dialogs' held-spell lookup, as register/character.ts builds it. */
+const held = heldSpell(spellResolver(srd52Spells, srdSpells, catalogueSpells));
 const F = 'Silverstadt/Factions';
 const ORDER = `${F}/Order of the Lantern`;
 const COURT = `${F}/The Gutter Court`;
@@ -1007,6 +1009,7 @@ describe('spellbook', () => {
     state: unknown = null,
     own: SrdSpell[] = [],
     catalogue: SrdSpell[] = [],
+    srd52: readonly SrdSpell[] = srd52Spells(),
   ) {
     const saved: SpellbookState[] = [];
     const view = new SpellbookView({} as WorkspaceLeaf, {
@@ -1016,6 +1019,7 @@ describe('spellbook', () => {
       saveState: (s) => saved.push(s),
       own: () => own,
       onOwnChange: () => () => undefined,
+      srd52: () => srd52,
       catalogue: () => catalogue,
       onCatalogueChange: () => () => undefined,
       openNote,
@@ -1034,14 +1038,14 @@ describe('spellbook', () => {
     return { el, rows, row, chip, saved, view };
   }
 
-  it('lists all 319 spells by level and opens a card on a click', async () => {
+  it('lists all 658 spells (SRD 5.1 and 5.2.1) by level and opens a card on a click', async () => {
     const { el, rows, row } = await open('en');
-    expect(rows()).toHaveLength(319);
+    expect(rows()).toHaveLength(658);
     expect(texts(el, '.dnd5e-spells-level > span:first-child').slice(0, 2)).toEqual([
       'Cantrip',
       'Level 1',
     ]);
-    expect(el.querySelector('.dnd5e-spells-count')?.textContent).toBe('319 spells');
+    expect(el.querySelector('.dnd5e-spells-count')?.textContent).toBe('658 spells');
     row('Fireball')?.dispatchEvent(new MouseEvent('click'));
     expect(texts(el, '.dnd5e-spells-card-name')).toEqual(['Fireball']);
     expect(texts(el, '.dnd5e-spells-card-other')).toEqual(['Feuerball']);
@@ -1096,9 +1100,7 @@ describe('spellbook', () => {
       filters: { query: 'magisches gesch' },
       selected: null,
     });
-    expect(rows().map((r) => r.querySelector('.dnd5e-spells-row-name')?.textContent)).toEqual([
-      'Magisches Geschoss',
-    ]);
+    expect(rows().map((r) => r.dataset.spell)).toEqual(['magic-missile', 'srd52/magic-missile']);
     row('Magisches Geschoss')?.dispatchEvent(new MouseEvent('click'));
     expect(texts(el, '.dnd5e-spells-card-level')).toEqual(['Hervorrufung des 1. Grades']);
     expect(texts(el, '.dnd5e-spells-card .dnd5e-tile-value')).toEqual([
@@ -1127,7 +1129,7 @@ describe('spellbook', () => {
     });
     if (ember === null) throw new Error('no spell');
     const { el, rows, row } = await open('de', null, [ember]);
-    expect(rows()).toHaveLength(320);
+    expect(rows()).toHaveLength(659);
     expect(row('Ember Lance')?.querySelector('.dnd5e-spells-mark.is-own')?.textContent).toBe('own');
     row('Ember Lance')?.dispatchEvent(new MouseEvent('click'));
     expect(texts(el, '.dnd5e-spells-card-other')).toEqual([]);
@@ -1152,14 +1154,26 @@ describe('spellbook', () => {
       library: { text: 'The full words of the lantern.', higher: '' },
     });
     const { el, rows, row, chip } = await open('en', null, [], [thread, lantern]);
-    expect(rows()).toHaveLength(321);
+    expect(rows()).toHaveLength(660);
     expect(row('Ember Thread')?.querySelector('.dnd5e-spells-rules')?.textContent).toBe('2024');
     expect(row('Gloom Lantern')?.querySelector('.dnd5e-spells-rules')).toBeNull();
     chip('2024')?.dispatchEvent(new MouseEvent('click'));
-    expect(rows().map((r) => r.dataset.spell)).toEqual(['phb24/ember-thread']);
+    expect(rows()).toHaveLength(340);
+    expect(rows().filter((r) => !r.dataset.spell?.startsWith('srd52/'))).toHaveLength(1);
+    expect(row('Ember Thread')?.dataset.spell).toBe('phb24/ember-thread');
     chip('2024')?.dispatchEvent(new MouseEvent('click'));
     const book = el.querySelector<HTMLSelectElement>('.dnd5e-spells-book');
-    expect([...(book?.options ?? [])].map((o) => o.value)).toEqual(['', 'srd', 'xge', 'phb24']);
+    expect([...(book?.options ?? [])].map((o) => o.value)).toEqual([
+      '',
+      'srd',
+      'srd52',
+      'xge',
+      'phb24',
+    ]);
+    expect([...(book?.options ?? [])].map((o) => o.textContent).slice(1, 3)).toEqual([
+      'SRD 5.1',
+      'SRD 5.2.1',
+    ]);
     if (book === null) throw new Error('no book filter');
     book.value = 'xge';
     book.dispatchEvent(new Event('change'));
@@ -1225,7 +1239,81 @@ describe('spellbook', () => {
     const { el, view } = await open('en', { filters: { levels: [9] }, selected: null });
     view.show('fireball');
     expect(texts(el, '.dnd5e-spells-card-name')).toEqual(['Fireball']);
-    expect(el.querySelectorAll('.dnd5e-spells-row').length).toBe(319);
+    expect(el.querySelectorAll('.dnd5e-spells-row').length).toBe(658);
+  });
+
+  it('lists the SRD 5.2.1 Fireball with the 2024 pill beside the SRD 5.1 one', async () => {
+    const { el, rows, chip } = await open('en');
+    const fireballs = rows().filter(
+      (r) => r.querySelector('.dnd5e-spells-row-name')?.textContent === 'Fireball',
+    );
+    expect(fireballs.map((r) => r.dataset.spell)).toEqual(['fireball', 'srd52/fireball']);
+    expect(fireballs.map((r) => r.querySelector('.dnd5e-spells-rules')?.textContent)).toEqual([
+      undefined,
+      '2024',
+    ]);
+    fireballs[1]?.dispatchEvent(new MouseEvent('click'));
+    expect(texts(el, '.dnd5e-spells-card .dnd5e-tile-value')).toEqual([
+      'Action',
+      '150 feet',
+      'V, S, M',
+      'Instantaneous',
+    ]);
+    expect(el.querySelector('.dnd5e-spells-source')?.textContent).toBe('SRD 5.2.1 · CC-BY-4.0');
+    expect(texts(el, '.dnd5e-spells-library')).toEqual([]);
+    const book = el.querySelector<HTMLSelectElement>('.dnd5e-spells-book')!;
+    book.value = 'srd52';
+    book.dispatchEvent(new Event('change'));
+    expect(rows()).toHaveLength(339);
+    expect(chip('Level 3')?.querySelector('.dnd5e-spells-chip-count')?.textContent).toBe('42');
+  });
+
+  it('shows a Player’s Handbook (2024) library text on the SRD 5.2.1 card in English only', async () => {
+    const withText = srd52Spells().map((s) =>
+      s.index === 'srd52/acid-arrow'
+        ? { ...s, library: { text: 'The words of the library note.', higher: '' } }
+        : s,
+    );
+    const state = { selected: 'srd52/acid-arrow' };
+    const { el } = await open('en', state, [], [], withText);
+    expect(texts(el, '.dnd5e-spells-library')).toEqual([
+      "Text from your library: Player's Handbook (2024).",
+    ]);
+    expect(el.querySelector('.dnd5e-spells-text')?.textContent).toContain(
+      'The words of the library note.',
+    );
+    // The footer names the source of the text shown: the book, not the CC-BY SRD.
+    expect(el.querySelector('.dnd5e-spells-source')?.textContent).toBe("Player's Handbook (2024)");
+    const de = await open('de', state, [], [], withText);
+    expect(texts(de.el, '.dnd5e-spells-library')).toEqual([]);
+    expect(de.el.querySelector('.dnd5e-spells-text')?.textContent).not.toContain('library note');
+    expect(de.el.querySelector('.dnd5e-spells-source')?.textContent).toBe('SRD 5.2.1 · CC-BY-4.0');
+  });
+
+  it('keeps the SRD 5.2.1 text when the library section is empty', async () => {
+    const empty = srd52Spells().map((s) =>
+      s.index === 'srd52/acid-arrow' ? { ...s, library: { text: '', higher: '' } } : s,
+    );
+    const { el } = await open('en', { selected: 'srd52/acid-arrow' }, [], [], empty);
+    expect(el.querySelector('.dnd5e-spells-text')?.textContent).toContain('acid');
+    expect(texts(el, '.dnd5e-spells-library')).toEqual([]);
+    expect(el.querySelector('.dnd5e-spells-source')?.textContent).toBe('SRD 5.2.1 · CC-BY-4.0');
+  });
+
+  it('opens the SRD 5.2.1 card for a saved selection of a dropped phb24 entry', async () => {
+    const { el, rows } = await open('en', {
+      filters: { sources: ['phb24'] },
+      selected: 'phb24/fireball',
+    });
+    expect(rows()).toHaveLength(0);
+    expect(texts(el, '.dnd5e-spells-card-name')).toEqual(['Fireball']);
+    expect(el.querySelector('.dnd5e-spells-source')?.textContent).toBe('SRD 5.2.1 · CC-BY-4.0');
+    const gone = await open('en', { selected: 'phb24/no-such-spell' });
+    expect(gone.el.querySelector('.dnd5e-spells-pick')).not.toBeNull();
+    // The dead key is not kept: the next save holds no selection.
+    gone.chip('Level 1')?.dispatchEvent(new MouseEvent('click'));
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
+    expect(gone.saved[gone.saved.length - 1]).toMatchObject({ selected: null });
   });
 
   describe('the card (characterisation, Q2)', () => {
@@ -1755,12 +1843,12 @@ describe('deck builder', () => {
 });
 
 describe('spell builder', () => {
-  function builder(lang: 'en' | 'de' = 'en') {
+  function builder(lang: 'en' | 'de' = 'en', spells: readonly SrdSpell[] = srdSpells()) {
     const created: SpellDraft[] = [];
     const modal = new SpellBuilderModal(app, {
       t: createT(lang),
       lang,
-      spells: srdSpells(),
+      spells,
       create: (draft) => {
         created.push(draft);
         return Promise.resolve();
@@ -1812,6 +1900,43 @@ describe('spell builder', () => {
     lasting.dispatchEvent(new Event('change'));
     expect(texts(el, '.dnd5e-spell-preview .dnd5e-tile-value')[3]).toBe('Bis zu 1 Minute');
     expect(el.querySelector('.dnd5e-spell-schools .is-selected')?.textContent).toBe('Hervorrufung');
+  });
+
+  it('starts from an SRD 5.2.1 spell too, marked 2024, in the official German', () => {
+    const { el } = builder('de', builderSpells());
+    const search = el.querySelector<HTMLInputElement>('.dnd5e-npc-search')!;
+    search.value = 'verwünschung';
+    search.dispatchEvent(new Event('input'));
+    expect(texts(el, '.dnd5e-spell-tiles .dnd5e-npc-tile-name')).toEqual(['Verwünschung']);
+    expect(texts(el, '.dnd5e-spell-tiles .dnd5e-npc-tile-line')).toEqual([
+      'Grad 1 · Verzauberung · 2024',
+    ]);
+    el.querySelector<HTMLElement>('.dnd5e-spell-tiles .dnd5e-npc-tile')?.dispatchEvent(
+      new MouseEvent('click'),
+    );
+    expect(texts(el, '.dnd5e-npc-card-name')).toEqual(['Verwünschung']);
+    expect(texts(el, '.dnd5e-spell-preview .dnd5e-tile-value')).toEqual([
+      '1 Bonusaktion',
+      '27 Meter',
+      'V, G, M',
+      'Konzentration, bis zu 1 Stunde',
+    ]);
+    expect(el.querySelector<HTMLTextAreaElement>('.dnd5e-spell-text')?.value).toContain(
+      'Du verfluchst eine Kreatur',
+    );
+    expect(el.querySelector<HTMLSelectElement>('.dnd5e-spell-casting')?.value).toBe(
+      '1 bonus action',
+    );
+    const again = builder('de', builderSpells()).el;
+    const find = again.querySelector<HTMLInputElement>('.dnd5e-npc-search')!;
+    find.value = 'feuerb';
+    find.dispatchEvent(new Event('input'));
+    const fireballs = [...again.querySelectorAll('.dnd5e-spell-tiles .dnd5e-npc-tile')].filter(
+      (tile) => tile.querySelector('.dnd5e-npc-tile-name')?.textContent === 'Feuerball',
+    );
+    expect(
+      fireballs.map((tile) => tile.querySelector('.dnd5e-npc-tile-line')?.textContent),
+    ).toEqual(['Grad 3 · Hervorrufung', 'Grad 3 · Hervorrufung · 2024']);
   });
 
   it('builds a spell by hand: level and school chips, components, classes, text', async () => {
@@ -3405,7 +3530,7 @@ describe('dice', () => {
 
 describe('character sheet', () => {
   const rules = loadRules([srd52()]);
-  const findSpell = spellResolver(srdSpells, catalogueSpells);
+  const findSpell = spellResolver(srd52Spells, srdSpells, catalogueSpells);
   const PARTY_DIR = 'Silverstadt/Party';
   const front = (name: string) => {
     const fm = notes.find((n) => n.path === `${PARTY_DIR}/${name}.md`)?.frontmatter;
@@ -4042,7 +4167,8 @@ describe('character sheet', () => {
         t: createT(lang),
         lang,
         rules,
-        spells: srdSpells(),
+        spells: characterSpells(),
+        spell: held,
         name,
         sheet: derive(character, rules),
         state: readPlay(fm).state,
@@ -4232,7 +4358,7 @@ describe('character sheet', () => {
         };
         const ctx = { t, lang: () => 'en', plugin: { app: fake } } as unknown as Context;
         const spy = vi.spyOn(RestModal.prototype, 'open');
-        const rest = restDialog(ctx, () => rules);
+        const rest = restDialog(ctx, () => rules, held);
         return (kind: 'short' | 'long') => {
           spy.mockClear();
           rest(PATH, kind);
@@ -4707,7 +4833,7 @@ describe('character sheet', () => {
       expect(groups[0]).toContain('Feuerpfeil');
     });
 
-    it('names a spell the SRD 5.1 index lacks from the catalogue, else from its id', async () => {
+    it('names a spell the SRD 5.1 index lacks from the SRD 5.2.1, else from its id', async () => {
       const fm = structuredClone(front('Sable Thorn'));
       const first = (fm.levels as { choices: Record<string, string[]> }[])[0]!;
       first.choices['warlock-pact-magic/cantrips'] = [
@@ -4722,7 +4848,7 @@ describe('character sheet', () => {
       expect(spells).not.toContain('hex');
       const de = await open('Sable Thorn', 'de', fm);
       tab(de.el, 'Zauber');
-      expect(texts(de.el, '.dnd5e-cs-spell-group .dnd5e-cs-spell')).toContain('Verhexen');
+      expect(texts(de.el, '.dnd5e-cs-spell-group .dnd5e-cs-spell')).toContain('Verwünschung');
     });
 
     it('marks a feature that is not fully calculated, and names the book of its group', async () => {
@@ -4814,7 +4940,8 @@ describe('level up', () => {
       t: createT(lang),
       lang,
       rules: options.rules ?? rules,
-      spells: srdSpells(),
+      spells: characterSpells(),
+      spell: held,
       name,
       character,
       at,
@@ -4848,6 +4975,38 @@ describe('level up', () => {
     fm.levels = (fm.levels as unknown[]).slice(0, 4);
   };
   const SPELLS = 'bard-spellcasting/spells';
+
+  it.each(['phb24/hex', 'srd52/hex'])(
+    'offers Sable 5 → 6 no Hex again when the note holds %s',
+    (id) => {
+      const pact = 'warlock-pact-magic/spells';
+      const { slot } = dialog('Sable Thorn', 6, {
+        edit: (fm) => {
+          const third = (fm.levels as { replace: Record<string, string[]> }[])[2]!;
+          third.replace[pact] = ['hellish-rebuke', id];
+        },
+      });
+      const ids = [
+        ...(slot(pact)?.querySelectorAll<HTMLElement>('.dnd5e-cb-pills .dnd5e-pill') ?? []),
+      ].map((p) => p.dataset.id);
+      expect(ids).toContain('fly');
+      expect(ids).not.toContain('hex');
+      expect(texts(slot(pact)!, '.dnd5e-lu-replace-old .dnd5e-pill')).toContain('Hex');
+    },
+  );
+
+  it('offers Sable 5 → 6 none of her spells again and names them as the SRD 5.2.1 does', () => {
+    const pact = 'warlock-pact-magic/spells';
+    const { slot } = dialog('Sable Thorn', 6, { lang: 'de' });
+    const ids = [
+      ...(slot(pact)?.querySelectorAll<HTMLElement>('.dnd5e-cb-pills .dnd5e-pill') ?? []),
+    ].map((p) => p.dataset.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids).not.toContain('hex');
+    expect(ids).not.toContain('hellish-rebuke');
+    expect(ids).toContain('fly');
+    expect(texts(slot(pact)!, '.dnd5e-lu-replace-old .dnd5e-pill')).toContain('Verwünschung');
+  });
 
   it('opens Wren 4 → 5 with the bard selected, the blocked classes and the level-5 slots', () => {
     const { el, tiles, tileOf, slot } = dialog('Wren Ashdown', 5, { edit: fourLevels });
@@ -5110,7 +5269,8 @@ describe('character builder', () => {
       t: createT('de'),
       lang: 'de',
       rules: ruleSet,
-      spells: srdSpells(),
+      spells: characterSpells(),
+      spell: held,
       roll: () => 4,
       render: (markdown, target) => void (target.textContent = markdown),
       create: (draft) => {

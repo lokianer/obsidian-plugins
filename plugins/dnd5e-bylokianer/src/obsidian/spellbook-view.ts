@@ -1,10 +1,11 @@
-// The Spellbook tab: the 319 SRD spells and the catalogue's (other books, both rule sets) with a
-// search, level and school chips, filters for rule set, book, class, casting time, damage, saving
-// throw, concentration and ritual, a list grouped by level and a card for the picked spell, accented
-// by its school. A catalogue spell shows its library text when the GM has the book's library note,
-// else our summary. Names and meta follow the dice-text language; the
-// card can switch to the other one. The filters are kept in the plugin's data. The GM's own
-// `type: spell` notes join the list, marked "own"; links in stat blocks open a spell's card.
+// The Spellbook tab: the 319 SRD 5.1 spells (2014), the 339 SRD 5.2.1 spells (2024) and the
+// catalogue's (other books, both rule sets) with a search, level and school chips, filters for rule
+// set, book, class, casting time, damage, saving throw, concentration and ritual, a list grouped by
+// level and a card for the picked spell, accented by its school. A catalogue spell shows its
+// library text when the GM has the book's library note, else our summary. Names and meta follow the
+// dice-text language; the card can switch to the other one. The filters are kept in the plugin's
+// data. The GM's own `type: spell` notes join the list, marked "own"; links in stat blocks open a
+// spell's card.
 
 import {
   Component,
@@ -40,10 +41,12 @@ import {
   SCHOOLS,
   SPELL_CLASSES,
   spellName,
+  showsLibrary,
   spellText,
 } from '../spells/meta';
 import { srdSpells } from '../spells/data';
 import type { School, SrdSpell } from '../spells/model';
+import { srd52IndexOf } from '../spells/twins';
 import { pill, rulesPill, sectionHead, tile, tiles } from './ui/blocks';
 
 export const SPELLBOOK_VIEW = 'dnd5e-spellbook';
@@ -76,6 +79,8 @@ export interface SpellbookDeps {
   /** The GM's own `type: spell` notes, and a way to hear when they change. */
   own: () => readonly SrdSpell[];
   onOwnChange: (listener: () => void) => () => void;
+  /** The SRD 5.2.1's spells (a Player's Handbook (2024) library text attached). */
+  srd52: () => readonly SrdSpell[];
   /** The catalogue's spells (library texts attached), and a way to hear when the library changes. */
   catalogue: () => readonly SrdSpell[];
   onCatalogueChange: (listener: () => void) => () => void;
@@ -128,9 +133,22 @@ export class SpellbookView extends ItemView {
     return 'book-open';
   }
 
-  /** Every spell: the SRD's, the catalogue's and the GM's own. */
+  /** Every spell: the two SRDs', the catalogue's and the GM's own. */
   private get spells(): readonly SrdSpell[] {
-    return [...srdSpells(), ...this.deps.catalogue(), ...this.deps.own()];
+    return [...srdSpells(), ...this.deps.srd52(), ...this.deps.catalogue(), ...this.deps.own()];
+  }
+
+  /**
+   * A saved selection; a `phb24` entry the SRD 5.2.1 replaced selects the SRD 5.2.1 spell, one
+   * without a twin nothing.
+   */
+  private readSelected(stored: unknown): string | null {
+    if (typeof stored !== 'string') return null;
+    const spells = this.spells;
+    if (spells.some((s) => s.index === stored)) return stored;
+    const twin = srd52IndexOf(stored);
+    if (twin === undefined) return stored;
+    return spells.some((s) => s.index === twin) ? twin : null;
   }
 
   /** Opens a spell's card (from a link in a stat block). */
@@ -145,7 +163,7 @@ export class SpellbookView extends ItemView {
     this.register(this.deps.onCatalogueChange(() => this.render()));
     const stored = this.deps.state() as Partial<SpellbookState> | undefined;
     this.filters = readFilters(stored?.filters);
-    this.selected = typeof stored?.selected === 'string' ? stored.selected : null;
+    this.selected = this.readSelected(stored?.selected);
     this.contentEl.empty();
     this.contentEl.addClass('dnd5e-spells');
     this.headerEl = this.contentEl.createDiv({ cls: 'dnd5e-spells-header' });
@@ -306,7 +324,10 @@ export class SpellbookView extends ItemView {
     ritual.addEventListener('click', () => this.setFilters({ ritual: !this.filters.ritual }));
   }
 
-  /** The rule set pills and the book dropdown (the SRD, then every book the catalogue draws on, reprints too). */
+  /**
+   * The rule set pills and the book dropdown (the two SRDs, then every book the catalogue draws on,
+   * reprints too).
+   */
   private renderSourceFilters(more: HTMLElement): void {
     for (const rules of ['2014', '2024'] as const) {
       const chip = this.chip(more, rules, this.filters.rules.includes(rules));
@@ -321,9 +342,12 @@ export class SpellbookView extends ItemView {
     this.select(
       more,
       'spells.book',
-      ['srd', ...books] as const,
+      ['srd', 'srd52', ...books] as const,
       this.filters.sources,
-      (v) => (isBookKey(v) ? BOOKS[v][this.lang] : this.deps.t('spells.srdBook')),
+      (v) =>
+        isBookKey(v)
+          ? BOOKS[v][this.lang]
+          : this.deps.t(v === 'srd52' ? 'spells.srd52Book' : 'spells.srdBook'),
       (v) => this.setFilters({ sources: v === null ? [] : [v] }),
     );
     more.lastElementChild?.addClass('dnd5e-spells-book');
@@ -588,6 +612,12 @@ export class SpellbookView extends ItemView {
   /** Above a catalogue spell's text: where its full text comes from, or how to get it. */
   private renderLibraryLine(card: HTMLElement, spell: SrdSpell, lang: Lang): void {
     const { t } = this.deps;
+    if (spell.source === 'srd52' && showsLibrary(spell, lang)) {
+      card.createDiv({
+        cls: 'dnd5e-spells-library',
+        text: t('spells.libraryFrom', { book: BOOKS.phb24[lang] }),
+      });
+    }
     if (spell.source === undefined || !isBookKey(spell.source)) return;
     const { library } = spell;
     const text =
@@ -603,11 +633,13 @@ export class SpellbookView extends ItemView {
     if (text !== null) card.createDiv({ cls: 'dnd5e-spells-library', text });
   }
 
+  /** The source of the text the card shows: an own note, a book, the SRD (or the GM's book). */
   private sourceLine(spell: SrdSpell, lang: Lang): string {
     const { t } = this.deps;
     if (spell.path !== undefined) return t('spells.ownSource', { path: spell.path });
+    if (spell.source === 'srd52' && showsLibrary(spell, lang)) return BOOKS.phb24[lang];
     if (spell.source !== undefined && isBookKey(spell.source)) return BOOKS[spell.source][lang];
-    return t('spells.source');
+    return t(spell.source === 'srd52' ? 'spells.source52' : 'spells.source');
   }
 }
 

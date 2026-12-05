@@ -6,7 +6,7 @@ import { Notice } from 'obsidian';
 import { byPreference, withLibrary } from '../../catalogue/merge';
 import { catalogueSpells } from '../../catalogue/data';
 import { spellNoteText } from '../../spells/draft';
-import { srdSpells } from '../../spells/data';
+import { builderSpells, srd52Spells, srdSpells } from '../../spells/data';
 import type { SrdSpell } from '../../spells/model';
 import { spellFinder } from '../../spells/links';
 import { ownIndex } from '../../spells/own';
@@ -21,13 +21,25 @@ import type { Context } from './context';
 /** Links the spell names of a rendered Spellcasting entry to the spellbook. */
 export type SpellLinker = (el: HTMLElement) => void;
 
-export function registerSpells(ctx: Context, library: Library): SpellLinker {
+export interface Spells {
+  link: SpellLinker;
+  /** The SRD 5.2.1 spells with the GM's Player's Handbook (2024) library texts attached. */
+  srd52: () => readonly SrdSpell[];
+}
+
+export function registerSpells(ctx: Context, library: Library): Spells {
   const { plugin, t } = ctx;
   const { app } = plugin;
   const ownSpells = new OwnSpells(plugin);
   let catalogue: SrdSpell[] | null = null;
+  let srd52: SrdSpell[] | null = null;
   const catalogueList = () => (catalogue ??= withLibrary(catalogueSpells(), library.sections));
-  library.onChange(() => (catalogue = null));
+  // A Player's Handbook (2024) library section attaches to the SRD 5.2.1 spell it became.
+  const srd52List = () => (srd52 ??= withLibrary(srd52Spells(), library.sections));
+  library.onChange(() => {
+    catalogue = null;
+    srd52 = null;
+  });
   let finder: ReturnType<typeof spellFinder> | null = null;
   let finderRules = ctx.settings().rules;
   ownSpells.onChange(() => (finder = null));
@@ -37,7 +49,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
     if (rules !== finderRules) finder = null;
     finderRules = rules;
     finder ??= spellFinder(
-      byPreference([...srdSpells(), ...catalogueList(), ...ownSpells.list], rules),
+      byPreference([...srdSpells(), ...srd52List(), ...catalogueList(), ...ownSpells.list], rules),
     );
     return finder(text);
   };
@@ -52,6 +64,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
         saveState: (spellbook) => void ctx.save({ ...ctx.settings(), spellbook }),
         own: () => ownSpells.list,
         onOwnChange: (listener) => ownSpells.onChange(listener),
+        srd52: srd52List,
         catalogue: catalogueList,
         onCatalogueChange: (listener) => library.onChange(listener),
         openNote: (path) => ctx.openNote(path),
@@ -76,7 +89,7 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
     new SpellBuilderModal(app, {
       t,
       lang: ctx.lang(),
-      spells: srdSpells(),
+      spells: builderSpells(),
       create: async (draft) => {
         const settings = ctx.settings();
         const path = await newNote(
@@ -96,8 +109,9 @@ export function registerSpells(ctx: Context, library: Library): SpellLinker {
   plugin.addCommand({ id: 'new-spell', name: t('command.newSpell'), callback: newSpell });
 
   // Own spells and library notes are read first, so the first stat block opened links them too.
-  return (el) =>
+  const link: SpellLinker = (el) =>
     void Promise.all([ownSpells.ensureLoaded(), library.ensureLoaded()]).then(() =>
       linkSpells(el, findSpells, (index) => void openSpell(index)),
     );
+  return { link, srd52: srd52List };
 }

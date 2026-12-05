@@ -55,10 +55,27 @@ capable model.
      filter in Level up (shown from two books on), "Always prepared" / "stets vorbereitet" spells
      with DC and attack on the Spells tab, "not calculated" marks, readable "Not chosen yet").
    - Left in C6: Tasks 1, 5, 6, 7 (books) and 9 (library notes for options, Home.md, docs).
-   - Found: the plugin's spell index holds the SRD 5.1 spells only; SRD 5.2.1 spells such as Hex
-     get their names from the catalogue's 2024 print, else a readable id. Adding the SRD 5.2.1
-     spells to the index is a small task of its own.
-3. **The maintainer's check in Obsidian.**
+3. **SRD 5.2.1 spells: done**, including the final review and its fixes (`8c6fb1b`…`9c0216d`).
+   Plan `docs/superpowers/plans/2026-12-05-srd52-spells.md`. All 339 SRD 5.2.1 spells in English
+   and the official German translation (22 new against SRD 5.1, e.g. Hex = "Verwünschung");
+   the catalogue drops its 339 PHB 2024 copies (599 → 260; old `phb24/…` keys, saved selections
+   and library sections still resolve through `src/spells/phb24-srd52.json`); the book filter
+   offers "SRD 5.1" and "SRD 5.2.1"; characters and the spell builder use the 2024 spells.
+   `main.js` 5.11 → 5.51 MB, compile 43.2 → 47.2 ms. Left for later: the sheet shows spell
+   names only — a spell card on the sheet (where library texts would show) is a step of its own.
+4. **The maintainer's check in Obsidian.**
+   - **SRD 5.2.1 spells:**
+     - Spellbook, book filter "SRD 5.2.1": 339 spells, "SRD 5.1" still 319; 2024 rows carry the
+       "2024" pill. Rule set `both`: "Fireball" shows two entries; the 2024 card has the official
+       wording in English and German.
+     - German Obsidian: Hex is "Verwünschung" with the official German card.
+     - Vesper Quill (Silverstadt/Monsters): Hex, Sorcerous Burst and Fireball link the 2024 cards;
+       under rule set 2014, Fireball opens the SRD 5.1 card and Hex the PHB 2014 catalogue entry.
+     - "Bigby's Hand" in a stat block links Arcane Hand, "Melf's Acid Arrow" links Acid Arrow;
+       "Botschaft" links Message under 2024 / both, Sending under 2014.
+     - Sable's sheet and Level up show the 2024 names; the four smites filter as Bonus action.
+     - A library note (`source: phb24`) with a section for an SRD 5.2.1 spell shows that text on
+       the card, and the footer names the PHB 2024.
    - **P1** (things only Obsidian can show; the final reviewer could not verify them):
      - delete a folder holding a faction and an own spell — both disappear without a restart;
      - rename a faction note — the card keeps its frontmatter;
@@ -78,7 +95,7 @@ capable model.
    - **C4, the sheet and the Battle tab** (as in the previous handoff): hit points dialog, conditions,
      death saves, rests, the Battle tab writing only changed fields.
    - **K5:** 2025 monsters with German names from the SRD 5.2.1; the rule-set pill on twins.
-4. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
+5. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
    maintainer's go-ahead.
 
 ## Rulings made without the maintainer (please look at these)
@@ -124,6 +141,23 @@ capable model.
   - A folder rename or delete rescans; a note's own change event always re-reads it (also when its
     size and time stay the same).
 
+- **C6 (book-independent tasks):** Tasks 4 and 8 ran before the book tasks because the PDFs are
+  missing; German "stets vorbereitet" (official) instead of the plan's "Immer vorbereitet"; book
+  tile summaries clamp to two lines with the full text as tooltip; the Books row shows from two
+  books on; a spell name the plugin's index lacks falls back to a readable id.
+- **SRD 5.2.1 spells:**
+  - Shipping SRD 5.2.1 spells reverses the catalogue spec's "not shipped yet" (the rules package
+    already shipped SRD 5.2.1 texts under CC-BY-4.0). Easy to revert if unwanted.
+  - Component facts come from the English data in both languages (Hypnotic Pattern stays S, M;
+    the German print says V, G, M).
+  - `damage` lists only types a spell (or a creature it summons) deals, not resistances.
+  - A PHB 2024 library section attaches to the SRD 5.2.1 card (the plan had said it would not).
+  - A bare spell id in a character note resolves to SRD 5.2.1, also in a 2014 note; SRD 5.1-only
+    spells (Branding Smite, Feeblemind) keep their 5.1 card.
+  - German name collisions resolve by the rule set: "Botschaft", "Elementar beschwören",
+    "Feenwesen beschwören" (listed in the plugin's DECISIONS).
+  - The spell builder starts from SRD 5.2.1 spells too.
+
 ## Open questions for the maintainer
 
 - **For C6:** please put the PHB 2024 and Heroes of Faerûn PDFs back in Downloads.
@@ -137,7 +171,8 @@ capable model.
 
 ## State of the working tree
 
-- `main`, pushed up to and including this handoff's commit. Clean.
+- `main`, pushed up to and including this handoff's commit. Clean. Last `pnpm check` in a clean
+  worktree at `9c0216d`: exit 0, format 0; session 43, rules 300, plugin 908.
 - The private `Obsidian Plugins Vault/` is git-ignored. Its daily note of 2026-12-05 carries the
   story of the night.
 - Scratchpad worktree folders that Windows could not delete (paths too long) are unregistered
@@ -177,6 +212,14 @@ capable model.
 - **P1:** only relative `?raw` imports resolve; the measure script runs from the plugin folder;
   the German-text count test pins counts, not content; the spell linker's button skipping; a
   per-note refresh for the builders.
+
+- **C6:** `check-books.mjs` does not resolve a symlink or 8.3 path into the repo; skips features
+  without level and text; the library hint repeats on every non-SRD feature (Task 9).
+- **SRD 5.2.1 spells:** book names link the 2024 card also under 2014; a bare key in `deSpellText`
+  gives the SRD 5.1 German text (a future sheet card must use `srd52/`); the `bookNamesOf`
+  heuristic; twins sort apart in German under `both`; SRD 5.1 and 5.2.1 record damage types
+  differently for 33 shared spells; Plant Growth filters as Longer; a copied Shield keeps its
+  English trigger as an extra casting-time option.
 
 ## Verification
 

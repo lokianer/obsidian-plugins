@@ -4,6 +4,8 @@
 // The data JSON (`scripts/catalogue/data/spells-<book>.json`) holds facts, names and our own
 // summaries — never the books' text, which stays in the private work files. A spell reprinted in a
 // newer book of the same rule set keeps only the newest entry, naming the older books in `reprints`.
+// A Player's Handbook (2024) spell the SRD 5.2.1 holds is dropped: the plugin ships the SRD's full
+// text (src/spells/srd52-spells.json), and the catalogue holds no second copy.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -86,13 +88,33 @@ function fromWork(workDir, books) {
 	}
 }
 
+/** The book's slug → the SRD 5.2.1's, for the 19 spells the SRD renamed (`melfs-acid-arrow`). */
+const PHB24_SRD52 = JSON.parse(
+	readFileSync(new URL('../../src/spells/phb24-srd52.json', here), 'utf8'),
+);
+
+/** The `phb24` spells the SRD 5.2.1 does not hold, under their own slug or the SRD's name. */
+function withoutSrd52(spells) {
+	const srd52 = new Set(
+		JSON.parse(readFileSync(new URL('../../src/spells/srd52-spells.json', here), 'utf8')).map(
+			(s) => s.index.slice('srd52/'.length),
+		),
+	);
+	const kept = spells.filter((s) => {
+		const own = s.index.slice('phb24/'.length);
+		return !srd52.has(PHB24_SRD52[own] ?? own);
+	});
+	console.log(`phb24: ${spells.length - kept.length} spells the SRD 5.2.1 holds skipped`);
+	return kept;
+}
+
 function toSource() {
 	const books = ORDER.filter((b) => readdirSync(dataDir).includes(`spells-${b}.json`));
 	const byBook = Object.fromEntries(
-		books.map((b) => [
-			b,
-			JSON.parse(readFileSync(new URL(`spells-${b}.json`, dataDir), 'utf8')),
-		]),
+		books.map((b) => {
+			const spells = JSON.parse(readFileSync(new URL(`spells-${b}.json`, dataDir), 'utf8'));
+			return [b, b === 'phb24' ? withoutSrd52(spells) : spells];
+		}),
 	);
 	const all = keepNewest(byBook, (s) => slug(s.name)).map(({ reprints, ...s }) => ({
 		...s,

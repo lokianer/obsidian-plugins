@@ -20,6 +20,10 @@ import {
   withLevel,
 } from '../src/character/level-up';
 import { readCharacter } from '../src/character/note';
+import { type SlotDeps, valueName } from '../src/obsidian/choice-slots';
+import { catalogueSpells } from '../src/catalogue/data';
+import { characterSpells, srd52Spells, srdSpells } from '../src/spells/data';
+import { heldSpell, spellResolver } from '../src/spells/lookup';
 import { loadExampleVault } from './fixture';
 
 const rules = loadRules([srd52()]);
@@ -448,5 +452,37 @@ describe('the book filter of the Level up dialog (C6)', () => {
     const [kept, feats] = bookFilter([subclass(['ember']), feat], new Set());
     expect(ids(kept)).toEqual(['ember']);
     expect(ids(feats)).toEqual([]);
+  });
+});
+
+describe('Level up on the SRD 5.2.1 spells', () => {
+  const SPELLS = 'warlock-pact-magic/spells';
+  const deps = (lang: 'en' | 'de') =>
+    ({ lang, rules, spells: characterSpells(), spell: held }) as unknown as SlotDeps;
+  const held = heldSpell(spellResolver(srd52Spells, srdSpells, catalogueSpells));
+
+  it("offers none of Sable's spells again and names them as the SRD 5.2.1 does", () => {
+    const sable = character('Sable Thorn');
+    const slots = levelOptions(withLevel(sable, levelDraft(sable, 6), 6, rules), rules, 6);
+    const slot = slots.find((s) => s.key === SPELLS);
+    expect(slot?.spells?.taken).toEqual(expect.arrayContaining(['hex', 'hellish-rebuke']));
+    const offered = characterSpells().filter(
+      (s) => slot!.spells!.lists.some((l) => s.classes.includes(l as never)) && s.level <= 3,
+    );
+    expect(offered.map((s) => s.index)).toEqual(expect.arrayContaining(['hex', 'hellish-rebuke']));
+    expect(valueName(slot!, 'hex', deps('en'))).toBe('Hex');
+    expect(valueName(slot!, 'hex', deps('de'))).toBe('Verwünschung');
+    expect(valueName(slot!, 'hellish-rebuke', deps('de'))).toBe('Höllischer Tadel');
+  });
+
+  it('names a held id the way the sheet does: a phb24 or srd52 key, an SRD 5.1-only spell', () => {
+    const sable = character('Sable Thorn');
+    const slot = levelOptions(sable, rules, 5).find((s) => s.key === SPELLS)!;
+    expect(valueName(slot, 'phb24/hex', deps('en'))).toBe('Hex');
+    expect(valueName(slot, 'srd52/hex', deps('de'))).toBe('Verwünschung');
+    expect(valueName(slot, 'branding-smite', deps('en'))).toBe('Branding Smite');
+    expect(held('phb24/melfs-acid-arrow')?.index).toBe('acid-arrow');
+    expect(held('branding-smite')?.index).toBe('branding-smite');
+    expect(held('gloam-whisper')).toBeUndefined();
   });
 });

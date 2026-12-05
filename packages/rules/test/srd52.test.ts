@@ -862,7 +862,7 @@ describe('always-prepared spells of the SRD records (C6)', () => {
     expect(spellsOf(subclassFeature('cleric/life-domain', 'life-domain-spells'))).toEqual([
       { level: 3, ids: ['aid', 'bless', 'cure-wounds', 'lesser-restoration'] },
       { level: 5, ids: ['mass-healing-word', 'revivify'] },
-      { level: 7, ids: ['phb24/aura-of-life', 'death-ward'] },
+      { level: 7, ids: ['aura-of-life', 'death-ward'] },
       { level: 9, ids: ['greater-restoration', 'mass-cure-wounds'] },
     ]);
   });
@@ -892,7 +892,7 @@ describe('always-prepared spells of the SRD records (C6)', () => {
         'tiefling-legacy-abyssal',
         [
           { level: 1, ids: ['poison-spray'] },
-          { level: 3, ids: ['phb24/ray-of-sickness'] },
+          { level: 3, ids: ['ray-of-sickness'] },
           { level: 5, ids: ['hold-person'] },
         ],
       ],

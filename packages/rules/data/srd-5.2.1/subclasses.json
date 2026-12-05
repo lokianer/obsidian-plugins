@@ -197,7 +197,7 @@
 							},
 							{
 								"level": 7,
-								"ids": ["phb24/aura-of-life", "death-ward"]
+								"ids": ["aura-of-life", "death-ward"]
 							},
 							{
 								"level": 9,

@@ -116,8 +116,9 @@ As `SrdMonster` today, without the stat block YAML, plus:
   Multiverse, a Xanathar's spell in Tasha's) is one entry, from the **newest** book.
 - An entry that is **in the SRD** keeps its SRD record (full text in English and German) and gains
   `rules`/`source`; the catalogue holds no second copy of it.
-- The 2014 SRD records are `rules: '2014'`. (SRD 5.2.1 content as such is not shipped yet; its
-  2024 spells and monsters come in as catalogue entries from `phb24` / later `mm25`.)
+- The 2014 SRD records are `rules: '2014'`. (The SRD 5.2.1 spells are shipped since 2026-12-05 as records of their own, `srd52/<slug>`,
+  `rules: '2024'`, with official German texts; the catalogue's `phb24` copies of them are gone and its
+  keys are aliases. The 2024 monsters come in as catalogue entries, later `mm25`.)
 
 ### Files
 

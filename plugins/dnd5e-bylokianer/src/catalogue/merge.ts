@@ -3,6 +3,7 @@
 
 import type { SrdMonster } from '../monsters/model';
 import type { SrdSpell } from '../spells/model';
+import { phb24KeysOf } from '../spells/twins';
 import type { BookKey, Rules, RulesSetting } from './books';
 
 /** A book's full text for one entry, from a library note. */
@@ -11,13 +12,21 @@ export interface LibrarySection {
   higher: string;
 }
 
-/** Catalogue entries with their library section attached; SRD and own spells stay as they are. */
+/**
+ * Catalogue entries with their library section attached; an SRD 5.2.1 spell takes the section of
+ * the Player's Handbook (2024) entry it replaced. SRD 5.1 and own spells stay as they are.
+ */
 export function withLibrary(
   spells: readonly SrdSpell[],
   sections: ReadonlyMap<string, LibrarySection>,
 ): SrdSpell[] {
   return spells.map((spell) => {
-    const found = spell.source === undefined ? undefined : sectionOf(spell, sections);
+    const found =
+      spell.source === undefined
+        ? undefined
+        : spell.source === 'srd52'
+          ? phb24SectionOf(spell.index, sections)
+          : sectionOf(spell, sections);
     if (found === undefined) return spell;
     const library = { text: found.section.text, higher: found.section.higher };
     return {
@@ -45,6 +54,18 @@ function sectionOf(
   return undefined;
 }
 
+/** The section under a `phb24` key an SRD 5.2.1 spell had (its slug or the book's name for it). */
+function phb24SectionOf(
+  index: string,
+  sections: ReadonlyMap<string, LibrarySection>,
+): { section: LibrarySection; from?: BookKey } | undefined {
+  for (const key of phb24KeysOf(index)) {
+    const section = sections.get(key);
+    if (section !== undefined) return { section };
+  }
+  return undefined;
+}
+
 /** What `byPreference` ranks by. */
 interface Ranked {
   path?: string;
@@ -55,13 +76,17 @@ interface Ranked {
 /** The rule set a setting prefers: `both` leans to 2024. */
 const preferredOf = (rules: RulesSetting): Rules => (rules === '2014' ? '2014' : '2024');
 
-/** Entries in the order a name is looked up: own, SRD, the preferred rule set, the other one. */
+/**
+ * Entries in the order a name is looked up: own; the SRD of the preferred rule set, then its books;
+ * the SRD of the other rule set, then its books. SRD 5.1 (no source, or `srd`) is 2014, the SRD
+ * 5.2.1 (`srd52`) 2024.
+ */
 export function byPreference<E extends Ranked>(entries: readonly E[], rules: RulesSetting): E[] {
   const preferred = preferredOf(rules);
   const rank = (s: E): number => {
     if (s.path !== undefined) return 0;
-    if (s.source === undefined || s.source === 'srd') return 1;
-    return s.rules === preferred ? 2 : 3;
+    const srd = s.source === undefined || s.source === 'srd' || s.source === 'srd52';
+    return (srd ? 1 : 2) + ((s.rules ?? '2014') === preferred ? 0 : 2);
   };
   return [...entries].sort((a, b) => rank(a) - rank(b));
 }

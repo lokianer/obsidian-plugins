@@ -20,6 +20,11 @@ export interface SlotDeps {
   rules: Rules;
   /** The spells a spell choice offers. */
   spells: readonly SrdSpell[];
+  /**
+   * The spell a held id names, keyed as `spells` keys it (`heldSpell`): `phb24/hex` and
+   * `srd52/hex` are the offered `hex`, `branding-smite` keeps its own.
+   */
+  spell: (id: string) => SrdSpell | undefined;
   /** The spell search text per choice (a replacement's under `<key>/replace`), kept across draws. */
   queries: Map<string, string>;
   /** Stores the slot's new values; the dialog draws again. */
@@ -29,6 +34,9 @@ export interface SlotDeps {
   /** The slot's swap as the dialog holds it, a half-picked one included. */
   swapOf?: (slot: ChoiceSlot) => [string, string] | null;
 }
+
+/** The key a held id has among the offered spells (see `SlotDeps.spell`); an unknown id its own. */
+const heldKey = (id: string, deps: SlotDeps) => deps.spell(id)?.index ?? id;
 
 export function tile(
   parent: HTMLElement,
@@ -82,9 +90,9 @@ export function slotName(slot: ChoiceSlot, lang: Lang): string {
 
 /** The name of a value a slot holds or offers: a spell, an option, a feat, or the id itself. */
 export function valueName(slot: ChoiceSlot, id: string, deps: SlotDeps): string {
-  const { lang, rules, spells } = deps;
+  const { lang, rules } = deps;
   if (slot.spells !== undefined) {
-    const spell = spells.find((s) => s.index === id);
+    const spell = deps.spell(id);
     return spell === undefined ? id : spellName(spell, lang);
   }
   const from = slot.choice.from;
@@ -223,6 +231,8 @@ function spellOptions(slot: ChoiceSlot, deps: SlotDeps): SrdSpell[] {
   const { lang, spells } = deps;
   const spec = slot.spells;
   if (spec === undefined) return [];
+  const taken = new Set(spec.taken.map((id) => heldKey(id, deps)));
+  const book = spec.from?.map((id) => heldKey(id, deps));
   const from = slot.choice.from;
   const exact = 'spells' in from && typeof from.level === 'number';
   const fits = (level: number) =>
@@ -237,8 +247,8 @@ function spellOptions(slot: ChoiceSlot, deps: SlotDeps): SrdSpell[] {
         spec.lists.some((list) => (s.classes as readonly string[]).includes(list)) &&
         (spec.school === undefined || spec.school.includes(s.school)) &&
         fits(s.level) &&
-        (spec.from === undefined || spec.from.includes(s.index)) &&
-        !spec.taken.includes(s.index),
+        (book === undefined || book.includes(s.index)) &&
+        !taken.has(s.index),
     )
     .sort((a, b) => spellName(a, lang).localeCompare(spellName(b, lang), lang));
 }
@@ -280,11 +290,18 @@ function spellPills(
 }
 
 function drawSpells(block: HTMLElement, slot: ChoiceSlot, deps: SlotDeps): void {
-  const offered = spellOptions(slot, deps);
-  // A pick the spellbook no longer holds stays listed (chosen) so it can be taken out.
-  const stale = deps.spells.filter(
-    (s) => slot.chosen.includes(s.index) && !offered.some((o) => o.index === s.index),
+  const chosen = slot.chosen.map((id) => heldKey(id, deps));
+  // A chosen spell under another key (`phb24/hex`) is the pill of that key, not a second one.
+  const offered = spellOptions(slot, deps).filter(
+    (s) => slot.chosen.includes(s.index) || !chosen.includes(s.index),
   );
+  // A pick the spellbook no longer holds stays listed (chosen) under its id so it can be taken out.
+  const stale = slot.chosen.flatMap((id) => {
+    const spell = deps.spell(id);
+    return spell === undefined || offered.some((o) => o.index === id)
+      ? []
+      : [{ ...spell, index: id }];
+  });
   // The value a swap of this level brings in is not offered a second time.
   const options = [...stale, ...offered].filter(
     (s) => s.index !== swappedIn(slot, deps) || slot.chosen.includes(s.index),
@@ -323,8 +340,9 @@ function drawReplace(block: HTMLElement, slot: ChoiceSlot, deps: SlotDeps): void
   });
   const choose = (id: string) => swap(slot, [old, id === now ? '' : id]);
   if (slot.spells !== undefined) {
+    const held = [old, ...slot.chosen].map((id) => heldKey(id, deps));
     const options = spellOptions(slot, deps).filter(
-      (s) => s.index === now || (s.index !== old && !slot.chosen.includes(s.index)),
+      (s) => s.index === now || !held.includes(s.index),
     );
     spellPills(row, `${slot.key}/replace`, options, (id) => id === now, choose, deps).addClass(
       'dnd5e-lu-replace-new',

@@ -43,11 +43,17 @@ export interface SrdSpell {
   path?: string;
   /** The rule set; set on catalogue entries (and on SRD spells when merged). */
   rules?: Rules;
-  /** The book a catalogue entry comes from; absent for the SRD's and own spells. */
-  source?: BookKey | 'srd';
+  /**
+   * The book a catalogue entry comes from, `srd52` for the SRD 5.2.1's spells; absent for the SRD
+   * 5.1's and own spells.
+   */
+  source?: BookKey | 'srd' | 'srd52';
   /** Older books of the same rule set the entry was reprinted from; their library notes apply. */
   reprints?: BookKey[];
-  /** A catalogue entry's German name (the SRD's are in `DE_NAMES`). */
+  /**
+   * The German name of a catalogue entry or an SRD 5.2.1 spell (the official translation's); the
+   * SRD 5.1's are in `DE_NAMES`.
+   */
   nameDe?: string;
   /** A catalogue entry's summary in our own words; its `text` is empty. */
   summary?: { en: string; de: string };
@@ -55,9 +61,15 @@ export interface SrdSpell {
   library?: { text: string; higher: string; from?: BookKey };
 }
 
-/** A spell's German text, by spell index: description, "At Higher Levels" and the material. */
+/**
+ * A spell's German text, by spell index: description, "At Higher Levels" and the material; the
+ * official SRD 5.2.1 translation also gives casting time, range and duration as printed.
+ */
 export interface DeText {
   text: string;
   higher?: string;
   material?: string;
+  casting?: string;
+  range?: string;
+  duration?: string;
 }

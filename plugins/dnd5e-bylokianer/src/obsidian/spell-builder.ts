@@ -252,7 +252,13 @@ export class SpellBuilderModal extends Modal {
         parent,
         SCHOOL_ICONS[spell.school],
         spellName(spell, lang),
-        `${levelLabel(spell.level, lang)} · ${label(spell.school, lang)}`,
+        [
+          levelLabel(spell.level, lang),
+          label(spell.school, lang),
+          spell.rules === '2024' ? '2024' : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
         false,
         () => this.copy(spell),
       );

@@ -1322,3 +1322,62 @@ and 120 lines per function (blank lines and comments not counted) for `src/**/*.
 - **Left out:** pushing complexity below 18 for the 90 functions between 11 and 18 (plugin 68,
   rules 20, session 2); the churn is not worth it now. Tighten the limit when a later phase touches
   them anyway.
+
+## 2026-12-05 · SRD 5.2.1 spells
+
+- **The SRD 5.2.1 spells ship** (339, English and the official German text), reversing the catalogue
+  spec's "not shipped yet". CC-BY-4.0 allows it, the rules package already ships SRD 5.2.1 data, and a
+  2024 character needs full cards. `NOTICE.md` carries the attribution and the "changes made" sentence.
+  Monsters stay as K5 left them. Reversible: the maintainer may prefer otherwise.
+- **An own set, ids `srd52/<slug>`**, `rules: '2024'`, `source: 'srd52'`, beside the SRD 5.1 spells
+  (bare ids, 2014), which stay unchanged so 2014 play and existing links keep working.
+- **English is the SRD wording** except what the model needs: `Concentration, up to X` becomes
+  `duration: 'Up to X'` with `concentration: true`, `... or Ritual` becomes `ritual: true`; the casting
+  time stays as printed and the spellbook's casting filter learned the new forms.
+- **German is the verbatim official text**, name, casting time, range and duration included
+  (`DeText` gained those three fields); the SRD 5.1 German stays the plugin's own translation.
+- **A library section attaches to the SRD 5.2.1 card.** The plan had a `phb24` section stop attaching
+  because the SRD text is complete; it now shows on the card as the GM's own text, so a GM who owns
+  the book keeps it.
+- **Component facts come from the English data in both languages.** Hypnotic Pattern keeps `S, M`
+  on the German card although the German SRD 5.2.1 prints `V, G, M`: one source for the mechanics,
+  and the English is the rules text. Cost: a German reader sees one fact that differs from the PDF.
+- **The catalogue drops the 339 Player's Handbook (2024) spells the SRD 5.2.1 holds** (599 → 260;
+  52 `phb24` spells stay). 19 of them carry another name in the book (`melfs-acid-arrow` is
+  `acid-arrow`); `src/spells/phb24-srd52.json` maps those slugs for the catalogue build and the
+  plugin alike (`src/spells/twins.ts`), so a `phb24/…` key still finds its spell: the sheet's
+  resolver, a saved spellbook selection, and a GM's library section, which attaches to the SRD 5.2.1
+  card and is shown in English (with the line "Text from your library: Player's Handbook (2024).");
+  in German the card keeps the official German SRD text.
+- **Stat block links follow the rule set** (`byPreference`): own spells; the SRD of the preferred
+  rule set, then its books; the SRD of the other rule set, then its books. SRD 5.1 is 2014, SRD 5.2.1
+  2024, `both` leans to 2024. So "Fireball" links `srd52/fireball` under 2024 and `fireball` under
+  2014, and the one German name two SRDs give two spells, "Botschaft" (Sending in the plugin's SRD 5.1
+  German, Message in the official SRD 5.2.1 German), links by the setting too. German monster texts
+  use the SRD 5.1 names; a GM on 2024 who wants those links can set the rule set to 2014. Left out: a
+  rule set per note or stat block.
+- **The spellbook lists both SRDs**, the 2024 ones with the rule set pill; the book filter offers
+  "SRD 5.1" and "SRD 5.2.1". A saved filter on `phb24` shows the 52 remaining entries.
+- **German names two spells share, and how a stat block link resolves them** (by the rule set, as
+  above; the first name in the preferred order wins):
+  - "Botschaft": Sending (`sending`, the plugin's SRD 5.1 German) and Message (`srd52/message`,
+    official SRD 5.2.1 German). 2014 links Sending, 2024 and `both` Message.
+  - "Elementar beschwören": Conjure Elemental (`srd52/conjure-elemental`) and Summon Elemental
+    (`phb24/summon-elemental`, `tce/summon-elemental`). 2024 and `both` link the SRD 5.2.1
+    Conjure Elemental, 2014 the Tasha's Summon Elemental.
+  - "Feenwesen beschwören": Conjure Fey (`srd52/conjure-fey`) and Summon Fey (`phb24/summon-fey`,
+    `tce/summon-fey`), resolved the same way.
+- **The book's names of the renamed spells still link.** 17 SRD 5.2.1 spells carry their wizard's
+  name in the book ("Bigby's Hand" is Arcane Hand, "Melf's Acid Arrow" Acid Arrow). The stat block
+  finder adds those names, made from the alias file's slugs, after every entry's own names, so
+  "Melf's Acid Arrow" links Acid Arrow as a whole; a typographic apostrophe matches too. Feeblemind
+  and Imprison are left out: the first is an SRD 5.1 name, the second a plain word.
+- **The character side runs on the SRD 5.2.1 spells under bare slugs.** The rules data and the
+  notes name a spell `hex`, so the New character, Level up and Rest dialogs get the SRD 5.2.1
+  entries re-keyed to their slug (`characterSpells()`). The sheet resolves an id in this order: a
+  prefixed id as it is (`srd52/…`, `<book>/…`); the SRD 5.2.1 spell of the slug (a `phb24/…` key
+  under the book's name too); the SRD 5.1 spell (Branding Smite); the catalogue's by slug, 2024
+  first. The sheet gets the spellbook's SRD 5.2.1 list, the library texts attached. The two
+  `phb24/…` grants in the rules data (Ray of Sickness, Aura of Life) are now bare. No character note
+  is rewritten. Left out: a bare id of a 2014 character still resolves to the SRD 5.2.1 spell; the
+  dialogs build 2024 characters only.

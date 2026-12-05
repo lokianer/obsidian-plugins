@@ -8,6 +8,9 @@ import type { Ability, School, SpellClass, SrdSpell } from './model';
 
 export type CastingKind = 'action' | 'bonus' | 'reaction' | 'longer';
 
+/** Where a spell comes from, as the book filter names it. */
+export type SpellSource = BookKey | 'srd' | 'srd52';
+
 export interface SpellFilters {
   query: string;
   levels: number[];
@@ -21,8 +24,8 @@ export interface SpellFilters {
   concentration: 'any' | 'only' | 'none';
   /** Rule sets; the GM's own spells belong to every one. */
   rules: Rules[];
-  /** Books; `srd` for the SRD's spells. */
-  sources: (BookKey | 'srd')[];
+  /** Books; `srd` for the SRD 5.1's spells, `srd52` for the SRD 5.2.1's. */
+  sources: SpellSource[];
 }
 
 export const NO_FILTERS: SpellFilters = {
@@ -44,10 +47,16 @@ function fold(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss').toLowerCase();
 }
 
+/**
+ * The kind of a casting time, as SRD 5.1 (`1 action`) or SRD 5.2.1 (`Action`) writes it; a reaction
+ * or a bonus action carries its trigger in 5.2.1 (`Reaction, which you take when …`, `Bonus Action,
+ * which you take immediately after hitting …`).
+ */
 function castingKind(spell: SrdSpell): CastingKind {
-  if (spell.casting === '1 action') return 'action';
-  if (spell.casting === '1 bonus action') return 'bonus';
-  if (spell.casting === '1 reaction') return 'reaction';
+  const casting = spell.casting.toLowerCase();
+  if (casting === '1 action' || casting === 'action') return 'action';
+  if (/^(?:1 )?bonus action\b/.test(casting)) return 'bonus';
+  if (/^(?:1 )?reaction\b/.test(casting)) return 'reaction';
   return 'longer';
 }
 
@@ -120,6 +129,6 @@ export function readFilters(data: unknown): SpellFilters {
     concentration:
       d.concentration === 'only' || d.concentration === 'none' ? d.concentration : 'any',
     rules: list(d.rules, (v): v is Rules => v === '2014' || v === '2024'),
-    sources: list(d.sources, (v): v is BookKey | 'srd' => v === 'srd' || isBookKey(v)),
+    sources: list(d.sources, (v): v is SpellSource => v === 'srd' || v === 'srd52' || isBookKey(v)),
   };
 }

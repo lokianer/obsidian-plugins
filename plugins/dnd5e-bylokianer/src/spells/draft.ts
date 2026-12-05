@@ -45,7 +45,11 @@ export function draftFromSpell(spell: SrdSpell, lang: Lang): SpellDraft {
     ...spell,
     name: spellName(spell, lang),
     // Casting time and duration stay in the SRD's words, the builder's dropdowns show them in
-    // the GM's language, and the spellbook translates them as it does the SRD's.
+    // the GM's language, and the spellbook translates them as it does the SRD's. The SRD 5.2.1's
+    // bare `Action` is the builder's `1 action`; a casting time with its trigger stays as printed.
+    casting: /^(?:action|bonus action|reaction)$/i.test(spell.casting)
+      ? `1 ${spell.casting.toLowerCase()}`
+      : spell.casting,
     range: range(spell, lang),
     components: [...spell.components],
     classes: [...spell.classes],

@@ -49,6 +49,8 @@ export interface CharacterBuilderDeps {
   rules: Rules;
   /** The spells a spell choice offers. */
   spells: readonly SrdSpell[];
+  /** The spell a held id names, keyed as `spells` keys it (`heldSpell`). */
+  spell: (id: string) => SrdSpell | undefined;
   /** One die, 1 to 6. */
   roll: () => number;
   /** Renders the equipment texts' Markdown, owned by `component`. */
@@ -131,12 +133,13 @@ export class CharacterBuilderModal extends Modal {
   }
 
   private slotDeps(): SlotDeps {
-    const { t, lang, rules, spells } = this.deps;
+    const { t, lang, rules, spells, spell } = this.deps;
     return {
       t,
       lang,
       rules,
       spells,
+      spell,
       queries: this.queries,
       choose: (slot, values) => this.set(() => (this.draft.choices[slot.key] = values)),
     };

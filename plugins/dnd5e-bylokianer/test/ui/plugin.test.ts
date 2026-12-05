@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { createT } from '../../src/i18n/strings';
 import Dnd5ePlugin from '../../src/main';
 import { registerCharacters } from '../../src/obsidian/register/character';
+import { srd52Spells } from '../../src/spells/data';
+import type { SrdSpell } from '../../src/spells/model';
 import type { Context } from '../../src/obsidian/register/context';
 import { loadExampleVault } from '../fixture';
 import { notices } from './obsidian';
@@ -91,7 +93,7 @@ describe('the character module registration (characterisation, Q2)', () => {
   const MIRA = 'Silverstadt/Factions/The Gutter Court/Mira Voss.md';
 
   /** A stand-in app and plugin that record, in order, what the module registers and does. */
-  function stand() {
+  function stand(srd52: () => readonly SrdSpell[] = srd52Spells) {
     const log: string[] = [];
     const listeners = new Map<string, (...args: unknown[]) => void>();
     const fms = new Map(
@@ -176,7 +178,7 @@ describe('the character module registration (characterisation, Q2)', () => {
       indexed: () => Promise.resolve(),
       settings: () => ({ characterFolder: 'Party' }),
     } as unknown as Context;
-    registerCharacters(ctx);
+    registerCharacters(ctx, srd52);
     return {
       log,
       listeners,
@@ -270,6 +272,16 @@ describe('the character module registration (characterisation, Q2)', () => {
     ]);
   });
 
+  it("names the sheet's spells from the SRD 5.2.1 list it is given (the library's)", () => {
+    const list = srd52Spells().map((s) => (s.index === 'srd52/hex' ? { ...s, name: 'Hex*' } : s));
+    const { views } = stand(() => list);
+    const view = views.get('dnd5e-character-sheet')?.({}) as {
+      deps: { spell: (id: string) => { name: { en: string } } | undefined };
+    };
+    expect(view.deps.spell('hex')?.name.en).toBe('Hex*');
+    expect(view.deps.spell('branding-smite')?.name.en).toBe('Branding Smite');
+  });
+
   it("hands the sheet the same dependencies, reading the module's notes", async () => {
     const { log, views } = stand();
     const view = views.get('dnd5e-character-sheet')?.({}) as {
@@ -300,6 +312,10 @@ describe('the character module registration (characterisation, Q2)', () => {
       level: 3,
     });
     expect(deps.spell?.('nothing')).toBeUndefined();
+    expect(deps.spell?.('phb24/hex')).toEqual({
+      name: { en: 'Hex', de: 'Verwünschung' },
+      level: 1,
+    });
     expect(await deps.load?.('Gone.md')).toBeNull();
     expect(await deps.load?.(SABLE)).not.toBeNull();
     log.length = 0;

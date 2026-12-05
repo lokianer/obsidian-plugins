@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueMonsters, catalogueSpells } from '../src/catalogue/data';
 import { deMonsterTexts, srdMonsters } from '../src/monsters/data';
 import type { DeEntry, SrdMonster } from '../src/monsters/model';
-import { deSpellTexts, srdSpells } from '../src/spells/data';
+import { deSpellTexts, srd52DeTexts, srd52Spells, srdSpells } from '../src/spells/data';
 import type { SrdSpell } from '../src/spells/model';
 
 // The data sets are JSON strings parsed on first use. Every accessor is called here, so a malformed
@@ -54,8 +54,9 @@ describe('data sets parsed on first use', () => {
   it.each([
     ['srdMonsters', srdMonsters, 334],
     ['srdSpells', srdSpells, 319],
+    ['srd52Spells', srd52Spells, 339],
     ['catalogueMonsters', catalogueMonsters, 1209],
-    ['catalogueSpells', catalogueSpells, 599],
+    ['catalogueSpells', catalogueSpells, 260],
   ] as const)('%s parses once and keeps every record', (_name, load, count) => {
     const list = load();
     expect(load()).toBe(list);
@@ -76,7 +77,7 @@ describe('data sets parsed on first use', () => {
   });
 
   it('keeps the shape of every spell', () => {
-    for (const s of [...srdSpells(), ...catalogueSpells()])
+    for (const s of [...srdSpells(), ...srd52Spells(), ...catalogueSpells()])
       expect(spellShape(s), s.index).toBe(true);
     for (const s of catalogueSpells()) expect(typeof s.nameDe, s.index).toBe('string');
   });
@@ -84,8 +85,11 @@ describe('data sets parsed on first use', () => {
   it('has a German text for every SRD monster and spell that had one', () => {
     const monsters = deMonsterTexts();
     const spells = deSpellTexts();
+    const spells52 = srd52DeTexts();
     expect(deMonsterTexts()).toBe(monsters);
     expect(deSpellTexts()).toBe(spells);
+    expect(srd52DeTexts()).toBe(spells52);
+    expect(Object.keys(spells52).length).toBe(339);
     expect(Object.keys(monsters).length).toBe(334);
     expect(Object.keys(spells).length).toBe(319);
     for (const [index, de] of Object.entries(monsters)) {
@@ -98,11 +102,11 @@ describe('data sets parsed on first use', () => {
         (de.legendary === undefined || typeof de.legendary === 'string');
       expect(ok, index).toBe(true);
     }
-    for (const [index, de] of Object.entries(spells)) {
+    const optional = (value: unknown) => value === undefined || typeof value === 'string';
+    for (const [index, de] of [...Object.entries(spells), ...Object.entries(spells52)]) {
       const ok =
         typeof de.text === 'string' &&
-        (de.higher === undefined || typeof de.higher === 'string') &&
-        (de.material === undefined || typeof de.material === 'string');
+        [de.higher, de.material, de.casting, de.range, de.duration].every(optional);
       expect(ok, index).toBe(true);
     }
   });

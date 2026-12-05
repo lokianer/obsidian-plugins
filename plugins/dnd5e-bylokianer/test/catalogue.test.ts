@@ -4,11 +4,12 @@ import { BOOKS, type BookKey, isBookKey, type RulesSetting } from '../src/catalo
 import { catalogueSlug, librarySections } from '../src/catalogue/library';
 import { byPreference, withLibrary } from '../src/catalogue/merge';
 import { catalogueSpells } from '../src/catalogue/data';
-import { srdSpells } from '../src/spells/data';
+import { srd52Spells, srdSpells } from '../src/spells/data';
 import { filterSpells, NO_FILTERS, readFilters } from '../src/spells/filter';
 import { spellFinder } from '../src/spells/links';
 import { spellName, spellText } from '../src/spells/meta';
 import type { SrdSpell } from '../src/spells/model';
+import { phb24KeysOf, srd52IndexOf } from '../src/spells/twins';
 
 // Invented spells: no text from any book.
 const base: SrdSpell = {
@@ -126,8 +127,13 @@ describe('catalogue spells', () => {
     expect(find('Glutfaden', all, '2014')).toBe('phb14/ember-thread');
     const own = of({ index: 'own', path: 'Spells/Ember Thread.md' });
     expect(find('Ember Thread', [...all, own], '2024')).toBe('own');
+    // SRD 5.1 is 2014: under 2024 the 2024 book comes first, under 2014 the SRD.
     const srdEmber = of({ index: 'ember-thread' });
-    expect(find('Ember Thread', [...all, srdEmber], '2024')).toBe('ember-thread');
+    expect(find('Ember Thread', [...all, srdEmber], '2024')).toBe('phb24/ember-thread');
+    expect(find('Ember Thread', [...all, srdEmber], '2014')).toBe('ember-thread');
+    const srd52Ember = of({ index: 'srd52/ember-thread', rules: '2024', source: 'srd52' });
+    expect(find('Ember Thread', [...all, srdEmber, srd52Ember], '2024')).toBe('srd52/ember-thread');
+    expect(find('Ember Thread', [...all, srd52Ember], '2014')).toBe('phb14/ember-thread');
     expect(find('Nothing', all, '2024')).toBeUndefined();
   });
 });
@@ -188,6 +194,83 @@ describe('the spell catalogue', () => {
       expect(spell.text).toBe('');
       expect(spell.higher).toBe('');
     }
+  });
+
+  it('holds no phb24 copy of an SRD 5.2.1 spell', () => {
+    const srd = new Set(srd52Spells().map((s) => s.index.slice(6)));
+    const phb = catalogueSpells().filter((s) => s.source === 'phb24');
+    expect(phb).toHaveLength(52);
+    expect(phb.some((s) => srd.has(s.index.slice(6)))).toBe(false);
+    expect(phb.map((s) => s.index)).not.toContain('phb24/melfs-acid-arrow');
+    expect(catalogueSpells()).toHaveLength(260);
+    expect(catalogueSpells().map((s) => s.index)).toContain('phb14/hex');
+  });
+
+  it('links a stat block name to the preferred rule set', () => {
+    const all = [...srdSpells(), ...srd52Spells(), ...catalogueSpells()];
+    const at = (rules: RulesSetting) =>
+      spellFinder(byPreference(all, rules))('casts Fireball')[0]?.index;
+    expect(at('2014')).toBe('fireball');
+    expect(at('2024')).toBe('srd52/fireball');
+    expect(at('both')).toBe('srd52/fireball');
+    expect(spellFinder(byPreference(all, '2014'))('Hex')[0]?.index).toBe('phb14/hex');
+  });
+
+  it('links a German name two SRDs give two spells by the preferred rule set', () => {
+    // "Botschaft" is Sending in SRD 5.1 (the plugin's German) and Message in SRD 5.2.1.
+    const all = [...srdSpells(), ...srd52Spells(), ...catalogueSpells()];
+    const at = (rules: RulesSetting, text: string) =>
+      spellFinder(byPreference(all, rules))(text)[0]?.index;
+    expect(at('2014', 'Botschaft')).toBe('sending');
+    expect(at('2024', 'Botschaft')).toBe('srd52/message');
+    expect(at('2024', 'Verständigung')).toBe('srd52/sending');
+    expect(at('2014', 'Nachricht')).toBe('message');
+  });
+
+  it('filters by the SRD 5.2.1 and reads old filters', () => {
+    expect(readFilters({ sources: ['srd52', 'phb24'] }).sources).toEqual(['srd52', 'phb24']);
+    const only = filterSpells(
+      [...srdSpells(), ...srd52Spells()],
+      { ...NO_FILTERS, sources: ['srd52'] },
+      (s) => s.name,
+    );
+    expect(only).toHaveLength(339);
+  });
+
+  it('names the SRD 5.2.1 twin of a dropped phb24 key, and the phb24 keys of an SRD 5.2.1 spell', () => {
+    expect(srd52IndexOf('phb24/fireball')).toBe('srd52/fireball');
+    expect(srd52IndexOf('phb24/melfs-acid-arrow')).toBe('srd52/acid-arrow');
+    expect(srd52IndexOf('phb24/feeblemind')).toBe('srd52/befuddlement');
+    expect(srd52IndexOf('phb14/hex')).toBeUndefined();
+    expect(srd52IndexOf('fireball')).toBeUndefined();
+    expect(phb24KeysOf('srd52/acid-arrow')).toEqual(['phb24/acid-arrow', 'phb24/melfs-acid-arrow']);
+    expect(phb24KeysOf('srd52/hex')).toEqual(['phb24/hex']);
+    expect(phb24KeysOf('hex')).toEqual([]);
+    // Every alias names an SRD 5.2.1 spell, and the catalogue holds none of the book's names.
+    const srd52 = new Set(srd52Spells().map((s) => s.index));
+    const kept = new Set(catalogueSpells().map((s) => s.index));
+    for (const s of srd52Spells()) {
+      for (const key of phb24KeysOf(s.index)) {
+        expect(srd52IndexOf(key)).toBe(s.index);
+        expect(kept.has(key)).toBe(false);
+      }
+    }
+    expect(srd52.size).toBe(339);
+  });
+
+  it('attaches a phb24 library section to the SRD 5.2.1 spell it became', () => {
+    const acid = srd52Spells().find((s) => s.index === 'srd52/acid-arrow')!;
+    const fire = srd52Spells().find((s) => s.index === 'srd52/fireball')!;
+    const sections = new Map([
+      ['phb24/melfs-acid-arrow', { text: 'Library words.', higher: 'More.' }],
+    ]);
+    const [a, f] = withLibrary([acid, fire], sections);
+    expect(a?.library).toEqual({ text: 'Library words.', higher: 'More.' });
+    expect(f).toBe(fire);
+    // English shows the GM's library text; German keeps the official German SRD text.
+    expect(spellText(a!, 'en').text).toBe('Library words.');
+    expect(spellText(a!, 'de').text).toBe(spellText(acid, 'de').text);
+    expect(spellText(acid, 'de').text).not.toBe(acid.text);
   });
 
   it('holds no SRD spell of the same rule set', () => {

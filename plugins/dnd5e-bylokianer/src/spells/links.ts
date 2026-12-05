@@ -1,9 +1,11 @@
 // Spell names in a stat block's Spellcasting trait: where in a text the names of known spells are,
 // in English or German, whole words only, the longest name first ("greater invisibility" before
-// "invisibility"). Pure.
+// "invisibility"), and the book's name of an SRD 5.2.1 spell the SRD renamed ("Melf's Acid Arrow"
+// links Acid Arrow as a whole). A typographic apostrophe matches a straight one. Pure.
 
 import { spellName } from './meta';
 import type { SrdSpell } from './model';
+import { bookNamesOf } from './twins';
 
 export interface SpellMatch {
   start: number;
@@ -11,15 +13,22 @@ export interface SpellMatch {
   index: string;
 }
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]");
+const keyOf = (name: string) => name.toLowerCase().replace(/’/g, "'");
 
 /** A finder of spell names in a text, built once for a list of spells. */
 export function spellFinder(spells: readonly SrdSpell[]): (text: string) => SpellMatch[] {
   const byName = new Map<string, string>();
   for (const spell of spells) {
     for (const name of [spell.name, spellName(spell, 'de')]) {
-      const key = name.toLowerCase();
+      const key = keyOf(name);
       if (!byName.has(key)) byName.set(key, spell.index);
+    }
+  }
+  // After every entry's own names, so an entry named so keeps it.
+  for (const spell of spells) {
+    for (const name of bookNamesOf(spell.index)) {
+      if (!byName.has(keyOf(name))) byName.set(keyOf(name), spell.index);
     }
   }
   const names = [...byName.keys()].sort((a, b) => b.length - a.length);
@@ -33,7 +42,7 @@ export function spellFinder(spells: readonly SrdSpell[]): (text: string) => Spel
     [...text.matchAll(pattern)].map((m) => {
       const [, before = '', name = ''] = m;
       const start = m.index + before.length;
-      return { start, end: start + name.length, index: byName.get(name.toLowerCase()) ?? '' };
+      return { start, end: start + name.length, index: byName.get(keyOf(name)) ?? '' };
     });
 }
 

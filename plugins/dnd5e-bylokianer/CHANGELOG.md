@@ -8,6 +8,19 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **SRD 5.2.1 spells:** the 339 spells of the SRD 5.2.1 in the spellbook, with the official German
+  texts (names, casting time, range, duration, description), as their own set (`srd52/<slug>`, rule set 2024) beside the 319 of the SRD 5.1. The book filter offers "SRD 5.2.1"; a spell in both (Fireball)
+  shows twice. A stat block link follows the rule set setting (both and 2024 open the SRD 5.2.1 card,
+  2014 the SRD 5.1 one); the 17 spells the book names differently ("Bigby's Hand") still link. The
+  catalogue's 339 `phb24` copies are gone (599 to 260 entries); a library section for such a spell
+  attaches to the SRD 5.2.1 card.
+- **Characters on the SRD 5.2.1 spells:** the New character, Level up and Rest dialogs and the sheet use
+  them under their bare slugs (`hex`; German "Verwünschung" as in the official text). No character note
+  is rewritten.
+- **Example vault:** Vesper Quill, a 2024 stat block casting Hex, Sorcerous Burst and Fireball; a row in
+  `Home.md`.
+- **Bundle (`pnpm --filter dnd5e-bylokianer measure`):** `main.js` 5,106,691 to 5,514,280 bytes (+408 KB,
+  the new data stays `?raw` text), median compile 43.2 to 47.2 ms, evaluation 1.5 ms unchanged.
 - **Inventory** (character builder, phase C5): the SRD 5.2.1 adventuring gear, armour, weapons and
   tools with cost and weight, and 328 magic items with attunement, in English and German, in
   `packages/rules`. The engine counts equipped magic items: `+N` armour, shields and weapons, rings,

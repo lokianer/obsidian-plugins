@@ -1,4 +1,7 @@
 import { checkRules, frhof, loadRules, phb24, srd52 } from '@obsidian-plugins/rules';
+import { mkdtempSync, rmdirSync, symlinkSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
@@ -6,21 +9,52 @@ import { readableId } from '../src/catalogue/books';
 import { catalogueSpells } from '../src/catalogue/data';
 
 import { DE_NAMES } from '../src/spells/de';
-import { deSpellTexts, srdSpells } from '../src/spells/data';
+import {
+  characterSpells,
+  deSpellText,
+  deSpellTexts,
+  srd52DeTexts,
+  srd52Spells,
+  srdSpells,
+} from '../src/spells/data';
 import { filterSpells, levelCounts, NO_FILTERS, readFilters } from '../src/spells/filter';
-import { castingTime, components, duration, levelLine, range } from '../src/spells/meta';
+import {
+  castingTime,
+  components,
+  duration,
+  levelLine,
+  range,
+  spellName,
+  spellText,
+} from '../src/spells/meta';
 import { listsSpells, spellFinder } from '../src/spells/links';
 import { spellResolver } from '../src/spells/lookup';
 import type { SrdSpell } from '../src/spells/model';
 import { draftFromSpell, emptyDraft, parseSpellJson, spellNoteText } from '../src/spells/draft';
 import { ownIndex, parseOwnSpell } from '../src/spells/own';
+import { insideRepo } from '../scripts/spells-from-srd52.mjs';
+import { germanText, pairGerman, parseGerman } from '../scripts/srd52-spells-de.mjs';
 
 const spell = (index: string) => srdSpells().find((s) => s.index === index);
 
 describe('spells the rules grant', () => {
-  it('names only spells the plugin resolves: SRD indexes and catalogue keys', () => {
-    const known = new Set([...srdSpells(), ...catalogueSpells()].map((s) => s.index));
+  it('names only spells of the SRD 5.2.1 or a 2024 book in the rules grants', () => {
+    const known = new Set(
+      [...characterSpells(), ...catalogueSpells().filter((s) => s.rules === '2024')].map(
+        (s) => s.index,
+      ),
+    );
     expect(checkRules(loadRules([srd52(), phb24(), frhof()]), known)).toEqual([]);
+  });
+
+  it('offers the 2024 class lists under bare ids', () => {
+    const hex = characterSpells().find((s) => s.index === 'hex');
+    expect(hex?.classes).toEqual(['warlock']);
+    expect(spellName(hex!, 'de')).toBe('Verwünschung');
+    // The SRD 5.2.1 entries re-keyed once: the same list on every call, 2024 throughout.
+    expect(characterSpells()).toHaveLength(339);
+    expect(characterSpells()).toBe(characterSpells());
+    expect(characterSpells().find((s) => s.index === 'fireball')?.rules).toBe('2024');
   });
 });
 
@@ -67,6 +101,238 @@ describe('SRD spells', () => {
   it('keeps tables in the text as Markdown tables', () => {
     const text = spell('animate-objects')?.text ?? '';
     expect(text).toMatch(/\n\| Size \| HP \| AC .*\|\n\|/);
+  });
+});
+
+describe('SRD 5.2.1 spells', () => {
+  const s52 = (slug: string) => srd52Spells().find((s) => s.index === `srd52/${slug}`);
+  it('holds the 339 spells: 27 cantrips, by level 57 57 42 34 38 31 20 17 16', () => {
+    expect(srd52Spells()).toHaveLength(339);
+    const byLevel = Array.from(
+      { length: 10 },
+      (_, l) => srd52Spells().filter((s) => s.level === l).length,
+    );
+    expect(byLevel).toEqual([27, 57, 57, 42, 34, 38, 31, 20, 17, 16]);
+    expect(new Set(srd52Spells().map((s) => s.index)).size).toBe(339);
+    expect(srd52Spells().every((s) => s.rules === '2024' && s.source === 'srd52')).toBe(true);
+  });
+  it('matches the SRD on Hex, Fireball and Alarm', () => {
+    expect(s52('hex')).toMatchObject({
+      name: 'Hex',
+      level: 1,
+      school: 'enchantment',
+      casting: 'Bonus Action',
+      range: '90 feet',
+      components: ['V', 'S', 'M'],
+      material: 'the petrified eye of a newt',
+      duration: 'Up to 1 hour',
+      concentration: true,
+      ritual: false,
+      classes: ['warlock'],
+      damage: ['necrotic'],
+      save: null,
+      attack: null,
+    });
+    expect(s52('hex')?.higher).toMatch(/^Your Concentration can last longer/);
+    expect(s52('fireball')).toMatchObject({
+      level: 3,
+      casting: 'Action',
+      range: '150 feet',
+      classes: ['sorcerer', 'wizard'],
+      damage: ['fire'],
+      save: 'dex',
+    });
+    expect(s52('fireball')?.text).toContain('8d6 Fire damage');
+    expect(s52('alarm')).toMatchObject({
+      casting: '1 minute',
+      ritual: true,
+      classes: ['ranger', 'wizard'],
+    });
+    expect(s52('acid-arrow')).toMatchObject({ attack: 'ranged', damage: ['acid'] });
+  });
+  it('files reaction spells under Reaction', () => {
+    expect(s52('shield')?.casting).toMatch(/^Reaction, which you take when/);
+    expect(
+      filterSpells(srd52Spells(), { ...NO_FILTERS, casting: ['reaction'] }, (s) => s.name).map(
+        (s) => s.index,
+      ),
+    ).toContain('srd52/shield');
+  });
+  it('gives every SRD 5.2.1 spell its official German name and text', () => {
+    expect(srd52Spells().every((s) => (s.nameDe ?? '') !== '' && deSpellText(s.index)?.text)).toBe(
+      true,
+    );
+    const hex = srd52Spells().find((s) => s.index === 'srd52/hex')!;
+    expect(spellName(hex, 'de')).toBe('Verwünschung');
+    const fireball = srd52Spells().find((s) => s.index === 'srd52/fireball')!;
+    expect(spellName(fireball, 'de')).toBe('Feuerball');
+    expect(castingTime(fireball, 'de')).toBe('Aktion');
+    expect(range(fireball, 'de')).toBe('45 Meter');
+    expect(spellText(fireball, 'de').text).toContain('8W6');
+  });
+  it('shows the German reaction trigger', () => {
+    const shield = srd52Spells().find((s) => s.index === 'srd52/shield')!;
+    expect(castingTime(shield, 'de')).toMatch(/^Reaktion, /);
+  });
+  it('keeps the SRD 5.1 German for SRD 5.1 spells', () => {
+    expect(castingTime(spell('fireball')!, 'de')).toBe('1 Aktion');
+  });
+  it('pairs each German text with exactly one spell, by its facts', () => {
+    const de = srd52DeTexts();
+    expect(Object.keys(de).sort()).toEqual(
+      srd52Spells()
+        .map((s) => s.index)
+        .sort(),
+    );
+    expect(new Set(srd52Spells().map((s) => s.nameDe)).size).toBe(339);
+    const dice = (text: string, die: 'd' | 'W') =>
+      [...text.matchAll(new RegExp(`\\b(\\d+)${die}(\\d+)\\b`, 'g'))]
+        .map((m) => `${m[1]}d${m[2]}`)
+        .sort();
+    for (const s of srd52Spells()) {
+      const text = de[s.index];
+      expect(Boolean(text?.higher), `${s.index} higher`).toBe(s.higher !== '');
+      expect(Boolean(text?.material), `${s.index} material`).toBe(s.material !== '');
+      // The same numbered dice in both, but Mirror Image's "roll a d6" is "mit einem 1W6".
+      if (s.index === 'srd52/mirror-image') continue;
+      expect(dice(`${text?.text} ${text?.higher ?? ''}`, 'W'), s.index).toEqual(
+        dice(`${s.text} ${s.higher}`, 'd'),
+      );
+    }
+  });
+});
+
+describe('SRD 5.2.1 damage types', () => {
+  const damage = (slug: string) => srd52Spells().find((s) => s.index === `srd52/${slug}`)?.damage;
+  it('leaves out types the spell only grants Resistance, Immunity or Vulnerability to', () => {
+    for (const slug of [
+      'stoneskin',
+      'gaseous-form',
+      'wind-walk',
+      'heroes-feast',
+      'protection-from-poison',
+      'mind-blank',
+      'silence',
+      'aura-of-life',
+      'wall-of-stone',
+    ])
+      expect(damage(slug), slug).toEqual([]);
+    expect(damage('wall-of-ice')).toEqual(['cold']);
+  });
+  it('leaves out damage the caster or the spell itself takes', () => {
+    for (const slug of ['wish', 'contact-other-plane', 'meld-into-stone', 'etherealness'])
+      expect(damage(slug), slug).toEqual([]);
+    expect(damage('prismatic-wall')).toEqual(['fire', 'acid', 'lightning', 'poison', 'cold']);
+  });
+  it('keeps a type the spell deals even when it also grants Resistance to it', () => {
+    expect(damage('fire-shield')).toEqual(['fire', 'cold']);
+  });
+  it("reads every type of a list, also in a summoned creature's stat block", () => {
+    expect(damage('find-steed')).toEqual(['radiant', 'psychic', 'necrotic']);
+    expect(damage('giant-insect')).toEqual(['piercing', 'poison', 'bludgeoning']);
+    expect(damage('glyph-of-warding')).toEqual(['acid', 'cold', 'fire', 'lightning', 'thunder']);
+    expect(damage('forbiddance')).toEqual(['radiant', 'necrotic']);
+  });
+});
+
+describe('the SRD 5.2.1 generator', () => {
+  const repo = resolve(import.meta.dirname, '..', '..', '..');
+  it('refuses a dump inside the repository but not in a sibling folder', () => {
+    expect(insideRepo(join(repo, 'srd-raw.txt'), repo)).toBe(true);
+    expect(insideRepo(repo, repo)).toBe(true);
+    expect(insideRepo(resolve(repo, '..', 'obsidian-plugins-work', 'srd-raw.txt'), repo)).toBe(
+      false,
+    );
+  });
+  it('follows links: a path through a link into the repository is inside', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'srd52-'));
+    const link = join(dir, 'link');
+    try {
+      symlinkSync(repo, link, 'junction');
+      expect(insideRepo(join(link, 'srd-raw.txt'), repo)).toBe(true);
+      expect(insideRepo(join(dir, 'srd-raw.txt'), repo)).toBe(false);
+    } finally {
+      // Remove the link itself, never recursively: it points at the repository.
+      unlinkSync(link);
+      rmdirSync(dir);
+    }
+  });
+
+  // Two column dumps (`pdftotext -layout`) of one page: a wrapped header, a soft hyphen, a
+  // paragraph indent, a higher-level paragraph after the column break and a wrapped meta field.
+  const shy = String.fromCharCode(0xad);
+  const left = [
+    '       Beschreibungen der Zauber',
+    '',
+    '           Feuerpfeil',
+    '',
+    '             Zaubertrick der Hervorrufung (Magier,',
+    '             Zauberer)',
+    '',
+    '              Zeitaufwand: Aktion',
+    '              Reichweite: 36 Meter',
+    '              Komponenten: V, G',
+    '              Wirkungsdauer: Unmittelbar',
+    '',
+    `             Du schleuderst einen Feuer${shy}`,
+    '             fleck. Das Ziel erleidet 1W10',
+    '             Feuerschaden.',
+    '',
+    '               Brennbares fängt Feuer.',
+    '',
+    '122 Systemreferenzdokument 5.2.1',
+  ].join('\n');
+  const right = [
+    '  Zaubertrick-Aufwertung: Der Schaden',
+    'steigt um 1W10.',
+    '',
+    'Schild',
+    '',
+    'Bannzauber 1. Grades (Magier, Zauberer)',
+    '',
+    'Zeitaufwand: Reaktion, die du ausführst, wenn',
+    '  du getroffen wirst',
+    'Reichweite: Selbst',
+    'Komponenten: V, G',
+    'Wirkungsdauer: 1 Runde',
+    '',
+    'Akustisch: Eine Barriere schützt dich.',
+    '',
+    'Regelglossar',
+  ].join('\n');
+  const facts = { ritual: false, concentration: false, components: ['V', 'S'] };
+  const fireBolt = { index: 'srd52/fire-bolt', level: 0, school: 'evocation', ...facts };
+  const shield = { index: 'srd52/shield', level: 1, school: 'abjuration', ...facts };
+  const english = [fireBolt, shield].map((s) => ({ ...s, classes: ['wizard', 'sorcerer'] }));
+
+  it('reads the German records with their paragraphs, options and meta as printed', () => {
+    const [bolt, shieldDe] = parseGerman(left, right);
+    expect(bolt).toMatchObject({ name: 'Feuerpfeil', level: 0, school: 'evocation' });
+    expect(bolt?.classes).toEqual(['sorcerer', 'wizard']);
+    expect(germanText('fire-bolt', bolt!)).toEqual({
+      text: 'Du schleuderst einen Feuerfleck. Das Ziel erleidet 1W10 Feuerschaden.\n\nBrennbares fängt Feuer.',
+      higher: 'Der Schaden steigt um 1W10.',
+      casting: 'Aktion',
+      range: '36 Meter',
+      duration: 'Unmittelbar',
+    });
+    expect(germanText('shield', shieldDe!)).toMatchObject({
+      text: '***Akustisch:*** Eine Barriere schützt dich.',
+      casting: 'Reaktion, die du ausführst, wenn du getroffen wirst',
+    });
+  });
+
+  it('pairs by facts and refuses a German record paired twice or a pair it cannot find', () => {
+    const german = parseGerman(left, right);
+    expect(pairGerman(english, german, {}).map((p) => [p.key, p.record.name])).toEqual([
+      ['fire-bolt', 'Feuerpfeil'],
+      ['shield', 'Schild'],
+    ]);
+    const twin = { ...english[0]!, index: 'srd52/ray-of-frost' };
+    expect(() => pairGerman([...english, twin], german, {})).toThrow(/Feuerpfeil: paired with 2/);
+    expect(() => pairGerman(english, german, { shield: 'Schutz' })).toThrow(
+      /shield: 0 German records/,
+    );
   });
 });
 
@@ -283,6 +549,40 @@ describe('spell names in stat blocks', () => {
     expect(names('mage armor*, delight, flyer')).toEqual([['mage armor', 'mage-armor']]);
   });
 
+  it("links the book's name of a renamed SRD 5.2.1 spell to that spell, as a whole", () => {
+    const both = spellFinder([...srdSpells(), ...srd52Spells()]);
+    const linked = (text: string) => both(text).map((m) => [text.slice(m.start, m.end), m.index]);
+    expect(linked("1/day each: Melf's Acid Arrow, Bigby’s Hand, acid arrow")).toEqual([
+      ["Melf's Acid Arrow", 'srd52/acid-arrow'],
+      ['Bigby’s Hand', 'srd52/arcane-hand'],
+      ['acid arrow', 'acid-arrow'],
+    ]);
+    const bookNames = [
+      "Bigby's Hand",
+      "Drawmij's Instant Summons",
+      "Evard's Black Tentacles",
+      "Leomund's Secret Chest",
+      "Leomund's Tiny Hut",
+      "Melf's Acid Arrow",
+      "Mordenkainen's Faithful Hound",
+      "Mordenkainen's Magnificent Mansion",
+      "Mordenkainen's Private Sanctum",
+      "Mordenkainen's Sword",
+      "Nystul's Magic Aura",
+      "Otiluke's Freezing Sphere",
+      "Otiluke's Resilient Sphere",
+      "Otto's Irresistible Dance",
+      "Rary's Telepathic Bond",
+      "Tasha's Hideous Laughter",
+      "Tenser's Floating Disk",
+    ];
+    for (const name of bookNames) {
+      expect(linked(name).map(([, index]) => index)).toEqual([expect.stringMatching(/^srd52\//)]);
+    }
+    // A book name that is a word of its own is no link: "imprison" stays text.
+    expect(linked('to imprison the fiend')).toEqual([]);
+  });
+
   it('knows which entries list spells', () => {
     expect(listsSpells('Spellcasting')).toBe(true);
     expect(listsSpells('Innate Spellcasting')).toBe(true);
@@ -465,19 +765,63 @@ describe('parseSpellJson characterisation', () => {
 });
 
 describe('naming a spell id the sheet holds', () => {
-  const find = spellResolver(srdSpells, catalogueSpells);
+  const find = spellResolver(srd52Spells, srdSpells, catalogueSpells);
 
-  it('takes the SRD spell first, then the catalogue key, then the same slug in the 2024 print', () => {
-    expect(find('fire-bolt')?.index).toBe('fire-bolt');
+  it('resolves character ids to the SRD 5.2.1 first', () => {
+    expect(find('hex')?.index).toBe('srd52/hex');
+    expect(find('phb24/hex')?.index).toBe('srd52/hex');
+    expect(find('fireball')?.index).toBe('srd52/fireball');
+    expect(find('branding-smite')?.index).toBe('branding-smite');
     expect(find('phb14/hex')?.index).toBe('phb14/hex');
-    // Hex is no SRD 5.1 spell: the catalogue names it, the 2024 print first.
-    expect(find('hex')).toMatchObject({ index: 'phb24/hex', name: 'Hex', nameDe: 'Verhexen' });
     expect(find('gloam-whisper')).toBeUndefined();
+  });
+
+  it('takes a prefixed id as it is, then the SRD 5.2.1 slug, SRD 5.1, the 2024 print', () => {
+    expect(find('fire-bolt')?.index).toBe('srd52/fire-bolt');
+    expect(find('srd52/fire-bolt')?.index).toBe('srd52/fire-bolt');
+    // A book's name for an SRD 5.2.1 spell counts only under its `phb24/` key.
+    expect(find('feeblemind')?.index).toBe('feeblemind');
+    expect(find('hex')).toMatchObject({ name: 'Hex', nameDe: 'Verwünschung' });
+    // phb24 keys the SRD 5.2.1 replaced, under the book's name too.
+    expect(find('phb24/ray-of-sickness')?.index).toBe('srd52/ray-of-sickness');
+    expect(find('phb24/melfs-acid-arrow')?.index).toBe('srd52/acid-arrow');
+    expect(find('phb24/armor-of-agathys')?.index).toBe('phb24/armor-of-agathys');
+    // A slug only the catalogue holds: the 2024 print before the 2014 one.
+    expect(find('armor-of-agathys')?.index).toBe('phb24/armor-of-agathys');
+  });
+
+  it('follows the library: a new SRD 5.2.1 list builds the index again', () => {
+    let list: readonly SrdSpell[] = srd52Spells();
+    const follow = spellResolver(() => list, srdSpells, catalogueSpells);
+    expect(follow('hex')?.library).toBeUndefined();
+    const library = { text: 'Library text.', higher: '' };
+    list = list.map((s) => (s.index === 'srd52/hex' ? { ...s, library } : s));
+    expect(follow('hex')?.library).toBe(library);
   });
 
   it('makes an unknown id readable', () => {
     expect(readableId('gloam-whisper')).toBe('Gloam Whisper');
     expect(readableId('fixture-book')).toBe('Fixture Book');
     expect(readableId('phb24/ray-of-sickness')).toBe('Ray of Sickness');
+  });
+});
+
+describe('the casting filter on SRD 5.2.1 triggers', () => {
+  it('counts a bonus action with its trigger as a bonus action', () => {
+    const bonus = filterSpells(srd52Spells(), { ...NO_FILTERS, casting: ['bonus'] }, (s) => s.name);
+    expect(bonus.map((s) => s.index)).toEqual(
+      expect.arrayContaining([
+        'srd52/divine-smite',
+        'srd52/searing-smite',
+        'srd52/shining-smite',
+        'srd52/ensnaring-strike',
+      ]),
+    );
+    const longer = filterSpells(
+      srd52Spells(),
+      { ...NO_FILTERS, casting: ['longer'] },
+      (s) => s.name,
+    );
+    expect(longer.filter((s) => /^bonus action/i.test(s.casting))).toEqual([]);
   });
 });

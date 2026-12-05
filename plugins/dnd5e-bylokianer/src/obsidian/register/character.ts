@@ -39,15 +39,18 @@ import { LevelUpModal } from '../level-up';
 import { newNote } from '../new-note';
 import { RestModal } from '../rest';
 import { catalogueSpells } from '../../catalogue/data';
-import { srdSpells } from '../../spells/data';
-import { spellResolver } from '../../spells/lookup';
+import { characterSpells, srdSpells } from '../../spells/data';
+import { heldSpell, spellResolver } from '../../spells/lookup';
 import { spellName } from '../../spells/meta';
+import type { SrdSpell } from '../../spells/model';
 import type { Context } from './context';
 
 type Render = (markdown: string, target: HTMLElement, component: Component) => void;
+/** The spell a held id names, as the dialogs key it (`heldSpell`). */
+type HeldSpell = (id: string) => SrdSpell | undefined;
 
 /** The Level up dialog and the removal of the last level, both writing through `processFrontMatter`. */
-function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
+function levelDialogs(ctx: Context, rules: () => Rules, render: Render, held: HeldSpell) {
   const { t } = ctx;
   const { app } = ctx.plugin;
   /** The built 2024 character of the note at `path`, or null; the dialogs build no other. */
@@ -70,7 +73,8 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
       t,
       lang: ctx.lang(),
       rules: rules(),
-      spells: srdSpells(),
+      spells: characterSpells(),
+      spell: held,
       name: file.basename,
       character,
       at,
@@ -118,7 +122,7 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
  * changed Long Rest choices with `writeRest`, against the note as it stands then, in one
  * `processFrontMatter`.
  */
-export function restDialog(ctx: Context, rules: () => Rules) {
+export function restDialog(ctx: Context, rules: () => Rules, held: HeldSpell) {
   const { t } = ctx;
   const { app } = ctx.plugin;
   return (path: string, kind: 'short' | 'long') => {
@@ -132,7 +136,8 @@ export function restDialog(ctx: Context, rules: () => Rules) {
       t,
       lang: ctx.lang(),
       rules: rules(),
-      spells: srdSpells(),
+      spells: characterSpells(),
+      spell: held,
       name: file.basename,
       sheet: derive(character, rules()),
       state,
@@ -240,6 +245,9 @@ function inventoryDialogs(
 /** What the character module's registrations share. */
 interface CharacterDeps {
   rules: () => Rules;
+  /** The spell an id names, the sheet's way (`spellResolver` over the library's SRD 5.2.1). */
+  findSpell: (id: string) => SrdSpell | undefined;
+  held: HeldSpell;
   render: Render;
   frontmatter: (file: TFile) => Record<string, unknown> | undefined;
   levels: ReturnType<typeof levelDialogs>;
@@ -248,8 +256,12 @@ interface CharacterDeps {
   isCharacter: (file: unknown) => file is TFile;
 }
 
-export function registerCharacters(ctx: Context): void {
-  const deps = characterDeps(ctx);
+/**
+ * `srd52Spells` is the spellbook's SRD 5.2.1 list, the GM's library texts attached, so the sheet
+ * names the same entries the spellbook shows.
+ */
+export function registerCharacters(ctx: Context, srd52Spells: () => readonly SrdSpell[]): void {
+  const deps = characterDeps(ctx, srd52Spells);
   // The order counts: the computed keys' listener goes before the sheet that shows what it keeps
   // current, and the registration test (test/ui/plugin.test.ts) pins its events, view and
   // commands in this order.
@@ -259,7 +271,7 @@ export function registerCharacters(ctx: Context): void {
   registerCharacterMenu(ctx, deps);
 }
 
-function characterDeps(ctx: Context): CharacterDeps {
+function characterDeps(ctx: Context, srd52Spells: () => readonly SrdSpell[]): CharacterDeps {
   const { app } = ctx.plugin;
   let loaded: Rules | null = null;
   const rules = () => (loaded ??= loadRules([srd52(), phb24(), frhof()]));
@@ -276,11 +288,15 @@ function characterDeps(ctx: Context): CharacterDeps {
     }
     await app.workspace.revealLeaf(leaf);
   };
+  const findSpell = spellResolver(srd52Spells, srdSpells, catalogueSpells);
+  const held = heldSpell(findSpell);
   return {
     rules,
+    findSpell,
+    held,
     render,
     frontmatter,
-    levels: levelDialogs(ctx, rules, render),
+    levels: levelDialogs(ctx, rules, render, held),
     openSheet,
     isCharacter: (file: unknown): file is TFile =>
       file instanceof TFile && frontmatter(file)?.type === 'character',
@@ -312,8 +328,8 @@ function registerCharacterViews(ctx: Context, deps: CharacterDeps): void {
   const { app } = plugin;
   const { rules, render, frontmatter } = deps;
   const { levelUp, removeLevel } = deps.levels;
-  const findSpell = spellResolver(srdSpells, catalogueSpells);
-  const rest = restDialog(ctx, rules);
+  const { findSpell } = deps;
+  const rest = restDialog(ctx, rules, deps.held);
   const write = inventoryWriter(ctx);
 
   plugin.registerView(
@@ -391,7 +407,8 @@ function registerCharacterCommands(ctx: Context, deps: CharacterDeps): void {
         t,
         lang: ctx.lang(),
         rules: rules(),
-        spells: srdSpells(),
+        spells: characterSpells(),
+        spell: deps.held,
         roll: () => 1 + Math.floor(Math.random() * 6),
         render,
         create: async (draft) => {

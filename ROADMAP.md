@@ -30,6 +30,8 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
 2. **dnd5e-byLokianer: catalogues of all official spells and monsters** (asked for on 2026-11-20,
    brought forward before V5/V6 by the maintainer). K1 (spells), K2 (monsters) and K3 (Heroes of
    Faerûn) built, awaiting the check in Obsidian. Subclasses come with the character builder.
+   SRD 5.2.1 spells (339, English and official German) built 2026-12-05, replacing the catalogue's
+   PHB 2024 copies (catalogue 599 → 260); awaiting the check.
    See [Catalogues](#catalogues).
 3. **dnd5e-byLokianer: character builder with a level-up database** (asked for on 2026-11-20).
    Design approved; C1 (engine, SRD 5.2.1 data, the sheet) and C1b (German SRD texts) built,
@@ -234,7 +236,10 @@ character sheet in layout A (D&D Beyond style) to play from; multiclassing.
       Inventory tab, Add item and Coins dialogs, starting equipment in the New character dialog.
       Example characters Corin, Wren, Sable and Orrin carry belongings. Plan `2026-12-05-character-c5-inventory.md`.
 - [ ] **C6 — the books'
-      subclasses, feats and backgrounds** as data with summaries. **C7 — 2014 content and mixing
+      subclasses, feats and backgrounds** as data with summaries. In progress: Tasks 2, 3, 4 and 8
+      (records with source and summary, always-prepared spells, lazy book sets with a copy check,
+      book tiles and the Books filter) done 2026-12-05; Tasks 1, 5, 6, 7 wait for the PHB 2024 and
+      Heroes of Faerûn PDFs. Plan `2026-12-05-character-c6-books.md`. **C7 — 2014 content and mixing
       rule sets** (option 1b). Order and scope per the spec §9.
 
 ### Code quality

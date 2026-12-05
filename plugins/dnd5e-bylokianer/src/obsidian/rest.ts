@@ -31,6 +31,8 @@ export interface RestDeps {
   rules: Rules;
   /** The spells a spell choice offers. */
   spells: readonly SrdSpell[];
+  /** The spell a held id names, keyed as `spells` keys it (`heldSpell`). */
+  spell: (id: string) => SrdSpell | undefined;
   /** The note's name, for the title. */
   name: string;
   sheet: Sheet;
@@ -299,12 +301,13 @@ export class RestModal extends Modal {
   }
 
   private slotDeps(): SlotDeps {
-    const { t, lang, rules, spells } = this.deps;
+    const { t, lang, rules, spells, spell } = this.deps;
     return {
       t,
       lang,
       rules,
       spells,
+      spell,
       queries: this.queries,
       choose: (slot, values) => {
         this.drafts[slot.key] = values;

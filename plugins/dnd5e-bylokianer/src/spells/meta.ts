@@ -1,10 +1,11 @@
 // What the spellbook shows about a spell, in English or German: names, the level line, casting
 // time, range, duration, components and the labels of schools, classes, damage types and saves.
-// German distances are metres (5 ft. = 1.5 m), as the maintainer decided. Pure.
+// German distances are metres (5 ft. = 1.5 m), as the maintainer decided. An SRD 5.2.1 spell shows
+// the official translation's name, casting time, range and duration as printed. Pure.
 
 import type { Lang } from '../npc/races';
 import { DE_NAMES } from './de';
-import { deSpellTexts } from './data';
+import { deSpellText } from './data';
 import type { Ability, School, SpellClass, SrdSpell } from './model';
 
 export const SCHOOLS: readonly School[] = [
@@ -167,7 +168,7 @@ export function label(key: string, lang: Lang): string {
 
 /** The spell's name in a language; English when there is no German one. */
 export function spellName(spell: SrdSpell, lang: Lang): string {
-  return lang === 'de' ? (DE_NAMES[spell.index] ?? spell.nameDe ?? spell.name) : spell.name;
+  return lang === 'de' ? (spell.nameDe ?? DE_NAMES[spell.index] ?? spell.name) : spell.name;
 }
 
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
@@ -213,9 +214,14 @@ function amount(text: string): string | null {
   return unit === undefined ? null : `${n} ${n === 1 ? unit[0] : unit[1]}`;
 }
 
+/** The official German line of an SRD 5.2.1 spell's meta field, if the spell has one. */
+const printed = (spell: SrdSpell, field: 'casting' | 'range' | 'duration') =>
+  deSpellText(spell.index)?.[field];
+
 /** The casting time in a language. */
 export function castingTime(spell: SrdSpell, lang: Lang): string {
-  return lang === 'de' ? (amount(spell.casting) ?? spell.casting) : spell.casting;
+  if (lang === 'en') return spell.casting;
+  return printed(spell, 'casting') ?? amount(spell.casting) ?? spell.casting;
 }
 
 const AREAS: Record<string, string> = {
@@ -238,6 +244,8 @@ const PLACES: Record<string, string> = {
 /** The range in a language: `150 feet` → `45 m`, `Self (15-foot cone)` → `Selbst (4,5-m-Kegel)`. */
 export function range(spell: SrdSpell, lang: Lang): string {
   if (lang === 'en') return spell.range;
+  const official = printed(spell, 'range');
+  if (official !== undefined) return official;
   const text = spell.range.trim();
   const feet = /^(\d+) feet$/.exec(text);
   if (feet !== null) return `${metres(Number(feet[1]))} m`;
@@ -257,6 +265,8 @@ export function duration(spell: SrdSpell, lang: Lang): string {
   if (lang === 'en') {
     return spell.concentration && upTo !== null ? `Concentration, up to ${upTo[1]}` : text;
   }
+  const official = printed(spell, 'duration');
+  if (official !== undefined) return official;
   if (upTo !== null) {
     const span = amount(upTo[1] ?? '') ?? upTo[1] ?? '';
     return spell.concentration ? `Konzentration, bis zu ${span}` : `Bis zu ${span}`;
@@ -274,16 +284,31 @@ export function components(spell: SrdSpell, lang: Lang): string {
   return spell.components.map((c) => (lang === 'de' && c === 'S' ? 'G' : c)).join(', ');
 }
 
-/** The description, "At Higher Levels" and material in a language; English where German is missing. */
+/**
+ * Whether the card shows the GM's library text: there is one with words, and no German SRD text
+ * takes its place.
+ */
+export function showsLibrary(spell: SrdSpell, lang: Lang): boolean {
+  if (spell.library === undefined || spell.library.text.trim() === '') return false;
+  return lang !== 'de' || deSpellText(spell.index) === undefined;
+}
+
+/**
+ * The description, "At Higher Levels" and material in a language: a German SRD text, else the GM's
+ * library text (English), else the summary, else the English SRD text.
+ */
 export function spellText(
   spell: SrdSpell,
   lang: Lang,
 ): { text: string; higher: string; material: string } {
-  if (spell.library !== undefined) return { ...spell.library, material: spell.material };
+  const { library } = spell;
+  if (library !== undefined && showsLibrary(spell, lang)) {
+    return { ...library, material: spell.material };
+  }
+  const de = lang === 'de' ? deSpellText(spell.index) : undefined;
   if (spell.summary !== undefined) {
     return { text: spell.summary[lang], higher: '', material: spell.material };
   }
-  const de = lang === 'de' ? deSpellTexts()[spell.index] : undefined;
   return {
     text: de?.text ?? spell.text,
     higher: de?.higher ?? spell.higher,

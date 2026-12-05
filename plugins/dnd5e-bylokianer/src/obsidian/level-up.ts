@@ -45,6 +45,8 @@ export interface LevelUpDeps {
   rules: Rules;
   /** The spells a spell choice offers. */
   spells: readonly SrdSpell[];
+  /** The spell a held id names, keyed as `spells` keys it (`heldSpell`). */
+  spell: (id: string) => SrdSpell | undefined;
   /** The note's name, for the title and the preview. */
   name: string;
   /** The character as its note stands now. */
@@ -206,12 +208,13 @@ export class LevelUpModal extends Modal {
   }
 
   private slotDeps(): SlotDeps {
-    const { t, lang, rules, spells } = this.deps;
+    const { t, lang, rules, spells, spell } = this.deps;
     return {
       t,
       lang,
       rules,
       spells,
+      spell,
       queries: this.queries,
       choose: (slot, values) =>
         this.set(() => {

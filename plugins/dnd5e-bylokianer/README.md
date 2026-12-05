@@ -20,7 +20,7 @@ new and waits for its check.
 | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | ⚔️ **Factions:** factions as folders, relations −5 … +5, a colour-coded faction world, tensions, session log                 | [Faction card](#the-faction-card), [world](#the-faction-world) |
 | 📜 **NPC builder:** 5e stat blocks in notes, New NPC with races, classes, archetypes and dice tables                         | [NPCs and stat blocks](#npcs-and-stat-blocks)                  |
-| ✨ **Spellbook:** the SRD's 319 spells and 569 from the books, EN/DE, own spells, a builder                                  | [The spellbook](#the-spellbook)                                |
+| ✨ **Spellbook:** the SRD's 319 and 339 spells and 569 from the books, EN/DE, own spells, a builder                          | [The spellbook](#the-spellbook)                                |
 | 🃏 **Deck of Many Things:** the SRD deck drawn by its rules, your own decks, a deck builder                                  | [The Deck of Many Things](#the-deck-of-many-things)            |
 | 🐉 **Monster Manual:** the SRD's 334 monsters and 1,209 from the books, German traits and actions, your own monsters, import | [The Monster Manual](#the-monster-manual)                      |
 | 🛡️ **Battle tracker:** the fight kept in the encounter note, logged to the session, an encounter builder                     | [The battle tracker](#the-battle-tracker)                      |
@@ -165,7 +165,7 @@ from (or none) and writes the archetype note, opened for editing.
 ## The spellbook
 
 **Open spellbook** (command, or the book icon in the left ribbon) opens a tab with the 319 spells
-of the SRD 5.1. Search by English or German name (case and accents do not matter), narrow by level
+of the SRD 5.1 and the 339 of the SRD 5.2.1 (official German texts, set from its 2025 PDF; the 2024 ones carry the "2024" pill, and a spell in both, Fireball, shows twice). The book filter offers "SRD 5.1" and "SRD 5.2.1". Search by English or German name (case and accents do not matter), narrow by level
 and school chips — each level chip says how many spells it would show — and by class, casting
 time, damage type, saving throw, concentration and ritual. The list is grouped by level, each
 spell in its school's colour with its casting time and range and C (concentration) or R (ritual)
@@ -192,7 +192,11 @@ damage, save), an English and a German name, and a short summary in the plugin's
 languages. The book's own text is not in the plugin. A 2014 and a 2024 version of the same spell
 are two entries; 2024 rows carry a "2024" pill. Two more filters narrow the list: the rule set
 (2014 / 2024) and the book. **Rule set** (setting: both, 2024 or 2014) decides which version a
-spell name in a stat block opens; own and SRD spells come first either way.
+spell name in a stat block opens: own spells first, then the SRD of the preferred rule set (SRD
+5.2.1 for 2024 and both, SRD 5.1 for 2014), then that rule set's books, then the other SRD and
+its books.
+
+The 17 spells the 2024 rules renamed keep their book names as search and link names ("Bigby's Hand" finds Arcane Hand). Characters, the character dialogs and the sheet use the SRD 5.2.1 spells: Hex is "Verwünschung" in German.
 
 **Library notes** bring the full text for a book you own. A note with `type: library` and the
 book's key as `source:` (`phb14`, `xge`, `tce`, `phb24`, `frhof`), anywhere in the vault, holds one `##`
@@ -243,7 +247,7 @@ They join the list marked "own", filter and search like the SRD's, link from sta
 card has a button to open the note. A note without a valid `level` or `school` stays out.
 
 **New spell** (command, or + in the spellbook) opens the spell builder, laid out like the New NPC
-dialog with a live preview of the card in its school's colour: start from one of the 319 SRD spells
+dialog with a live preview of the card in its school's colour: start from one of the SRD spells (5.1 or 5.2.1)
 (search the tiles; its text comes in your language, to change), fill every field by hand — level
 and school as chips and tiles, components, classes and damage as chips — or load a JSON file (the
 keys above, or a spell in the 5e-bits or Open5e SRD format). It writes the note in the campaign's
@@ -813,7 +817,8 @@ borrows an idea, with its own implementation:
   from those projects.
 - The German texts (spell and monster names and texts, the German stat block lines) are this
   plugin's own translation, under CC-BY-4.0 like the SRD, except the German names of 2024 monsters
-  the SRD 5.2.1 holds: those are the official German SRD 5.2.1 names (see Attribution below).
+  the SRD 5.2.1 holds and the SRD 5.2.1 spells: those are the official German SRD 5.2.1 (see
+  Attribution below).
 
 ## Attribution
 
@@ -826,15 +831,17 @@ licence).
 
 The character rules (classes, subclasses, species, backgrounds, feats, armour, weapons and their
 feature texts, `packages/rules/data/srd-5.2.1/`), the encounter builder's XP Budget per
-Character table and the monster names in `scripts/catalogue/data/srd52-monster-names.json` are
-taken from the System Reference Document
+Character table, the monster names in `scripts/catalogue/data/srd52-monster-names.json` and the
+spells in `src/spells/srd52-spells.json` are taken from the System Reference Document
 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
 https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International
 License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 The German rules texts of the character builder (the `de` fields of those data files) and the
 German names of the 2024 catalogue monsters the SRD 5.2.1 holds (the `de` names of that list,
-shipped as `nameDe` in `src/catalogue/monsters.json`) are the official German SRD 5.2.1, not this
-plugin's own translation (unlike the German spell and monster texts). Its attribution statement:
+shipped as `nameDe` in `src/catalogue/monsters.json`) and the German names and texts of the
+SRD 5.2.1 spells (`src/spells/srd52-de.json`, `nameDe` in `srd52-spells.json`) are the
+official German SRD 5.2.1, not this plugin's own translation (unlike the German texts of the SRD 5.1
+spells and monsters). Its attribution statement:
 
 > Dieses Werk enthält Material aus dem Systemreferenzdokument 5.2.1 („SRD 5.2.1“) von Wizards of the Coast LLC, verfügbar unter https://www.dndbeyond.com/srd. Das SRD 5.2.1 ist lizenziert gemäß Creative Commons Namensnennung 4.0 International Public License (verfügbar unter https://creativecommons.org/licenses/by/4.0/legalcode.de).
