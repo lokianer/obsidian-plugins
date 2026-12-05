@@ -804,6 +804,9 @@ export const en = {
   'sheet.inventory.partialHint': "Not calculated: part of this item's effect",
   'sheet.inventory.noBase':
     '{item} adds nothing: the note does not say which armor or weapon it is made of (of).',
+  'sheet.inventory.extraOwn': '{item}: {field} stays in the note but counts only for an own item.',
+  'sheet.inventory.extraOf':
+    '{item}: of stays in the note but counts only for a magic item made of armor, a weapon or ammunition.',
   'sheet.inventory.overAttuned': 'More items attuned than allowed ({max}): only the first count.',
   'sheet.inventory.attunedTwice': '{item} is attuned twice: one copy counts.',
   'sheet.inventory.unknownBonus': 'A bonus to "{to}" adds nothing: no such target.',
@@ -1798,6 +1801,10 @@ export const de: Record<StringKey, string> = {
   'sheet.inventory.partialHint': 'Nicht berechnet: ein Teil der Wirkung dieses Gegenstands',
   'sheet.inventory.noBase':
     '{item} zählt nicht: Die Notiz sagt nicht, aus welcher Rüstung oder Waffe der Gegenstand besteht (of).',
+  'sheet.inventory.extraOwn':
+    '{item}: {field} bleibt in der Notiz, zählt aber nur bei einem eigenen Gegenstand.',
+  'sheet.inventory.extraOf':
+    '{item}: of bleibt in der Notiz, zählt aber nur bei einem magischen Gegenstand aus Rüstung, Waffe oder Munition.',
   'sheet.inventory.overAttuned':
     'Mehr Gegenstände eingestimmt als erlaubt ({max}): Nur die ersten zählen.',
   'sheet.inventory.attunedTwice': '{item} ist zweimal eingestimmt: Ein Exemplar zählt.',

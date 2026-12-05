@@ -7,8 +7,10 @@ import {
   carried,
   catalogue,
   type Character,
+  COINS,
   coinValue,
   derive,
+  equippable,
   type InventoryEntry,
   itemName,
   loadRules,
@@ -449,6 +451,10 @@ describe('weight and coins', () => {
     expect(carried(corin([{ item: 'arrows', quantity: 20 }]), srd, {}, 10).weight).toBe(1);
   });
 
+  it('knows the coins from copper to platinum', () => {
+    expect(COINS).toEqual(['cp', 'sp', 'ep', 'gp', 'pp']);
+  });
+
   it('values coins in gold', () => {
     expect(coinValue({ gp: 1, sp: 5, cp: 50, pp: 1 })).toBe(12);
     expect(coinValue({ ep: 3 })).toBe(1.5);
@@ -556,5 +562,75 @@ describe('a staff focus that is also a Quarterstaff', () => {
       10,
     );
     expect(one.weight).toBe(4);
+  });
+});
+
+describe('what can be equipped', () => {
+  it('is armour, a weapon, an item that is also a weapon, a magic item or an own item', () => {
+    const yes = [
+      'chain-mail',
+      'shield',
+      'longsword',
+      'arcane-focus-staff',
+      'druidic-focus-wooden-staff',
+      'ring-of-protection',
+    ];
+    for (const item of yes) expect(equippable({ item }, srd), item).toBe(true);
+    expect(equippable({ name: 'Lucky coin' }, srd)).toBe(true);
+    for (const item of ['rope', 'arcane-focus-orb', 'thieves-tools', 'no-such-thing']) {
+      expect(equippable({ item }, srd), item).toBe(false);
+    }
+  });
+});
+
+describe('an own item marked attuned', () => {
+  const rings = ['ring-of-evasion', 'ring-of-free-action', 'ring-of-warmth'].map((id) => worn(id));
+  const charm = (attuned: boolean): InventoryEntry => ({
+    name: 'Homebrew charm',
+    equipped: true,
+    ...(attuned ? { attuned: true } : {}),
+    bonuses: [{ to: 'ac', value: 1, why: '' }],
+  });
+
+  it('adds its bonuses within the attunement limit, and nothing over it', () => {
+    const plain = derive(wren(...rings), srd).ac.total;
+    expect(derive(wren(charm(true)), srd).ac.total).toBe(derive(wren(), srd).ac.total + 1);
+    const over = derive(wren(...rings, charm(true)), srd);
+    expect(over.missing).toEqual(['attunement']);
+    expect(over.ac.total).toBe(plain);
+    expect(over.items[5]?.counted).toBe(false);
+  });
+
+  it('adds its bonuses while equipped when it is not attuned, whatever the limit', () => {
+    const sheet = derive(wren(...rings, charm(false)), srd);
+    expect(sheet.ac.total).toBe(derive(wren(...rings), srd).ac.total + 1);
+    expect(sheet.items[5]?.counted).toBe(true);
+  });
+});
+
+describe('hand-written fields an item from the rules does not use', () => {
+  it('reports a name, bonuses and `of` on a non-magic id, and counts none of them', () => {
+    const sheet = derive(
+      wren(
+        { item: 'dagger', name: "Grandpa's dagger", bonuses: [{ to: 'ac', value: 1, why: '' }] },
+        { item: 'longsword', of: 'dagger' },
+        { item: 'rope', of: 'dagger' },
+      ),
+      srd,
+    );
+    expect(sheet.missing).toEqual([
+      'item dagger: extra name',
+      'item dagger: extra bonuses',
+      'item longsword: extra of',
+      'item rope: extra of',
+    ]);
+    expect(sheet.ac.total).toBe(derive(wren(), srd).ac.total);
+    expect(sheet.items[2]?.name.en).toBe('Dagger');
+  });
+
+  it('still reports a magic item without its base as `of`', () => {
+    expect(derive(wren({ item: 'weapon-plus-1' }), srd).missing).toEqual([
+      'item weapon-plus-1: of',
+    ]);
   });
 });

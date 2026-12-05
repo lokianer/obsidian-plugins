@@ -68,8 +68,24 @@ const baseDef = (base: ReturnType<typeof baseOf>): Base | undefined =>
         : base.ammunition;
 
 /** The armour, weapon, tool or item record of an id. */
-const recordOf = (id: string, rules: Rules) =>
+export const recordOf = (id: string, rules: Rules) =>
   rules.item(id) ?? rules.armor(id) ?? rules.weapon(id) ?? rules.tool(id);
+
+/**
+ * Whether an entry is worn or wielded (has Equip): armour, a weapon, an item that is also a weapon
+ * (a staff focus), a magic item or an own item. Gear is only carried.
+ */
+export function equippable(entry: InventoryEntry, rules: Rules): boolean {
+  const id = entry.item;
+  if (id === undefined) return true;
+  const item = rules.item(id);
+  return (
+    rules.armor(id) !== undefined ||
+    rules.weapon(id) !== undefined ||
+    item?.weapon !== undefined ||
+    item?.magic !== undefined
+  );
+}
 
 /**
  * An entry's name: an own item's name; `Longsword +1` for a generic `+N` with its base; `Flame
@@ -118,6 +134,37 @@ export function needsAttunement(entry: InventoryEntry, rules: Rules): boolean {
   return rules.item(entry.item)?.magic?.attunement === true;
 }
 
+/**
+ * Which entries are attuned within the limit: the first `max` distinct keys (`item`, or
+ * `own:<name>`) in note order, one copy each, of the entries that need attunement and are marked
+ * attuned. With the keys counted and the codes `attunement` and `attunement <key>`.
+ */
+function attunements(
+  inventory: readonly InventoryEntry[],
+  rules: Rules,
+  max: number,
+): { bound: boolean[]; keys: string[]; problems: string[] } {
+  const keys: string[] = [];
+  const problems: string[] = [];
+  const bound = inventory.map((entry) => {
+    if (entry.attuned !== true || !needsAttunement(entry, rules)) return false;
+    const key = entry.item ?? `own:${entry.name ?? ''}`;
+    if (keys.includes(key)) {
+      if (!problems.includes(`attunement ${key}`)) problems.push(`attunement ${key}`);
+      return false;
+    }
+    keys.push(key);
+    if (keys.length <= max) return true;
+    if (!problems.includes('attunement')) problems.push('attunement');
+    return false;
+  });
+  return { bound, keys, problems };
+}
+
+/** Whether an own item's bonuses count: equipped and, when attuned, within the limit. */
+const ownCounts = (entry: InventoryEntry, bound: boolean) =>
+  entry.item === undefined && entry.equipped === true && (entry.attuned !== true || bound);
+
 export interface InventoryEffects {
   /** The body armour counted for AC: the best total of the equipped ones. */
   body: { def: ArmorDef; plus: number; label: string } | null;
@@ -127,7 +174,10 @@ export interface InventoryEffects {
   weapons: { def: WeaponDef; plus: number; label: string; name: Text }[];
   /** The grants of the magic items that count, each placed as a feature with the item's id. */
   grants: { grant: Grant; p: Placed }[];
-  /** `item <id>: of`, `attunement`, `attunement <id>`. */
+  /**
+   * `item <id>: of`, `attunement`, `attunement <id>`, and `item <id>: extra <field>` for a `name`,
+   * `bonuses` or (on a non-magic id) `of` that only an own or a magic item uses.
+   */
   problems: string[];
   attunement: { used: number; max: number };
   items: SheetItem[];
@@ -148,27 +198,24 @@ export function inventoryEffects(
   dex = 0,
 ): InventoryEffects {
   const max = attunementLimit(grants);
+  const attuned = attunements(character.inventory, rules, max);
   const problems: string[] = [];
   const report = (code: string) => {
     if (!problems.includes(code)) problems.push(code);
   };
-  const attuned: string[] = [];
-  const rows = character.inventory.map((entry) => {
+  const rows = character.inventory.map((entry, index) => {
     const def = entry.item === undefined ? undefined : rules.item(entry.item);
     const magic = def?.magic;
     const needs = needsAttunement(entry, rules);
-    let bound = false;
-    if (needs && entry.attuned === true) {
-      const key = entry.item ?? `own:${entry.name ?? ''}`;
-      if (attuned.includes(key)) report(`attunement ${key}`);
-      else {
-        attuned.push(key);
-        if (attuned.length > max) report('attunement');
-        else bound = true;
-      }
+    const bound = attuned.bound[index] === true;
+    if (entry.item !== undefined) {
+      // Kept in the note, but only an own item has a name and bonuses, only a magic item a base.
+      if (entry.name !== undefined) report(`item ${entry.item}: extra name`);
+      if (entry.bonuses !== undefined) report(`item ${entry.item}: extra bonuses`);
+      if (entry.of !== undefined && magic === undefined) report(`item ${entry.item}: extra of`);
     }
     const base = def === undefined ? undefined : baseOf(entry, def, rules);
-    if (def !== undefined && base === null) report(`item ${def.id}: of`);
+    if (def?.magic !== undefined && base === null) report(`item ${def.id}: of`);
     // A plain armour or weapon id, or a magic item's usable base.
     const plain = def === undefined ? entry.item : undefined;
     const armor =
@@ -195,7 +242,7 @@ export function inventoryEffects(
           0,
         )
       : 0;
-    return { entry, def, magic, needs, armor, weapon, equipped, active, plus, ownAc };
+    return { entry, def, magic, needs, bound, armor, weapon, equipped, active, plus, ownAc };
   });
   type Row = (typeof rows)[number];
 
@@ -234,7 +281,7 @@ export function inventoryEffects(
     const magicCounts = row.magic === undefined || row.active;
     const counted =
       entry.item === undefined
-        ? row.equipped && (entry.bonuses?.length ?? 0) > 0
+        ? ownCounts(entry, row.bound) && (entry.bonuses?.length ?? 0) > 0
         : row.armor !== undefined
           ? (row === body || row === shield) && magicCounts
           : row.weapon !== undefined
@@ -271,28 +318,39 @@ export function inventoryEffects(
         : [],
     ),
     grants: itemGrants,
-    problems,
-    attunement: { used: attuned.length, max },
+    problems: [...problems, ...attuned.problems],
+    attunement: { used: attuned.keys.length, max },
     items,
   };
 }
 
-/** The character's manual bonuses and those of its equipped own items. */
-export function activeBonuses(character: Character): Bonus[] {
+/**
+ * The character's manual bonuses and those of its own items that count: equipped and, when
+ * attuned, within the attunement limit of `grants` (an own item over the limit adds nothing).
+ */
+export function activeBonuses(
+  character: Character,
+  rules: Rules,
+  grants: readonly { grant: Grant }[],
+): Bonus[] {
+  const { bound } = attunements(character.inventory, rules, attunementLimit(grants));
   return [
     ...character.bonuses,
-    ...character.inventory.flatMap((entry) =>
-      entry.item === undefined && entry.equipped === true ? (entry.bonuses ?? []) : [],
+    ...character.inventory.flatMap((entry, i) =>
+      ownCounts(entry, bound[i] === true) ? (entry.bonuses ?? []) : [],
     ),
   ];
 }
+
+/** The coins, from copper to platinum. */
+export const COINS: readonly Coin[] = ['cp', 'sp', 'ep', 'gp', 'pp'];
 
 /** Copper pieces per coin. */
 const IN_CP: Record<Coin, number> = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 
 /** What the coins are worth, in gold pieces. */
 export function coinValue(coins: Partial<Record<Coin, number>>): number {
-  const cp = (Object.keys(IN_CP) as Coin[]).reduce((n, c) => n + (coins[c] ?? 0) * IN_CP[c], 0);
+  const cp = COINS.reduce((n, c) => n + (coins[c] ?? 0) * IN_CP[c], 0);
   return cp / 100;
 }
 
@@ -315,7 +373,7 @@ export function carried(
       (def === undefined ? undefined : baseDef(baseOf(entry, def, rules))?.weight);
     weight += (each ?? 0) * (entry.quantity ?? 1);
   }
-  for (const c of Object.keys(IN_CP) as Coin[]) weight += (coins[c] ?? 0) / 50;
+  for (const c of COINS) weight += (coins[c] ?? 0) / 50;
   return { weight: Math.round(weight * 1000) / 1000, capacity: strength * 15 };
 }
 

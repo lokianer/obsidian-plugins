@@ -12,11 +12,12 @@ All notable changes to this plugin are documented here. The format follows
   tools with cost and weight, and 328 magic items with attunement, in English and German, in
   `packages/rules`. The engine counts equipped magic items: `+N` armour, shields and weapons, rings,
   cloaks, bracers and the like in Armor Class, saving throws, attacks, spell attacks and DCs, the best
-  body armour with Dexterity, attunement (three items, one rule for the sheet and the engine), weight
-  carried and coins. Anything it cannot calculate in full is marked "not calculated", never wrong.
+  body armour with Dexterity, attunement (three items, four for a Thief; one rule for the sheet and the
+  engine; an attuned own item over the limit adds nothing), weight carried and coins. Anything it cannot calculate in full is marked "not calculated", never wrong.
 - **Keys** `inventory` (SRD ids, `of`, `quantity`, `equipped`, `attuned`, own items with `name`, `text`
   and `bonuses`), `coins` and `bonuses` (manual bonuses to AC, initiative, hit points, speed, attacks,
-  damage, saves, abilities, spell attack and DC), read leniently and written line by line.
+  damage, saves, abilities, spell attack and DC), read leniently (numbers as text, `yes` and `no`);
+  a write changes only the keys and entries that changed, an unchanged entry stays as written.
 - **Inventory tab** on the character sheet (also for hand-written notes): equip, attune, quantity,
   descriptions, coin tiles, weight against capacity, manual bonuses, with the Add item and Coins
   dialogs (search the SRD in both languages; own items; Gain and Spend).

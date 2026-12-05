@@ -6,12 +6,13 @@
 import {
   type Bonus,
   type Coin,
+  COINS,
   type InventoryEntry,
   needsAttunement,
   type Rules,
 } from '@obsidian-plugins/rules';
 
-import { count, isRecord, numeric, same } from './lenient';
+import { count, flag, isRecord, numeric, same } from './lenient';
 
 export interface Belongings {
   items: InventoryEntry[];
@@ -24,8 +25,6 @@ export interface EntryRef {
   index: number;
   key: string;
 }
-
-const COINS: readonly Coin[] = ['cp', 'sp', 'ep', 'gp', 'pp'];
 
 /** The typed fields of an entry, in the order a new entry is written. */
 const FIELDS = [
@@ -91,8 +90,8 @@ function readEntry(v: unknown): { entry: InventoryEntry; odd: Field[] } | undefi
     name: id(v.name) !== undefined,
     of: id(v.of) !== undefined,
     quantity: quantity !== undefined,
-    equipped: true,
-    attuned: true,
+    equipped: flag(v.equipped) !== undefined,
+    attuned: flag(v.attuned) !== undefined,
     text: text !== undefined,
     bonuses: Array.isArray(v.bonuses) && bonuses.length === list.length,
   };
@@ -101,8 +100,8 @@ function readEntry(v: unknown): { entry: InventoryEntry; odd: Field[] } | undefi
     name: id(v.name),
     of: id(v.of),
     quantity,
-    equipped: v.equipped === true,
-    attuned: v.attuned === true,
+    equipped: flag(v.equipped) === true,
+    attuned: flag(v.attuned) === true,
     text,
     bonuses,
   });
@@ -193,9 +192,10 @@ function parse(fm: Record<string, unknown> | undefined) {
 }
 
 /**
- * The belongings of a note. Numbers may be numeric strings; `equipped` and `attuned` are true only
- * for `true`. What cannot be read is left out and reported: `inventory` (not a list), `inventory
- * <n>` (the entry at position n, or a field of it), `coins`, `coins.<key>`, `bonuses`, `bonuses <n>`.
+ * The belongings of a note. Numbers may be numeric strings; `equipped` and `attuned` may be `yes`
+ * or `no` as text (kept as written until the entry changes). What cannot be read is left out and
+ * reported: `inventory` (not a list), `inventory <n>` (the entry at position n, or a field of it),
+ * `coins`, `coins.<key>`, `bonuses`, `bonuses <n>`.
  */
 export function readInventory(fm: Record<string, unknown> | undefined): {
   state: Belongings;

@@ -5,6 +5,7 @@ import {
   ABILITIES,
   type Ability,
   type Character,
+  equippable,
   type InventoryEntry,
   levelOptions,
   type Rules,
@@ -121,8 +122,8 @@ function itemId(
 }
 
 /**
- * What the taken options give: the inventory, with armour, shields and weapons (a staff focus,
- * which is also a Quarterstaff, among them) equipped, packs
+ * What the taken options give: the inventory, with what can be equipped (`equippable`: armour,
+ * shields, weapons, a staff focus, which is also a Quarterstaff) equipped, packs
  * unpacked and the same item stacked (equipped onto equipped), and the gold. An item not yet picked
  * is left out.
  */
@@ -132,10 +133,7 @@ export function startingEquipment(
 ): { items: InventoryEntry[]; gp: number } {
   const items: InventoryEntry[] = [];
   const add = (item: string, quantity: number) => {
-    const equipped =
-      rules.armor(item) !== undefined ||
-      rules.weapon(item) !== undefined ||
-      rules.item(item)?.weapon !== undefined;
+    const equipped = equippable({ item }, rules);
     const same = items.find((e) => e.item === item && (e.equipped === true) === equipped);
     if (same !== undefined) same.quantity = (same.quantity ?? 1) + quantity;
     else {

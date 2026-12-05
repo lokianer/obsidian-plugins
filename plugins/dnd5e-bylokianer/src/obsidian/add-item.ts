@@ -23,6 +23,7 @@ import {
 } from '@obsidian-plugins/rules';
 import { type App, Component, Modal } from 'obsidian';
 
+import { typedWhole } from '../character/lenient';
 import type { StringKey, T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import { pill } from './choice-slots';
@@ -350,7 +351,7 @@ export class AddItemModal extends Modal {
     this.quantityField(row, own.quantity, (n) => (own.quantity = n));
     /** The bonuses typed, or null while one is not a whole number other than 0. */
     const bonuses = () => {
-      const out = own.bonuses.map((b) => ({ to: b.to, value: whole(b.value) }));
+      const out = own.bonuses.map((b) => ({ to: b.to, value: typedWhole(b.value) }));
       return out.every((b) => b.value !== null)
         ? out.map((b) => ({ to: b.to, value: b.value!, why: own.name.trim() }))
         : null;
@@ -427,11 +428,4 @@ export class AddItemModal extends Modal {
     this.added = ok ? what : '';
     return ok;
   }
-}
-
-/** A whole number other than 0 (a true minus sign allowed), else null. */
-function whole(raw: string): number | null {
-  const s = raw.trim().replace('−', '-');
-  const n = /^[+-]?\d+$/.test(s) ? Number(s) : 0;
-  return n === 0 ? null : n;
 }

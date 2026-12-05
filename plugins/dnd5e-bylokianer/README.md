@@ -628,9 +628,13 @@ A bonus goes `to` one of `ac`, `initiative`, `hp`, `speed`, `attack`, `damage`, 
 target is reported on the sheet, never silently ignored. A magic item that is equipped (and attuned,
 where it requires attunement) adds its bonus to Armor Class, saving throws, attacks and so on: the
 best body armour with its Dexterity is counted, `+N` weapons add to attack and damage, and an item
-the engine cannot calculate in full is marked "not calculated". At most three items may be attuned;
-a fourth is refused. An entry without a name or an id, or a value the plugin cannot read, is
-reported on the tab and left in the note untouched.
+the engine cannot calculate in full is marked "not calculated". At most three items may be attuned
+(four for a Thief from level 13, Use Magic Device); a fourth is refused. An own item you attune
+takes a slot too, and its bonuses count only while it is equipped and within the limit; an own item
+that is not attuned counts while equipped. `equipped` and `attuned` may also be `yes` or `no`. An
+entry without a name or an id, or a value the plugin cannot read (`quantity: many`, `equipped:
+maybe`), is reported on the tab and left in the note untouched; so is a `name` or `bonuses` on an
+SRD item (only own items use them) and an `of` on an item that is not a magic item.
 
 **Level up, Choose again, Remove.** On the sheet's Levels tab (and with the command **Level up
 character**) **Level up** opens a dialog for the next level: the class (the character's own or any

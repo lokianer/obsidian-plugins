@@ -111,7 +111,8 @@ export function readCharacter(fm: Record<string, unknown> | undefined): Characte
  */
 export function computedKeys(character: Character, rules: Rules): Record<string, unknown> | null {
   const sheet = derive(character, rules);
-  // Gear the rules do not list (a rope) changes no number; any other unknown id does.
+  // An inventory id the rules do not know (a typo, a homebrew id) changes no number; any other
+  // unknown id does.
   const items = new Set(character.inventory.map((i) => i.item));
   if (sheet.unknown.some((id) => !items.has(id))) return null;
   const [first] = sheet.classes;

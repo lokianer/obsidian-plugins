@@ -4,7 +4,7 @@
 // stays open, so a purchase and its change go in one sitting; after each write it shows the coins
 // the note holds then.
 
-import type { Coin } from '@obsidian-plugins/rules';
+import { type Coin, COINS } from '@obsidian-plugins/rules';
 import { type App, Modal } from 'obsidian';
 
 import type { T } from '../i18n/strings';
@@ -24,8 +24,6 @@ export interface CoinsResult {
   written: boolean;
   coins: Partial<Record<Coin, number>> | null;
 }
-
-const COINS: readonly Coin[] = ['cp', 'sp', 'ep', 'gp', 'pp'];
 
 export class CoinsModal extends Modal {
   private held: Partial<Record<Coin, number>>;

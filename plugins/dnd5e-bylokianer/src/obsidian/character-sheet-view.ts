@@ -24,6 +24,7 @@ import {
 import { type Component, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 
 import type { Belongings } from '../character/inventory-note';
+import { numeric } from '../character/lenient';
 import type { SheetData } from '../character/note';
 import { readPlay } from '../character/play-note';
 import {
@@ -700,7 +701,7 @@ export class CharacterSheetView extends ItemView {
       },
       frontmatter,
       sheet,
-      sheet?.abilities.str.score ?? (typeof written === 'number' ? written : null),
+      sheet?.abilities.str.score ?? numeric(written) ?? null,
     );
   }
 

@@ -15,6 +15,20 @@ export function count(v: unknown): number | undefined {
   return n !== undefined && Number.isInteger(n) && n >= 0 ? n : undefined;
 }
 
+/** A yes or no: a boolean, or `yes`, `true`, `no`, `false` as text (any case); else undefined. */
+export function flag(v: unknown): boolean | undefined {
+  if (typeof v === 'boolean') return v;
+  const s = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  return s === 'yes' || s === 'true' ? true : s === 'no' || s === 'false' ? false : undefined;
+}
+
+/** A whole number other than 0 typed into a field (a true minus sign allowed), else null. */
+export function typedWhole(raw: string): number | null {
+  const s = raw.trim().replace('−', '-');
+  const n = /^[+-]?\d+$/.test(s) ? Number(s) : 0;
+  return n === 0 ? null : n;
+}
+
 /** Deep equality of frontmatter values. */
 export function same(a: unknown, b: unknown): boolean {
   if (isRecord(a) && isRecord(b)) {

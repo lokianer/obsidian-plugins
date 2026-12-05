@@ -167,7 +167,8 @@ export interface Sheet {
   /**
    * Choices not made yet: `level 3: bard-subclass/subclass`, or `<key>` for creation; and what the
    * inventory gets wrong: `item <id>: of` (no usable base), `attunement` (too many),
-   * `attunement <id>` (a second copy), `bonus <to>` (an unknown target).
+   * `attunement <id>` (a second copy), `bonus <to>` (an unknown target), `item <id>: extra <field>`
+   * (a `name`, `bonuses` or, on a non-magic id, `of` that only own or magic items use).
    */
   missing: string[];
   /** Ids the rules do not know: a class, subclass, feat, option or item. */

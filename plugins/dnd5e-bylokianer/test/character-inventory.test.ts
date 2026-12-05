@@ -59,7 +59,11 @@ describe('readInventory', () => {
 
   it('reads a hand-edited inventory leniently and reports what it cannot read', () => {
     const { state, problems } = readInventory(handEdited());
-    expect(state.items).toEqual([{ item: 'rope' }, { item: 'dagger', quantity: 3 }]);
+    // `equipped: yes` reads as true: a player who wrote yes means it (final review ruling).
+    expect(state.items).toEqual([
+      { item: 'rope' },
+      { item: 'dagger', quantity: 3, equipped: true },
+    ]);
     expect(state.coins).toEqual({});
     expect(state.bonuses).toEqual([]);
     expect(problems).toEqual(['inventory 3', 'coins.gp', 'coins.gold', 'bonuses 1']);
@@ -91,6 +95,31 @@ describe('readInventory', () => {
     expect(state.coins).toEqual({ gp: 12 });
     expect(state.bonuses).toEqual([{ to: 'ac', value: 1, why: 'Blessing' }]);
     expect(problems).toEqual([]);
+  });
+
+  it('reads yes and true as true, keeps them until the entry changes, reports other words', () => {
+    const fm = {
+      inventory: [
+        { item: 'dagger', equipped: 'yes' },
+        { item: 'ring-of-protection', equipped: 'True', attuned: 'true' },
+        { item: 'shield', equipped: 'no' },
+        { item: 'club', equipped: 'maybe' },
+      ],
+    };
+    const { state, problems } = readInventory(fm);
+    expect(state.items).toEqual([
+      { item: 'dagger', equipped: true },
+      { item: 'ring-of-protection', equipped: true, attuned: true },
+      { item: 'shield' },
+      { item: 'club' },
+    ]);
+    expect(problems).toEqual(['inventory 4']);
+    expect(inventoryChange(fm, stepQuantity(ref(1, 'ring-of-protection'), 1))).toBe(true);
+    expect(fm.inventory.slice(0, 2)).toEqual([
+      { item: 'dagger', equipped: 'yes' },
+      { item: 'ring-of-protection', equipped: true, attuned: true, quantity: 2 },
+    ]);
+    expect(fm.inventory[3]).toEqual({ item: 'club', equipped: 'maybe' });
   });
 
   it('reports a quantity it cannot read and keeps it while another field changes', () => {

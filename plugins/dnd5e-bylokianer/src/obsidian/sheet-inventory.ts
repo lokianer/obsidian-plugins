@@ -9,10 +9,11 @@ import {
   ABILITIES,
   BONUS_TARGETS,
   type Bonus,
-  type Coin,
-  type InventoryEntry,
   carried,
+  COINS,
   coinValue,
+  equippable,
+  type InventoryEntry,
   inventoryEffects,
   itemName,
   local,
@@ -34,6 +35,7 @@ import {
   setEquipped,
   stepQuantity,
 } from '../character/inventory-note';
+import { typedWhole } from '../character/lenient';
 import { saveName } from '../dice/checks';
 import type { StringKey, T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
@@ -55,7 +57,9 @@ export interface InventoryTabDeps {
 
 /** The engine's codes about the inventory (in `Sheet.missing`): not choices still to make. */
 export const isInventoryCode = (code: string): boolean =>
-  /^item .+: of$/.test(code) || /^attunement( |$)/.test(code) || code.startsWith('bonus ');
+  /^item .+: (of|extra \w+)$/.test(code) ||
+  /^attunement( |$)/.test(code) ||
+  code.startsWith('bonus ');
 
 /** An ability's name, English and German. */
 export const ABILITY_NAMES: Record<string, [string, string]> = {
@@ -66,8 +70,6 @@ export const ABILITY_NAMES: Record<string, [string, string]> = {
   wis: ['Wisdom', 'Weisheit'],
   cha: ['Charisma', 'Charisma'],
 };
-
-const COINS: readonly Coin[] = ['cp', 'sp', 'ep', 'gp', 'pp'];
 
 /** A number rounded to `places`, with a decimal comma for German. */
 export const decimal = (n: number, places: number, lang: Lang) => {
@@ -156,6 +158,12 @@ function warnings(
   const words = (code: string) => {
     const of = /^item (.+): of$/.exec(code);
     if (of !== null) return t('sheet.inventory.noBase', { item: name(of[1]!) });
+    const extra = /^item (.+): extra (\w+)$/.exec(code);
+    if (extra !== null) {
+      const [, id, field] = extra;
+      const key = field === 'of' ? 'sheet.inventory.extraOf' : 'sheet.inventory.extraOwn';
+      return t(key, { item: name(id!), field: field! });
+    }
     if (code === 'attunement') return t('sheet.inventory.overAttuned', { max });
     if (code.startsWith('attunement ')) {
       return t('sheet.inventory.attunedTwice', { item: name(code.slice('attunement '.length)) });
@@ -260,7 +268,14 @@ function entry(
   if (text !== undefined && text !== '') {
     const details = row.createEl('details', { cls: 'dnd5e-inv-text' });
     details.createEl('summary', { text: t('sheet.inventory.text') });
-    deps.render(text, details.createDiv({ cls: 'dnd5e-inv-text-body' }), deps.component);
+    const body = details.createDiv({ cls: 'dnd5e-inv-text-body' });
+    // Rendered when first opened: a long text costs nothing on a redraw while it stays closed.
+    let rendered = false;
+    details.addEventListener('toggle', () => {
+      if (!details.open || rendered) return;
+      rendered = true;
+      deps.render(text, body, deps.component);
+    });
   }
 }
 
@@ -291,15 +306,7 @@ function controls(
     t('sheet.inventory.more', { name }),
   ).addEventListener('click', () => change(stepQuantity(ref, 1)));
 
-  // Armour, weapons, magic items and own items are worn or wielded; gear is only carried.
-  const id = e.item;
-  const own = id === undefined;
-  if (
-    own ||
-    rules.armor(id) !== undefined ||
-    rules.weapon(id) !== undefined ||
-    rules.item(id)?.magic !== undefined
-  ) {
+  if (equippable(e, rules)) {
     toggle(
       el,
       'dnd5e-inv-equip',
@@ -398,12 +405,7 @@ function bonuses(el: HTMLElement, deps: InventoryTabDeps, list: Bonus[]): void {
   why.placeholder = t('sheet.inventory.bonusWhy');
   why.setAttr('aria-label', t('sheet.inventory.bonusWhy'));
   const add = form.createEl('button', { text: t('sheet.inventory.bonusAdd') });
-  /** The value typed: a whole number other than 0 (a true minus sign allowed), else null. */
-  const number = () => {
-    const raw = value.value.trim().replace('−', '-');
-    const n = /^[+-]?\d+$/.test(raw) ? Number(raw) : 0;
-    return n === 0 ? null : n;
-  };
+  const number = () => typedWhole(value.value);
   const update = () => {
     add.disabled = number() === null;
   };

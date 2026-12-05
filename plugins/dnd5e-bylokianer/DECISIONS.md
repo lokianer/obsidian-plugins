@@ -1219,8 +1219,13 @@ bonuses? }`), `coins: { cp, sp, ep, gp, pp }`, `bonuses: [{ to, value, why }]`. 
   item is reported (`attunement <id>`). The toggle refuses the fourth.
 - **No silent wrong numbers.** What the engine cannot calculate is reported (`item <id>: of`,
   `attunement`, `bonus <to>`) and shown as "not calculated", never guessed.
-- **Own items** carry free text and optional bonuses, counted only while equipped; homebrew items the
-  player attunes need attunement.
+- **Own items** carry free text and optional bonuses, counted only while equipped; an own item the
+  player marks attuned takes a slot, and over the limit its bonuses do not count, as a magic item's
+  would not (final review).
+- **Lenient flags, reported extras** (final review): `equipped` and `attuned` read `yes`/`true` as
+  true and `no`/`false` as false (kept as written until the entry changes); any other value is
+  reported. A `name` or `bonuses` on an SRD id, or an `of` on a non-magic id, stays in the note and
+  is reported (`item <id>: extra <field>`), never applied.
 - **Manual bonuses** go to a fixed list of targets; an unknown target is reported, not applied.
 - **Weight and coins.** Weight is the sum of weights times quantity against 15 pounds per point of Strength
   (kilograms at half the pounds in German); a coin's worth in gold by the SRD rates. Coins refuse a spend beyond what is held.

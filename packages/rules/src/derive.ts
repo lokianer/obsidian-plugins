@@ -6,7 +6,7 @@ import type { Bonus, Character, Sheet, SheetFeature, Value } from './character';
 import { bookValues, collect, growingValues, type Held, heldSteps, type Placed } from './collect';
 import { armorClass, attacks } from './combat';
 import type { Rules } from './data';
-import { activeBonuses, BONUS_TARGETS, inventoryEffects } from './items';
+import { activeBonuses, BONUS_TARGETS, inventoryEffects, recordOf } from './items';
 import type { Amount, Choice, Grant } from './model';
 import { multiclassBlockers } from './multiclass';
 import { resources, spellcasting } from './spellcasting';
@@ -75,7 +75,7 @@ export function derive(character: Character, rules: Rules): Sheet {
   const level = character.levels.length;
   const proficiency = proficiencyBonus(level);
   const featureGrants = placed.flatMap((p) => p.feature.grants.map((grant) => ({ grant })));
-  const bonuses = activeBonuses(character);
+  const bonuses = activeBonuses(character, rules, featureGrants);
   // The body armour is picked with Dexterity: first the Dexterity without item grants; again if
   // the items that count change it (no SRD armour does, but another item may).
   const dexWith = (items: readonly { grant: Grant }[]) =>
@@ -335,8 +335,7 @@ export function derive(character: Character, rules: Rules): Sheet {
   missing.push(...inventory.problems);
   for (const { item: id } of character.inventory) {
     if (id === undefined || unknown.includes(id)) continue;
-    const def = rules.item(id) ?? rules.armor(id) ?? rules.weapon(id) ?? rules.tool(id);
-    if (def === undefined) unknown.push(id);
+    if (recordOf(id, rules) === undefined) unknown.push(id);
   }
 
   const context = {

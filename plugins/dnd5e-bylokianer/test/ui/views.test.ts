@@ -3890,7 +3890,6 @@ describe('character sheet', () => {
       const { el, inventory } = await open('Orrin Quill', 'en', fm);
       expect(texts(el, '.dnd5e-inv-name')).toEqual(['Rapier', 'Lucky coin']);
       expect(texts(el, '.dnd5e-inv-total')).toEqual(['≈ 12.5 GP']);
-      expect(texts(row(el, 'Lucky coin'), '.dnd5e-inv-text-body')).toEqual(['From **Mira**.']);
       expect(el.querySelectorAll('.dnd5e-inv-counted')).toHaveLength(0);
       click(row(el, 'Rapier').querySelector('.dnd5e-inv-equip'));
       const written = structuredClone(fm);
@@ -3900,6 +3899,59 @@ describe('character sheet', () => {
         (fm.inventory as unknown[])[1],
       ]);
       expect(written.ac).toBe(14);
+    });
+
+    it('offers Equip on a staff focus, which is also a Quarterstaff', async () => {
+      const fm = corin([{ item: 'arcane-focus-staff' }, { item: 'arcane-focus-orb' }]);
+      const { el, inventory } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      expect(row(el, 'Arcane Focus (Orb)').querySelector('.dnd5e-inv-equip')).toBeNull();
+      const equip = row(el, 'Arcane Focus (Staff)').querySelector('.dnd5e-inv-equip');
+      expect(equip?.textContent).toBe('Equip');
+      click(equip);
+      expect(applied(fm, inventory).items[2]).toEqual({
+        item: 'arcane-focus-staff',
+        equipped: true,
+      });
+    });
+
+    it('renders an item text only when its description is opened', async () => {
+      const fm: Record<string, unknown> = {
+        ...structuredClone(front('Orrin Quill')),
+        inventory: [{ name: 'Lucky coin', text: 'From **Mira**.' }],
+      };
+      const { el } = await open('Orrin Quill', 'en', fm);
+      const details = row(el, 'Lucky coin').querySelector('details')!;
+      expect(texts(details, '.dnd5e-inv-text-body')).toEqual(['']);
+      details.open = true;
+      details.dispatchEvent(new Event('toggle'));
+      details.dispatchEvent(new Event('toggle'));
+      expect(texts(details, '.dnd5e-inv-text-body')).toEqual(['From **Mira**.']);
+    });
+
+    it('counts a hand-written Strength written as text for the carrying capacity', async () => {
+      const fm: Record<string, unknown> = {
+        ...structuredClone(front('Orrin Quill')),
+        abilities: { str: '14' },
+        inventory: ['rapier'],
+        coins: {},
+      };
+      const { el } = await open('Orrin Quill', 'en', fm);
+      expect(stat(el, 'Weight')).toBe('2 / 210 lb');
+    });
+
+    it('says when an item from the rules carries fields only own or magic items use', async () => {
+      const fm = corin([
+        { item: 'dagger', name: "Grandpa's dagger", bonuses: [{ to: 'ac', value: 1 }] },
+        { item: 'rope', of: 'dagger' },
+      ]);
+      const { el } = await open('Corin Vale', 'en', fm);
+      tab(el, 'Inventory');
+      expect(texts(el, '.dnd5e-inv-warning')).toEqual([
+        'Dagger: name stays in the note but counts only for an own item.',
+        'Dagger: bonuses stays in the note but counts only for an own item.',
+        'Rope: of stays in the note but counts only for a magic item made of armor, a weapon or ammunition.',
+      ]);
     });
 
     it('says in words what the inventory gets wrong', async () => {
