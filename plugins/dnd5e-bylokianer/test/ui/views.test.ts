@@ -65,8 +65,9 @@ import { MonsterManualView, type MonsterManualState } from '../../src/obsidian/m
 import type { SrdMonster } from '../../src/monsters/model';
 import type { RulesSetting } from '../../src/catalogue/books';
 import { ownMonster } from '../../src/monsters/own';
-import { SRD_MONSTERS } from '../../src/monsters/srd-monsters';
-import { derive, type LevelEntry, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { srdMonsters } from '../../src/monsters/data';
+import { srdSpells } from '../../src/spells/data';
+import { derive, type LevelEntry, loadRules, srd52 } from '@obsidian-plugins/rules';
 import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
@@ -90,7 +91,6 @@ import { spellFinder } from '../../src/spells/links';
 import type { SrdSpell } from '../../src/spells/model';
 import { parseOwnSpell } from '../../src/spells/own';
 import { spellName } from '../../src/spells/meta';
-import { SRD_SPELLS } from '../../src/spells/srd-spells';
 import { archetypeKind, NewFromBaseModal } from '../../src/obsidian/npc-modal';
 import { ValuePopover } from '../../src/obsidian/popover';
 import { linkEntryDice } from '../../src/obsidian/statblock-dice';
@@ -472,7 +472,7 @@ describe('stat block', () => {
   });
 
   it('shows a breath weapon with its DC and damage in a row, without an attack', () => {
-    const dragon = SRD_MONSTERS.find((m) => m.index === 'adult-red-dragon');
+    const dragon = srdMonsters().find((m) => m.index === 'adult-red-dragon');
     renderStatblock(root, parseStatblock(parse(dragon?.yaml ?? '')), {
       t,
       markdown,
@@ -999,7 +999,7 @@ describe('spellbook', () => {
   });
 
   it('rolls attacks, damage, saves and skills from a stat block; Shift and the menu add an edge', async () => {
-    const owlbear = SRD_MONSTERS.find((m) => m.index === 'owlbear');
+    const owlbear = srdMonsters().find((m) => m.index === 'owlbear');
     const rolled: [Check, Edge][] = [];
     renderStatblock(root, parseStatblock(parse(owlbear?.yaml ?? '')), {
       t,
@@ -1095,7 +1095,7 @@ describe('spellbook', () => {
       markdown: (md, target) => {
         target.createEl('p', { text: md });
       },
-      spells: (target) => linkSpells(target, spellFinder(SRD_SPELLS), (i) => opened.push(i)),
+      spells: (target) => linkSpells(target, spellFinder(srdSpells()), (i) => opened.push(i)),
     });
     return new Promise<void>((resolve) =>
       window.setTimeout(() => {
@@ -1447,7 +1447,7 @@ describe('spell builder', () => {
     const modal = new SpellBuilderModal(app, {
       t: createT(lang),
       lang,
-      spells: SRD_SPELLS,
+      spells: srdSpells(),
       create: (draft) => {
         created.push(draft);
         return Promise.resolve();
@@ -1787,7 +1787,7 @@ describe('monster builder', () => {
     const modal = new MonsterBuilderModal(app, {
       t: createT(lang),
       lang,
-      monsters: SRD_MONSTERS,
+      monsters: srdMonsters(),
       create: (b) => {
         created.push(structuredClone(b));
         return Promise.resolve();
@@ -1957,7 +1957,7 @@ describe('battle tab', () => {
       statblock: (f) =>
         Promise.resolve(
           f.monster === 'owlbear'
-            ? parseStatblock(parse(SRD_MONSTERS.find((m) => m.index === 'owlbear')?.yaml ?? ''))
+            ? parseStatblock(parse(srdMonsters().find((m) => m.index === 'owlbear')?.yaml ?? ''))
             : null,
         ),
       fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
@@ -2394,7 +2394,7 @@ describe('encounter builder', () => {
     ],
     experience = true,
     {
-      monsters = SRD_MONSTERS,
+      monsters = srdMonsters(),
       rules = 'both',
     }: { monsters?: readonly SrdMonster[]; rules?: RulesSetting } = {},
   ) {
@@ -2538,10 +2538,10 @@ describe('encounter builder', () => {
   });
 
   it('tells a 2014 monster from its 2024 twin and lists the Rule set setting first', async () => {
-    const owlbear = SRD_MONSTERS.find((m) => m.index === 'owlbear');
+    const owlbear = srdMonsters().find((m) => m.index === 'owlbear');
     if (owlbear === undefined) throw new Error('no owlbear');
     const twin: SrdMonster = { ...owlbear, index: 'mm25/owlbear', rules: '2024', source: 'mm25' };
-    const monsters = [...SRD_MONSTERS, twin];
+    const monsters = [...srdMonsters(), twin];
     // Each Owlbear tile by its rule set: the 2024 one carries the Monster Manual's pill.
     const owlbears = (el: HTMLElement) =>
       [...el.querySelectorAll<HTMLElement>('.dnd5e-monster-tiles .dnd5e-npc-tile')]
@@ -2810,7 +2810,7 @@ describe('dice', () => {
 });
 
 describe('character sheet', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
   const PARTY_DIR = 'Silverstadt/Party';
   const front = (name: string) => {
     const fm = notes.find((n) => n.path === `${PARTY_DIR}/${name}.md`)?.frontmatter;
@@ -2838,7 +2838,7 @@ describe('character sheet', () => {
       lang: () => lang,
       rules: () => rules,
       spell: (id) => {
-        const s = SRD_SPELLS.find((x) => x.index === id);
+        const s = srdSpells().find((x) => x.index === id);
         return s === undefined
           ? undefined
           : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };
@@ -3446,7 +3446,7 @@ describe('character sheet', () => {
         t: createT(lang),
         lang,
         rules,
-        spells: SRD_SPELLS,
+        spells: srdSpells(),
         name,
         sheet: derive(character, rules),
         state: readPlay(fm).state,
@@ -4063,7 +4063,7 @@ describe('character sheet', () => {
 });
 
 describe('level up', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
   const front = (name: string) => {
     const fm = notes.find((n) => n.path === `Silverstadt/Party/${name}.md`)?.frontmatter;
     if (fm === undefined) throw new Error(`no note ${name}`);
@@ -4089,7 +4089,7 @@ describe('level up', () => {
       t: createT(lang),
       lang,
       rules,
-      spells: SRD_SPELLS,
+      spells: srdSpells(),
       name,
       character,
       at,
@@ -4251,7 +4251,7 @@ describe('level up', () => {
 });
 
 describe('character builder', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
 
   function builder(
     createDep?: (draft: CharacterDraft) => Promise<string>,
@@ -4262,7 +4262,7 @@ describe('character builder', () => {
       t: createT('de'),
       lang: 'de',
       rules,
-      spells: SRD_SPELLS,
+      spells: srdSpells(),
       roll: () => 4,
       render: (markdown, target) => void (target.textContent = markdown),
       create: (draft) => {
@@ -4541,7 +4541,7 @@ describe('character builder', () => {
 });
 
 describe('add item', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
   const click = (target: Element | null | undefined) => {
     if (!target) throw new Error('nothing to click');
     target.dispatchEvent(new MouseEvent('click'));

@@ -1,9 +1,18 @@
-import { appendToLog, formatLogLine, parseLog } from '@obsidian-plugins/session';
+import { appendToLog, formatLogLine, parseLog, sessionsOf } from '@obsidian-plugins/session';
+import type { Plugin } from 'obsidian';
+import { TFile } from 'obsidian';
 import { describe, expect, it } from 'vitest';
 
+import { inCampaign } from '../src/campaign/scope';
 import { buildHistory, historyFor } from '../src/factions/history';
+import { signed } from '../src/factions/steps';
 import { buildWorld } from '../src/factions/world';
+import type { T } from '../src/i18n/strings';
+import { SessionLog } from '../src/obsidian/session-log';
+import { DEFAULT_SETTINGS } from '../src/obsidian/settings';
+import type { WorldCache } from '../src/obsidian/world-cache';
 import { loadExampleVault, readExampleNote } from './fixture';
+import { settle } from './settle';
 
 const world = buildWorld(loadExampleVault());
 const F = 'Silverstadt/Factions';
@@ -65,5 +74,177 @@ describe('buildHistory', () => {
       },
     ]);
     expect(history.map((h) => h.to)).toEqual(['?The Salt Kings']);
+  });
+});
+
+type Handler = (...args: unknown[]) => void;
+
+/**
+ * The session log against a stand-in app holding the example vault: notes by path with their
+ * frontmatter, body and modification time, events fired by hand, reads counted.
+ */
+function sessionStand() {
+  const notes = new Map(
+    loadExampleVault().map((n) => [n.path, { ...n, body: readExampleNote(n.path), mtime: 1 }]),
+  );
+  const handlers = new Map<string, Handler[]>();
+  const reads: string[] = [];
+  const file = (path: string) => {
+    const f = new TFile();
+    const note = notes.get(path);
+    f.path = path;
+    f.stat = { ctime: 0, mtime: note?.mtime ?? 0, size: note?.body.length ?? 0 };
+    return f;
+  };
+  const on = (name: string, handler: Handler) => {
+    handlers.set(name, [...(handlers.get(name) ?? []), handler]);
+    return {};
+  };
+  const app = {
+    vault: {
+      on,
+      getMarkdownFiles: () => [...notes.keys()].map(file),
+      getFileByPath: (path: string) => (notes.has(path) ? file(path) : null),
+      cachedRead: (f: { path: string }) => {
+        reads.push(f.path);
+        return Promise.resolve(notes.get(f.path)?.body ?? '');
+      },
+    },
+    metadataCache: {
+      on,
+      getFileCache: (f: { path: string }) => ({ frontmatter: notes.get(f.path)?.frontmatter }),
+    },
+  };
+  const plugin = {
+    app,
+    registerEvent: () => undefined,
+    register: () => undefined,
+  } as unknown as Plugin;
+  const worldListeners: (() => void)[] = [];
+  const cache = {
+    current: world,
+    onChange: (listener: () => void) => {
+      worldListeners.push(listener);
+      return () => undefined;
+    },
+  } as unknown as WorldCache;
+  const t = ((_key: string, vars?: Record<string, string | number>) =>
+    `in S${String(vars?.session)}`) as T;
+  const log = new SessionLog(
+    plugin,
+    cache,
+    t,
+    () => DEFAULT_SETTINGS,
+    () => Promise.resolve(),
+  );
+  const fire = (name: string, ...args: unknown[]) => {
+    for (const handler of handlers.get(name) ?? []) handler(...args);
+  };
+  const rebuildWorld = () => {
+    for (const listener of worldListeners) listener();
+  };
+  return { notes, reads, file, fire, log, rebuildWorld };
+}
+
+/** What today's full re-parse of every session note in the campaign gives for a pair. */
+function expected(
+  notes: ReturnType<typeof sessionStand>['notes'],
+  from: string,
+  to: string,
+): string[] {
+  const sessions = sessionsOf(
+    [...notes.values()].filter((n) => inCampaign(world.campaign, n.path)),
+  );
+  const history = buildHistory(
+    world,
+    sessions.map((s) => ({ session: s.session, entries: parseLog(notes.get(s.path)?.body ?? '') })),
+  );
+  const v = (x: number | null) => (x === null ? '—' : signed(x));
+  return historyFor(history, from, to, 'true').map(
+    (h) => `${v(h.before)} → ${v(h.after)} in S${h.session}`,
+  );
+}
+
+const S14 = 'Silverstadt/Sessions/Session 14 – Bell Square.md';
+const S15 = 'Silverstadt/Sessions/Session 15 - How the Fuck did we end here.md';
+const PSALTER = `${F}/The Muddled Psalter`;
+const ARCHIVISTS = `${F}/The Archivists`;
+
+describe('SessionLog history', () => {
+  it('gives the history of a full re-parse, and re-reads only a changed session note', async () => {
+    const s = sessionStand();
+    s.log.onChange(() => undefined);
+    await settle();
+    expect(s.log.describe(ORDER, COURT, 'true')).toEqual(expected(s.notes, ORDER, COURT));
+    expect(s.log.describe(ORDER, COURT, 'true')).toHaveLength(2);
+    expect(s.log.describe(PSALTER, ARCHIVISTS, 'true')).toEqual(
+      expected(s.notes, PSALTER, ARCHIVISTS),
+    );
+    const sessionCount = s.reads.length;
+    expect(sessionCount).toBeGreaterThan(1);
+
+    // A body edit of session 14 (a new log line): only that note is read again.
+    s.reads.length = 0;
+    const note = s.notes.get(S14);
+    if (note === undefined) throw new Error('missing fixture note');
+    s.notes.set(S14, {
+      ...note,
+      body: appendToLog(
+        note.body,
+        formatLogLine({
+          time: '23:00',
+          from: 'Order of the Lantern',
+          to: 'The Gutter Court',
+          before: -2,
+          after: -4,
+        }),
+      ),
+      mtime: 2,
+    });
+    s.fire('changed', s.file(S14));
+    await settle();
+    expect(s.reads).toEqual([S14]);
+    expect(s.log.describe(ORDER, COURT, 'true')).toEqual(expected(s.notes, ORDER, COURT));
+    expect(s.log.describe(ORDER, COURT, 'true')).toHaveLength(3);
+
+    // A world rebuild with nothing changed in the sessions reads nothing.
+    s.reads.length = 0;
+    s.rebuildWorld();
+    await settle();
+    expect(s.reads).toEqual([]);
+
+    // A session note gone: its lines leave the history.
+    const withS15 = s.log.describe(PSALTER, ARCHIVISTS, 'true');
+    s.notes.delete(S15);
+    s.rebuildWorld();
+    await settle();
+    expect(s.reads).toEqual([]);
+    const withoutS15 = s.log.describe(PSALTER, ARCHIVISTS, 'true');
+    expect(withoutS15).toEqual(expected(s.notes, PSALTER, ARCHIVISTS));
+    expect(withoutS15).toHaveLength(withS15.length - 1);
+  });
+
+  it('re-reads a note on its own change event even when its size and time stay the same', async () => {
+    const s = sessionStand();
+    s.log.onChange(() => undefined);
+    await settle();
+    // Two hand edits of a value that keep the size, within one tick of a coarse clock (FAT: 2 s).
+    for (const [from, to] of [
+      ['−3 → −2', '−3 → −1'],
+      ['−3 → −1', '−3 → −4'],
+    ] as const) {
+      const note = s.notes.get(S14);
+      if (note === undefined) throw new Error('missing fixture note');
+      const body = note.body.replace(
+        `10:55 Order of the Lantern → The Gutter Court: ${from}`,
+        `10:55 Order of the Lantern → The Gutter Court: ${to}`,
+      );
+      expect(body).not.toBe(note.body);
+      expect(body.length).toBe(note.body.length);
+      s.notes.set(S14, { ...note, body });
+      s.fire('changed', s.file(S14));
+      await settle();
+      expect(s.log.describe(ORDER, COURT, 'true')).toEqual(expected(s.notes, ORDER, COURT));
+    }
   });
 });

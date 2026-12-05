@@ -41,8 +41,8 @@ import {
   TYPES,
   typeLabel,
 } from '../monsters/meta';
+import { srdMonsters } from '../monsters/data';
 import type { SrdMonster } from '../monsters/model';
-import { SRD_MONSTERS } from '../monsters/srd-monsters';
 import type { Lang } from '../npc/races';
 import { parseStatblock } from '../npc/statblock';
 import type { RollCheck } from './statblock-dice';
@@ -149,7 +149,7 @@ export class MonsterManualView extends ItemView {
 
   /** Every monster: the SRD's, the catalogue's and the GM's own. */
   private get monsters(): readonly SrdMonster[] {
-    return [...SRD_MONSTERS, ...this.deps.catalogue(), ...this.deps.own()];
+    return [...srdMonsters(), ...this.deps.catalogue(), ...this.deps.own()];
   }
 
   /** Opens a monster's card (one just built, say), clearing filters that would hide it. */

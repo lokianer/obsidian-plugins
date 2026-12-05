@@ -1,4 +1,4 @@
-import { derive, levelOptions, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { derive, levelOptions, loadRules, srd52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
@@ -16,7 +16,7 @@ import {
 import { readInventory } from '../src/character/inventory-note';
 import { computedKeys, differs, readCharacter } from '../src/character/note';
 
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 /** Fills every open slot of the draft, one after the other, with its first allowed options (ability points spread). */
 function fill(draft: CharacterDraft): CharacterDraft {

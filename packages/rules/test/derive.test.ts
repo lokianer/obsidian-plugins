@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../data/fixture/fixture.json';
-import { type Character, derive, loadRules, type RulesData, SRD_52 } from '../src/index';
+import { type Character, derive, loadRules, type RulesData, srd52 } from '../src/index';
 import { heldValues } from '../src/collect';
 
 const rules = loadRules([fixture as RulesData]);
@@ -103,7 +103,7 @@ describe('derive', () => {
 });
 
 describe('growing choices stored per level as the increment', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const INV = 'warlock-eldritch-invocations/invocations';
   const inv = (n: number) =>
     // None needs a level or another invocation, so any of them may come at level 1.
@@ -172,7 +172,7 @@ describe('growing choices stored per level as the increment', () => {
 });
 
 describe('the languages of a new character', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const wren = (languages: string[]): Character => ({
     rules: '2024',
     species: 'halfling',
@@ -197,7 +197,7 @@ describe('the languages of a new character', () => {
 });
 
 describe('replacing a choice on level-up', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const INV = 'warlock-eldritch-invocations/invocations';
   const CANTRIPS = 'warlock-pact-magic/cantrips';
   const FIGHTING = 'fighter-fighting-style/fighting-style';
@@ -331,7 +331,7 @@ describe('replacing a choice on level-up', () => {
 });
 
 describe('heldValues', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   it('is what a growing choice holds after the last entry, replacements applied', () => {
     const c: Character = {
       rules: '2024',
@@ -362,7 +362,7 @@ describe('heldValues', () => {
 });
 
 describe('derive, choices that lost their ground', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const INV = 'warlock-eldritch-invocations/invocations';
   const inv = (n: string) => `warlock-invocation-${n}`;
   const hero = (
@@ -448,7 +448,7 @@ describe('derive, choices that lost their ground', () => {
 });
 
 describe('hit point dice and short rest uses', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const hero = (levels: Character['levels']): Character => ({
     rules: '2024',
     species: 'halfling',
@@ -482,7 +482,7 @@ describe('hit point dice and short rest uses', () => {
 });
 
 describe('changes after a long rest', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const SPELLS = 'cleric-spellcasting/spells';
   const CANTRIPS = ['guidance', 'light', 'sacred-flame'];
   const SIX = ['bless', 'command', 'aid', 'spiritual-weapon', 'prayer-of-healing', 'sanctuary'];

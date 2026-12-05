@@ -42,8 +42,8 @@ import {
   spellName,
   spellText,
 } from '../spells/meta';
+import { srdSpells } from '../spells/data';
 import type { School, SrdSpell } from '../spells/model';
-import { SRD_SPELLS } from '../spells/srd-spells';
 import { pill, rulesPill, sectionHead, tile, tiles } from './ui/blocks';
 
 export const SPELLBOOK_VIEW = 'dnd5e-spellbook';
@@ -130,7 +130,7 @@ export class SpellbookView extends ItemView {
 
   /** Every spell: the SRD's, the catalogue's and the GM's own. */
   private get spells(): readonly SrdSpell[] {
-    return [...SRD_SPELLS, ...this.deps.catalogue(), ...this.deps.own()];
+    return [...srdSpells(), ...this.deps.catalogue(), ...this.deps.own()];
   }
 
   /** Opens a spell's card (from a link in a stat block). */

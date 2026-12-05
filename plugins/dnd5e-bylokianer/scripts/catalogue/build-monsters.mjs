@@ -1,6 +1,6 @@
 // Builds the public monster catalogue.
 //   node scripts/catalogue/build-monsters.mjs --from <workDir> <book…>   cleaned batches → data JSON
-//   node scripts/catalogue/build-monsters.mjs                             data JSON → src/catalogue/monsters.ts
+//   node scripts/catalogue/build-monsters.mjs                             data JSON → src/catalogue/monsters.json
 // The data JSON (`scripts/catalogue/data/monsters-<book>.json`) holds facts, names and our own
 // summaries — never the books' stat blocks, which stay in the private work files and library notes.
 // The plugin gets a minimal stat block made from the facts (no traits or actions). A monster
@@ -34,8 +34,6 @@ const FACTS = [
 	'initiative',
 ];
 const MOVES = ['fly', 'swim', 'burrow', 'climb'];
-/** Entries per typed part of the generated list. */
-const PART = 500;
 
 export const slug = (name) =>
 	name
@@ -50,17 +48,14 @@ const fold = (name) => name.replace(/\\'/g, "'").toLowerCase().replace(/’/g, "
 
 /** The SRD's monsters: English name → German name (src/monsters/de.ts, else the English one). */
 function srdNames() {
-	const source = readFileSync(new URL('../../src/monsters/srd-monsters.ts', here), 'utf8');
+	const monsters = JSON.parse(
+		readFileSync(new URL('../../src/monsters/srd-monsters.json', here), 'utf8'),
+	);
 	const de = readFileSync(new URL('../../src/monsters/de.ts', here), 'utf8');
 	const deNames = new Map(
 		[...de.matchAll(/^ {2}'?([a-z0-9-]+)'?: (['"])(.+)\2,$/gm)].map((m) => [m[1], m[3]]),
 	);
-	return new Map(
-		[...source.matchAll(/^ {4}index: '([^']+)',\r?\n {4}name: (['"])(.+)\2,$/gm)].map((m) => [
-			fold(m[3]),
-			deNames.get(m[1]) ?? m[3],
-		]),
-	);
+	return new Map(monsters.map((m) => [fold(m.name), deNames.get(m.index) ?? m.name]));
 }
 
 const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
@@ -179,22 +174,11 @@ function toSource() {
 			yaml: minimalYaml(m),
 		}))
 		.sort((a, b) => a.index.localeCompare(b.index));
-	// One literal of more than about a thousand entries is too complex for TypeScript (TS2590), so
-	// the list is written in typed parts.
-	const parts = [];
-	for (let i = 0; i < all.length; i += PART) parts.push(all.slice(i, i + PART));
-	const out = `// The monster catalogue: facts, names and summaries in our own words for the monsters of the
-// books in \`src/catalogue/books.ts\` that are not in the SRD, each with a stat block made from the
-// facts alone (no traits or actions; the full block comes from the GM's library note). Generated
-// by scripts/catalogue/build-monsters.mjs from scripts/catalogue/data/. Do not edit by hand.
-
-import type { SrdMonster } from '../monsters/model';
-
-${parts.map((p, i) => `const PART_${i}: readonly SrdMonster[] = ${JSON.stringify(p, null, 2)};\n`).join('\n')}
-export const CATALOGUE_MONSTERS: readonly SrdMonster[] = [${parts.map((_, i) => `...PART_${i}`).join(', ')}];
-`;
-	writeFileSync(new URL('../../src/catalogue/monsters.ts', here), out);
-	console.log(`src/catalogue/monsters.ts: ${all.length} monsters from ${books.join(', ')}`);
+	writeFileSync(
+		new URL('../../src/catalogue/monsters.json', here),
+		`${JSON.stringify(all, null, 2)}\n`,
+	);
+	console.log(`src/catalogue/monsters.json: ${all.length} monsters from ${books.join(', ')}`);
 }
 
 const args = process.argv.slice(2);

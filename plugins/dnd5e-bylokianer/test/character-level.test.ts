@@ -1,4 +1,4 @@
-import { type Character, derive, levelOptions, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { type Character, derive, levelOptions, loadRules, srd52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -13,7 +13,7 @@ import {
 import { readCharacter } from '../src/character/note';
 import { loadExampleVault } from './fixture';
 
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 /** A party note's frontmatter from the example vault, as a fresh copy. */
 function frontmatter(name: string): Record<string, unknown> {

@@ -1,4 +1,4 @@
-import { loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { loadRules, srd52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -33,7 +33,7 @@ const handEdited = (): Record<string, unknown> => ({
 });
 
 const ref = (index: number, key: string) => ({ index, key });
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 describe('readInventory', () => {
   it("reads Corin's example note: four entries, coins", () => {

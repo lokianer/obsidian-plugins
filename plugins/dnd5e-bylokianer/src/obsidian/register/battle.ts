@@ -78,7 +78,7 @@ export function registerBattle(
     new EncounterBuilderModal(app, {
       t,
       lang: ctx.lang(),
-      monsters: monsters(),
+      monsters: await monsters(),
       rules: ctx.settings().rules,
       party: await store.party(),
       experience: ctx.settings().experience,
@@ -113,11 +113,13 @@ export function registerBattle(
         return;
       }
       new EncounterPicker(app, t, encounters, (encounter) => {
-        void store.addToEncounter(encounter.path, encounterName(monster, monsters())).then(() => {
-          new Notice(
-            t('encounterBuilder.addedTo', { name: monster.name, encounter: encounter.title }),
-          );
-        });
+        void monsters()
+          .then((list) => store.addToEncounter(encounter.path, encounterName(monster, list)))
+          .then(() => {
+            new Notice(
+              t('encounterBuilder.addedTo', { name: monster.name, encounter: encounter.title }),
+            );
+          });
       }).open();
     });
 }

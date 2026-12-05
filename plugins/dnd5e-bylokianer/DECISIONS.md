@@ -1267,3 +1267,39 @@ Plan `docs/superpowers/plans/2026-12-05-catalogue-k5-monster-manual-2025.md`.
 - Left out: Gear, Habitat, Treasure and lair text; the conversion appendix (2014 to 2025 names).
   A habitat filter, treasure, gear, initiative on the card and the SRD 5.2.1 monsters with full text
   are design ideas, not built.
+
+## 2026-12-05 · Performance P1: data on first use, caches per file
+
+Spec `docs/superpowers/specs/2026-12-05-performance-design.md`, plan
+`docs/superpowers/plans/2026-12-05-performance-p1.md`.
+
+- **Data as JSON text, parsed on first use (approach A).** Each data set is a pretty-printed `.json` file
+  in the repository, imported as a string (`?raw`: native in Vitest, a small esbuild plugin in the build
+  that minifies the JSON and fails the build on a malformed file). A module-level accessor parses it
+  once and returns the same object afterwards: `srd52()` (rules), `srdMonsters()`, `srdSpells()`,
+  `catalogueMonsters()`, `catalogueSpells()`, `deMonsterTexts()`, `deSpellTexts()`. V8 scans a string
+  about twice as fast as it parses the same object literal, and nothing runs at load. Measured
+  (`pnpm --filter dnd5e-bylokianer measure`; the median of nine invocations, each the median of five
+  warm runs in one process, so relative numbers, not a cold start-up): compile + evaluate 73.0 ms →
+  44.3 ms; `main.js` 4,830,123 → 5,087,309 bytes (escaped quotes). The sets lose their compile-time
+  types; `test/data.test.ts` checks every set's count and shape, which also parses every accessor.
+- **Left as they were:** letting esbuild defer the TypeScript literals (approach B, measured slower on
+  first use); one `main.js`, since Obsidian loads no sibling files.
+- **Caches per file.** A pure `FileIndex<T>` (path → value; set, delete and rename report whether
+  anything really changed; values in path order, the same array until the next change) sits under
+  every vault-derived cache. `VaultIndex<T>` adds the vault side: the first full scan on first use
+  (not at layout-ready), afterwards a changed, deleted or renamed note is read again on its own; a
+  folder deleted or renamed scans again, since Obsidian does not document whether it reports each
+  note in it.
+  Own spells, own monsters, the library notes and the faction world's note inputs build on it.
+- **The faction world** is rebuilt only when a note's input changed: its path, its frontmatter by value
+  (key order aside) or whether that frontmatter is broken, or the note came or went. A body edit
+  rebuilds nothing. The first `resolved` of the metadata cache scans once more, for a first build that
+  ran before Obsidian had read every note's frontmatter. **The session history** keeps each session
+  note's parsed log with its modification time and size and re-parses only notes that changed or are
+  new; a note's own change event always re-parses it, since two edits of the same size can share a
+  modification time (FAT keeps 2 s, sync tools set times).
+- **Left out:** compression of the data (approach C: smallest file and fastest load, but it needs a
+  decompressor and makes the bundle opaque; kept for later if the file size itself becomes the
+  problem); the on-demand scans (encounters, decks, dice tables, the NPC dialog's targets, session
+  notes for tonight), which run only on a command; a persistent cache.

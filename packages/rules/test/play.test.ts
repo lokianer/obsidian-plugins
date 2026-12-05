@@ -15,14 +15,14 @@ import {
   longRest,
   type PlayState,
   shortRest,
-  SRD_52,
+  srd52,
   takeDamage,
   type Vitals,
   vitalsOf,
   withVitals,
 } from '../src/index';
 
-const srd = loadRules([SRD_52]);
+const srd = loadRules([srd52()]);
 
 const vitals = (over: Partial<Vitals> = {}): Vitals => ({
   hp: 10,

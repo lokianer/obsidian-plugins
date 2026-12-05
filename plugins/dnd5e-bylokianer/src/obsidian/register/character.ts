@@ -11,7 +11,7 @@ import {
   loadRules,
   local,
   type Rules,
-  SRD_52,
+  srd52,
 } from '@obsidian-plugins/rules';
 import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
@@ -36,8 +36,9 @@ import { cryptoRandom } from '../deck-view';
 import { LevelUpModal } from '../level-up';
 import { newNote } from '../new-note';
 import { RestModal } from '../rest';
+import { srdSpells } from '../../spells/data';
+import type { SrdSpell } from '../../spells/model';
 import { spellName } from '../../spells/meta';
-import { SRD_SPELLS } from '../../spells/srd-spells';
 import type { Context } from './context';
 
 type Render = (markdown: string, target: HTMLElement, component: Component) => void;
@@ -66,7 +67,7 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
       t,
       lang: ctx.lang(),
       rules: rules(),
-      spells: SRD_SPELLS,
+      spells: srdSpells(),
       name: file.basename,
       character,
       at,
@@ -128,7 +129,7 @@ export function restDialog(ctx: Context, rules: () => Rules) {
       t,
       lang: ctx.lang(),
       rules: rules(),
-      spells: SRD_SPELLS,
+      spells: srdSpells(),
       name: file.basename,
       sheet: derive(character, rules()),
       state,
@@ -237,8 +238,8 @@ export function registerCharacters(ctx: Context): void {
   const { plugin, t } = ctx;
   const { app } = plugin;
   let loaded: Rules | null = null;
-  const rules = () => (loaded ??= loadRules([SRD_52]));
-  const spellsById = new Map(SRD_SPELLS.map((s) => [s.index, s]));
+  const rules = () => (loaded ??= loadRules([srd52()]));
+  let spellsById: Map<string, SrdSpell> | null = null;
   const frontmatter = (file: TFile) => app.metadataCache.getFileCache(file)?.frontmatter;
   const render: Render = (markdown, target, component) =>
     void MarkdownRenderer.render(app, markdown, target, '', component);
@@ -270,6 +271,7 @@ export function registerCharacters(ctx: Context): void {
         lang: ctx.lang,
         rules,
         spell: (id) => {
+          spellsById ??= new Map(srdSpells().map((s) => [s.index, s]));
           const s = spellsById.get(id);
           return s === undefined
             ? undefined
@@ -344,7 +346,7 @@ export function registerCharacters(ctx: Context): void {
         t,
         lang: ctx.lang(),
         rules: rules(),
-        spells: SRD_SPELLS,
+        spells: srdSpells(),
         roll: () => 1 + Math.floor(Math.random() * 6),
         render,
         create: async (draft) => {

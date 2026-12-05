@@ -6,10 +6,10 @@ import {
   derive,
   loadRules,
   multiclassBlockers,
-  SRD_52,
+  srd52,
 } from '../src/index';
 
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 const hero = (
   classes: string[],

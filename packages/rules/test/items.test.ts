@@ -17,10 +17,10 @@ import {
   needsAttunement,
   matchingBase,
   searchCatalogue,
-  SRD_52,
+  srd52,
 } from '../src/index';
 
-const srd = loadRules([SRD_52]);
+const srd = loadRules([srd52()]);
 
 /** Wren Ashdown (reference.test.ts): halfling bard 6, Dex 16, with leather and a dagger. */
 function wren(...extra: InventoryEntry[]): Character {
@@ -534,7 +534,9 @@ describe('a staff focus that is also a Quarterstaff', () => {
 
   it('marks the two staff focuses as the quarterstaff', () => {
     for (const id of staffs) expect(srd.item(id)?.weapon, id).toBe('quarterstaff');
-    const marked = SRD_52.items.filter((i) => i.weapon !== undefined).map((i) => i.id);
+    const marked = srd52()
+      .items.filter((i) => i.weapon !== undefined)
+      .map((i) => i.id);
     expect(marked.sort()).toEqual([...staffs].sort());
   });
 

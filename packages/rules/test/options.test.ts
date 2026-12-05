@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Character, levelOptions, loadRules, restOptions, SRD_52 } from '../src/index';
+import { type Character, levelOptions, loadRules, restOptions, srd52 } from '../src/index';
 
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 const hero = (
   species: string,
@@ -342,7 +342,7 @@ describe('levelOptions', () => {
   });
 
   it('compares a feat level requirement with the level of the entry', () => {
-    const data = structuredClone(SRD_52);
+    const data = structuredClone(srd52());
     data.feats.find((f) => f.id === 'grappler')!.requires = { level: 6 };
     const custom = loadRules([data]);
     const c = hero(

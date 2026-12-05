@@ -8,7 +8,7 @@ import {
   type Feature,
   type Grant,
   loadRules,
-  SRD_52,
+  srd52,
   type StartingOption,
   type Text,
 } from '../src/index';
@@ -21,9 +21,20 @@ const texts = (value: unknown, path: string): [string, Text][] => {
   return Object.entries(value).flatMap(([k, v]) => texts(v, `${path}.${k}`));
 };
 
-const rules = loadRules([SRD_52]);
+const srd = srd52();
+const rules = loadRules([srd]);
 const grants = (classId: string): Grant[] =>
   rules.class(classId)?.features.flatMap((f) => f.grants) ?? [];
+
+describe('SRD 5.2.1 data', () => {
+  it('parses the SRD 5.2.1 once, on first use', () => {
+    const a = srd52();
+    expect(srd52()).toBe(a);
+    // Counts copied from `SRD_52` before the change (items includes the 328 magic items).
+    expect(a.items.length).toBe(420);
+    expect(a.classes.length).toBe(12);
+  });
+});
 
 describe('SRD 5.2.1 classes and subclasses', () => {
   it('passes the data check', () => {
@@ -31,7 +42,7 @@ describe('SRD 5.2.1 classes and subclasses', () => {
   });
 
   it('has the 12 classes with their subclass at level 3', () => {
-    expect(SRD_52.classes.map((c) => c.id).sort()).toEqual(
+    expect(srd.classes.map((c) => c.id).sort()).toEqual(
       [
         'barbarian',
         'bard',
@@ -47,8 +58,8 @@ describe('SRD 5.2.1 classes and subclasses', () => {
         'wizard',
       ].sort(),
     );
-    expect(SRD_52.subclasses).toHaveLength(12);
-    for (const c of SRD_52.classes) expect(c.subclassLevel).toBe(3);
+    expect(srd.subclasses).toHaveLength(12);
+    for (const c of srd.classes) expect(c.subclassLevel).toBe(3);
   });
 
   it('gives the bard its hit die, saves and Bardic Inspiration', () => {
@@ -77,7 +88,7 @@ describe('SRD 5.2.1 classes and subclasses', () => {
     expect(progression('ranger')).toEqual(['half']);
     expect(progression('wizard')).toEqual(['full']);
     expect(progression('fighter')).toEqual([]);
-    for (const c of SRD_52.classes) {
+    for (const c of srd.classes) {
       const core = c.features.find((f) => f.id === `${c.id}-core`);
       expect(core?.grants.some((g) => g.kind === 'spellcasting')).toBe(false);
     }
@@ -85,8 +96,8 @@ describe('SRD 5.2.1 classes and subclasses', () => {
 
   it('gives every feature a text', () => {
     const features = [
-      ...SRD_52.classes.flatMap((c) => c.features),
-      ...SRD_52.subclasses.flatMap((s) => s.features),
+      ...srd.classes.flatMap((c) => c.features),
+      ...srd.subclasses.flatMap((s) => s.features),
     ];
     expect(features.filter((f) => f.text.en.trim() === '').map((f) => f.id)).toEqual([]);
   });
@@ -126,14 +137,14 @@ describe('SRD 5.2.1 weapon training and multiclassing', () => {
 
 describe('SRD 5.2.1 German texts', () => {
   it('every rules text has its German', () => {
-    const problems = texts(SRD_52, 'srd').flatMap(([path, text]) =>
+    const problems = texts(srd, 'srd').flatMap(([path, text]) =>
       germanProblems(text).map((p) => `${path}: ${p}`),
     );
     expect(problems).toEqual([]);
   });
 
   it('keeps no spell list glued onto an English text', () => {
-    const glued = texts(SRD_52, 'srd')
+    const glued = texts(srd, 'srd')
       .filter(([, text]) => text.en.includes('Spell List'))
       .map(([path]) => path);
     expect(glued).toEqual([]);
@@ -147,7 +158,7 @@ describe('SRD 5.2.1 German names from the official German SRD', () => {
     Object.fromEntries(list.flatMap((e) => e.features.map((f) => [f.id, f.name.de])));
 
   it('names the armour', () => {
-    expect(de(SRD_52.armor)).toMatchObject({
+    expect(de(srd.armor)).toMatchObject({
       leather: 'Lederrüstung',
       shield: 'Schild',
       'chain-mail': 'Kettenpanzer',
@@ -158,7 +169,7 @@ describe('SRD 5.2.1 German names from the official German SRD', () => {
   });
 
   it('names the weapons', () => {
-    expect(de(SRD_52.weapons)).toMatchObject({
+    expect(de(srd.weapons)).toMatchObject({
       dagger: 'Dolch',
       longsword: 'Langschwert',
       mace: 'Streitkolben',
@@ -170,7 +181,7 @@ describe('SRD 5.2.1 German names from the official German SRD', () => {
   });
 
   it('names the skills', () => {
-    expect(de(SRD_52.skills)).toMatchObject({
+    expect(de(srd.skills)).toMatchObject({
       acrobatics: 'Akrobatik',
       arcana: 'Arkane Kunde',
       athletics: 'Athletik',
@@ -181,27 +192,27 @@ describe('SRD 5.2.1 German names from the official German SRD', () => {
   });
 
   it('names species, backgrounds, feats and their features', () => {
-    expect(de(SRD_52.species)).toMatchObject({ dwarf: 'Zwerg', gnome: 'Gnom' });
-    expect(features(SRD_52.species)).toMatchObject({
+    expect(de(srd.species)).toMatchObject({ dwarf: 'Zwerg', gnome: 'Gnom' });
+    expect(features(srd.species)).toMatchObject({
       'dwarf-darkvision': 'Dunkelsicht',
       'dwarf-dwarven-toughness': 'Zwergische Zähigkeit',
       'dwarf-dwarven-resilience': 'Zwergische Unverwüstlichkeit',
     });
-    expect(de(SRD_52.backgrounds)).toMatchObject({ acolyte: 'Akolyth', soldier: 'Soldat' });
-    expect(de(SRD_52.feats)).toMatchObject({
+    expect(de(srd.backgrounds)).toMatchObject({ acolyte: 'Akolyth', soldier: 'Soldat' });
+    expect(de(srd.feats)).toMatchObject({
       alert: 'Wachsam',
       'magic-initiate': 'Eingeweihter der Magie',
       'savage-attacker': 'Wilder Angreifer',
       skilled: 'Begabt',
     });
-    expect(features(SRD_52.feats)).toMatchObject({
+    expect(features(srd.feats)).toMatchObject({
       'alert-initiative-proficiency': 'Initiative-Übung',
       'alert-initiative-swap': 'Initiativetausch',
     });
   });
 
   it('names the classes, their first features and the subclasses', () => {
-    expect(de(SRD_52.classes)).toEqual({
+    expect(de(srd.classes)).toEqual({
       barbarian: 'Barbar',
       bard: 'Barde',
       cleric: 'Kleriker',
@@ -215,7 +226,7 @@ describe('SRD 5.2.1 German names from the official German SRD', () => {
       warlock: 'Hexenmeister',
       wizard: 'Magier',
     });
-    expect(features(SRD_52.classes)).toMatchObject({
+    expect(features(srd.classes)).toMatchObject({
       'barbarian-core': 'Hauptmerkmale des Barbaren',
       'barbarian-rage': 'Kampfrausch',
       'barbarian-unarmored-defense': 'Ungerüstete Verteidigung',
@@ -282,7 +293,7 @@ describe('SRD 5.2.1 German names from the official German SRD', () => {
       'wizard-arcane-recovery': 'Arkane Erholung',
       'wizard-scholar': 'Gelehrter',
     });
-    expect(de(SRD_52.subclasses)).toEqual({
+    expect(de(srd.subclasses)).toEqual({
       'barbarian/path-of-the-berserker': 'Pfad des Berserkers',
       'bard/college-of-lore': 'Schule des Wissens',
       'cleric/life-domain': 'Domäne des Lebens',
@@ -344,12 +355,12 @@ describe('SRD 5.2.1 tools and languages', () => {
       }
       Object.values(o).forEach(walk);
     };
-    walk(SRD_52);
+    walk(srd);
     expect(unknown).toEqual([]);
   });
 
   it('gives every new character Common and two standard languages to choose', () => {
-    const [origin] = SRD_52.creation;
+    const [origin] = srd.creation;
     expect(origin).toMatchObject({
       id: 'origin-languages',
       name: { en: 'Languages', de: 'Sprachen' },
@@ -359,7 +370,7 @@ describe('SRD 5.2.1 tools and languages', () => {
   });
 
   it('limits each background increase to two points on one ability', () => {
-    for (const b of SRD_52.backgrounds) {
+    for (const b of srd.backgrounds) {
       const choice = b.features.flatMap((f) => f.choices).find((c) => c.gives === 'ability');
       expect(choice?.from).toMatchObject({ each: 2 });
     }
@@ -433,7 +444,7 @@ describe('the wizard spellbook', () => {
 });
 
 describe('rest data', () => {
-  const features = SRD_52.classes.flatMap((c) => c.features);
+  const features = srd.classes.flatMap((c) => c.features);
   const SHORT = /regain one (?:of its )?expended uses? when you finish a Short Rest/;
   const LONG = /Whenever you finish a Long Rest, you can (?:change|replace|practice)/;
 
@@ -490,7 +501,7 @@ describe('rest data', () => {
 
 describe('equipment (C5)', () => {
   /** Armour, weapons, tools and items: everything a character may carry, by id. */
-  const carried = () => [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools, ...SRD_52.items];
+  const carried = () => [...srd.armor, ...srd.weapons, ...srd.tools, ...srd.items];
   const weightOf = (id: string) => carried().find((e) => e.id === id)?.weight ?? 0;
 
   it('lists what a pack holds and what it costs', () => {
@@ -503,7 +514,7 @@ describe('equipment (C5)', () => {
   });
 
   it('knows every item of every pack, and a pack weighs what its contents weigh', () => {
-    const packs = SRD_52.items.filter((i) => i.category === 'pack');
+    const packs = srd.items.filter((i) => i.category === 'pack');
     expect(packs.map((p) => p.id).sort()).toEqual([
       'burglars-pack',
       'diplomats-pack',
@@ -522,7 +533,7 @@ describe('equipment (C5)', () => {
   });
 
   it('gives every armour, weapon and tool its cost and weight, but where the SRD prints —', () => {
-    const noWeight = [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools]
+    const noWeight = [...srd.armor, ...srd.weapons, ...srd.tools]
       .filter((e) => e.weight === undefined)
       .map((e) => e.id);
     expect(noWeight).toEqual([
@@ -532,7 +543,7 @@ describe('equipment (C5)', () => {
       'playing-cards-set',
       'three-dragon-ante-set',
     ]);
-    for (const e of [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools]) {
+    for (const e of [...srd.armor, ...srd.weapons, ...srd.tools]) {
       expect(e.cost?.amount, e.id).toBeGreaterThan(0);
     }
     const of = (id: string) => carried().find((e) => e.id === id);
@@ -570,8 +581,8 @@ describe('equipment (C5)', () => {
   });
 
   it('reads every number, and has every name and text in German', () => {
-    expect(JSON.stringify(SRD_52.items)).not.toContain('TODO');
-    for (const item of SRD_52.items) {
+    expect(JSON.stringify(srd.items)).not.toContain('TODO');
+    for (const item of srd.items) {
       expect(item.name.de, item.id).toBeTruthy();
       expect(item.text?.de, item.id).toBeTruthy();
     }
@@ -584,7 +595,7 @@ describe('equipment (C5)', () => {
 });
 
 describe('magic items (C5)', () => {
-  const magic = SRD_52.items.filter((i) => i.magic !== undefined);
+  const magic = srd.items.filter((i) => i.magic !== undefined);
   const item = (id: string) => {
     const found = rules.item(id);
     if (found?.magic === undefined) throw new Error(`no magic item ${id}`);
@@ -744,7 +755,7 @@ describe('starting equipment (C5)', () => {
     [/^artisans tools or musical instrument chosen/, ['artisans-tools', 'musical-instrument']],
     [/^holy symbol$/, 'holy-symbol'],
   ];
-  const records = () => [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools, ...SRD_52.items];
+  const records = () => [...srd.armor, ...srd.weapons, ...srd.tools, ...srd.items];
   /** The id of a printed name: as printed, singular, or without its parenthesis (`Book (prayers)`). */
   const idOf = (name: string): string | undefined => {
     const wanted = [
@@ -798,10 +809,10 @@ describe('starting equipment (C5)', () => {
   };
 
   it('gives every class and background its options as printed', () => {
-    for (const c of SRD_52.classes) {
+    for (const c of srd.classes) {
       expect(c.equipment, c.id).toEqual(printed(startingText(c.id)));
     }
-    for (const b of SRD_52.backgrounds) {
+    for (const b of srd.backgrounds) {
       const text = b.features.find((f) => f.id === `${b.id}-equipment`)?.text.en ?? '';
       expect(b.equipment, b.id).toEqual(printed(text));
     }

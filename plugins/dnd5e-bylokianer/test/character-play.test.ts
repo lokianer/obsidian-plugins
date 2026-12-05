@@ -1,11 +1,4 @@
-import {
-  derive,
-  FRESH,
-  loadRules,
-  longRest,
-  type PlayState,
-  SRD_52,
-} from '@obsidian-plugins/rules';
+import { derive, FRESH, loadRules, longRest, type PlayState, srd52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import { readCharacter } from '../src/character/note';
@@ -20,7 +13,7 @@ import {
 } from '../src/character/play-note';
 import { loadExampleVault } from './fixture';
 
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 function party(name: string): Record<string, unknown> {
   const fm = loadExampleVault().find((n) => n.path.endsWith(`Party/${name}.md`))?.frontmatter;

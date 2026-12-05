@@ -1,4 +1,4 @@
-import { derive, loadRules, restOptions, shortRest, SRD_52 } from '@obsidian-plugins/rules';
+import { derive, loadRules, restOptions, shortRest, srd52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import { computedKeys, differs, readCharacter } from '../src/character/note';
@@ -6,7 +6,7 @@ import { readInventory } from '../src/character/inventory-note';
 import { readPlay } from '../src/character/play-note';
 import { loadExampleVault } from './fixture';
 
-const rules = loadRules([SRD_52]);
+const rules = loadRules([srd52()]);
 
 /** Wren Ashdown's frontmatter as Obsidian parses it (the example vault's note). */
 function wren(): Record<string, unknown> {

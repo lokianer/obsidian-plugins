@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Character, derive, loadRules, SRD_52 } from '../src/index';
+import { type Character, derive, loadRules, srd52 } from '../src/index';
 
 /** Wren Ashdown, the example vault's bard: every number below is worked out by hand from the SRD. */
 const wren: Character = {
@@ -65,7 +65,7 @@ const wren: Character = {
 };
 
 describe('the reference character', () => {
-  const sheet = derive(wren, loadRules([SRD_52]));
+  const sheet = derive(wren, loadRules([srd52()]));
 
   it('is complete and fully known', () => {
     expect(sheet.missing).toEqual([]);

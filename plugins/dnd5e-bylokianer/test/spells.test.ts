@@ -2,22 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 import { DE_NAMES } from '../src/spells/de';
-import { DE_TEXTS } from '../src/spells/de-texts';
+import { deSpellTexts, srdSpells } from '../src/spells/data';
 import { filterSpells, levelCounts, NO_FILTERS, readFilters } from '../src/spells/filter';
 import { castingTime, components, duration, levelLine, range } from '../src/spells/meta';
 import { listsSpells, spellFinder } from '../src/spells/links';
 import type { SrdSpell } from '../src/spells/model';
 import { draftFromSpell, emptyDraft, parseSpellJson, spellNoteText } from '../src/spells/draft';
 import { ownIndex, parseOwnSpell } from '../src/spells/own';
-import { SRD_SPELLS } from '../src/spells/srd-spells';
 
-const spell = (index: string) => SRD_SPELLS.find((s) => s.index === index);
+const spell = (index: string) => srdSpells().find((s) => s.index === index);
 
 describe('SRD spells', () => {
   it('holds the 319 spells of the SRD 5.1: 24 cantrips, 295 of levels 1–9', () => {
-    expect(SRD_SPELLS).toHaveLength(319);
-    expect(SRD_SPELLS.filter((s) => s.level === 0)).toHaveLength(24);
-    expect(new Set(SRD_SPELLS.map((s) => s.index)).size).toBe(319);
+    expect(srdSpells()).toHaveLength(319);
+    expect(srdSpells().filter((s) => s.level === 0)).toHaveLength(24);
+    expect(new Set(srdSpells().map((s) => s.index)).size).toBe(319);
   });
 
   it('matches the SRD on sample spells', () => {
@@ -61,10 +60,10 @@ describe('SRD spells', () => {
 
 describe('German names and meta', () => {
   it('names every spell in German, none twice', () => {
-    const names = SRD_SPELLS.map((s) => DE_NAMES[s.index]);
+    const names = srdSpells().map((s) => DE_NAMES[s.index]);
     expect(names.every((n) => typeof n === 'string' && n !== '')).toBe(true);
-    expect(new Set(names).size).toBe(SRD_SPELLS.length);
-    expect(Object.keys(DE_NAMES)).toHaveLength(SRD_SPELLS.length);
+    expect(new Set(names).size).toBe(srdSpells().length);
+    expect(Object.keys(DE_NAMES)).toHaveLength(srdSpells().length);
   });
 
   it('writes the level line in both languages', () => {
@@ -95,7 +94,7 @@ describe('German names and meta', () => {
     expect(components(at('fireball'), 'de')).toBe('V, G, M');
     const english =
       /\b(feet|foot|mile|miles|action|minute|minutes|hour|hours|round|day|days|Self|Touch|Instantaneous|Up to|Concentration|Until)\b/;
-    for (const s of SRD_SPELLS) {
+    for (const s of srdSpells()) {
       for (const phrase of [range(s, 'de'), castingTime(s, 'de'), duration(s, 'de')]) {
         expect(phrase, `${s.index}: ${phrase}`).not.toMatch(english);
       }
@@ -108,7 +107,7 @@ describe('filters', () => {
 
   it('combines groups with AND and values in a group with OR', () => {
     const wizard12 = filterSpells(
-      SRD_SPELLS,
+      srdSpells(),
       { ...NO_FILTERS, levels: [1, 2], classes: ['wizard'] },
       name,
     );
@@ -118,26 +117,26 @@ describe('filters', () => {
     ).toBe(true);
     expect(wizard12.some((s) => s.level === 1) && wizard12.some((s) => s.level === 2)).toBe(true);
     const fire = filterSpells(
-      SRD_SPELLS,
+      srdSpells(),
       { ...NO_FILTERS, damage: ['fire'], saves: ['dex'] },
       name,
     );
     expect(fire.map((s) => s.index)).toContain('fireball');
     expect(fire.every((s) => s.damage.includes('fire') && s.save === 'dex')).toBe(true);
     const rituals = filterSpells(
-      SRD_SPELLS,
+      srdSpells(),
       { ...NO_FILTERS, ritual: true, concentration: 'none' },
       name,
     );
     expect(rituals.every((s) => s.ritual && !s.concentration)).toBe(true);
     expect(
-      filterSpells(SRD_SPELLS, { ...NO_FILTERS, casting: ['reaction'] }, name).map((s) => s.index),
+      filterSpells(srdSpells(), { ...NO_FILTERS, casting: ['reaction'] }, name).map((s) => s.index),
     ).toContain('shield');
   });
 
   it('finds English and German names, ignoring case and accents', () => {
     const find = (query: string) =>
-      filterSpells(SRD_SPELLS, { ...NO_FILTERS, query }, name).map((s) => s.index);
+      filterSpells(srdSpells(), { ...NO_FILTERS, query }, name).map((s) => s.index);
     expect(find('fireb')).toContain('fireball');
     expect(find('feuerball')).toEqual(['fireball', 'delayed-blast-fireball']);
     expect(find('saurepfeil')).toEqual(['acid-arrow']);
@@ -145,10 +144,10 @@ describe('filters', () => {
   });
 
   it('counts each level given the other filters, and orders by level then name', () => {
-    const counts = levelCounts(SRD_SPELLS, NO_FILTERS);
+    const counts = levelCounts(srdSpells(), NO_FILTERS);
     expect(counts[0]).toBe(24);
     expect(counts.reduce((a, b) => a + b, 0)).toBe(319);
-    const all = filterSpells(SRD_SPELLS, NO_FILTERS, name);
+    const all = filterSpells(srdSpells(), NO_FILTERS, name);
     expect(all[0]?.level).toBe(0);
     expect(all[all.length - 1]?.level).toBe(9);
   });
@@ -171,9 +170,13 @@ describe('German texts', () => {
       .sort();
 
   it('translates every spell: description, At Higher Levels and material where the SRD has them', () => {
-    expect(Object.keys(DE_TEXTS).sort()).toEqual(SRD_SPELLS.map((s) => s.index).sort());
-    for (const spell of SRD_SPELLS) {
-      const de = DE_TEXTS[spell.index];
+    expect(Object.keys(deSpellTexts()).sort()).toEqual(
+      srdSpells()
+        .map((s) => s.index)
+        .sort(),
+    );
+    for (const spell of srdSpells()) {
+      const de = deSpellTexts()[spell.index];
       expect(de?.text, spell.index).toBeTruthy();
       expect(Boolean(de?.higher), `${spell.index} higher`).toBe(spell.higher !== '');
       expect(Boolean(de?.material), `${spell.index} material`).toBe(spell.material !== '');
@@ -181,8 +184,8 @@ describe('German texts', () => {
   });
 
   it('keeps every numbered die of the English text, in German notation', () => {
-    for (const spell of SRD_SPELLS) {
-      const de = DE_TEXTS[spell.index];
+    for (const spell of srdSpells()) {
+      const de = deSpellTexts()[spell.index];
       expect(dice(`${de?.text ?? ''} ${de?.higher ?? ''}`, 'W'), spell.index).toEqual(
         dice(`${spell.text} ${spell.higher}`, 'd'),
       );
@@ -192,8 +195,8 @@ describe('German texts', () => {
   it('leaves no feet, miles or pounds in the German texts', () => {
     const imperial =
       /(?<!\p{L})(feet|foot|(?<!zu )Fuß|miles?|Meilen?|pounds?|Pfund|inch(es)?|Zoll)(?!\p{L})/u;
-    for (const spell of SRD_SPELLS) {
-      const de = DE_TEXTS[spell.index];
+    for (const spell of srdSpells()) {
+      const de = deSpellTexts()[spell.index];
       expect(`${de?.text} ${de?.higher ?? ''} ${de?.material ?? ''}`, spell.index).not.toMatch(
         imperial,
       );
@@ -253,7 +256,7 @@ describe('own spells', () => {
 });
 
 describe('spell names in stat blocks', () => {
-  const find = spellFinder(SRD_SPELLS);
+  const find = spellFinder(srdSpells());
   const names = (text: string) => find(text).map((m) => [text.slice(m.start, m.end), m.index]);
 
   it('finds English and German names as whole words, longest first', () => {
