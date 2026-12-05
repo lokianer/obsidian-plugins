@@ -121,7 +121,8 @@ function itemId(
 }
 
 /**
- * What the taken options give: the inventory, with armour, shields and weapons equipped, packs
+ * What the taken options give: the inventory, with armour, shields and weapons (a staff focus,
+ * which is also a Quarterstaff, among them) equipped, packs
  * unpacked and the same item stacked (equipped onto equipped), and the gold. An item not yet picked
  * is left out.
  */
@@ -131,7 +132,10 @@ export function startingEquipment(
 ): { items: InventoryEntry[]; gp: number } {
   const items: InventoryEntry[] = [];
   const add = (item: string, quantity: number) => {
-    const equipped = rules.armor(item) !== undefined || rules.weapon(item) !== undefined;
+    const equipped =
+      rules.armor(item) !== undefined ||
+      rules.weapon(item) !== undefined ||
+      rules.item(item)?.weapon !== undefined;
     const same = items.find((e) => e.item === item && (e.equipped === true) === equipped);
     if (same !== undefined) same.quantity = (same.quantity ?? 1) + quantity;
     else {
@@ -184,7 +188,10 @@ function build(
  * feat's own) is found by building again (`settle`).
  */
 export function toCharacter(draft: CharacterDraft, rules: Rules): Character {
-  const { items } = startingEquipment(draft, rules);
+  return characterOf(draft, rules, startingEquipment(draft, rules).items);
+}
+
+function characterOf(draft: CharacterDraft, rules: Rules, items: InventoryEntry[]): Character {
   return settle(
     [draft.choices, draft.choices],
     [null, 1],
@@ -277,7 +284,8 @@ function choiceLines(choices: Record<string, string[]>, indent: string): string[
 
 /** The note a drafted character is written as; `readCharacter` reads it back. */
 export function characterNoteText(draft: CharacterDraft, rules: Rules): string {
-  const c = toCharacter(draft, rules);
+  const { items, gp } = startingEquipment(draft, rules);
+  const c = characterOf(draft, rules, items);
   const level = c.levels[0]!;
   const lines = ['---', 'type: character'];
   if (draft.player.trim() !== '') lines.push(`player: ${JSON.stringify(draft.player.trim())}`);
@@ -296,7 +304,6 @@ export function characterNoteText(draft: CharacterDraft, rules: Rules): string {
     lines.push('inventory:');
     for (const i of c.inventory) lines.push(`  - ${flow(i)}`);
   }
-  const { gp } = startingEquipment(draft, rules);
   if (gp > 0) lines.push(`coins: ${flow({ gp })}`);
   for (const [key, value] of Object.entries(computedKeys(c, rules) ?? {})) {
     lines.push(`${key}: ${flow(value)}`);

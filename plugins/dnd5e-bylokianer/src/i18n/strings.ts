@@ -1710,8 +1710,8 @@ export const de: Record<StringKey, string> = {
   'characterBuilder.problem.abilities':
     'Lege die Attributswerte so fest, wie die Methode es verlangt.',
   'characterBuilder.problem.choice': 'Wähle noch {n}: {what}',
-  'characterBuilder.problem.equipment': 'Wähle noch die Startausrüstung: {what}',
-  'characterBuilder.problem.pick': 'Wähle noch: {what} (Startausrüstung)',
+  'characterBuilder.problem.equipment': 'Wähle noch die Anfangsausrüstung: {what}',
+  'characterBuilder.problem.pick': 'Wähle noch: {what} (Anfangsausrüstung)',
   'characterBuilder.problem.each': 'Zu viele auf einem Attribut: {what}',
   'characterBuilder.problem.held': 'Wähle neu: {what} — {values} stammt bereits aus anderer Quelle',
   'characterBuilder.created': '{path} angelegt.',

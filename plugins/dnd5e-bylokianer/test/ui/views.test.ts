@@ -4290,8 +4290,8 @@ describe('character builder', () => {
     expect(texts(el, '.dnd5e-cb-problems li').length).toBeGreaterThan(0);
     fillSlots();
     expect(texts(el, '.dnd5e-cb-problems li')).toEqual([
-      'Wähle noch die Startausrüstung: Kämpfer',
-      'Wähle noch die Startausrüstung: Soldat',
+      'Wähle noch die Anfangsausrüstung: Kämpfer',
+      'Wähle noch die Anfangsausrüstung: Soldat',
     ]);
     option('class', 'A');
     option('background', 'B');
@@ -4330,21 +4330,25 @@ describe('character builder', () => {
     const items = () => texts(el, '.dnd5e-cb-equip-background .dnd5e-cb-option-items li');
     expect(items()).toContain('20 × Pfeile');
     expect(items()).toContain('14 GM');
+    // As read, not as the gear table sorts it ("Kleidung, Reise").
+    expect(items()).toContain('Reisekleidung');
     const pick = () =>
       el.querySelector<HTMLSelectElement>('.dnd5e-cb-equip-background .dnd5e-cb-pick select');
     expect([...(pick()?.options ?? [])].map((o) => o.value)).toEqual([
       '',
-      'dice-set',
       'dragonchess-set',
-      'playing-cards-set',
       'three-dragon-ante-set',
+      'playing-cards-set',
+      'dice-set',
     ]);
-    expect(texts(el, '.dnd5e-cb-problems li')).toContain('Wähle noch: Spielset (Startausrüstung)');
+    expect(texts(el, '.dnd5e-cb-problems li')).toContain(
+      'Wähle noch: Spielset (Anfangsausrüstung)',
+    );
     pick()!.value = 'dice-set';
     pick()!.dispatchEvent(new Event('change'));
     expect(pick()?.value).toBe('dice-set');
     expect(texts(el, '.dnd5e-cb-problems li')).not.toContain(
-      'Wähle noch: Spielset (Startausrüstung)',
+      'Wähle noch: Spielset (Anfangsausrüstung)',
     );
 
     // Another class starts its equipment over; the background's stays.

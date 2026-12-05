@@ -207,6 +207,9 @@ export function checkRules(rules: Rules): string[] {
     for (const { item: content } of item.contents ?? []) {
       if (!carried.has(content)) found.push(`${where}: unknown content '${content}'`);
     }
+    if (item.weapon !== undefined && rules.weapon(item.weapon) === undefined) {
+      found.push(`${where}: unknown weapon '${item.weapon}'`);
+    }
     const magic = item.magic;
     if (magic !== undefined) {
       const base = magic.base;

@@ -318,6 +318,8 @@ export interface ItemDef {
     | 'wondrous';
   weight?: number;
   cost?: Cost;
+  /** The weapon it also is, attacking as that weapon while equipped (a staff focus: `quarterstaff`). */
+  weapon?: string;
   /** What a pack holds: armour, weapon, tool or item ids. */
   contents?: { item: string; quantity: number }[];
   text?: Text;

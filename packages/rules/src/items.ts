@@ -177,12 +177,14 @@ export function inventoryEffects(
         : base != null && 'armor' in base
           ? base.armor
           : undefined;
+    // A plain weapon id, a magic weapon's usable base, or the weapon an item also is (a staff).
+    const also = def?.weapon === undefined ? undefined : rules.weapon(def.weapon);
     const weapon =
       plain !== undefined
         ? rules.weapon(plain)
         : base != null && 'weapon' in base
           ? base.weapon
-          : undefined;
+          : also;
     const equipped = entry.equipped === true;
     // Its magic counts: equipped, attuned when it must be, made of something usable.
     const active = magic !== undefined && equipped && base !== null && (!needs || bound);
@@ -257,7 +259,15 @@ export function inventoryEffects(
     shield: shield === undefined ? null : { plus: shield.plus, label: label(shield) },
     weapons: rows.flatMap((row) =>
       row.equipped && row.weapon !== undefined
-        ? [{ def: row.weapon, plus: row.plus, label: label(row), name: itemName(row.entry, rules) }]
+        ? [
+            {
+              def: row.weapon,
+              plus: row.plus,
+              label: label(row),
+              // An item that is also a weapon attacks under the weapon's name.
+              name: row.def?.weapon === undefined ? itemName(row.entry, rules) : row.weapon.name,
+            },
+          ]
         : [],
     ),
     grants: itemGrants,

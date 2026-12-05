@@ -59,12 +59,25 @@ export interface CharacterBuilderDeps {
 const METHODS: readonly AbilityMethod[] = ['standard', 'point-buy', 'rolled', 'typed'];
 
 /** The row of the class's table that holds the starting equipment, in either language. */
-function startingEquipment(table: string): string {
+function startingText(table: string): string {
   for (const line of table.split('\n')) {
     const cells = line.split('|').map((c) => c.trim());
     if (/equipment|ausrüstung/i.test(cells[1] ?? '')) return cells[2] ?? '';
   }
   return '';
+}
+
+/**
+ * An item's name as read rather than as the gear table sorts it: "Clothes, Traveler’s" is
+ * "Traveler’s Clothes"; in German "Kleidung, Reise" is "Reisekleidung" and "Kleidung, fein"
+ * "Kleidung (fein)".
+ */
+function displayName(name: string, lang: Lang): string {
+  const parts = name.split(', ');
+  if (parts.length !== 2) return name;
+  const [head, tail] = parts as [string, string];
+  if (lang === 'en') return `${tail} ${head}`;
+  return /^\p{Lu}/u.test(tail) ? `${tail}${head.toLowerCase()}` : `${head} (${tail})`;
 }
 
 export class CharacterBuilderModal extends Modal {
@@ -378,7 +391,7 @@ export class CharacterBuilderModal extends Modal {
     const background = rules.background(d.background);
     if (cls !== undefined) {
       const core = cls.features.find((f) => f.id === `${cls.id}-core`);
-      const text = core === undefined ? '' : startingEquipment(local(core.text, lang));
+      const text = core === undefined ? '' : startingText(local(core.text, lang));
       this.drawSide(box, 'class', local(cls.name, lang), text);
     }
     if (background !== undefined) {
@@ -422,7 +435,7 @@ export class CharacterBuilderModal extends Modal {
       const row = list.createEl('li');
       const count = entry.quantity === 1 ? '' : `${entry.quantity} × `;
       if (entry.choose === undefined) {
-        row.setText(`${count}${local(itemName({ item: entry.item }, rules), lang)}`);
+        row.setText(`${count}${this.itemText(entry.item ?? '')}`);
         return;
       }
       // The label and the select wrap together inside the list item, which keeps its bullet.
@@ -431,10 +444,9 @@ export class CharacterBuilderModal extends Modal {
       pick.createSpan({ text: label });
       const select = pick.createEl('select', { cls: 'dropdown', attr: { 'aria-label': label } });
       select.createEl('option', { text: t('characterBuilder.pick'), attr: { value: '' } });
-      for (const id of pickOptions(entry.choose, rules)) {
-        const text = local(itemName({ item: id }, rules), lang);
-        select.createEl('option', { text, attr: { value: id } });
-      }
+      const picks = pickOptions(entry.choose, rules).map((id) => ({ id, text: this.itemText(id) }));
+      picks.sort((a, b) => a.text.localeCompare(b.text, lang));
+      for (const { id, text } of picks) select.createEl('option', { text, attr: { value: id } });
       const key = `${side}/${i}`;
       select.value = d.equipment.picks[key] ?? '';
       select.addEventListener('change', () =>
@@ -445,6 +457,12 @@ export class CharacterBuilderModal extends Modal {
       );
     });
     if (option.gp > 0) list.createEl('li', { text: `${option.gp} ${t('sheet.coin.gp')}` });
+  }
+
+  /** An item's name in the dialog's language, as read. */
+  private itemText(id: string): string {
+    const { rules, lang } = this.deps;
+    return displayName(local(itemName({ item: id }, rules), lang), lang);
   }
 
   /** What an "of your choice" item is: "Musical Instrument", "Artisan's Tools or Musical Instrument". */

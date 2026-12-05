@@ -72,6 +72,17 @@ describe('the data check', () => {
     expect(checkRules(loadRules([data]))).toEqual(["item fixture-pack: unknown content 'nope'"]);
   });
 
+  it('reports an item that is also an unknown weapon', () => {
+    const data = copy();
+    data.items.push({
+      id: 'odd-staff',
+      name: { en: 'Odd Staff' },
+      category: 'focus',
+      weapon: 'nope',
+    });
+    expect(checkRules(loadRules([data]))).toEqual(["item odd-staff: unknown weapon 'nope'"]);
+  });
+
   it('reports starting equipment naming an unknown item or a count below one', () => {
     const data = copy();
     data.classes[0]!.equipment = [

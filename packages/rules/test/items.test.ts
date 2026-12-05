@@ -522,3 +522,39 @@ describe('the catalogue', () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'de')));
   });
 });
+
+describe('a staff focus that is also a Quarterstaff', () => {
+  const staffs = ['druidic-focus-wooden-staff', 'arcane-focus-staff'];
+
+  it('marks the two staff focuses as the quarterstaff', () => {
+    for (const id of staffs) expect(srd.item(id)?.weapon, id).toBe('quarterstaff');
+    const marked = SRD_52.items.filter((i) => i.weapon !== undefined).map((i) => i.id);
+    expect(marked.sort()).toEqual([...staffs].sort());
+  });
+
+  it('attacks as a Quarterstaff while equipped, and not otherwise', () => {
+    const quarterstaff = derive(wren({ item: 'quarterstaff', equipped: true }), srd).attacks;
+    for (const id of staffs) {
+      const equipped = derive(wren({ item: id, equipped: true }), srd).attacks;
+      const attack = equipped.find((a) => a.id === 'quarterstaff');
+      expect(attack, id).toEqual(quarterstaff.find((a) => a.id === 'quarterstaff'));
+      expect(attack?.name.en).toBe('Quarterstaff');
+      expect(attack?.mastery).toBe('topple');
+      const carriedOnly = derive(wren({ item: id }), srd).attacks;
+      expect(
+        carriedOnly.some((a) => a.id === 'quarterstaff'),
+        id,
+      ).toBe(false);
+    }
+  });
+
+  it('weighs once, as the focus', () => {
+    const one = carried(
+      { inventory: [{ item: 'arcane-focus-staff', equipped: true }] },
+      srd,
+      {},
+      10,
+    );
+    expect(one.weight).toBe(4);
+  });
+});

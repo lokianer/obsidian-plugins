@@ -353,6 +353,16 @@ describe('starting equipment', () => {
     expect(equipment(d)).toContain('equipment:class');
   });
 
+  it('equips the druid’s staff focus, which attacks as a Quarterstaff and weighs once', () => {
+    const d = draft('druid', 'sage');
+    d.equipment.background = 1;
+    const { items } = startingEquipment(d, rules);
+    expect(items).toContainEqual({ item: 'druidic-focus-wooden-staff', equipped: true });
+    expect(items.some((i) => i.item === 'quarterstaff')).toBe(false);
+    const sheet = derive(toCharacter(d, rules), rules);
+    expect(sheet.attacks.map((a) => a.name.en)).toEqual(['Sickle', 'Quarterstaff']);
+  });
+
   it('offers the tools of a category, both for the monk, and the forms of a holy symbol', () => {
     expect(pickOptions('musical-instrument', rules)).toHaveLength(10);
     expect(pickOptions(['artisans-tools', 'musical-instrument'], rules)).toHaveLength(17 + 10);
