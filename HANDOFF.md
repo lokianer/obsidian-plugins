@@ -80,7 +80,14 @@ history before the squash; the maintainer's machine keeps it as the local branch
    every line outside the first table stay untouched; character rows merge field by field with
    the character notes); removing battle/dice lines of an earlier session; taking back a Hit
    Point Die; one reason write in the faction popover.
-6. **The maintainer's check in Obsidian.**
+6. **Directory readiness D1: done**, final review clean (plan
+   `docs/superpowers/plans/2026-12-05-directory-readiness-d1.md`): `eslint-plugin-obsidianmd` 0.6.0
+   with sentence case on; two listener leaks fixed; one console error per vault scan; manifest
+   description by the submission rules; fan-content notice and install text in the README;
+   `pnpm --filter dnd5e-bylokianer install-vault <path>` installs a build into any vault (refuses
+   a folder without `.obsidian/`, keeps `data.json`). The directory itself waits for the four
+   questions below.
+7. **The maintainer's check in Obsidian.**
    - **E1:** a natural 20 on an attack offers "Kritischen Schaden würfeln" (Gladiator Spear:
      4d6+4); at 0 HP the hit points dialog and the Battle card show "Kritischer Treffer"; edit an
      HP in `## Combat` by hand — the tab follows and the character note gets the value; a loot
@@ -122,7 +129,7 @@ history before the squash; the maintainer's machine keeps it as the local branch
    - **C4, the sheet and the Battle tab** (as in the previous handoff): hit points dialog, conditions,
      death saves, rests, the Battle tab writing only changed fields.
    - **K5:** 2025 monsters with German names from the SRD 5.2.1; the rule-set pill on twins.
-7. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
+8. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
    maintainer's go-ahead.
 
 ## Rulings made without the maintainer (please look at these)
@@ -194,10 +201,21 @@ history before the squash; the maintainer's machine keeps it as the local branch
   kept natural 20 offers it (a Champion's 19–20 uses the menu); a text line between combat rows
   ends the combat table, as Markdown reads it; earlier sessions get new commands next to the
   tonight ones.
+- **D1:** the description keeps "D&D" and the name until the trademark question is answered;
+  the non-SRD catalogue, the tag format and the mirror wait for the maintainer too.
 
 ## Open questions for the maintainer
 
 - **For C6:** please put the PHB 2024 and Heroes of Faerûn PDFs back in Downloads.
+- **For the community directory** (audit in `docs/superpowers/plans/2026-12-05-directory-readiness-d1.md`):
+  - Name and trademark: keep "dnd5e-byLokianer" and "D&D", or rename and say "compatible with
+    fifth edition"? The id cannot change once listed.
+  - The catalogues ship names, stats and own summaries of non-SRD books (260 spells, 1,209
+    monsters): ship them, ship SRD only, or make them an optional import?
+  - Mirror layout: the plugin folder alone cannot resolve its `workspace:*` packages, and the
+    directory needs bare `x.y.z` tags. A mirror with the full source and `packages/`, or a
+    repository of its own?
+  - A `fundingUrl` in the manifest, or none?
 - **Example character Sable changed:** as a tiefling she now chooses Charisma for her legacy spells,
   and at level 3 she swaps Hellish Rebuke (now granted by her Fiend patron) for Hex.
 - At the end of 2026-12-04 the maintainer wrote "Wenn du alles fertig hast, müssen wir leider was
@@ -209,7 +227,7 @@ history before the squash; the maintainer's machine keeps it as the local branch
 ## State of the working tree
 
 - `main`, pushed up to and including this handoff's commit. Clean. Last `pnpm check` in a clean
-  worktree at `a8c2e32`: exit 0, format 0; session 43, rules 300, plugin 961.
+  worktree at `618da24`: exit 0, format 0; session 43, rules 300, plugin 982.
 - The private `Obsidian Plugins Vault/` is git-ignored. Its daily note of 2026-12-05 carries the
   story of the night.
 - Scratchpad worktree folders that Windows could not delete (paths too long) are unregistered
@@ -265,6 +283,9 @@ history before the squash; the maintainer's machine keeps it as the local branch
 - **E1:** eleven minors in `final-review.md` of the E1 workspace, among them: the Critical hit and
   Damage buttons are both warning red; a line logged while the remove dialog is open is removed
   too; temp HP that absorb a whole hit at 0 HP still add failures (pre-existing).
+- **D1:** ten minors in `final-review.md` of the D1 workspace, among them: a trailing backslash
+  inside quotes on Windows (`"D:\My Vault\"`); four indexes scan the vault separately; untested
+  popover close paths; the manifest test's verb list is narrow.
 
 ## Verification
 

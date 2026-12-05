@@ -48,8 +48,9 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    of rescanned after each change. Spec `docs/superpowers/specs/2026-12-05-performance-design.md`,
    plan `docs/superpowers/plans/2026-12-05-performance-p1.md`. Still open: measure on a phone; the
    bundle grew to 5.1 MB (escaped JSON strings).
-6. **Distribution (open).** A script installing a build into any vault; the release mirror
-   repository and the submission to Obsidian's community directory (see
+6. **Distribution.** Directory readiness D1 done 2026-12-05: guideline audit, current
+   `eslint-plugin-obsidianmd`, listener clean-up, manifest and README texts, `install-vault`. Open:
+   the release mirror repository and the submission to Obsidian's community directory (see
    [Before the directory](#before-the-community-directory)).
 7. **Daggerheart plugin.** Phase H0 (licence, name, data source, existing plugins), then the design
    and phases H1–H7 (see [Daggerheart plugin](#daggerheart-plugin-planned)).
@@ -271,7 +272,7 @@ A complexity analysis (ESLint `complexity`, 2026-10-26) found 62 functions above
 ### Before the community directory
 
 - [x] First GitHub release, 0.1.0 (2026-10-26), built by `.github/workflows/release.yml`.
-- [ ] Obsidian's current plugin guidelines and submission checklist.
+- [x] Obsidian's current plugin guidelines and submission checklist (audit in the D1 plan).
 - [ ] The plugin's name against Wizards of the Coast's trademark rules.
 - [ ] A release mirror repository with `manifest.json` at its root, pushed by CI.
 
