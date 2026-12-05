@@ -31,6 +31,18 @@ export class NoteSync {
     return true;
   }
 
+  /** A new fight: no value is known to be in a note any more; writes in flight stay. */
+  forget(): void {
+    for (const note of this.notes.values()) note.last = null;
+  }
+
+  /** A write that failed: no echo comes, and the note may not hold the value. */
+  failed(path: string, key: string): void {
+    const note = this.at(path);
+    this.unchanged(path, key);
+    if (note.last === key) note.last = null;
+  }
+
   /** A write that changed nothing in the note: no echo comes for it. */
   unchanged(path: string, key: string): void {
     const note = this.at(path);

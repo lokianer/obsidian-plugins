@@ -150,6 +150,8 @@ export class BattleView extends ItemView {
   /** The fight a table holds; rows the note does not list are looked up by name. */
   private async setTable(path: string, table: Table | null): Promise<void> {
     this.picked = null;
+    // A fight read from a note: what its character notes hold is not known.
+    this.sync.forget();
     this.ended = table?.ended ?? false;
     if (table === null) {
       this.fight = null;
@@ -202,12 +204,17 @@ export class BattleView extends ItemView {
     this.render();
     if (this.path !== null) void this.deps.source.save(this.path, next, ended);
     if (players.length === 0) return;
-    void this.deps.source.writePlayers(players).then((unchanged) => {
-      for (const path of unchanged) {
-        const key = keys.get(path);
-        if (key !== undefined) this.sync.unchanged(path, key);
-      }
-    });
+    void this.deps.source.writePlayers(players).then(
+      (unchanged) => {
+        for (const path of unchanged) {
+          const key = keys.get(path);
+          if (key !== undefined) this.sync.unchanged(path, key);
+        }
+      },
+      () => {
+        for (const [path, key] of keys) this.sync.failed(path, key);
+      },
+    );
   }
 
   /**
@@ -231,6 +238,8 @@ export class BattleView extends ItemView {
 
   private start(): void {
     this.picked = null;
+    // A new fight starts from the notes: what the last one wrote is no longer the baseline.
+    this.sync.forget();
     this.apply(setUp(this.fighters, this.deps.random));
   }
 

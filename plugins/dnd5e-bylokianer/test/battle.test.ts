@@ -562,6 +562,23 @@ describe("the Battle tab's note writes (C4 review)", () => {
     expect(sync.seen(wrenPath, 'c')).toBe(true);
   });
 
+  it('forgets the last values for a new fight, and a failed write', () => {
+    const sync = new NoteSync();
+    expect(sync.write(wrenPath, 'a')).toBe(true);
+    expect(sync.seen(wrenPath, 'a')).toBe(false);
+    sync.forget();
+    expect(sync.write(wrenPath, 'a')).toBe(true);
+    // Still in flight after forgetting: its echo is let go.
+    sync.forget();
+    expect(sync.seen(wrenPath, 'a')).toBe(false);
+    expect(sync.write(wrenPath, 'b')).toBe(true);
+    sync.failed(wrenPath, 'b');
+    expect(sync.write(wrenPath, 'b')).toBe(true);
+    sync.failed(wrenPath, 'b');
+    // No echo comes for a failed write: an outside edit to that value is taken in.
+    expect(sync.seen(wrenPath, 'b')).toBe(true);
+  });
+
   it('writes and adopts only character notes, never an NPC note on the party side', () => {
     expect(characterStart({ type: 'character', hp_current: 20 }, 39)?.hp).toBe(20);
     expect(characterStart({ type: 'Character' }, 39)?.hp).toBe(39);

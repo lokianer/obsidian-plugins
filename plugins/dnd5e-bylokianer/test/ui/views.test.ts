@@ -1927,6 +1927,7 @@ describe('battle tab', () => {
     let note = text;
     const saves: Fight[] = [];
     const written: string[][] = [];
+    let failing = false;
     const notes = new Map<string, FightValues>();
     const source: BattleSource = {
       encounters: () => Promise.resolve([{ path: 'Ambush.md', title: 'Ambush' }]),
@@ -1949,7 +1950,7 @@ describe('battle tab', () => {
       fighter: (name) => Promise.resolve(name === 'Owlbear' ? (fighters[3] ?? null) : null),
       writePlayers: (players) => {
         written.push(players.map((c) => c.id));
-        return Promise.resolve([]);
+        return failing ? Promise.reject(new Error('locked')) : Promise.resolve([]);
       },
       play: (path) => notes.get(path) ?? null,
     };
@@ -2017,6 +2018,7 @@ describe('battle tab', () => {
       view,
       written,
       notes,
+      fail: (on: boolean) => (failing = on),
     };
   }
 
@@ -2256,6 +2258,34 @@ describe('battle tab', () => {
     expect(saves.length).toBe(saved);
     expect(dagny()?.saves.fail).toBe(3);
     expect(written.length).toBe(6);
+  });
+
+  it('writes the first change of a new fight, and after a failed write', async () => {
+    const { el, click, type, written, fail } = await open('en');
+    const row = (id: string) =>
+      [...el.querySelectorAll<HTMLElement>('.dnd5e-battle-row')].find((r) => r.dataset.id === id);
+    const hurt = async () => {
+      row('Dagny')?.dispatchEvent(new MouseEvent('click'));
+      type('.dnd5e-battle-amount', '7');
+      await click('.dnd5e-battle-damage');
+    };
+    await click('.dnd5e-battle-start');
+    await hurt();
+    await click('.dnd5e-battle-end');
+    // Again: Dagny starts at 71 from her note; the same 7 damage is written again.
+    await click('.dnd5e-battle-start');
+    await hurt();
+    expect(written).toEqual([['Dagny'], ['Dagny']]);
+    // A write that fails is tried again with the same value in the next fight.
+    fail(true);
+    await click('.dnd5e-battle-end');
+    await click('.dnd5e-battle-start');
+    await hurt();
+    fail(false);
+    await click('.dnd5e-battle-end');
+    await click('.dnd5e-battle-start');
+    await hurt();
+    expect(written.length).toBe(4);
   });
 
   it('reads a running fight back and tracks a downed character in German', async () => {
