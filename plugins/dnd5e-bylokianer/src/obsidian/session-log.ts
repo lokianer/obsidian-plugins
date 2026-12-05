@@ -95,7 +95,7 @@ interface ParsedSession {
 export class SessionLog {
   /** One open notice per relation, so fiddling with a slider offers one line, not many. */
   private readonly pending = new Map<string, { notice: Notice; change: ValueChange }>();
-  /** Each session note's log lines, kept until its modification time or size changes. */
+  /** Each session note's log lines, kept until its change event, modification time or size. */
   private parsed = new Map<string, ParsedSession>();
   private history: HistoryEntry[] = [];
   private loaded = false;
@@ -109,9 +109,13 @@ export class SessionLog {
     private readonly settings: () => Settings,
     private readonly save: (settings: Settings) => Promise<void>,
   ) {
+    // A note's own change event always re-reads it: two edits of the same size can share a
+    // modification time (FAT keeps 2 s, sync tools set times). Mtime and size decide only in the
+    // reloads a world rebuild starts.
     plugin.registerEvent(
       plugin.app.metadataCache.on('changed', (file) => {
-        if (this.loaded && (this.parsed.has(file.path) || this.isSession(file))) void this.reload();
+        if (!this.loaded || !(this.parsed.delete(file.path) || this.isSession(file))) return;
+        void this.reload();
       }),
     );
     plugin.register(cache.onChange(() => void this.reload()));

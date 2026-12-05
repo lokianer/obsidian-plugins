@@ -1279,7 +1279,8 @@ Spec `docs/superpowers/specs/2026-12-05-performance-design.md`, plan
   once and returns the same object afterwards: `srd52()` (rules), `srdMonsters()`, `srdSpells()`,
   `catalogueMonsters()`, `catalogueSpells()`, `deMonsterTexts()`, `deSpellTexts()`. V8 scans a string
   about twice as fast as it parses the same object literal, and nothing runs at load. Measured
-  (`pnpm --filter dnd5e-bylokianer measure`, median of five runs): compile + evaluate 73.0 ms →
+  (`pnpm --filter dnd5e-bylokianer measure`; the median of nine invocations, each the median of five
+  warm runs in one process, so relative numbers, not a cold start-up): compile + evaluate 73.0 ms →
   44.3 ms; `main.js` 4,830,123 → 5,087,309 bytes (escaped quotes). The sets lose their compile-time
   types; `test/data.test.ts` checks every set's count and shape, which also parses every accessor.
 - **Left as they were:** letting esbuild defer the TypeScript literals (approach B, measured slower on
@@ -1288,14 +1289,16 @@ Spec `docs/superpowers/specs/2026-12-05-performance-design.md`, plan
   anything really changed; values in path order, the same array until the next change) sits under
   every vault-derived cache. `VaultIndex<T>` adds the vault side: the first full scan on first use
   (not at layout-ready), afterwards a changed, deleted or renamed note is read again on its own; a
-  folder rename scans again, since Obsidian does not document whether it reports each note in it.
+  folder deleted or renamed scans again, since Obsidian does not document whether it reports each
+  note in it.
   Own spells, own monsters, the library notes and the faction world's note inputs build on it.
 - **The faction world** is rebuilt only when a note's input changed: its path, its frontmatter by value
   (key order aside) or whether that frontmatter is broken, or the note came or went. A body edit
   rebuilds nothing. The first `resolved` of the metadata cache scans once more, for a first build that
   ran before Obsidian had read every note's frontmatter. **The session history** keeps each session
   note's parsed log with its modification time and size and re-parses only notes that changed or are
-  new.
+  new; a note's own change event always re-parses it, since two edits of the same size can share a
+  modification time (FAT keeps 2 s, sync tools set times).
 - **Left out:** compression of the data (approach C: smallest file and fastest load, but it needs a
   decompressor and makes the bundle opaque; kept for later if the file size itself becomes the
   problem); the on-demand scans (encounters, decks, dice tables, the NPC dialog's targets, session

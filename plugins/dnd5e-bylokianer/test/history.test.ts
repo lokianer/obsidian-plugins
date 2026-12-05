@@ -12,6 +12,7 @@ import { SessionLog } from '../src/obsidian/session-log';
 import { DEFAULT_SETTINGS } from '../src/obsidian/settings';
 import type { WorldCache } from '../src/obsidian/world-cache';
 import { loadExampleVault, readExampleNote } from './fixture';
+import { settle } from './settle';
 
 const world = buildWorld(loadExampleVault());
 const F = 'Silverstadt/Factions';
@@ -164,7 +165,6 @@ function expected(
   );
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const S14 = 'Silverstadt/Sessions/Session 14 – Bell Square.md';
 const S15 = 'Silverstadt/Sessions/Session 15 - How the Fuck did we end here.md';
 const PSALTER = `${F}/The Muddled Psalter`;
@@ -222,5 +222,29 @@ describe('SessionLog history', () => {
     const withoutS15 = s.log.describe(PSALTER, ARCHIVISTS, 'true');
     expect(withoutS15).toEqual(expected(s.notes, PSALTER, ARCHIVISTS));
     expect(withoutS15).toHaveLength(withS15.length - 1);
+  });
+
+  it('re-reads a note on its own change event even when its size and time stay the same', async () => {
+    const s = sessionStand();
+    s.log.onChange(() => undefined);
+    await settle();
+    // Two hand edits of a value that keep the size, within one tick of a coarse clock (FAT: 2 s).
+    for (const [from, to] of [
+      ['−3 → −2', '−3 → −1'],
+      ['−3 → −1', '−3 → −4'],
+    ] as const) {
+      const note = s.notes.get(S14);
+      if (note === undefined) throw new Error('missing fixture note');
+      const body = note.body.replace(
+        `10:55 Order of the Lantern → The Gutter Court: ${from}`,
+        `10:55 Order of the Lantern → The Gutter Court: ${to}`,
+      );
+      expect(body).not.toBe(note.body);
+      expect(body.length).toBe(note.body.length);
+      s.notes.set(S14, { ...note, body });
+      s.fire('changed', s.file(S14));
+      await settle();
+      expect(s.log.describe(ORDER, COURT, 'true')).toEqual(expected(s.notes, ORDER, COURT));
+    }
   });
 });

@@ -1,5 +1,6 @@
 import esbuild from 'esbuild';
 import process from 'process';
+import { realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
 import path from 'node:path';
@@ -26,9 +27,16 @@ export function rawText() {
 			}));
 			build.onLoad({ filter: /.*/, namespace: 'raw' }, async (args) => {
 				const text = await readFile(args.path, 'utf8');
-				if (!args.path.endsWith('.json')) return { contents: text, loader: 'text' };
+				// Outside esbuild's own namespace a file is watched only when named, for `pnpm dev`.
+				const watchFiles = [args.path];
+				if (!args.path.endsWith('.json'))
+					return { contents: text, loader: 'text', watchFiles };
 				try {
-					return { contents: JSON.stringify(JSON.parse(text)), loader: 'text' };
+					return {
+						contents: JSON.stringify(JSON.parse(text)),
+						loader: 'text',
+						watchFiles,
+					};
 				} catch (error) {
 					throw new Error(`${args.path}: ${error.message}`);
 				}
@@ -72,8 +80,21 @@ export function mainOptions(prod) {
 	};
 }
 
+/**
+ * Whether the script `argv1` names is the module at `moduleUrl`. Both by their real paths: Node
+ * names an ES module by its real path, but keeps argv as typed, through a symlink or junction too.
+ */
+export function isRunDirectly(argv1, moduleUrl, realpath = realpathSync) {
+	if (argv1 === undefined) return false;
+	try {
+		return realpath(path.resolve(argv1)) === realpath(fileURLToPath(moduleUrl));
+	} catch {
+		return false;
+	}
+}
+
 // Build only when run as `node esbuild.config.mjs`, not when a script or test imports the exports.
-if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+if (isRunDirectly(process.argv[1], import.meta.url)) {
 	const prod = process.argv[2] === 'production';
 	const context = await esbuild.context(mainOptions(prod));
 

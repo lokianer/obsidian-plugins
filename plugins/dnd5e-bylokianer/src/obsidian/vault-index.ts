@@ -1,6 +1,7 @@
 // A cache derived from the vault, one value per note: the first full scan runs on first use, after
-// that a changed, deleted or renamed note touches only its own entry. Listeners hear about a change
-// only when a value really changed. Own spells, own monsters and the library notes build on it.
+// that a changed, deleted or renamed note touches only its own entry, and a deleted or renamed
+// folder scans again. Listeners hear about a change only when a value really changed. Own spells,
+// own monsters, the library notes and the faction world build on it.
 
 import { TFile, type Plugin } from 'obsidian';
 
@@ -26,10 +27,15 @@ export abstract class VaultIndex<T> {
     const { app } = plugin;
     plugin.registerEvent(app.metadataCache.on('changed', (file) => this.touch(file.path)));
     plugin.registerEvent(app.metadataCache.on('deleted', (file) => this.touch(file.path)));
+    // A folder deleted or renamed: whether Obsidian also reports each note in it is not
+    // documented, so a loaded index scans again (rare, and what every such event did before).
+    plugin.registerEvent(
+      app.vault.on('delete', (file) => {
+        if (!(file instanceof TFile) && this.scan !== null) void this.reload();
+      }),
+    );
     plugin.registerEvent(
       app.vault.on('rename', (file, oldPath) => {
-        // A folder: whether Obsidian also reports each note in it is not documented, so a loaded
-        // index scans again (rare, and what every rename did before).
         if (!(file instanceof TFile)) {
           if (this.scan !== null) void this.reload();
           return;

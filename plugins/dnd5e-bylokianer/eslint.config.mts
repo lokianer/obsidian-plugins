@@ -64,6 +64,8 @@ export default defineConfig(
       // Tests read examples/vault from disk with Node; the plugin itself never does.
       'obsidianmd/no-nodejs-modules': 'off',
       'obsidianmd/hardcoded-config-path': 'off',
+      // Popout windows, the reason for window.setTimeout, do not exist in Node.
+      'obsidianmd/prefer-window-timers': 'off',
     },
   },
   {

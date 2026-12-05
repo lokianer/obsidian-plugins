@@ -201,6 +201,20 @@ describe('WorldCache', () => {
     expect(cache.current?.entities.has('Silverstadt/Lanterns')).toBe(false);
   });
 
+  it('rescans when a folder holding a faction is deleted', async () => {
+    const s = stand();
+    const cache = new WorldCache(s.plugin);
+    await cache.get();
+    // Only the folder's own delete arrives, no event per note in it.
+    for (const path of [...s.vault.keys()].filter((p) => p.startsWith(`${ORDER}/`))) {
+      s.vault.delete(path);
+    }
+    s.fire('delete', { path: ORDER, children: [] });
+    await settle();
+    expect(cache.current?.entities.has(ORDER)).toBe(false);
+    expect(cache.current).toEqual(buildWorld([...s.vault.values()]));
+  });
+
   it('rescans once when the metadata cache resolves after the first build', async () => {
     const s = stand();
     const cache = new WorldCache(s.plugin);

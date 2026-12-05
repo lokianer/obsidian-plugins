@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Library } from '../src/obsidian/library';
 import { OwnSpells } from '../src/obsidian/own-spells';
+import { settle } from './settle';
 
 type Handler = (...args: unknown[]) => void;
 
@@ -54,8 +55,6 @@ function stand(notes: Record<string, { fm: Record<string, unknown>; body?: strin
   };
   const plugin = { app, registerEvent: () => undefined } as unknown as Plugin;
   const fire = (name: string, ...args: unknown[]) => handlers.get(name)?.(...args);
-  /** Lets every pending read land. */
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
   return { plugin, vault, reads, failing, broken, file, fire, settle };
 }
 
@@ -132,6 +131,17 @@ describe('OwnSpells', () => {
     s.fire('rename', { path: 'Magic', children: [] }, 'Spells');
     await s.settle();
     expect(own.list.map((x) => x.path)).toEqual(['Magic/a.md']);
+  });
+
+  it('scans again when a folder holding notes is deleted', async () => {
+    const s = stand({ 'Spells/a.md': spell(1), 'Spells/b.md': spell(2), 'c.md': spell(3) });
+    const own = new OwnSpells(s.plugin);
+    await own.ensureLoaded();
+    s.vault.delete('Spells/a.md');
+    s.vault.delete('Spells/b.md');
+    s.fire('delete', { path: 'Spells', children: [] });
+    await s.settle();
+    expect(own.list.map((x) => x.path)).toEqual(['c.md']);
   });
 
   it('reads a note touched during the scan again once the scan lands', async () => {
