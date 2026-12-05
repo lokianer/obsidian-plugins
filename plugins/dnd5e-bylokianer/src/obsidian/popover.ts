@@ -46,8 +46,11 @@ interface PopoverState {
   targetName: string;
   current: Stance | null;
   fallback: Stance | null;
-  /** The value the next write expects in the note. */
+  /** The value the next write expects in the note; follows the popover's own writes. */
   expect: Expect;
+  /** The reason shown, and what the next reason write expects in the note. */
+  why: string;
+  whyExpect: Expect;
   /** Whether the subject has its own entry (set-value) or inherits it (add-entry). */
   own: boolean;
   /** The value before the next change, for the session log. */
@@ -167,6 +170,8 @@ export class ValuePopover {
       current,
       fallback: fallbackStance(world, target.subject, target.target, mode),
       expect: row?.expect,
+      why: row?.why ?? '',
+      whyExpect: row?.whyExpect,
       own: row !== undefined,
       before: current?.value ?? null,
     };
@@ -243,10 +248,10 @@ export class ValuePopover {
       cls: 'dnd5e-card-input dnd5e-popover-why',
       attr: { type: 'text', placeholder: t('card.whyPlaceholder') },
     });
-    why.value = row.why ?? '';
+    why.value = s.why;
     const write = () => {
       const text = why.value.trim();
-      if (text === (row.why ?? '')) return;
+      if (text === s.why) return;
       void writeOp(
         this.deps.app,
         s.file,
@@ -254,11 +259,15 @@ export class ValuePopover {
           op: 'set-why',
           field: s.field,
           key: row.rawKey,
-          expect: row.whyExpect,
+          expect: s.whyExpect,
           why: text === '' ? null : text,
         },
         t,
-      );
+      ).then((ok) => {
+        if (!ok) return;
+        s.why = text;
+        s.whyExpect = text === '' ? null : text;
+      });
     };
     why.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && write());
     why.addEventListener('blur', write);
@@ -293,7 +302,7 @@ export class ValuePopover {
           op: 'remove-entry',
           field: s.field,
           key: row.rawKey,
-          expect: row.expect,
+          expect: s.expect,
         }).then((ok) => {
           if (ok) {
             this.deps.offerLog({

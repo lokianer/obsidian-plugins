@@ -828,7 +828,7 @@ describe('popover', () => {
 
   it('shares one state between the slider, its commits and Reset', async () => {
     const gutter = /^ {2}The Gutter Court:[^\n]*(\n {4}[^\n]*)*/m;
-    const { path, note, writes, slide, settle, button, logged, openCard } = onNote(
+    const { path, writes, slide, settle, button, logged, openCard } = onNote(
       ORDER,
       COURT,
       'public',
@@ -836,8 +836,7 @@ describe('popover', () => {
     );
     await slide(3);
     await slide(1);
-    // Someone puts the note back; Reset still compares with the entry the popover was drawn from.
-    note.text = note.original;
+    // Reset compares with what the popover wrote last, not with the entry it was drawn from.
     button('Reset to inherited');
     await settle();
     const change = { from: 'Order of the Lantern', to: 'The Gutter Court', secret: false };
@@ -876,14 +875,44 @@ describe('popover', () => {
     why.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     for (let i = 0; i < 5; i++) await Promise.resolve();
     expect(note.text).toContain('why: "The bridge fight"');
-    // A second edit compares with the reason the popover was drawn with: refused until a redraw.
+    // A second edit compares with the reason the popover wrote last: written without a redraw.
     why.value = 'On the quay';
     why.dispatchEvent(new Event('blur'));
     for (let i = 0; i < 5; i++) await Promise.resolve();
-    expect(note.text).toContain('why: "The bridge fight"');
+    expect(note.text).toContain('why: "On the quay"');
+    // Blur again without a change writes nothing.
+    const written = note.text;
+    why.dispatchEvent(new Event('blur'));
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(note.text).toBe(written);
     // Escape closes the popover.
     activeDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(root.querySelector('.dnd5e-popover')).toBeNull();
+  });
+
+  it('still refuses a write after someone else changed the note', async () => {
+    const { note, el, slide, settle, button, logged } = onNote(ORDER, COURT, 'public', /$^/);
+    await slide(3);
+    // Someone else changes the value: Reset after the popover's own write is refused.
+    note.text = note.text.replace('value: 3', 'value: 4');
+    const outside = note.text;
+    button('Reset to inherited');
+    await settle();
+    expect(note.text).toBe(outside);
+    expect(logged()).toHaveLength(1);
+    // Same for the reason: the popover's own write is followed, someone else's is not.
+    const why = el.querySelector<HTMLInputElement>('.dnd5e-popover-why');
+    if (!why) throw new Error('no reason');
+    why.value = 'The bridge fight';
+    why.dispatchEvent(new Event('blur'));
+    await settle();
+    expect(note.text).toContain('why: "The bridge fight"');
+    note.text = note.text.replace('The bridge fight', 'The quay');
+    const outsideWhy = note.text;
+    why.value = 'On the quay';
+    why.dispatchEvent(new Event('blur'));
+    await settle();
+    expect(note.text).toBe(outsideWhy);
   });
 });
 

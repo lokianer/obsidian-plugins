@@ -35,11 +35,10 @@ capable model.
 
 ## Where to continue
 
-1. **A bug found during Q2, not fixed yet** (refactors must not change behaviour): in the faction
-   popover, a second edit of a relation's reason, or Reset, is refused until the popover is drawn
-   again, because both compare against the entry the popover was drawn from
-   (`src/obsidian/popover.ts`, the `state()` / `commit()` parts). Pinned as-is by a test in
-   `test/ui/views.test.ts` (the slide → commit → Reset chain); a fix changes that test on purpose.
+1. **Fixed after Q2** (`6c36dd8`): the faction popover refused a second reason edit, or Reset,
+   until it was drawn again; it now follows its own writes, and an outside change is still
+   refused. Still open (pre-existing, minor): pressing Enter and then leaving the field at once can
+   start a second reason write before the first resolves; it is refused with a "changed" notice.
 2. **Next phase:** C6 (the books' subclasses, feats, backgrounds as data with summaries; spec §9).
    No plan yet. Book-derived content: summaries in own words only, eight-word copy check.
 3. **The maintainer's check in Obsidian.**

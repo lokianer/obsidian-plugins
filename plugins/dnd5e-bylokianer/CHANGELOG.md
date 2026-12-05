@@ -167,6 +167,12 @@ All notable changes to this plugin are documented here. The format follows
   **library note** with the book's `dnd5e-statblock` blocks brings the full one. Rule set and book
   filters, the "2024" pill, and catalogue monsters in the encounter builder and Add to combat.
 
+### Fixed
+
+- **Faction value popover:** a second edit of a reason, or Reset after an edit, from the same open
+  popover was refused as "changed" until the world was drawn again; the popover now follows its own
+  writes. A change someone else makes to the note in between is still refused.
+
 ### Known limitations
 
 - The character sheet cannot create or level up a character yet (a dialog follows in C2), nor
