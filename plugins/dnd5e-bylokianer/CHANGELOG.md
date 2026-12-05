@@ -120,6 +120,12 @@ All notable changes to this plugin are documented here. The format follows
   (fighter 2 / wizard 1, a replaced fighting style, a spellbook of six); Sable Thorn swaps an
   invocation at level 5.
 
+- **Install a build into any vault:** `pnpm --filter dnd5e-bylokianer install-vault <path>` copies
+  `main.js`, `manifest.json` and `styles.css` into the vault's `.obsidian/plugins/dnd5e-bylokianer/`.
+  It refuses a path that is missing, is a file or has no `.obsidian` folder, writes nothing else and
+  never deletes anything, so the plugin's `data.json` stays. `install-example` is now this script
+  pointed at `examples/vault`.
+
 ### Changed
 
 - **Directory readiness** (phase D1): the manifest and package description now state what the plugin

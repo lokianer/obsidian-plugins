@@ -775,6 +775,7 @@ pnpm build                 # main.js, and styles.css bundled from styles/
 pnpm test                  # Vitest: pure modules in Node, the views in happy-dom (test/ui)
 pnpm lint && pnpm typecheck
 pnpm install-example       # copies the build into examples/vault/.obsidian/plugins/
+pnpm install-vault <path>  # the same for any vault (needs its .obsidian folder; keeps data.json)
 ```
 
 Then open `examples/vault` as a vault in Obsidian and enable **dnd5e-byLokianer** under Community
