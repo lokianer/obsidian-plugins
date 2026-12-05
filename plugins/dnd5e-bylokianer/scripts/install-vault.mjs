@@ -9,13 +9,18 @@ import { fileURLToPath } from 'node:url';
 const FILES = ['main.js', 'manifest.json', 'styles.css'];
 const here = dirname(fileURLToPath(import.meta.url));
 
+// pnpm runs scripts from the package folder; INIT_CWD is where the user typed the command.
+function vaultPath(vault) {
+	return resolve(process.env.INIT_CWD ?? process.cwd(), vault);
+}
+
 function pluginId(pluginDir) {
 	return JSON.parse(readFileSync(join(pluginDir, 'manifest.json'), 'utf8')).id;
 }
 
 /** Where the plugin goes in `vault`, or why that vault is refused. */
 export function installTarget(vault, pluginDir = join(here, '..')) {
-	const root = resolve(vault);
+	const root = vaultPath(vault);
 	if (!existsSync(root)) return { ok: false, reason: 'missing' };
 	if (!statSync(root).isDirectory()) return { ok: false, reason: 'not-a-folder' };
 	const config = join(root, '.obsidian');
@@ -32,11 +37,12 @@ const REFUSALS = {
 
 /** Copies the three release files; returns the copied paths. */
 export function install(pluginDir, vault) {
+	const absent = FILES.filter((file) => !existsSync(join(pluginDir, file)));
+	if (absent.length > 0)
+		throw new Error(`${absent.join(', ')} missing in ${pluginDir} — run \`pnpm build\` first.`);
 	const target = installTarget(vault, pluginDir);
 	if (!target.ok)
-		throw new Error(`${target.reason}: ${resolve(vault)} — ${REFUSALS[target.reason]}`);
-	if (!existsSync(join(pluginDir, 'main.js')))
-		throw new Error('main.js is missing — run `pnpm build` first.');
+		throw new Error(`${target.reason}: ${vaultPath(vault)} — ${REFUSALS[target.reason]}`);
 	mkdirSync(target.dir, { recursive: true });
 	return FILES.map((file) => {
 		const to = join(target.dir, file);

@@ -22,6 +22,38 @@ afterEach(() => {
 });
 
 describe('install into a vault', () => {
+  it('resolves a relative path against INIT_CWD, where pnpm was started', () => {
+    mkdirSync(join(tmp, 'rel', '.obsidian'), { recursive: true });
+    const before = process.env.INIT_CWD;
+    process.env.INIT_CWD = tmp;
+    try {
+      expect(install(pluginDir, 'rel')).toHaveLength(3);
+    } finally {
+      if (before === undefined) delete process.env.INIT_CWD;
+      else process.env.INIT_CWD = before;
+    }
+    expect(existsSync(join(tmp, 'rel/.obsidian/plugins/dnd5e-bylokianer/main.js'))).toBe(true);
+  });
+
+  it('takes the folder name from the manifest id', () => {
+    writeFileSync(join(pluginDir, 'manifest.json'), '{"id":"other-id"}');
+    const vault = join(tmp, 'vault');
+    mkdirSync(join(vault, '.obsidian'), { recursive: true });
+    install(pluginDir, vault);
+    expect(existsSync(join(vault, '.obsidian/plugins/other-id/main.js'))).toBe(true);
+  });
+
+  it.each(['styles.css', 'manifest.json'])(
+    'refuses when %s is missing, writing nothing',
+    (file) => {
+      const vault = join(tmp, 'vault');
+      mkdirSync(join(vault, '.obsidian'), { recursive: true });
+      rmSync(join(pluginDir, file));
+      expect(() => install(pluginDir, vault)).toThrow(file);
+      expect(existsSync(join(vault, '.obsidian', 'plugins'))).toBe(false);
+    },
+  );
+
   it('installs into <vault>/.obsidian/plugins/dnd5e-bylokianer', () => {
     const vault = join(tmp, 'vault');
     mkdirSync(join(vault, '.obsidian'), { recursive: true });
