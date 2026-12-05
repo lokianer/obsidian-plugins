@@ -108,6 +108,7 @@ export function createContext(
       await leaf.setViewState({ type, active: true });
       await workspace.revealLeaf(leaf);
     },
-    indexed: (path) => waitForIndex(app.metadataCache, path, 2000),
+    indexed: (path) =>
+      waitForIndex(app.metadataCache, path, 2000, (cleanup) => plugin.register(cleanup)),
   };
 }

@@ -187,7 +187,7 @@ describe('a failing read', () => {
     const own = new OwnSpells(s.plugin);
     await own.ensureLoaded();
     expect(error).toHaveBeenCalledTimes(1);
-    expect(String(error.mock.calls[0]?.[0])).toContain('2');
+    expect(String(error.mock.calls[0]?.[0])).toBe('dnd5e: could not read 2 notes');
     expect(warn).not.toHaveBeenCalled();
   });
 
