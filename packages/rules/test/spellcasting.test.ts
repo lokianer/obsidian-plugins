@@ -10,7 +10,7 @@ import {
   maxSpellLevel,
   type RuleSet,
   type RulesData,
-  SRD_52,
+  srd52,
 } from '../src/index';
 
 /** The fixture plus casters made from the tester: `full`, `half` and `pact`, all on Charisma. */
@@ -115,7 +115,7 @@ describe('maxSpellLevel', () => {
 });
 
 describe('chosen cantrips and spells', () => {
-  const srd = loadRules([SRD_52]);
+  const srd = loadRules([srd52()]);
   const BOOK = 'wizard-spellcasting/spellbook';
   const wizard = (
     spells: string[],
@@ -207,7 +207,7 @@ describe('chosen cantrips and spells', () => {
   });
 
   it('asks no cantrips of a class that has none', () => {
-    const paladin = loadRules([SRD_52]).class('paladin')!;
+    const paladin = loadRules([srd52()]).class('paladin')!;
     const keys = paladin.features.flatMap((f) => f.choices.map((c) => `${f.id}/${c.id}`));
     expect(keys).toContain('paladin-spellcasting/spells');
     expect(keys).not.toContain('paladin-spellcasting/cantrips');

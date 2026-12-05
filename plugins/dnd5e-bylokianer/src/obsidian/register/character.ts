@@ -11,7 +11,7 @@ import {
   loadRules,
   local,
   type Rules,
-  SRD_52,
+  srd52,
 } from '@obsidian-plugins/rules';
 import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
@@ -237,7 +237,7 @@ export function registerCharacters(ctx: Context): void {
   const { plugin, t } = ctx;
   const { app } = plugin;
   let loaded: Rules | null = null;
-  const rules = () => (loaded ??= loadRules([SRD_52]));
+  const rules = () => (loaded ??= loadRules([srd52()]));
   const spellsById = new Map(SRD_SPELLS.map((s) => [s.index, s]));
   const frontmatter = (file: TFile) => app.metadataCache.getFileCache(file)?.frontmatter;
   const render: Render = (markdown, target, component) =>

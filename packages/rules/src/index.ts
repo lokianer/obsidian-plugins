@@ -25,6 +25,6 @@ export { multiclassBlockers } from './multiclass';
 export { levelOptions, restOptions, type ChoiceSlot } from './options';
 export * from './play';
 export { maxSpellLevel } from './spellcasting';
-export { SRD_52 } from './srd52';
+export { srd52 } from './srd52';
 export { local } from './model';
 export type * from './model';

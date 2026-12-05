@@ -66,7 +66,7 @@ import type { SrdMonster } from '../../src/monsters/model';
 import type { RulesSetting } from '../../src/catalogue/books';
 import { ownMonster } from '../../src/monsters/own';
 import { SRD_MONSTERS } from '../../src/monsters/srd-monsters';
-import { derive, type LevelEntry, loadRules, SRD_52 } from '@obsidian-plugins/rules';
+import { derive, type LevelEntry, loadRules, srd52 } from '@obsidian-plugins/rules';
 import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
@@ -2810,7 +2810,7 @@ describe('dice', () => {
 });
 
 describe('character sheet', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
   const PARTY_DIR = 'Silverstadt/Party';
   const front = (name: string) => {
     const fm = notes.find((n) => n.path === `${PARTY_DIR}/${name}.md`)?.frontmatter;
@@ -4063,7 +4063,7 @@ describe('character sheet', () => {
 });
 
 describe('level up', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
   const front = (name: string) => {
     const fm = notes.find((n) => n.path === `Silverstadt/Party/${name}.md`)?.frontmatter;
     if (fm === undefined) throw new Error(`no note ${name}`);
@@ -4251,7 +4251,7 @@ describe('level up', () => {
 });
 
 describe('character builder', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
 
   function builder(
     createDep?: (draft: CharacterDraft) => Promise<string>,
@@ -4541,7 +4541,7 @@ describe('character builder', () => {
 });
 
 describe('add item', () => {
-  const rules = loadRules([SRD_52]);
+  const rules = loadRules([srd52()]);
   const click = (target: Element | null | undefined) => {
     if (!target) throw new Error('nothing to click');
     target.dispatchEvent(new MouseEvent('click'));
