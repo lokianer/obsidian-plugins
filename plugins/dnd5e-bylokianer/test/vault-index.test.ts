@@ -4,7 +4,7 @@
 
 import type { Plugin } from 'obsidian';
 import { TFile } from 'obsidian';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Library } from '../src/obsidian/library';
 import { OwnSpells } from '../src/obsidian/own-spells';
@@ -16,6 +16,9 @@ function stand(notes: Record<string, { fm: Record<string, unknown>; body?: strin
   const vault = new Map(Object.entries(notes));
   const handlers = new Map<string, Handler>();
   const reads: string[] = [];
+  /** Paths whose next read fails, and how many full listings of the vault fail. */
+  const failing = new Set<string>();
+  const broken = { listings: 0 };
   const file = (path: string) => {
     const f = new TFile() as TFile & { path: string; basename: string; extension: string };
     f.path = path;
@@ -30,10 +33,17 @@ function stand(notes: Record<string, { fm: Record<string, unknown>; body?: strin
   const app = {
     vault: {
       on,
-      getMarkdownFiles: () => [...vault.keys()].map(file),
+      getMarkdownFiles: () => {
+        if (broken.listings > 0) {
+          broken.listings--;
+          throw new Error('vault not ready');
+        }
+        return [...vault.keys()].map(file);
+      },
       getFileByPath: (path: string) => (vault.has(path) ? file(path) : null),
       cachedRead: (f: { path: string }) => {
         reads.push(f.path);
+        if (failing.delete(f.path)) return Promise.reject(new Error(`cannot read ${f.path}`));
         return Promise.resolve(vault.get(f.path)?.body ?? '');
       },
     },
@@ -46,7 +56,7 @@ function stand(notes: Record<string, { fm: Record<string, unknown>; body?: strin
   const fire = (name: string, ...args: unknown[]) => handlers.get(name)?.(...args);
   /** Lets every pending read land. */
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-  return { plugin, vault, reads, file, fire, settle };
+  return { plugin, vault, reads, failing, broken, file, fire, settle };
 }
 
 const spell = (level: number) => ({ fm: { type: 'spell', level, school: 'abjuration' } });
@@ -112,6 +122,18 @@ describe('OwnSpells', () => {
     expect(own.list.map((x) => [x.path, x.index])).toEqual([['Archive/a.md', 'own:Archive/a.md']]);
   });
 
+  it('scans again when a folder holding notes is renamed', async () => {
+    const s = stand({ 'Spells/a.md': spell(1) });
+    const own = new OwnSpells(s.plugin);
+    await own.ensureLoaded();
+    const moved = s.vault.get('Spells/a.md');
+    s.vault.delete('Spells/a.md');
+    if (moved !== undefined) s.vault.set('Magic/a.md', moved);
+    s.fire('rename', { path: 'Magic', children: [] }, 'Spells');
+    await s.settle();
+    expect(own.list.map((x) => x.path)).toEqual(['Magic/a.md']);
+  });
+
   it('reads a note touched during the scan again once the scan lands', async () => {
     const s = stand({ 'a.md': spell(1) });
     const own = new OwnSpells(s.plugin);
@@ -140,5 +162,49 @@ describe('Library', () => {
     s.fire('deleted', s.file('Books/b.md'));
     await s.settle();
     expect([...lib.sections.keys()]).toEqual(['phb14/fireball']);
+  });
+});
+
+describe('a failing read', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('skips the note that cannot be read and lists the others', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const s = stand({ 'a.md': spell(1), 'b.md': spell(2) });
+    s.failing.add('a.md');
+    const own = new OwnSpells(s.plugin);
+    await own.ensureLoaded();
+    expect(own.list.map((x) => x.path)).toEqual(['b.md']);
+    expect(String(warn.mock.calls[0])).toContain('a.md');
+    // Later changes still arrive.
+    s.fire('changed', s.file('a.md'));
+    await s.settle();
+    expect(own.list.map((x) => x.path)).toEqual(['a.md', 'b.md']);
+  });
+
+  it('keeps the entry when a later read fails, and reads the note again next time', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const s = stand({ 'a.md': spell(1) });
+    const own = new OwnSpells(s.plugin);
+    await own.ensureLoaded();
+    s.failing.add('a.md');
+    s.vault.set('a.md', spell(4));
+    s.fire('changed', s.file('a.md'));
+    await s.settle();
+    expect(own.list.map((x) => x.level)).toEqual([1]);
+    s.fire('changed', s.file('a.md'));
+    await s.settle();
+    expect(own.list.map((x) => x.level)).toEqual([4]);
+  });
+
+  it('retries a scan that failed on the next use', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const s = stand({ 'a.md': spell(1) });
+    s.broken.listings = 1;
+    const own = new OwnSpells(s.plugin);
+    await own.ensureLoaded();
+    expect(own.list).toEqual([]);
+    await own.ensureLoaded();
+    expect(own.list.map((x) => x.path)).toEqual(['a.md']);
   });
 });

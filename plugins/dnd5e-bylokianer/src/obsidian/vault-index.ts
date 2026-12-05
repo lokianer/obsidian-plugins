@@ -2,7 +2,7 @@
 // that a changed, deleted or renamed note touches only its own entry. Listeners hear about a change
 // only when a value really changed. Own spells, own monsters and the library notes build on it.
 
-import type { Plugin, TFile } from 'obsidian';
+import { TFile, type Plugin } from 'obsidian';
 
 import { FileIndex } from '../file-index';
 
@@ -28,11 +28,16 @@ export abstract class VaultIndex<T> {
     plugin.registerEvent(app.metadataCache.on('deleted', (file) => this.touch(file.path)));
     plugin.registerEvent(
       app.vault.on('rename', (file, oldPath) => {
-        if (this.pending === null && this.scan !== null && this.index.rename(oldPath, file.path)) {
-          this.notify();
+        // A folder: whether Obsidian also reports each note in it is not documented, so a loaded
+        // index scans again (rare, and what every rename did before).
+        if (!(file instanceof TFile)) {
+          if (this.scan !== null) void this.reload();
+          return;
         }
+        // Moved quietly: the value may carry its path (an own spell's index), so the note is read
+        // again and that read tells the listeners.
+        if (this.pending === null && this.scan !== null) this.index.rename(oldPath, file.path);
         this.touch(oldPath);
-        // The value may carry its path (an own spell's index), so the note is read again.
         this.touch(file.path);
       }),
     );
@@ -54,21 +59,39 @@ export abstract class VaultIndex<T> {
   /** A full scan of the vault; of overlapping scans only the newest lands. */
   reload(): Promise<void> {
     this.pending ??= new Set();
-    this.scan = this.scanAll(++this.scans);
+    const run = ++this.scans;
+    // A failed scan is forgotten, so the next use or reload tries again.
+    this.scan = this.scanAll(run).catch((error: unknown) => {
+      if (run !== this.scans) return this.scan ?? undefined;
+      console.warn('dnd5e: scanning the vault failed', error);
+      this.pending = null;
+      this.scan = null;
+      return undefined;
+    });
     return this.scan;
   }
 
   private async scanAll(run: number): Promise<void> {
     const entries: [string, T][] = [];
     for (const file of this.plugin.app.vault.getMarkdownFiles()) {
-      const value = await this.read(file);
-      if (value !== null) entries.push([file.path, value]);
+      const value = await this.safeRead(file);
+      if (value !== null && value !== undefined) entries.push([file.path, value]);
     }
     if (run !== this.scans) return this.scan ?? undefined;
     const touched = this.pending ?? new Set<string>();
     this.pending = null;
     if (this.index.reset(entries)) this.notify();
     await Promise.all([...touched].map((path) => this.refresh(path)));
+  }
+
+  /** The note's value; undefined when it cannot be read or parsed (skipped, as before). */
+  private async safeRead(file: TFile): Promise<T | null | undefined> {
+    try {
+      return await this.read(file);
+    } catch (error) {
+      console.warn(`dnd5e: skipped ${file.path}`, error);
+      return undefined;
+    }
   }
 
   /** A note changed, vanished or moved: before the first scan nothing to do (the scan sees it). */
@@ -81,9 +104,11 @@ export abstract class VaultIndex<T> {
     const read = ++this.readCount;
     this.reads.set(path, read);
     const file = this.plugin.app.vault.getFileByPath(path);
-    const value = file === null || file.extension !== 'md' ? null : await this.read(file);
+    const value = file === null || file.extension !== 'md' ? null : await this.safeRead(file);
     if (this.reads.get(path) !== read) return;
     this.reads.delete(path);
+    // Unreadable now: the entry stays as it was until the next change.
+    if (value === undefined) return;
     // A scan started meanwhile: it reads the note again once it lands.
     if (this.pending !== null) this.pending.add(path);
     else if (this.index.set(path, value)) this.notify();
