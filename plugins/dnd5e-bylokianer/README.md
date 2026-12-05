@@ -586,7 +586,12 @@ sheet** (command, or a character note's file menu) shows the sheet: hit points a
 as tiles, the abilities with their saves and senses in a column, and the tabs Actions (attacks,
 resources, spellcasting), Spells (save DC, spell attack, slots), Features (with their SRD text),
 Inventory, Skills, Notes and Levels. Every ability check, save, skill, attack and damage is a dice
-button (Shift for advantage or a critical hit, Alt for disadvantage). Missing choices and unknown
+button (Shift for advantage or a critical hit, Alt for disadvantage). A tap on a spell in the Spells
+tab (or Enter or Space on it) opens the spellbook's card right under it, one at a time, with the
+English/German switch and the GM's library text; above the card the line of the group the spell
+sits in shows the save DC with the save the spell asks for (`Spell save DC 14 · Dexterity save`) and,
+for an attack spell, the spell attack as a roll button (lowered by exhaustion). Damage is not a
+button: a spell states its dice in its text. The card stays open while slots are spent. Missing choices and unknown
 ids show as a warning above the tiles. A hand-written character note (no `levels`) keeps working
 as before; its sheet shows its own values.
 

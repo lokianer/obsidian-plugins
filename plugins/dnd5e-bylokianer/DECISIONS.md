@@ -1381,3 +1381,25 @@ and 120 lines per function (blank lines and comments not counted) for `src/**/*.
   `phb24/…` grants in the rules data (Ray of Sickness, Aura of Life) are now bare. No character note
   is rewritten. Left out: a bare id of a 2014 character still resolves to the SRD 5.2.1 spell; the
   dialogs build 2024 characters only.
+
+## 2026-12-05 · Spell cards on the character sheet
+
+- **Inline, not a modal.** A tap on a spell row opens the card directly under it; a second tap
+  closes it, and one card is open at a time. On a phone the sheet is one scrolling column already,
+  so the card reads in place at 380 px, and the slot dots stay on the same page: a player reads the
+  spell and spends the slot without closing anything. Features already open inline (`<details>`).
+  The open row is kept on the view, so a play write redraws the sheet with the card still open (and
+  the scroll position kept); it is cleared when the sheet shows another note or the spell is no
+  longer held. Cost: a modal would be a small change later.
+- **One renderer.** The spellbook's card moved to `spell-card.ts`; the sheet passes the open-note
+  button and the language switch, no back button. The sheet's `spell` dependency returns the
+  resolver's whole entry, keyed `srd52/…`, so a German card shows the official SRD 5.2.1 text and
+  the GM's library text, as the spellbook does.
+- **What the sheet adds:** a line above the card from the group the row sits in (its class's, or the
+  always-prepared group's, DC and attack): `Spell save DC 14 · Dexterity save` only when the spell
+  has a save, `Spell attack +7` as a roll button (lowered by exhaustion) only when it has an attack.
+  A granted spell without an ability gets no line. The same spell in two groups opens only the
+  tapped row, with that group's numbers.
+- **Left out:** a damage roll button (the engine has no spell-dice parser, and spell damage dice are
+  prose); computed upcast damage (scaling varies by spell; the card's higher-level section says it);
+  opening a spell from the Actions or Levels tab.

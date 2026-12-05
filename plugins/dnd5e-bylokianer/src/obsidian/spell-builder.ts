@@ -28,7 +28,7 @@ import {
 } from '../spells/meta';
 import type { School, SrdSpell } from '../spells/model';
 import { pill, sectionHead, tile, tiles } from './ui/blocks';
-import { hue } from './spellbook-view';
+import { hue } from './spell-card';
 
 /** How many SRD spells the start-from tiles show at once. */
 const TILES = 24;

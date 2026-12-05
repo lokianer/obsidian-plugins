@@ -885,6 +885,7 @@ export const en = {
   'sheet.removeLevelText':
     'Level {n} ({class}) and every choice made at it are taken out of the note.',
   'sheet.spellbook': 'Spellbook',
+  'sheet.spellCard': 'Show {spell}',
   'sheet.hpEdit': 'Change hit points',
   'sheet.hpAmount': 'Amount',
   'sheet.hpDamage': 'Damage',
@@ -1896,6 +1897,7 @@ export const de: Record<StringKey, string> = {
   'sheet.removeLevelText':
     'Stufe {n} ({class}) und jede ihrer Auswahlen werden aus der Notiz genommen.',
   'sheet.spellbook': 'Zauberbuch',
+  'sheet.spellCard': '{spell} anzeigen',
   'sheet.hpEdit': 'Trefferpunkte ändern',
   'sheet.hpAmount': 'Menge',
   'sheet.hpDamage': 'Schaden',

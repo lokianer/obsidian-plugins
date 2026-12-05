@@ -31,7 +31,8 @@ In order of priority. Items marked **(open)** wait for the maintainer's decision
    brought forward before V5/V6 by the maintainer). K1 (spells), K2 (monsters) and K3 (Heroes of
    Faerûn) built, awaiting the check in Obsidian. Subclasses come with the character builder.
    SRD 5.2.1 spells (339, English and official German) built 2026-12-05, replacing the catalogue's
-   PHB 2024 copies (catalogue 599 → 260); awaiting the check.
+   PHB 2024 copies (catalogue 599 → 260); spell cards on the character sheet built the same day;
+   both awaiting the check.
    See [Catalogues](#catalogues).
 3. **dnd5e-byLokianer: character builder with a level-up database** (asked for on 2026-11-20).
    Design approved; C1 (engine, SRD 5.2.1 data, the sheet) and C1b (German SRD texts) built,

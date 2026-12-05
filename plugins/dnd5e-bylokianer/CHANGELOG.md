@@ -8,6 +8,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Added
 
+- **Spell cards on the character sheet:** a tap (or Enter or Space) on a spell in the Spells tab opens
+  the spellbook's card under it, one at a time, in the sheet's language with the EN/DE switch, the
+  official SRD 5.2.1 German text and the GM's library text. Above it: the group's save DC with the
+  save the spell asks for, and the spell attack as a roll button (lowered by exhaustion). The card
+  stays open while a slot is spent; an unknown spell stays plain text. Not included: a damage button
+  (spell damage is prose).
 - **SRD 5.2.1 spells:** the 339 spells of the SRD 5.2.1 in the spellbook, with the official German
   texts (names, casting time, range, duration, description), as their own set (`srd52/<slug>`, rule set 2024) beside the 319 of the SRD 5.1. The book filter offers "SRD 5.2.1"; a spell in both (Fireball)
   shows twice. A stat block link follows the rule set setting (both and 2024 open the SRD 5.2.1 card,

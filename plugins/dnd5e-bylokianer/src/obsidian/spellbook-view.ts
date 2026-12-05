@@ -16,7 +16,7 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian';
 
-import { BOOKS, type BookKey, booksOfEntry, isBookKey } from '../catalogue/books';
+import { BOOKS, type BookKey, isBookKey } from '../catalogue/books';
 import type { StringKey, T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import {
@@ -31,37 +31,21 @@ import {
 import {
   ABILITIES,
   castingTime,
-  components,
   DAMAGE_TYPES,
-  duration,
   label,
   levelLabel,
-  levelLine,
   range,
   SCHOOLS,
   SPELL_CLASSES,
   spellName,
-  showsLibrary,
-  spellText,
 } from '../spells/meta';
 import { srdSpells } from '../spells/data';
-import type { School, SrdSpell } from '../spells/model';
+import type { SrdSpell } from '../spells/model';
 import { srd52IndexOf } from '../spells/twins';
-import { pill, rulesPill, sectionHead, tile, tiles } from './ui/blocks';
+import { hue, renderSpellCard } from './spell-card';
+import { rulesPill } from './ui/blocks';
 
 export const SPELLBOOK_VIEW = 'dnd5e-spellbook';
-
-/** Each school in a colour of Obsidian's palette. */
-export const SCHOOL_HUES: Record<School, string> = {
-  abjuration: 'blue',
-  conjuration: 'yellow',
-  divination: 'cyan',
-  enchantment: 'pink',
-  evocation: 'red',
-  illusion: 'purple',
-  necromancy: 'green',
-  transmutation: 'orange',
-};
 
 const CASTING: readonly CastingKind[] = ['action', 'bonus', 'reaction', 'longer'];
 
@@ -87,15 +71,6 @@ export interface SpellbookDeps {
   openNote: (path: string) => void;
   /** Opens the spell builder. */
   newSpell: () => void;
-}
-
-/** Gives an element its school's colour as `--dnd5e-school` and `--dnd5e-school-rgb`. */
-export function hue(el: HTMLElement, school: School): void {
-  const colour = SCHOOL_HUES[school];
-  el.setCssProps({
-    '--dnd5e-school': `var(--color-${colour})`,
-    '--dnd5e-school-rgb': `var(--color-${colour}-rgb)`,
-  });
 }
 
 export class SpellbookView extends ItemView {
@@ -500,146 +475,32 @@ export class SpellbookView extends ItemView {
     const card = this.cardEl;
     this.cardText?.unload();
     this.cardText = null;
-    card.empty();
     const spell = this.spells.find((s) => s.index === this.selected);
     if (spell === undefined) {
+      card.empty();
       const empty = card.createDiv({ cls: 'dnd5e-spells-pick' });
       setIcon(empty.createDiv({ cls: 'dnd5e-spells-pick-icon' }), 'book-open');
       empty.createDiv({ text: t('spells.pick') });
       return;
     }
-    const lang = this.cardLang ?? this.lang;
-    hue(card, spell.school);
-    this.cardHeader(card, spell, lang);
-    const words = spellText(spell, lang);
-    this.cardMeta(card, spell, lang, words.material);
-    this.cardTexts(card, spell, lang, words);
-    sectionHead(card, t('spells.classes'));
-    const classes = card.createDiv({ cls: 'dnd5e-spells-classes' });
-    for (const c of spell.classes) pill(classes, label(c, lang));
-    card.createDiv({ cls: 'dnd5e-spells-source', text: this.sourceLine(spell, lang) });
-  }
-
-  /** The bar (back, school, the own spell's note, the language switch) and the names. */
-  private cardHeader(card: HTMLElement, spell: SrdSpell, lang: Lang): void {
-    const { t } = this.deps;
-    const bar = card.createDiv({ cls: 'dnd5e-spells-card-bar' });
-    const back = bar.createEl('button', {
-      cls: ['clickable-icon', 'dnd5e-spells-back'],
-      attr: { 'aria-label': t('spells.back') },
-    });
-    setIcon(back, 'arrow-left');
-    back.addEventListener('click', () => {
-      this.contentEl.removeClass('is-card-open');
-      this.listEl.focus();
-    });
-    bar.createSpan({ cls: 'dnd5e-spells-school', text: label(spell.school, lang) });
-    bar.createDiv({ cls: 'dnd5e-spells-spacer' });
-    const path = spell.path;
-    if (path !== undefined) {
-      const note = bar.createEl('button', {
-        cls: ['clickable-icon', 'dnd5e-spells-note'],
-        attr: { 'aria-label': t('spells.openNote') },
-      });
-      setIcon(note, 'file-text');
-      note.addEventListener('click', () => this.deps.openNote(path));
-    }
-    const langs = bar.createDiv({ cls: 'dnd5e-world-segmented' });
-    for (const l of ['en', 'de'] as const) {
-      const button = langs.createEl('button', {
-        cls: l === lang ? 'is-active' : '',
-        text: l.toUpperCase(),
-      });
-      button.addEventListener('click', () => {
-        this.cardLang = l === this.lang ? null : l;
-        this.renderCard();
-      });
-    }
-
-    card.createDiv({ cls: 'dnd5e-spells-card-name', text: spellName(spell, lang) });
-    const otherName = spellName(spell, lang === 'de' ? 'en' : 'de');
-    if (otherName !== spellName(spell, lang)) {
-      card.createDiv({ cls: 'dnd5e-spells-card-other', text: otherName });
-    }
-    card.createDiv({ cls: 'dnd5e-spells-card-level', text: levelLine(spell, lang) });
-  }
-
-  /** Casting time, range, components and duration as tiles, the material, then the badges. */
-  private cardMeta(card: HTMLElement, spell: SrdSpell, lang: Lang, material: string): void {
-    const { t } = this.deps;
-    const grid = tiles(card);
-    grid.addClass('dnd5e-spells-tiles');
-    const cell = (key: StringKey, value: string) => tile(grid, value, t(key));
-    cell('spells.castingTime', castingTime(spell, lang));
-    cell('spells.range', range(spell, lang));
-    cell('spells.components', components(spell, lang));
-    cell('spells.duration', duration(spell, lang));
-    if (material !== '') {
-      card.createDiv({ cls: 'dnd5e-spells-material', text: t('spells.material', { material }) });
-    }
-
-    const badges = card.createDiv({ cls: 'dnd5e-spells-badges' });
-    const badge = (text: string) => pill(badges, text).addClass('dnd5e-spells-badge');
-    for (const damage of spell.damage) badge(label(damage, lang));
-    if (spell.save !== null) badge(t('spells.saveBadge', { ability: label(spell.save, lang) }));
-    if (spell.attack !== null) badge(t(`spells.attack.${spell.attack}`));
-    if (spell.concentration) badge(t('spells.concentration'));
-    if (spell.ritual) badge(t('spells.ritual'));
-    if (badges.childElementCount === 0) badges.remove();
-  }
-
-  /** Where a catalogue spell's text comes from, the text, and what changes at higher levels. */
-  private cardTexts(
-    card: HTMLElement,
-    spell: SrdSpell,
-    lang: Lang,
-    words: { text: string; higher: string },
-  ): void {
     const component = new Component();
     this.cardText = component;
     component.load();
-    this.renderLibraryLine(card, spell, lang);
-    const text = card.createDiv({ cls: ['dnd5e-spells-text', 'markdown-rendered'] });
-    const source = spell.path ?? '';
-    void MarkdownRenderer.render(this.app, words.text, text, source, component);
-    if (words.higher !== '') {
-      sectionHead(card, this.deps.t('spells.higher'));
-      const higher = card.createDiv({ cls: ['dnd5e-spells-text', 'markdown-rendered'] });
-      void MarkdownRenderer.render(this.app, words.higher, higher, source, component);
-    }
-  }
-
-  /** Above a catalogue spell's text: where its full text comes from, or how to get it. */
-  private renderLibraryLine(card: HTMLElement, spell: SrdSpell, lang: Lang): void {
-    const { t } = this.deps;
-    if (spell.source === 'srd52' && showsLibrary(spell, lang)) {
-      card.createDiv({
-        cls: 'dnd5e-spells-library',
-        text: t('spells.libraryFrom', { book: BOOKS.phb24[lang] }),
-      });
-    }
-    if (spell.source === undefined || !isBookKey(spell.source)) return;
-    const { library } = spell;
-    const text =
-      library === undefined
-        ? t('spells.noLibrary', {
-            book: booksOfEntry(spell.source, spell.reprints, lang, t('spells.or')),
-          })
-        : library.from !== undefined
-          ? t('spells.libraryOlder', { book: BOOKS[library.from][lang] })
-          : lang === 'de'
-            ? t('spells.libraryEnglish')
-            : null;
-    if (text !== null) card.createDiv({ cls: 'dnd5e-spells-library', text });
-  }
-
-  /** The source of the text the card shows: an own note, a book, the SRD (or the GM's book). */
-  private sourceLine(spell: SrdSpell, lang: Lang): string {
-    const { t } = this.deps;
-    if (spell.path !== undefined) return t('spells.ownSource', { path: spell.path });
-    if (spell.source === 'srd52' && showsLibrary(spell, lang)) return BOOKS.phb24[lang];
-    if (spell.source !== undefined && isBookKey(spell.source)) return BOOKS[spell.source][lang];
-    return t(spell.source === 'srd52' ? 'spells.source52' : 'spells.source');
+    renderSpellCard(card, spell, {
+      t,
+      lang: this.cardLang ?? this.lang,
+      render: (markdown, target) =>
+        void MarkdownRenderer.render(this.app, markdown, target, spell.path ?? '', component),
+      back: () => {
+        this.contentEl.removeClass('is-card-open');
+        this.listEl.focus();
+      },
+      openNote: (path) => this.deps.openNote(path),
+      switchLang: (lang) => {
+        this.cardLang = lang === this.lang ? null : lang;
+        this.renderCard();
+      },
+    });
   }
 }
 

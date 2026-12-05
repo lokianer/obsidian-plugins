@@ -355,6 +355,19 @@
   border: 1px solid var(--background-modifier-border);
 }
 
+/* The same card opened under a spell row on the character sheet: framed, in the sheet's flow. */
+.dnd5e-cs-spell-card .dnd5e-spells-card {
+  overflow-y: visible;
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-top: 3px solid var(--dnd5e-school, var(--background-modifier-border));
+  border-radius: var(--radius-m);
+}
+
+.dnd5e-cs-spell-card .dnd5e-spells-card-name {
+  font-size: var(--h2-size);
+}
+
 @container dnd5e-list (max-width: 560px) {
   /* One line each, scrolled sideways, so the list keeps most of a phone's height. */
   .dnd5e-spells-chips,

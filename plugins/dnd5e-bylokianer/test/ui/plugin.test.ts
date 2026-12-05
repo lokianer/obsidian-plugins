@@ -276,10 +276,10 @@ describe('the character module registration (characterisation, Q2)', () => {
     const list = srd52Spells().map((s) => (s.index === 'srd52/hex' ? { ...s, name: 'Hex*' } : s));
     const { views } = stand(() => list);
     const view = views.get('dnd5e-character-sheet')?.({}) as {
-      deps: { spell: (id: string) => { name: { en: string } } | undefined };
+      deps: { spell: (id: string) => SrdSpell | undefined };
     };
-    expect(view.deps.spell('hex')?.name.en).toBe('Hex*');
-    expect(view.deps.spell('branding-smite')?.name.en).toBe('Branding Smite');
+    expect(view.deps.spell('hex')?.name).toBe('Hex*');
+    expect(view.deps.spell('branding-smite')?.name).toBe('Branding Smite');
   });
 
   it("hands the sheet the same dependencies, reading the module's notes", async () => {
@@ -307,15 +307,14 @@ describe('the character module registration (characterisation, Q2)', () => {
       'coins',
       'confirm',
     ]);
-    expect(deps.spell?.('fireball')).toEqual({
-      name: { en: 'Fireball', de: 'Feuerball' },
+    // The resolver's whole entry, keyed `srd52/…` so a card finds the SRD 5.2.1 German text.
+    expect(deps.spell?.('fireball')).toMatchObject({
+      index: 'srd52/fireball',
+      name: 'Fireball',
       level: 3,
     });
     expect(deps.spell?.('nothing')).toBeUndefined();
-    expect(deps.spell?.('phb24/hex')).toEqual({
-      name: { en: 'Hex', de: 'Verwünschung' },
-      level: 1,
-    });
+    expect(deps.spell?.('phb24/hex')).toMatchObject({ index: 'srd52/hex', name: 'Hex', level: 1 });
     expect(await deps.load?.('Gone.md')).toBeNull();
     expect(await deps.load?.(SABLE)).not.toBeNull();
     log.length = 0;

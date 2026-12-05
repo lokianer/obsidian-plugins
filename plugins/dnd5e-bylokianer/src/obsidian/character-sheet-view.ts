@@ -25,7 +25,7 @@ import {
   vitalsOf,
   withVitals,
 } from '@obsidian-plugins/rules';
-import { type Component, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { Component, ItemView, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 
 import { bookTitle, readableId } from '../catalogue/books';
 import type { Belongings } from '../character/inventory-note';
@@ -45,6 +45,8 @@ import { d20 } from '../dice/statblock';
 import { en, type StringKey, type T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import type { Bonus } from '../npc/statblock';
+import { spellName } from '../spells/meta';
+import type { SrdSpell } from '../spells/model';
 import { type HitPointChange, HitPointsModal } from './hp-modal';
 import {
   type Change,
@@ -59,6 +61,7 @@ import {
   spendSlots,
 } from './sheet-play';
 import { ABILITY_NAMES, inventoryTab, isInventoryCode } from './sheet-inventory';
+import { renderSpellCard } from './spell-card';
 import { checkButton, type RollCheck } from './statblock-dice';
 import { pill, sectionHead, tile, tiles } from './ui/blocks';
 
@@ -68,8 +71,8 @@ export interface CharacterSheetDeps {
   t: T;
   lang: () => Lang;
   rules: () => Rules;
-  /** A spell's names and level, or undefined for an id that is not a known spell. */
-  spell: (id: string) => { name: Text; level: number } | undefined;
+  /** The spell an id names, as the resolver keys it (`srd52/…`); undefined for an unknown id. */
+  spell: (id: string) => SrdSpell | undefined;
   load: (path: string) => Promise<SheetData | null>;
   roll: RollCheck;
   openNote: (path: string) => void;
@@ -118,6 +121,13 @@ function* ruleFeatures(rules: Rules): Generator<RuleFeature> {
     for (const entry of owner) yield* within(entry.name, entry.features);
   }
   yield* within(undefined, data.creation);
+}
+
+/** The group a spell row sits in: its key and the numbers it is cast with. */
+interface Cast {
+  key: string;
+  dc: number | null;
+  attack: number | null;
 }
 
 const TABS = ['actions', 'spells', 'features', 'inventory', 'skills', 'notes', 'levels'] as const;
@@ -205,6 +215,14 @@ export class CharacterSheetView extends ItemView {
   private unsubscribe: (() => void) | null = null;
   /** What exhaustion takes off every d20 roll of the character drawn (0 or less). */
   private penalty = 0;
+  /** The open spell card's row, `${cast.key}|${id}`; kept across redraws of the same note. */
+  private openSpell: string | null = null;
+  /** The card's EN/DE switch; null follows the sheet's language. */
+  private cardLang: Lang | null = null;
+  /** The open card's child component, owning its rendered Markdown. */
+  private spellCard: Component | null = null;
+  /** Draws the current tab again (a built character only). */
+  private redrawTab: (() => void) | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -233,7 +251,14 @@ export class CharacterSheetView extends ItemView {
 
   async setState(state: unknown, result: ViewStateResult): Promise<void> {
     const path = (state as { path?: unknown } | null)?.path;
-    this.path = typeof path === 'string' ? path : null;
+    const next = typeof path === 'string' ? path : null;
+    if (next !== this.path) {
+      this.openSpell = null;
+      this.cardLang = null;
+      // Another note opens at the top; `refresh` keeps this offset.
+      this.contentEl.scrollTop = 0;
+    }
+    this.path = next;
     this.unsubscribe?.();
     this.unsubscribe =
       this.path === null ? null : this.deps.onChange(this.path, () => void this.refresh());
@@ -253,11 +278,16 @@ export class CharacterSheetView extends ItemView {
 
   private async refresh(): Promise<void> {
     const data = this.path === null ? null : await this.deps.load(this.path);
+    // A redraw (a slot spent, the note edited) keeps where the sheet is scrolled to.
+    const top = this.contentEl.scrollTop;
     this.draw(data);
+    this.contentEl.scrollTop = top;
   }
 
   private draw(data: SheetData | null): void {
     const el = this.contentEl;
+    this.dropSpellCard();
+    this.redrawTab = null;
     el.empty();
     el.addClass('dnd5e-cs');
     const { t } = this.deps;
@@ -515,6 +545,7 @@ export class CharacterSheetView extends ItemView {
       }
       this.drawTab(content, data, sheet, state);
     };
+    this.redrawTab = show;
     for (const tab of TABS) {
       const p = pill(bar, t(`sheet.tab.${tab}`), tab === this.tab);
       p.dataset.tab = tab;
@@ -561,9 +592,13 @@ export class CharacterSheetView extends ItemView {
   }
 
   private drawTab(el: HTMLElement, data: SheetData, sheet: Sheet, state: PlayState): void {
+    this.dropSpellCard();
     if (this.tab === 'actions') this.actions(el, data, sheet, state);
-    else if (this.tab === 'spells') this.spells(el, data, sheet, state);
-    else if (this.tab === 'features') this.features(el, sheet);
+    else if (this.tab === 'spells') {
+      this.spells(el, data, sheet, state);
+      // A spell no longer held forgets its open card, so it does not reopen when it returns.
+      if (this.spellCard === null) this.openSpell = null;
+    } else if (this.tab === 'features') this.features(el, sheet);
     else if (this.tab === 'inventory') this.inventory(el, data, sheet);
     else if (this.tab === 'skills') this.skills(el, data.name, sheet);
     else if (this.tab === 'notes') this.notes(el, data);
@@ -656,12 +691,13 @@ export class CharacterSheetView extends ItemView {
       row.addClass('dnd5e-cs-spells');
       tile(row, String(s.dc), t('sheet.dc'));
       this.lowered(tile(row, signed(s.attack + this.penalty), t('sheet.spellAttack')).el);
-      this.knownSpells(group, s.known);
+      const cast: Cast = { key: s.class, dc: s.dc, attack: s.attack };
+      this.knownSpells(group, s.known, cast, data.name);
       if (s.book.length > 0) {
         const book = group.createDiv({ cls: 'dnd5e-cs-spellbook' });
         sectionHead(book, t('sheet.spellbook'));
-        for (const name of this.spellNames(s.book)) {
-          book.createDiv({ cls: 'dnd5e-cs-spell', text: name });
+        for (const id of s.book) {
+          this.spellRow(book, id, { ...cast, key: `${s.class}/book` }, data.name);
         }
       }
       group.createDiv({
@@ -669,14 +705,14 @@ export class CharacterSheetView extends ItemView {
         text: t('sheet.spellList', { class: this.nameOf(s.class), list: this.nameOf(s.list) }),
       });
     }
-    this.grantedSpells(el, sheet.granted);
+    this.grantedSpells(el, sheet.granted, data.name);
   }
 
   /**
    * The spells a subclass, species or feat keeps prepared: one group per record and ability, its
    * DC and attack in its head, the spells by level.
    */
-  private grantedSpells(el: HTMLElement, granted: readonly GrantedSpell[]): void {
+  private grantedSpells(el: HTMLElement, granted: readonly GrantedSpell[], who: string): void {
     if (granted.length === 0) return;
     const { t, spell } = this.deps;
     sectionHead(el, t('sheet.alwaysPrepared')).addClass('dnd5e-cs-granted-head');
@@ -685,7 +721,7 @@ export class CharacterSheetView extends ItemView {
       const key = `${g.from}|${g.dc}|${g.attack}`;
       groups.set(key, [...(groups.get(key) ?? []), g]);
     }
-    for (const spells of groups.values()) {
+    for (const [key, spells] of groups) {
       const { from, dc, attack } = spells[0]!;
       const group = el.createDiv({ cls: 'dnd5e-cs-granted' });
       const numbers =
@@ -701,31 +737,17 @@ export class CharacterSheetView extends ItemView {
       });
       const level = (id: string) => spell(id)?.level ?? 10;
       const ids = spells.map((s) => s.id).sort((a, b) => level(a) - level(b));
-      for (const name of this.spellNames(ids)) {
-        group.createDiv({ cls: 'dnd5e-cs-spell', text: name });
-      }
+      for (const id of ids) this.spellRow(group, id, { key: `granted:${key}`, dc, attack }, who);
     }
   }
 
-  /** A spell's name; an id no spell index knows, made readable. */
-  private spellName(id: string): string {
-    const found = this.deps.spell(id);
-    return found ? local(found.name, this.lang()) : readableId(id);
-  }
-
-  /** Spell names in the order given. */
-  private spellNames(ids: readonly string[]): string[] {
-    return ids.map((id) => this.spellName(id));
-  }
-
   /** The chosen cantrips and spells, grouped by spell level; unknown ids last. */
-  private knownSpells(el: HTMLElement, ids: readonly string[]): void {
+  private knownSpells(el: HTMLElement, ids: readonly string[], cast: Cast, who: string): void {
     const { t, spell } = this.deps;
     const groups = new Map<number, string[]>();
     for (const id of ids) {
-      const found = spell(id);
-      const level = found?.level ?? -1;
-      groups.set(level, [...(groups.get(level) ?? []), this.spellName(id)]);
+      const level = spell(id)?.level ?? -1;
+      groups.set(level, [...(groups.get(level) ?? []), id]);
     }
     const heads = (level: number) =>
       level === 0
@@ -737,8 +759,114 @@ export class CharacterSheetView extends ItemView {
     const order = [...groups.keys()].sort((a, b) => (a < 0 ? 1 : b < 0 ? -1 : a - b));
     for (const level of order) {
       sectionHead(el, heads(level));
-      for (const name of groups.get(level)!) el.createDiv({ cls: 'dnd5e-cs-spell', text: name });
+      for (const id of groups.get(level)!) this.spellRow(el, id, cast, who);
     }
+  }
+
+  /**
+   * A spell's row. A known spell's row is a button that opens its card under it (one card at a
+   * time, also when one id is listed twice) and closes it again; an id no spell index knows is its
+   * readable id, nothing to open.
+   */
+  private spellRow(el: HTMLElement, id: string, cast: Cast, who: string): void {
+    const spell = this.deps.spell(id);
+    const row = el.createDiv({ cls: 'dnd5e-cs-spell' });
+    if (spell === undefined) {
+      row.setText(readableId(id));
+      return;
+    }
+    const name = spellName(spell, this.lang());
+    const key = `${cast.key}|${id}`;
+    const open = this.openSpell === key && this.spellCard === null;
+    setIcon(row.createSpan({ cls: 'dnd5e-cs-spell-chevron' }), 'chevron-right');
+    row.appendText(name);
+    row.dataset.spell = key;
+    row.setAttr('role', 'button');
+    row.setAttr('tabindex', '0');
+    row.setAttr('aria-expanded', String(open));
+    row.setAttr('aria-label', this.deps.t('sheet.spellCard', { spell: name }));
+    row.addEventListener('click', () => this.toggleSpell(key, false));
+    row.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      this.toggleSpell(key, true);
+    });
+    if (open) this.spellCardUnder(el, spell, cast, who);
+  }
+
+  /**
+   * Opens the row's card, or closes it when open. The redrawn row stays where it was on screen (a
+   * card above it may have closed), or is scrolled into view when the sheet cannot scroll that far.
+   * From the keyboard it gets the focus back; a click or tap leaves it, so no focus ring shows.
+   */
+  private toggleSpell(key: string, keyboard: boolean): void {
+    const before = this.spellRowOf(key)?.getBoundingClientRect().top;
+    this.openSpell = this.openSpell === key ? null : key;
+    this.redrawTab?.();
+    const row = this.spellRowOf(key);
+    if (row === undefined) return;
+    const view = this.contentEl;
+    if (before !== undefined) view.scrollTop += row.getBoundingClientRect().top - before;
+    const [shown, frame] = [row.getBoundingClientRect(), view.getBoundingClientRect()];
+    if (shown.top < frame.top || shown.bottom > frame.bottom)
+      row.scrollIntoView({ block: 'nearest' });
+    if (keyboard) row.focus();
+  }
+
+  /** The drawn row of a spell key. */
+  private spellRowOf(key: string): HTMLElement | undefined {
+    const rows = this.contentEl.querySelectorAll<HTMLElement>('.dnd5e-cs-spell[role=button]');
+    return [...rows].find((r) => r.dataset.spell === key);
+  }
+
+  /**
+   * Under a spell's row: the character's numbers for it, then the spellbook's card, its Markdown
+   * owned by a child component.
+   */
+  private spellCardUnder(el: HTMLElement, spell: SrdSpell, cast: Cast, who: string): void {
+    const component = this.addChild(new Component());
+    this.spellCard = component;
+    const box = el.createDiv({ cls: 'dnd5e-cs-spell-card' });
+    this.castLine(box, spell, cast, who);
+    const card = box.createDiv({ cls: 'dnd5e-spells-card' });
+    renderSpellCard(card, spell, {
+      t: this.deps.t,
+      lang: this.cardLang ?? this.lang(),
+      render: (markdown, target) => this.deps.render(markdown, target, component),
+      openNote: this.deps.openNote,
+      switchLang: (lang) => {
+        this.cardLang = lang;
+        this.redrawTab?.();
+      },
+    });
+  }
+
+  /**
+   * The group's save DC with the save the spell asks for, and its spell attack as a roll (lowered
+   * by exhaustion); nothing for a group without an ability or a spell with neither.
+   */
+  private castLine(el: HTMLElement, spell: SrdSpell, cast: Cast, who: string): void {
+    if (cast.dc === null) return;
+    const { t } = this.deps;
+    const lang = this.lang();
+    const line = el.createDiv({ cls: 'dnd5e-cs-spell-cast' });
+    if (spell.save !== null) {
+      line.createSpan({ text: `${t('sheet.dc')} ${cast.dc} · ${saveName(spell.save, lang)}` });
+    }
+    if (spell.attack !== null && cast.attack !== null) {
+      const attack = t('sheet.spellAttack');
+      line.createSpan({ text: attack });
+      const name = `${spellName(spell, lang)} · ${attack}`;
+      this.d20Button(line, who, name, `${spell.name} attack`, cast.attack);
+    }
+    if (line.childElementCount === 0) line.remove();
+  }
+
+  /** Unloads the open card's component; its element goes with the redraw. */
+  private dropSpellCard(): void {
+    if (this.spellCard === null) return;
+    this.removeChild(this.spellCard);
+    this.spellCard = null;
   }
 
   /** A row of slot dots under `label` (none for pact slots, which have their head); `name` for screen readers. */
@@ -887,7 +1015,7 @@ export class CharacterSheetView extends ItemView {
         .flat()
         .map((id) => {
           const spell = this.deps.spell(id);
-          return spell === undefined ? this.nameOf(id) : local(spell.name, this.lang());
+          return spell === undefined ? this.nameOf(id) : spellName(spell, this.lang());
         });
       if (chosen.length > 0) {
         row.createSpan({ cls: 'dnd5e-cs-level-choices', text: chosen.join(', ') });

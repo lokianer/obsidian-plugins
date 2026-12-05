@@ -66,7 +66,14 @@ import type { SrdMonster } from '../../src/monsters/model';
 import type { RulesSetting } from '../../src/catalogue/books';
 import { ownMonster } from '../../src/monsters/own';
 import { srdMonsters } from '../../src/monsters/data';
-import { builderSpells, characterSpells, srd52Spells, srdSpells } from '../../src/spells/data';
+import {
+  builderSpells,
+  characterSpells,
+  deSpellText,
+  srd52Spells,
+  srdSpells,
+} from '../../src/spells/data';
+import { renderSpellCard } from '../../src/obsidian/spell-card';
 import { derive, type LevelEntry, loadRules, type Rules, srd52 } from '@obsidian-plugins/rules';
 import { bookRules } from '../book-fixture';
 import { catalogueSpells } from '../../src/catalogue/data';
@@ -1511,6 +1518,33 @@ describe('spellbook', () => {
         resolve();
       }, 0),
     );
+  });
+});
+
+describe('spell card', () => {
+  const t = createT('en');
+  const draw = (spell: { index: string }, lang: 'en' | 'de') => {
+    const card = document.createElement('div');
+    const found = [...srdSpells(), ...srd52Spells()].find((s) => s.index === spell.index);
+    renderSpellCard(card, found!, { t, lang, render: (md, el) => el.setText(md) });
+    return card;
+  };
+
+  it("renders the spellbook's card without a bar's optional buttons", () => {
+    const card = draw({ index: 'fireball' }, 'en');
+    expect(card.querySelector('.dnd5e-spells-card-name')?.textContent).toBe('Fireball');
+    expect(card.querySelector('.dnd5e-spells-back')).toBeNull();
+    expect(card.querySelector('.dnd5e-spells-note')).toBeNull();
+    expect(card.querySelector('.dnd5e-world-segmented')).toBeNull();
+    expect(card.querySelector('.dnd5e-spells-text')?.textContent).toContain('explosion of flame');
+    expect(card.style.getPropertyValue('--dnd5e-school')).not.toBe('');
+  });
+
+  it('uses the SRD 5.2.1 German under its srd52 key', () => {
+    const card = draw({ index: 'srd52/hellish-rebuke' }, 'de');
+    const text = card.querySelector('.dnd5e-spells-text')?.textContent ?? '';
+    expect(text.startsWith(deSpellText('srd52/hellish-rebuke')!.text.slice(0, 30))).toBe(true);
+    expect(text).not.toContain(deSpellText('hellish-rebuke')!.text.slice(0, 30));
   });
 });
 
@@ -3542,6 +3576,7 @@ describe('character sheet', () => {
     lang: 'en' | 'de' = 'en',
     fm: Record<string, unknown> = front(name),
     ruleSet: Rules = rules,
+    spell: (id: string) => SrdSpell | undefined = findSpell,
   ) => {
     const roll = vi.fn();
     const openNote = vi.fn();
@@ -3553,21 +3588,21 @@ describe('character sheet', () => {
     const addItem = vi.fn();
     const coins = vi.fn();
     const confirm = vi.fn(() => Promise.resolve(true));
+    /** What the sheet calls when the note changes. */
+    let noteChanged = () => {};
     const path = `${PARTY_DIR}/${name}.md`;
     const view = new CharacterSheetView({} as WorkspaceLeaf, {
       t: createT(lang),
       lang: () => lang,
       rules: () => ruleSet,
-      spell: (id) => {
-        const s = findSpell(id);
-        return s === undefined
-          ? undefined
-          : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };
-      },
+      spell,
       load: (p) => Promise.resolve(sheetData(p, fm, ruleSet)),
       roll,
       openNote,
-      onChange: () => () => undefined,
+      onChange: (_path, callback) => {
+        noteChanged = callback;
+        return () => undefined;
+      },
       render: (md, target) => target.setText(md),
       levelUp,
       removeLevel,
@@ -3604,6 +3639,7 @@ describe('character sheet', () => {
       addItem,
       coins,
       confirm,
+      noteChanged: () => noteChanged(),
     };
   };
   const tab = (el: HTMLElement, name: string) =>
@@ -4906,6 +4942,321 @@ describe('character sheet', () => {
       delete levels[3]!.choices!['bard-asi-4/feat'];
       const { el } = await open('Wren Ashdown', 'en', fm);
       expect(texts(el, '.dnd5e-cs-warning')).toEqual(['Not chosen yet: Level 4: Bard · Feat']);
+    });
+  });
+
+  describe('spell cards', () => {
+    const settle = async () => {
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    };
+    /** The first spell row named `name`. */
+    const spellRow = (el: HTMLElement, name: string) => {
+      const found = [...el.querySelectorAll<HTMLElement>('.dnd5e-cs-spell')].find(
+        (r) => r.textContent === name,
+      );
+      if (found === undefined) throw new Error(`no spell row ${name}`);
+      return found;
+    };
+    const click = (el: HTMLElement) => el.dispatchEvent(new MouseEvent('click'));
+    const cardNames = (el: HTMLElement) =>
+      texts(el, '.dnd5e-cs-spell-card .dnd5e-spells-card-name');
+
+    it("opens a spell's card under its row and closes it again", async () => {
+      const { el } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      expect(cardNames(el)).toEqual(['Hex']);
+      const hex = spellRow(el, 'Hex');
+      expect(hex.nextElementSibling?.classList.contains('dnd5e-cs-spell-card')).toBe(true);
+      expect(hex.getAttribute('aria-expanded')).toBe('true');
+      expect(el.querySelector('.dnd5e-spells-back')).toBeNull();
+      click(spellRow(el, 'Eldritch Blast'));
+      expect(cardNames(el)).toEqual(['Eldritch Blast']);
+      expect(spellRow(el, 'Hex').getAttribute('aria-expanded')).toBe('false');
+      click(spellRow(el, 'Eldritch Blast'));
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
+      expect(spellRow(el, 'Eldritch Blast').getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('opens a row with Enter and Space', async () => {
+      const { el } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      const hex = spellRow(el, 'Hex');
+      expect(hex.getAttribute('role')).toBe('button');
+      expect(hex.getAttribute('tabindex')).toBe('0');
+      expect(hex.getAttribute('aria-label')).toBe('Show Hex');
+      hex.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(cardNames(el)).toEqual(['Hex']);
+      expect(document.activeElement).toBe(spellRow(el, 'Hex'));
+      spellRow(el, 'Hex').dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
+    });
+
+    it('keeps the open card through a redraw', async () => {
+      const { view, el, noteChanged } = await open('Sable Thorn');
+      const added = vi.spyOn(view, 'addChild');
+      const removed = vi.spyOn(view, 'removeChild');
+      /** The component the last card was given. */
+      const last = (): unknown => {
+        const results = added.mock.results as { value: unknown }[];
+        return results[results.length - 1]?.value;
+      };
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      const first = last();
+      expect(first).toBeDefined();
+      noteChanged();
+      await settle();
+      expect(cardNames(view.contentEl)).toEqual(['Hex']);
+      expect(removed).toHaveBeenCalledWith(first);
+      expect(last()).not.toBe(first);
+      // Another note, then Sable again: the card stays closed.
+      await view.setState({ path: `${PARTY_DIR}/Wren Ashdown.md` }, { history: false });
+      expect(view.contentEl.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
+      await view.setState({ path: `${PARTY_DIR}/Sable Thorn.md` }, { history: false });
+      expect(view.contentEl.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
+    });
+
+    it('shows Hellish Rebuke in the official German', async () => {
+      const { el } = await open('Sable Thorn', 'de');
+      tab(el, 'Zauber');
+      click(spellRow(el, spellName(findSpell('hellish-rebuke')!, 'de')));
+      const text = el.querySelector('.dnd5e-cs-spell-card .dnd5e-spells-text')?.textContent ?? '';
+      expect(text.startsWith(deSpellText('srd52/hellish-rebuke')!.text.slice(0, 30))).toBe(true);
+    });
+
+    it("shows the GM's library text", async () => {
+      const library = (id: string) => {
+        const s = findSpell(id);
+        return s?.index === 'srd52/hex'
+          ? { ...s, library: { text: 'Library words.', higher: '' } }
+          : s;
+      };
+      const { el } = await open('Sable Thorn', 'en', front('Sable Thorn'), rules, library);
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      expect(texts(el, '.dnd5e-cs-spell-card .dnd5e-spells-text')).toEqual(['Library words.']);
+      expect(texts(el, '.dnd5e-cs-spell-card .dnd5e-spells-library')[0]).toContain(
+        "Player's Handbook (2024)",
+      );
+    });
+
+    const cast = (el: HTMLElement) => el.querySelector<HTMLElement>('.dnd5e-cs-spell-cast');
+    /** A row named `name` inside the group whose head (class name or granted line) starts with `head`. */
+    const rowIn = (el: HTMLElement, head: string, name: string) => {
+      const group = [
+        ...el.querySelectorAll<HTMLElement>('.dnd5e-cs-spell-group, .dnd5e-cs-granted'),
+      ].find((g) =>
+        g
+          .querySelector('.dnd5e-cs-spell-class, .dnd5e-cs-granted-from')
+          ?.textContent?.startsWith(head),
+      );
+      if (group === undefined) throw new Error(`no group ${head}`);
+      return spellRow(group, name);
+    };
+
+    it('shows the DC with the save a spell asks for', async () => {
+      const { el } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hellish Rebuke'));
+      const line = cast(el);
+      expect(line?.textContent).toContain('Spell save DC 14 · Dexterity save');
+      expect(line?.querySelector('.dnd5e-sb-roll')).toBeNull();
+      // The line comes first in the card's box, above the card.
+      expect(el.querySelector('.dnd5e-cs-spell-card')?.firstElementChild).toBe(line);
+    });
+
+    it('rolls a spell attack from the card', async () => {
+      const { el, roll } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Eldritch Blast'));
+      const line = cast(el);
+      expect(line?.textContent).toContain('Spell attack');
+      expect(line?.textContent).not.toContain('Spell save DC');
+      const button = line?.querySelector<HTMLElement>('.dnd5e-sb-roll');
+      expect(button?.textContent).toBe('+7');
+      click(button!);
+      expect(roll).toHaveBeenCalledWith(
+        expect.objectContaining({
+          formula: 'd20+7',
+          d20: true,
+          label: 'Sable Thorn: Eldritch Blast · Spell attack',
+        }),
+        'normal',
+      );
+    });
+
+    it('lowers the spell attack with exhaustion', async () => {
+      const fm = { ...structuredClone(front('Sable Thorn')), exhaustion: 2 };
+      const { el } = await open('Sable Thorn', 'en', fm);
+      tab(el, 'Spells');
+      click(spellRow(el, 'Eldritch Blast'));
+      const button = cast(el)?.querySelector<HTMLElement>('.dnd5e-sb-roll');
+      expect(button?.textContent).toBe('+3');
+      expect(button?.classList.contains('is-lowered')).toBe(true);
+    });
+
+    it('takes the numbers of the group the row sits in', async () => {
+      // A tiefling cleric 3 (Wisdom 16: DC 13, +5; Charisma 13 for the legacy: DC 11, +3) who also
+      // keeps Hellish Rebuke in her cleric list: the same spell in two groups with different numbers.
+      const fm: Record<string, unknown> = {
+        type: 'character',
+        rules: '2024',
+        species: 'tiefling',
+        background: 'acolyte',
+        abilities: { str: 10, dex: 12, con: 14, int: 10, wis: 16, cha: 13 },
+        choices: {
+          'tiefling-fiendish-legacy/legacy': 'tiefling-legacy-infernal',
+          'tiefling-fiendish-legacy/ability': 'tiefling-ability-cha',
+        },
+        levels: [1, 2, 3].map((n) => ({
+          class: 'cleric',
+          hp: n === 1 ? 'max' : 'average',
+          choices:
+            n === 1
+              ? { 'cleric-spellcasting/spells': ['hellish-rebuke', 'guiding-bolt'] }
+              : n === 3
+                ? { 'cleric-subclass/subclass': ['cleric/life-domain'] }
+                : {},
+        })),
+      };
+      const { el } = await open('Mara', 'en', fm);
+      tab(el, 'Spells');
+      click(rowIn(el, 'Life Domain', 'Bless'));
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(1);
+      expect(cast(el)).toBeNull();
+      click(rowIn(el, 'Cleric', 'Guiding Bolt'));
+      expect(cast(el)?.querySelector('.dnd5e-sb-roll')?.textContent).toBe('+5');
+      click(rowIn(el, 'Cleric', 'Hellish Rebuke'));
+      expect(cast(el)?.textContent).toContain('Spell save DC 13');
+      expect(rowIn(el, 'Tiefling', 'Hellish Rebuke').getAttribute('aria-expanded')).toBe('false');
+      click(rowIn(el, 'Tiefling', 'Hellish Rebuke'));
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(1);
+      expect(cast(el)?.textContent).toContain('Spell save DC 11');
+      expect(rowIn(el, 'Cleric', 'Hellish Rebuke').getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('shows the cast line in German', async () => {
+      const { el } = await open('Sable Thorn', 'de');
+      tab(el, 'Zauber');
+      click(spellRow(el, spellName(findSpell('hellish-rebuke')!, 'de')));
+      expect(cast(el)?.textContent).toContain('Zauber-SG 14 · Geschicklichkeitsrettungswurf');
+    });
+
+    it('moves the focus only when the row was toggled from the keyboard', async () => {
+      const { el } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      expect(document.activeElement).not.toBe(spellRow(el, 'Hex'));
+      spellRow(el, 'Hex').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(document.activeElement).toBe(spellRow(el, 'Hex'));
+    });
+
+    it('keeps the scroll position through a redraw', async () => {
+      const { view, el, noteChanged } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      // Emptying the view resets where it is scrolled to; the sheet puts it back.
+      const empty = el.empty.bind(el);
+      el.empty = () => {
+        empty();
+        el.scrollTop = 0;
+      };
+      el.scrollTop = 240;
+      noteChanged();
+      await settle();
+      expect(cardNames(view.contentEl)).toEqual(['Hex']);
+      expect(el.scrollTop).toBe(240);
+    });
+
+    it('keeps a tapped row where it was on screen when a card above it closes', async () => {
+      const { el } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      el.scrollTop = 1000;
+      // Geometry happy-dom lacks: the view spans 0-800; the tapped Charm Person row sits at 500, and
+      // its redrawn row, with Hex's card above it closed, at 200.
+      const charm = spellRow(el, 'Charm Person');
+      const rect = vi
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          if (this === el) return { top: 0, bottom: 800 } as DOMRect;
+          const top = this === charm ? 500 : this.textContent === 'Charm Person' ? 200 : 0;
+          return { top, bottom: top + 30 } as DOMRect;
+        });
+      const into = vi
+        .spyOn(HTMLElement.prototype, 'scrollIntoView')
+        .mockImplementation(() => undefined);
+      click(charm);
+      expect(cardNames(el)).toEqual(['Charm Person']);
+      expect(el.scrollTop).toBe(700);
+      expect(into).not.toHaveBeenCalled();
+      rect.mockRestore();
+      into.mockRestore();
+    });
+
+    it('scrolls a tapped row into view when the view cannot keep its place', async () => {
+      const { el } = await open('Sable Thorn');
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      el.scrollTop = 0;
+      // At the top already: the row moves to -300 and stays out of view.
+      const rect = vi
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          const top = this === el ? 0 : this.textContent === 'Charm Person' ? -300 : 0;
+          return { top, bottom: this === el ? 800 : top + 30 } as DOMRect;
+        });
+      const into = vi
+        .spyOn(HTMLElement.prototype, 'scrollIntoView')
+        .mockImplementation(() => undefined);
+      click(spellRow(el, 'Charm Person'));
+      expect(into).toHaveBeenCalledWith({ block: 'nearest' });
+      rect.mockRestore();
+      into.mockRestore();
+    });
+
+    it('opens another note at the top', async () => {
+      const { view, el } = await open('Sable Thorn');
+      el.scrollTop = 240;
+      await view.setState({ path: `${PARTY_DIR}/Wren Ashdown.md` }, { history: false });
+      expect(el.scrollTop).toBe(0);
+    });
+
+    it('forgets the open spell once it is no longer held', async () => {
+      const fm = structuredClone(front('Sable Thorn'));
+      const third = (fm.levels as { replace?: Record<string, string[]> }[])[2]!;
+      const swap = third.replace;
+      const { el, noteChanged } = await open('Sable Thorn', 'en', fm);
+      tab(el, 'Spells');
+      click(spellRow(el, 'Hex'));
+      // The level 3 swap Hellish Rebuke → Hex undone: no Hex, no card.
+      delete third.replace;
+      noteChanged();
+      await settle();
+      expect(texts(el, '.dnd5e-cs-spell')).not.toContain('Hex');
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
+      // Hex back: its card stays closed.
+      third.replace = swap;
+      noteChanged();
+      await settle();
+      expect(texts(el, '.dnd5e-cs-spell')).toContain('Hex');
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
+    });
+
+    it('leaves an unknown spell as plain text', async () => {
+      const fm = structuredClone(front('Sable Thorn'));
+      const first = (fm.levels as { choices: Record<string, string[]> }[])[0]!;
+      first.choices['warlock-pact-magic/cantrips'] = [
+        ...first.choices['warlock-pact-magic/cantrips']!,
+        'gloam-whisper',
+      ];
+      const { el } = await open('Sable Thorn', 'en', fm);
+      tab(el, 'Spells');
+      const gloam = spellRow(el, 'Gloam Whisper');
+      expect(gloam.hasAttribute('role')).toBe(false);
+      click(gloam);
+      expect(el.querySelectorAll('.dnd5e-cs-spell-card')).toHaveLength(0);
     });
   });
 });

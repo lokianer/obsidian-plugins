@@ -41,7 +41,6 @@ import { RestModal } from '../rest';
 import { catalogueSpells } from '../../catalogue/data';
 import { characterSpells, srdSpells } from '../../spells/data';
 import { heldSpell, spellResolver } from '../../spells/lookup';
-import { spellName } from '../../spells/meta';
 import type { SrdSpell } from '../../spells/model';
 import type { Context } from './context';
 
@@ -339,12 +338,7 @@ function registerCharacterViews(ctx: Context, deps: CharacterDeps): void {
         t,
         lang: ctx.lang,
         rules,
-        spell: (id) => {
-          const s = findSpell(id);
-          return s === undefined
-            ? undefined
-            : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };
-        },
+        spell: findSpell,
         load: (path) => {
           const file = app.vault.getFileByPath(path);
           return Promise.resolve(

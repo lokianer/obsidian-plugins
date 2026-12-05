@@ -61,9 +61,18 @@ capable model.
    the catalogue drops its 339 PHB 2024 copies (599 → 260; old `phb24/…` keys, saved selections
    and library sections still resolve through `src/spells/phb24-srd52.json`); the book filter
    offers "SRD 5.1" and "SRD 5.2.1"; characters and the spell builder use the 2024 spells.
-   `main.js` 5.11 → 5.51 MB, compile 43.2 → 47.2 ms. Left for later: the sheet shows spell
-   names only — a spell card on the sheet (where library texts would show) is a step of its own.
-4. **The maintainer's check in Obsidian.**
+   `main.js` 5.11 → 5.51 MB, compile 43.2 → 47.2 ms.
+4. **Spell cards on the sheet: done**, including the final review and its fix (`a158f80`…`2bdd176`).
+   Plan `docs/superpowers/plans/2026-12-05-sheet-spell-cards.md`. Tapping a spell on the Spells
+   tab opens its card under the row (the spellbook's own renderer, now `spell-card.ts`), with the
+   save DC and a spell-attack roll of the row's group; German from SRD 5.2.1; library texts as in
+   the spellbook.
+5. **The maintainer's check in Obsidian.**
+   - **Spell cards on the sheet** (Sable): tap Hex — the card opens under the row; tap Eldritch
+     Blast — Hex closes; "Spell attack +7" rolls. No focus outline after a tap, one with Tab and
+     Enter. Spend a pact slot with a card open — the sheet does not jump; tap a row below an open
+     card — that row stays where it was. Hellish Rebuke: "Spell save DC 14 · Dexterity save", no
+     roll button. 380 px in mobile emulation: no sideways scroll. Exhaustion 2 lowers the attack.
    - **SRD 5.2.1 spells:**
      - Spellbook, book filter "SRD 5.2.1": 339 spells, "SRD 5.1" still 319; 2024 rows carry the
        "2024" pill. Rule set `both`: "Fireball" shows two entries; the 2024 card has the official
@@ -95,7 +104,7 @@ capable model.
    - **C4, the sheet and the Battle tab** (as in the previous handoff): hit points dialog, conditions,
      death saves, rests, the Battle tab writing only changed fields.
    - **K5:** 2025 monsters with German names from the SRD 5.2.1; the rule-set pill on twins.
-5. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
+6. **Still waiting for the check from earlier:** C1-C3, K1-K4, V4-V6. Release 0.2.0 only after the
    maintainer's go-ahead.
 
 ## Rulings made without the maintainer (please look at these)
@@ -158,6 +167,10 @@ capable model.
     "Feenwesen beschwören" (listed in the plugin's DECISIONS).
   - The spell builder starts from SRD 5.2.1 spells too.
 
+- **Spell cards on the sheet:** the card opens inline, not in a modal (reads better on a phone);
+  no damage roll (a card's damage is prose) and no upcast maths; Task 3's review was folded into
+  the final review (three-task plan).
+
 ## Open questions for the maintainer
 
 - **For C6:** please put the PHB 2024 and Heroes of Faerûn PDFs back in Downloads.
@@ -172,7 +185,7 @@ capable model.
 ## State of the working tree
 
 - `main`, pushed up to and including this handoff's commit. Clean. Last `pnpm check` in a clean
-  worktree at `9c0216d`: exit 0, format 0; session 43, rules 300, plugin 908.
+  worktree at `2bdd176`: exit 0, format 0; session 43, rules 300, plugin 927.
 - The private `Obsidian Plugins Vault/` is git-ignored. Its daily note of 2026-12-05 carries the
   story of the night.
 - Scratchpad worktree folders that Windows could not delete (paths too long) are unregistered
@@ -220,6 +233,10 @@ capable model.
   heuristic; twins sort apart in German under `both`; SRD 5.1 and 5.2.1 record damage types
   differently for 33 shared spells; Plant Growth filters as Longer; a copied Shield keeps its
   English trigger as an extra casting-time option.
+
+- **Spell cards:** an open always-prepared card closes when its group's numbers change; the
+  duplicate-key guard and the two-groups case rest on hand-made fixtures; the card module's doc
+  comment does not say the caller owns the Component.
 
 ## Verification
 

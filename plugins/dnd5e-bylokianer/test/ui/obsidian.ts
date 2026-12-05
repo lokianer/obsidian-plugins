@@ -7,6 +7,10 @@ export class Component {
   addChild<C extends Component>(child: C): C {
     return child;
   }
+  removeChild<C extends Component>(child: C): C {
+    child.unload();
+    return child;
+  }
   register(_cb: () => unknown): void {}
   registerEvent(_ref: unknown): void {}
   registerDomEvent(el: EventTarget, type: string, cb: EventListener): void {
