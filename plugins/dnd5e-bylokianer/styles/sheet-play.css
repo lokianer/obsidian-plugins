@@ -249,3 +249,59 @@
 .dnd5e-hp-buttons button {
   font-size: 16px;
 }
+
+/* The rest dialogs: one column; the Hit Point Dice pools with Roll, the lines rolled, the total,
+   what returns (the Level up dialog's before → after list), the Long Rest choices, Finish. */
+
+.modal.dnd5e-rest-dialog {
+  width: min(640px, 94vw);
+}
+
+.dnd5e-rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  font-size: 16px;
+}
+
+.dnd5e-rest-pools,
+.dnd5e-rest-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+}
+
+.dnd5e-rest-pool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-rest-roll {
+  font-size: 16px;
+}
+
+.dnd5e-rest-roll:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dnd5e-rest-line {
+  font-family: var(--font-monospace);
+}
+
+.dnd5e-rest-total {
+  font-weight: var(--font-semibold);
+}
+
+.dnd5e-rest-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.dnd5e-rest .dnd5e-rest-finish {
+  align-self: flex-end;
+}

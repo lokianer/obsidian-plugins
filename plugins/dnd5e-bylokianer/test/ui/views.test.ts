@@ -70,7 +70,8 @@ import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
 import { HitPointsModal } from '../../src/obsidian/hp-modal';
-import { readPlay } from '../../src/character/play-note';
+import { playChange, readPlay } from '../../src/character/play-note';
+import { RestModal, type RestDeps } from '../../src/obsidian/rest';
 import type { PlayState } from '@obsidian-plugins/rules';
 import { linkSpells } from '../../src/obsidian/spell-links';
 import { spellFinder } from '../../src/spells/links';
@@ -3286,6 +3287,185 @@ describe('character sheet', () => {
       expect(texts(el, '.dnd5e-cs-hit-dice')[0]).toContain('Trefferpunktewürfel');
       const down = await open('Wren Ashdown', 'de', { ...front('Wren Ashdown'), hp_current: 0 });
       expect(texts(down.el, '.dnd5e-cs-death-label')).toEqual(['Erfolge', 'Misserfolge']);
+    });
+  });
+
+  describe('rests', () => {
+    type Save = RestDeps['save'];
+    const dialog = (
+      name: string,
+      kind: 'short' | 'long',
+      options: {
+        edit?: (fm: Record<string, unknown>) => void;
+        save?: Save;
+        lang?: 'en' | 'de';
+      } = {},
+    ) => {
+      const fm = structuredClone(front(name));
+      options.edit?.(fm);
+      const character = readCharacter(fm);
+      if (character === null) throw new Error(`${name} is not built`);
+      const lang = options.lang ?? 'en';
+      const rollDie = vi.fn(() => 6);
+      const save = vi.fn<Save>(options.save ?? (() => Promise.resolve()));
+      const modal = new RestModal(app, {
+        t: createT(lang),
+        lang,
+        rules,
+        spells: SRD_SPELLS,
+        name,
+        sheet: derive(character, rules),
+        state: readPlay(fm).state,
+        character,
+        kind,
+        rollDie,
+        save,
+      });
+      root.appendChild(modal.modalEl);
+      modal.onOpen();
+      const el = modal.contentEl;
+      const click = (target: Element | null | undefined) => {
+        if (!target) throw new Error('nothing to click');
+        target.dispatchEvent(new MouseEvent('click'));
+      };
+      const finish = () => el.querySelector<HTMLButtonElement>('.dnd5e-rest-finish')!;
+      const slot = (key: string) =>
+        el.querySelector<HTMLElement>(`.dnd5e-cb-slot[data-key="${key}"]`);
+      /** The note after the change `save` was given, written the way the sheet writes it. */
+      const written = () => {
+        const change = save.mock.lastCall?.[0];
+        if (change === undefined) throw new Error('nothing saved');
+        const note = structuredClone(fm);
+        playChange(note, change);
+        return note;
+      };
+      return { el, fm, rollDie, save, click, finish, slot, written };
+    };
+    const SPELLS = 'wizard-spellcasting/spells';
+
+    it('rolls Hit Point Dice on a short rest', async () => {
+      const { el, rollDie, save, click, finish, written } = dialog('Corin Vale', 'short', {
+        edit: (f) => (f.hp_current = 10),
+      });
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 2 left', 'd6 · 1 left']);
+      click(el.querySelector('.dnd5e-rest-pool .dnd5e-rest-roll'));
+      expect(rollDie).toHaveBeenCalledWith(10);
+      expect(texts(el, '.dnd5e-rest-line')).toEqual(['d10: 6 + 2 = 8']);
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['d10 · 1 left', 'd6 · 1 left']);
+      expect(texts(el, '.dnd5e-rest-total')).toEqual(['Healed: 8 hit points (10 → 18)']);
+      expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Finish short rest']);
+      click(finish());
+      await Promise.resolve();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save.mock.lastCall?.[1]).toEqual({});
+      const note = written();
+      expect(note.spent).toEqual({ hit_dice: { d10: 1 } });
+      expect(note.hp_current).toBe(18);
+    });
+
+    it('disables Roll for a pool with nothing left', () => {
+      const { el } = dialog('Corin Vale', 'short', {
+        edit: (f) => (f.spent = { hit_dice: { d6: 1 } }),
+      });
+      const rolls = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-rest-roll')];
+      expect(rolls.map((b) => b.disabled)).toEqual([false, true]);
+    });
+
+    it('changes prepared spells on a long rest', async () => {
+      const { el, save, click, finish, slot, written } = dialog('Corin Vale', 'long', {
+        edit: (f) => (f.hp_current = 10),
+      });
+      expect(texts(el, '.dnd5e-rest-change .dnd5e-cb-section-head')).toEqual([
+        'Change prepared spells',
+        'Weapon mastery',
+      ]);
+      expect(slot(SPELLS)?.dataset.chosen).toBe('4');
+      expect(
+        slot('wizard-spellcasting/cantrips')?.querySelector('.dnd5e-lu-replace'),
+      ).not.toBeNull();
+      expect(slot('fighter-weapon-mastery/mastery')).not.toBeNull();
+      expect(finish().disabled).toBe(false);
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="sleep"]'));
+      expect(finish().disabled).toBe(true);
+      expect(texts(el, '.dnd5e-cb-problems li')).toEqual(['Choose 1 more: Spellcasting · Spells']);
+      click(slot(SPELLS)?.querySelector('.dnd5e-pill[data-id="detect-magic"]'));
+      expect(finish().disabled).toBe(false);
+      // A half-chosen cantrip swap holds Finish back until it is taken back.
+      const cantrip = () =>
+        slot('wizard-spellcasting/cantrips')?.querySelector(
+          '.dnd5e-lu-replace-old .dnd5e-pill[data-id="light"]',
+        );
+      click(cantrip());
+      expect(finish().disabled).toBe(true);
+      click(cantrip());
+      expect(finish().disabled).toBe(false);
+      click(finish());
+      await Promise.resolve();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save.mock.lastCall?.[1]).toEqual({
+        [SPELLS]: ['magic-missile', 'shield', 'mage-armor', 'detect-magic'],
+      });
+      const note = written();
+      expect(note.hp_current).toBe(26);
+      expect(note.heroic_inspiration).toBe(true);
+    });
+
+    it('lists what a long rest brings back', () => {
+      const { el } = dialog('Corin Vale', 'long', {
+        edit: (f) => {
+          f.hp_current = 10;
+          f.exhaustion = 2;
+          f.spent = { hit_dice: { d10: 1 }, slots: { 1: 2 } };
+        },
+      });
+      const rows = [...el.querySelectorAll('.dnd5e-rest-return')].map((r) => [
+        r.querySelector('.dnd5e-lu-change-name')?.textContent,
+        r.querySelector('.dnd5e-lu-change-value')?.textContent,
+      ]);
+      expect(rows).toEqual([
+        ['Hit points', '10 → 26'],
+        ['Hit Point Dice', '2 → 3'],
+        ['Spell slots', '0 → 2'],
+        ['Exhaustion', '2 → 1'],
+        ['Heroic Inspiration', 'gained'],
+      ]);
+    });
+
+    it('gives Wren no changes and saves once on a double click', async () => {
+      let done: () => void = () => undefined;
+      const { el, save, click, finish } = dialog('Wren Ashdown', 'long', {
+        save: () => new Promise<void>((resolve) => (done = resolve)),
+      });
+      expect(el.querySelector('.dnd5e-rest-change')).toBeNull();
+      expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Finish long rest']);
+      click(finish());
+      click(finish());
+      expect(save).toHaveBeenCalledTimes(1);
+      done();
+      await Promise.resolve();
+      expect(save).toHaveBeenCalledTimes(1);
+    });
+
+    it('speaks German', () => {
+      const { el } = dialog('Corin Vale', 'short', { lang: 'de' });
+      expect(texts(el, '.dnd5e-rest-pool-name')).toEqual(['W10 · 2 übrig', 'W6 · 1 übrig']);
+      expect(texts(el, '.dnd5e-rest-finish')).toEqual(['Kurze Rast beenden']);
+      expect(el.textContent).toContain('Trefferpunktewürfel');
+      expect(el.textContent).not.toContain('Trefferwürfel');
+    });
+
+    it('opens no rest at 0 hit points', async () => {
+      const spy = vi.spyOn(RestModal.prototype, 'open');
+      const { el, rest } = await open('Corin Vale', 'en', {
+        ...front('Corin Vale'),
+        hp_current: 0,
+      });
+      const buttons = [...el.querySelectorAll<HTMLButtonElement>('.dnd5e-cs-rest')];
+      expect(buttons.map((b) => b.disabled)).toEqual([true, true]);
+      for (const b of buttons) b.dispatchEvent(new MouseEvent('click'));
+      expect(rest).not.toHaveBeenCalled();
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
     });
   });
 });

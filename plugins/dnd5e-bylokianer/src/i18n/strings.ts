@@ -856,6 +856,24 @@ export const en = {
   'sheet.playUnreadable': 'Could not read: {what}',
   'sheet.playFailed': 'Could not write the play state into the note.',
   'sheet.lowered': '{n} from exhaustion',
+  'rest.titleShort': 'Short rest · {name}',
+  'rest.titleLong': 'Long rest · {name}',
+  'rest.hitDice': 'Hit Point Dice',
+  'rest.pool': '{die} · {n} left',
+  'rest.roll': 'Roll',
+  'rest.rollDie': 'Roll a {die}',
+  'rest.total': 'Healed: {n} hit points ({from} → {to})',
+  'rest.returns': 'What returns',
+  'rest.nothing': 'Nothing else to regain.',
+  'rest.temp': 'Temporary hit points',
+  'rest.gained': 'gained',
+  'rest.changeSpells': 'Change prepared spells',
+  'rest.mastery': 'Weapon mastery',
+  'rest.finishShort': 'Finish short rest',
+  'rest.finishLong': 'Finish long rest',
+  'rest.failed': 'The rest could not be saved: {reason}',
+  'rest.choicesKept':
+    'The rest was saved, the changed choices were not: rest_choices in the note cannot be read.',
 };
 
 export type StringKey = keyof typeof en;
@@ -1728,6 +1746,24 @@ export const de: Record<StringKey, string> = {
   'sheet.playUnreadable': 'Nicht lesbar: {what}',
   'sheet.playFailed': 'Der Spielstand konnte nicht in die Notiz geschrieben werden.',
   'sheet.lowered': '{n} durch Erschöpfung',
+  'rest.titleShort': 'Kurze Rast · {name}',
+  'rest.titleLong': 'Lange Rast · {name}',
+  'rest.hitDice': 'Trefferpunktewürfel',
+  'rest.pool': '{die} · {n} übrig',
+  'rest.roll': 'Würfeln',
+  'rest.rollDie': '{die} würfeln',
+  'rest.total': 'Geheilt: {n} Trefferpunkte ({from} → {to})',
+  'rest.returns': 'Was zurückkehrt',
+  'rest.nothing': 'Sonst ist nichts zurückzuerhalten.',
+  'rest.temp': 'Temporäre Trefferpunkte',
+  'rest.gained': 'erhalten',
+  'rest.changeSpells': 'Vorbereitete Zauber ändern',
+  'rest.mastery': 'Waffenbeherrschung',
+  'rest.finishShort': 'Kurze Rast beenden',
+  'rest.finishLong': 'Lange Rast beenden',
+  'rest.failed': 'Die Rast konnte nicht gespeichert werden: {reason}',
+  'rest.choicesKept':
+    'Die Rast wurde gespeichert, die geänderten Auswahlen nicht: rest_choices in der Notiz ist nicht lesbar.',
 };
 
 export type T = (key: StringKey, vars?: Record<string, string | number>) => string;

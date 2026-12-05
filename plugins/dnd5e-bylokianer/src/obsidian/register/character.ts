@@ -4,13 +4,13 @@
 // numbers; writing only when a key differs keeps the change event from looping. The sheet opens
 // from a command or a character note's file menu.
 
-import { loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
+import { canRest, derive, loadRules, local, type Rules, SRD_52 } from '@obsidian-plugins/rules';
 import { type Component, MarkdownRenderer, Notice, TFile } from 'obsidian';
 
 import { characterNoteText } from '../../character/draft';
 import { applyLevel, removeLastLevel } from '../../character/level-up';
 import { computedKeys, differs, readCharacter, sheetData } from '../../character/note';
-import { playChange } from '../../character/play-note';
+import { applyRestChoices, playChange, readPlay } from '../../character/play-note';
 import { roll } from '../../dice/formula';
 import { CharacterBuilderModal } from '../character-builder';
 import { CHARACTER_VIEW, CharacterSheetView } from '../character-sheet-view';
@@ -18,6 +18,7 @@ import { confirm } from '../confirm';
 import { cryptoRandom } from '../deck-view';
 import { LevelUpModal } from '../level-up';
 import { newNote } from '../new-note';
+import { RestModal } from '../rest';
 import { spellName } from '../../spells/meta';
 import { SRD_SPELLS } from '../../spells/srd-spells';
 import type { Context } from './context';
@@ -91,6 +92,45 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
   return { built, levelUp, removeLevel };
 }
 
+/**
+ * The Short or Long rest dialog of a built character that can rest. Finish writes the rest and
+ * then the changed Long Rest choices as snapshots at the current level, in one
+ * `processFrontMatter`.
+ */
+function restDialog(ctx: Context, rules: () => Rules) {
+  const { t } = ctx;
+  const { app } = ctx.plugin;
+  return (path: string, kind: 'short' | 'long') => {
+    const file = app.vault.getFileByPath(path);
+    const fm = file === null ? undefined : app.metadataCache.getFileCache(file)?.frontmatter;
+    const character = readCharacter(fm);
+    if (file === null || character === null) return;
+    const state = readPlay(fm).state;
+    if (!canRest(state)) return;
+    const level = character.levels.length;
+    new RestModal(app, {
+      t,
+      lang: ctx.lang(),
+      rules: rules(),
+      spells: SRD_SPELLS,
+      name: file.basename,
+      sheet: derive(character, rules()),
+      state,
+      character,
+      kind,
+      rollDie: (sides) => roll(`1d${sides}`, cryptoRandom)?.total ?? 1,
+      save: async (change, choices) => {
+        let kept = true;
+        await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => {
+          playChange(front, change);
+          if (Object.keys(choices).length > 0) kept = applyRestChoices(front, choices, level);
+        });
+        if (!kept) new Notice(t('rest.choicesKept'));
+      },
+    }).open();
+  };
+}
+
 export function registerCharacters(ctx: Context): void {
   const { plugin, t } = ctx;
   const { app } = plugin;
@@ -116,6 +156,8 @@ export function registerCharacters(ctx: Context): void {
       });
     }),
   );
+
+  const rest = restDialog(ctx, rules);
 
   plugin.registerView(
     CHARACTER_VIEW,
@@ -160,8 +202,7 @@ export function registerCharacters(ctx: Context): void {
             })
             .catch(failed);
         },
-        // The rest dialogs come with the next slice; until then the buttons do nothing.
-        rest: () => undefined,
+        rest,
       }),
   );
 
