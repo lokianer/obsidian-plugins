@@ -1,11 +1,14 @@
 // The choice drawing the character dialogs share (New character, Level up): tiles and pills, one
-// block per open choice — its options as pills, ability points as − / +, spells with a search —
-// and, for a choice the level lets the character swap, the row that replaces one held value. The
-// dialog owns the draft: every click hands the new values back through `choose` or `swap`.
+// block per open choice — subclasses and feats as tiles with their book, other options as pills,
+// ability points as − / +, spells with a search — and, for a choice the level lets the character
+// swap, the row that replaces one held value. The dialog owns the draft: every click hands the new
+// values back through `choose` or `swap`.
 
 import { ABILITIES, type ChoiceSlot, local, type Rules } from '@obsidian-plugins/rules';
 import { setIcon } from 'obsidian';
 
+import { bookTitle } from '../catalogue/books';
+import { isRecordSlot } from '../character/level-up';
 import type { T } from '../i18n/strings';
 import type { Lang } from '../npc/races';
 import { spellName } from '../spells/meta';
@@ -32,9 +35,9 @@ export function tile(
   icon: string,
   name: string,
   line: string,
-  options: { selected: boolean; click: () => void; disabled?: boolean },
+  options: { selected: boolean; click: () => void; disabled?: boolean; book?: string },
 ): HTMLButtonElement {
-  const { selected, click, disabled = false } = options;
+  const { selected, click, disabled = false, book } = options;
   const cls = ['dnd5e-npc-tile'];
   if (selected) cls.push('is-selected');
   if (disabled) cls.push('is-blocked');
@@ -44,6 +47,7 @@ export function tile(
   const text = button.createDiv({ cls: 'dnd5e-npc-tile-text' });
   text.createDiv({ cls: 'dnd5e-npc-tile-name', text: name });
   if (line !== '') text.createDiv({ cls: 'dnd5e-npc-tile-line', text: line });
+  if (book !== undefined) text.createDiv({ cls: 'dnd5e-npc-tile-book', text: book });
   button.addEventListener('click', () => {
     if (!button.disabled) click();
   });
@@ -106,6 +110,7 @@ export function drawSlot(form: HTMLElement, slot: ChoiceSlot, deps: SlotDeps): v
     });
     if (slot.choice.gives === 'ability') drawPoints(block, slot, deps);
     else if (slot.spells !== undefined) drawSpells(block, slot, deps);
+    else if (isRecordSlot(slot)) drawRecords(block, slot, deps);
     else {
       const pills = block.createDiv({ cls: ['dnd5e-builder-flags', 'dnd5e-cb-pills'] });
       for (const o of slot.options) {
@@ -117,6 +122,52 @@ export function drawSlot(form: HTMLElement, slot: ChoiceSlot, deps: SlotDeps): v
     }
   }
   if (slot.replace !== undefined && deps.swap !== undefined) drawReplace(block, slot, deps);
+}
+
+/**
+ * Subclasses and feats as tiles: the name, the summary (else the first line of the first feature's
+ * text) and the book; a hint when the book filter left none.
+ */
+function drawRecords(block: HTMLElement, slot: ChoiceSlot, deps: SlotDeps): void {
+  const { lang, rules } = deps;
+  if (slot.options.length === 0) {
+    block.createDiv({ cls: 'dnd5e-cb-hint', text: deps.t('levelUp.noneInBooks') });
+    return;
+  }
+  const grid = block.createDiv({ cls: ['dnd5e-npc-tiles', 'dnd5e-cb-tiles'] });
+  for (const o of slot.options) {
+    if (o.id === swappedIn(slot, deps) && !slot.chosen.includes(o.id)) continue;
+    const record = rules.subclass(o.id) ?? rules.feat(o.id);
+    const text = o.summary ?? record?.features[0]?.text;
+    const icon = 'subclasses' in slot.choice.from ? 'sparkles' : 'award';
+    const [name, line, book] = [
+      local(o.name, lang),
+      text === undefined ? '' : firstLine(local(text, lang)),
+      bookTitle(o.source, lang),
+    ];
+    const button = tile(grid, icon, name, line, {
+      selected: slot.chosen.includes(o.id),
+      book,
+      // One to choose: another tile takes the place of the chosen one.
+      click: () =>
+        slot.wanted === 1 && !slot.chosen.includes(o.id)
+          ? deps.choose(slot, [o.id])
+          : pick(slot, o.id, deps),
+    });
+    button.dataset.id = o.id;
+    // The line is clamped to two lines: the whole of it as tooltip and in the label.
+    if (line !== '') button.setAttr('title', line);
+    button.setAttr('aria-label', line === '' ? `${name} (${book})` : `${name}: ${line} (${book})`);
+  }
+}
+
+/** The first line of a Markdown text with its emphasis marks taken out. */
+function firstLine(markdown: string): string {
+  const line = markdown.split('\n').find((l) => l.trim() !== '') ?? '';
+  return line
+    .replace(/^[#>*\-\s]+/, '')
+    .replace(/[*_]+/g, '')
+    .trim();
 }
 
 /** The new value of the slot's swap, or ''. */
@@ -164,9 +215,9 @@ function drawPoints(block: HTMLElement, slot: ChoiceSlot, deps: SlotDeps): void 
 }
 
 /**
- * The spells a spell slot offers: its class's cantrips, or its leveled spells up to the level,
- * limited to a spellbook's when the slot has one; the spells the character holds elsewhere are
- * left out.
+ * The spells a spell slot offers: its lists' cantrips, or their leveled spells up to the level, of
+ * its schools when it names them, limited to a spellbook's when the slot has one; the spells the
+ * character holds elsewhere are left out.
  */
 function spellOptions(slot: ChoiceSlot, deps: SlotDeps): SrdSpell[] {
   const { lang, spells } = deps;
@@ -183,7 +234,8 @@ function spellOptions(slot: ChoiceSlot, deps: SlotDeps): SrdSpell[] {
   return spells
     .filter(
       (s) =>
-        (s.classes as readonly string[]).includes(spec.list) &&
+        spec.lists.some((list) => (s.classes as readonly string[]).includes(list)) &&
+        (spec.school === undefined || spec.school.includes(s.school)) &&
         fits(s.level) &&
         (spec.from === undefined || spec.from.includes(s.index)) &&
         !spec.taken.includes(s.index),

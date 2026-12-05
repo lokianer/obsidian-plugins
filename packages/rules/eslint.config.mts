@@ -3,7 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['node_modules', 'package.json', 'tsconfig.json', 'tsconfig.test.json']),
+  globalIgnores(['node_modules', 'scripts', 'package.json', 'tsconfig.json', 'tsconfig.test.json']),
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

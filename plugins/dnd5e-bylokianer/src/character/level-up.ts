@@ -1,7 +1,8 @@
 // The level model of the character builder: one level entry of a built character taken as a draft
 // (a new level, or an earlier one chosen again), what is wrong with it, what it changes on the
-// sheet, and how it is written into the note's `levels`. Also the helpers the level-1 draft
-// shares: the prune loop and the check of a slot's values. Pure.
+// sheet, and how it is written into the note's `levels`; the book filter of its subclass and feat
+// options. Also the helpers the level-1 draft shares: the prune loop and the check of a slot's
+// values. Pure.
 
 import {
   type Character,
@@ -13,8 +14,10 @@ import {
   multiclassBlockers,
   type Rules,
   type Sheet,
+  SRD,
 } from '@obsidian-plugins/rules';
 
+import { BOOKS, isBookKey } from '../catalogue/books';
 import type { StringKey } from '../i18n/strings';
 import { isRecord } from './lenient';
 import { readCharacter } from './note';
@@ -120,6 +123,38 @@ export function slotBroken(character: Character, rules: Rules, slot: ChoiceSlot)
   );
 }
 
+// ── the book filter ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * A slot whose options are records (subclasses, feats) with their own book; every other option
+ * carries the SRD as a technical default and is never filtered or labelled by book.
+ */
+export const isRecordSlot = (slot: ChoiceSlot): boolean =>
+  'subclasses' in slot.choice.from || 'feats' in slot.choice.from;
+
+/** The books the record slots offer options from: the SRD first, then in `BOOKS` order. */
+export function booksOffered(slots: ChoiceSlot[]): string[] {
+  const found = new Set(slots.filter(isRecordSlot).flatMap((s) => s.options.map((o) => o.source)));
+  const rank = (source: string) =>
+    source === SRD ? -1 : isBookKey(source) ? BOOK_ORDER.indexOf(source) : BOOK_ORDER.length;
+  // `sort` is stable: books it does not know keep the order they were found in, last.
+  return [...found].sort((a, b) => rank(a) - rank(b));
+}
+
+/** The slots with the record options of books not in `on` taken out; a chosen one always stays. */
+export function bookFilter(slots: ChoiceSlot[], on: ReadonlySet<string>): ChoiceSlot[] {
+  return slots.map((slot) =>
+    isRecordSlot(slot)
+      ? {
+          ...slot,
+          options: slot.options.filter((o) => on.has(o.source) || slot.chosen.includes(o.id)),
+        }
+      : slot,
+  );
+}
+
+const BOOK_ORDER = Object.keys(BOOKS);
+
 // ── the level draft ─────────────────────────────────────────────────────────────────────────
 
 export interface LevelDraft {
@@ -127,14 +162,33 @@ export interface LevelDraft {
   hp: 'average' | number;
   choices: Record<string, string[]>;
   replace: Record<string, [string, string]>;
+  /**
+   * Only for the first entry chosen again: the creation choices the character has not made (a
+   * choice the data gained after the note was built), what the draft picks for them.
+   */
+  creation?: Record<string, string[]>;
 }
+
+/** The keys of the creation choices that hold fewer values than they ask for. */
+export function openCreation(character: Character, rules: Rules): string[] {
+  return levelOptions(character, rules, null)
+    .filter((s) => s.chosen.length < s.wanted)
+    .map((s) => s.key);
+}
+
+/** The character with the draft's creation choices, if it has any. */
+const withCreation = (character: Character, draft: LevelDraft): Character =>
+  draft.creation === undefined
+    ? character
+    : { ...character, choices: { ...character.choices, ...draft.creation } };
 
 /**
  * The entry at character level `at` as a draft, or, for the level after the last, a new one in
  * the class of the last entry. The first level's `max` hit points read as `average`; `withLevel`
- * writes `max` there again.
+ * writes `max` there again. With `rules`, the first entry also takes the creation choices not
+ * made yet (`creation`).
  */
-export function levelDraft(character: Character, at: number): LevelDraft {
+export function levelDraft(character: Character, at: number, rules?: Rules): LevelDraft {
   const entry = character.levels[at - 1];
   if (entry === undefined) {
     return {
@@ -144,6 +198,7 @@ export function levelDraft(character: Character, at: number): LevelDraft {
       replace: {},
     };
   }
+  const open = at === 1 && rules !== undefined ? openCreation(character, rules) : [];
   return {
     class: entry.class,
     hp: entry.hp === 'max' ? 'average' : entry.hp,
@@ -151,20 +206,24 @@ export function levelDraft(character: Character, at: number): LevelDraft {
     replace: Object.fromEntries(
       Object.entries(entry.replace ?? {}).map(([k, v]) => [k, [...v] as [string, string]]),
     ),
+    ...(open.length === 0
+      ? {}
+      : { creation: Object.fromEntries(open.map((k) => [k, [...(character.choices[k] ?? [])]])) }),
   };
 }
 
 /**
  * The character with the entry at `at` replaced by the draft (appended for the level after the
- * last). Choices and replacements of slots the entry no longer has are dropped from that entry
- * only; the other entries stay as they are.
+ * last), and the draft's creation choices. Choices and replacements of slots the entry no longer
+ * has are dropped from that entry only; the other entries stay as they are.
  */
 export function withLevel(
-  character: Character,
+  original: Character,
   draft: LevelDraft,
   at: number,
   rules: Rules,
 ): Character {
+  const character = withCreation(original, draft);
   const build = (choices: Record<string, string[]>, replace: LevelDraft['replace']) => {
     const levels = character.levels.slice();
     levels[at - 1] = {
@@ -298,6 +357,11 @@ export function levelProblems(
 
   const c = withLevel(character, draft, at, rules);
   for (const code of entryProblems(c, rules, at)) addCode(problems, code);
+  for (const slot of levelOptions(c, rules, null)) {
+    if (slot.key in (draft.creation ?? {}) && slotBroken(c, rules, slot)) {
+      addCode(problems, `choice:${slot.key}`);
+    }
+  }
   const { codes, later } = deriveProblems(c, at, rules);
   for (const code of codes) addCode(problems, code);
   for (let n = at + 1; n <= c.levels.length; n++) {
@@ -403,9 +467,9 @@ function keepingHitPoints(
 }
 
 /**
- * Writes the entry at `at` into the frontmatter's `levels` (appends it at `expected + 1`), its
- * hit points kept in step. False, changing nothing, when `levels` is not a list of `expected`
- * entries: the note changed meanwhile.
+ * Writes the entry at `at` into the frontmatter's `levels` (appends it at `expected + 1`), and the
+ * draft's creation choices into `choices`, its hit points kept in step. False, changing nothing,
+ * when `levels` is not a list of `expected` entries: the note changed meanwhile.
  */
 export function applyLevel(
   fm: Record<string, unknown>,
@@ -413,6 +477,7 @@ export function applyLevel(
   at: number,
   expected: number,
   rules: Rules,
+  creation: Record<string, string[]> = {},
 ): boolean {
   return keepingHitPoints(fm, rules, at === expected + 1, () => {
     const levels = fm.levels;
@@ -420,6 +485,12 @@ export function applyLevel(
       return false;
     }
     levels[at - 1] = written(entry);
+    const picked = Object.entries(creation).filter(([, v]) => v.length > 0);
+    if (picked.length > 0) {
+      const choices: Record<string, unknown> = isRecord(fm.choices) ? fm.choices : {};
+      fm.choices = choices;
+      for (const [key, values] of picked) choices[key] = [...values];
+    }
     return true;
   });
 }

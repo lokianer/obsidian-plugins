@@ -163,7 +163,7 @@
 			"name": {
 				"en": "Path of the Tough"
 			},
-			"source": "fixture",
+			"source": "srd-5.2.1",
 			"features": [
 				{
 					"id": "tough-hide",
@@ -180,6 +180,34 @@
 							"perLevel": 1
 						}
 					],
+					"choices": []
+				}
+			]
+		},
+		{
+			"id": "tester/test-subclass",
+			"class": "tester",
+			"rules": "2024",
+			"name": {
+				"en": "Test Subclass"
+			},
+			"source": "fixture-book",
+			"summary": {
+				"en": "A made-up path for the tests.",
+				"de": "Ein erfundener Pfad für die Tests."
+			},
+			"features": [
+				{
+					"id": "test-subclass-lantern",
+					"name": {
+						"en": "Ember Thread"
+					},
+					"level": 3,
+					"text": {
+						"en": "A made-up feature.",
+						"de": "Ein erfundenes Merkmal."
+					},
+					"grants": [],
 					"choices": []
 				}
 			]
@@ -339,6 +367,96 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "gloom-adept",
+			"rules": "2024",
+			"name": {
+				"en": "Gloom Adept"
+			},
+			"source": "fixture-book",
+			"summary": {
+				"en": "Three skills or tools of your choice.",
+				"de": "Drei Fertigkeiten oder Werkzeuge deiner Wahl."
+			},
+			"category": "general",
+			"repeatable": false,
+			"requires": {
+				"armor": "medium"
+			},
+			"features": [
+				{
+					"id": "gloom-adept",
+					"name": {
+						"en": "Gloom Adept"
+					},
+					"level": 1,
+					"text": {
+						"en": "Choose three skills or tools.",
+						"de": "Wähle drei Fertigkeiten oder Werkzeuge."
+					},
+					"grants": [],
+					"choices": [
+						{
+							"id": "picks",
+							"name": {
+								"en": "Skills or tools"
+							},
+							"count": 3,
+							"gives": "skill-or-tool",
+							"from": {
+								"skillsOrTools": "any"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "ember-scholar",
+			"rules": "2024",
+			"name": {
+				"en": "Ember Scholar"
+			},
+			"source": "fixture-book",
+			"summary": {
+				"en": "One spell of two schools.",
+				"de": "Ein Zauber aus zwei Schulen."
+			},
+			"category": "general",
+			"repeatable": false,
+			"requires": {
+				"spellcasting": true
+			},
+			"features": [
+				{
+					"id": "ember-scholar",
+					"name": {
+						"en": "Ember Scholar"
+					},
+					"level": 1,
+					"text": {
+						"en": "Choose a level 1 spell of either school from any list.",
+						"de": "Wähle einen Zauber des 1. Grades einer der beiden Schulen aus einer beliebigen Liste."
+					},
+					"grants": [],
+					"choices": [
+						{
+							"id": "spell",
+							"name": {
+								"en": "Spell"
+							},
+							"count": 1,
+							"gives": "spell",
+							"from": {
+								"spells": "any",
+								"level": 1,
+								"school": ["divination", "enchantment"]
+							}
+						}
+					]
+				}
+			]
 		}
 	],
 	"armor": [
@@ -409,6 +527,18 @@
 			"type": "slashing",
 			"properties": ["versatile"],
 			"mastery": "sap"
+		},
+		{
+			"id": "greatsword",
+			"name": {
+				"en": "Greatsword"
+			},
+			"category": "martial",
+			"ranged": false,
+			"damage": "2d6",
+			"type": "slashing",
+			"properties": ["heavy", "two-handed"],
+			"mastery": "graze"
 		},
 		{
 			"id": "shortbow",

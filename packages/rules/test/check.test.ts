@@ -218,7 +218,7 @@ describe('the data check', () => {
   it('reports a duplicated id', () => {
     const data = copy();
     data.classes.push(structuredClone(data.classes[0]!));
-    expect(checkRules(loadRules([data]))).toContain("duplicate class id 'tester'");
+    expect(checkRules(loadRules([data]))).toContain('duplicate id tester (classes)');
   });
 
   it('reports a duplicated tool or language id', () => {
@@ -228,8 +228,8 @@ describe('the data check', () => {
     data.languages.push({ id: 'elvish', name: { en: 'Elvish' }, rare: false });
     data.languages.push({ id: 'elvish', name: { en: 'Elvish' }, rare: false });
     expect(checkRules(loadRules([data]))).toEqual([
-      "duplicate tool id 'kit'",
-      "duplicate language id 'elvish'",
+      'duplicate id kit (tools)',
+      'duplicate id elvish (languages)',
     ]);
   });
 
@@ -245,7 +245,7 @@ describe('the data check', () => {
     data.items.push({ id: 'rope', name: { en: 'Rope' }, category: 'gear' });
     data.items.push({ id: 'rope', name: { en: 'Rope' }, category: 'gear' });
     expect(checkRules(loadRules([data]))).toEqual([
-      "duplicate item id 'rope'",
+      'duplicate id rope (items)',
       "item id 'dagger' is also a weapon id",
     ]);
   });
@@ -484,5 +484,105 @@ describe('the German text check', () => {
 
   it('reports a hyphen at a line break', () => {
     expect(problems('A', 'Zau-\nber')).not.toEqual([]);
+  });
+});
+
+describe('the data check of book records (C6)', () => {
+  const book = (data: RulesData) => data.feats.find((f) => f.id === 'gloom-adept')!;
+
+  it('reports a book record without a summary and a book feature without German text', () => {
+    const data = copy();
+    const feat = book(data);
+    feat.summary = { en: ' ' };
+    feat.features[0]!.text = { en: 'Choose three skills or tools.' };
+    const subclass = data.subclasses.find((s) => s.source === 'fixture-book')!;
+    delete subclass.summary;
+    expect(checkRules(loadRules([data]))).toEqual([
+      'subclass tester/test-subclass: no summary',
+      'feat gloom-adept: no summary',
+      'feat gloom-adept gloom-adept: no German text',
+    ]);
+  });
+
+  it('reports an unknown armour requirement', () => {
+    const data = copy();
+    book(data).requires = { armor: 'robes' as 'light' };
+    expect(checkRules(loadRules([data]))).toEqual([
+      "feat gloom-adept: unknown armor requirement 'robes'",
+    ]);
+  });
+
+  it('reports a skill-or-tool choice that does not choose from skills or tools', () => {
+    const data = copy();
+    book(data).features[0]!.choices[0]!.from = { skills: 'any' };
+    expect(checkRules(loadRules([data]))).toEqual([
+      'feat gloom-adept gloom-adept/picks: skill-or-tool choice not from skillsOrTools',
+    ]);
+  });
+
+  /** An invented book holding one feat with these grants and choices. */
+  const adept = (grants: Grant[], choices: Feature['choices'] = []): RulesData => {
+    const data = Object.fromEntries(Object.keys(base).map((k) => [k, []])) as unknown as RulesData;
+    data.feats.push({
+      id: 'ember-thread-adept',
+      rules: '2024',
+      name: { en: 'Ember Thread Adept' },
+      source: 'fixture-book',
+      summary: { en: 'Made up.', de: 'Erfunden.' },
+      category: 'general',
+      repeatable: false,
+      features: [{ ...option('ember-thread-adept'), text: { en: 'A', de: 'A' }, grants, choices }],
+    });
+    return data;
+  };
+
+  it('reports a spell list a choice names that no spellcasting has', () => {
+    const data = adept(
+      [],
+      [
+        {
+          id: 'spell',
+          name: { en: 'Spell' },
+          count: 1,
+          gives: 'spell',
+          from: { spells: ['cleric', 'clerik'], level: 1 },
+        },
+        {
+          id: 'cantrip',
+          name: { en: 'Cantrip' },
+          count: 1,
+          gives: 'spell',
+          from: { spells: 'wizzard', level: 'cantrip' },
+        },
+        {
+          id: 'any',
+          name: { en: 'Any' },
+          count: 1,
+          gives: 'spell',
+          from: { spells: 'any', level: 1 },
+        },
+      ],
+    );
+    expect(checkRules(loadRules([srd52(), data]))).toEqual([
+      "feat ember-thread-adept ember-thread-adept/spell: unknown spell list 'clerik'",
+      "feat ember-thread-adept ember-thread-adept/cantrip: unknown spell list 'wizzard'",
+    ]);
+  });
+
+  it('reports a granted spell id outside the spells given, and checks none without them', () => {
+    const data = adept([
+      {
+        kind: 'spells',
+        at: [
+          { level: 1, ids: ['bless', 'blesss'] },
+          { level: 3, ids: ['aid'] },
+        ],
+      },
+    ]);
+    const rules = loadRules([base, data]);
+    expect(checkRules(rules, new Set(['bless', 'aid']))).toEqual([
+      "feat ember-thread-adept: unknown spell 'blesss'",
+    ]);
+    expect(checkRules(rules)).toEqual([]);
   });
 });

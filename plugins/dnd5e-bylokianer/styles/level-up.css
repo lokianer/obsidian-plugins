@@ -92,3 +92,16 @@
 .dnd5e-lu-warnings:empty {
   display: none;
 }
+
+/* The book filter above the choices: one pill per book the subclass and feat tiles come from. */
+.dnd5e-lu-books-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-2);
+}
+
+.dnd5e-lu-books .dnd5e-pill {
+  font-size: 16px;
+}

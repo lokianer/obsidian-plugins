@@ -12,21 +12,21 @@
 {"key":"bard-core/tools","at":1,"feature":"bard-core","choice":"tools","wanted":3}
   chosen: lute flute drum
   options: bagpipes drum dulcimer flute horn lute lyre pan-flute shawm viol
-{"key":"bard-spellcasting/cantrips","at":1,"feature":"bard-spellcasting","choice":"cantrips","wanted":2,"spells":{"list":"bard","maxLevel":0}}
+{"key":"bard-spellcasting/cantrips","at":1,"feature":"bard-spellcasting","choice":"cantrips","wanted":2,"spells":{"lists":["bard"],"maxLevel":0}}
   chosen: vicious-mockery minor-illusion
   options:
   taken: mage-hand healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
-{"key":"bard-spellcasting/spells","at":1,"feature":"bard-spellcasting","choice":"spells","wanted":4,"spells":{"list":"bard","maxLevel":1}}
+{"key":"bard-spellcasting/spells","at":1,"feature":"bard-spellcasting","choice":"spells","wanted":4,"spells":{"lists":["bard"],"maxLevel":1}}
   chosen: healing-word charm-person thunderwave sleep
   options:
   taken: vicious-mockery minor-illusion mage-hand detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
 ── 2
-{"key":"bard-spellcasting/cantrips","at":2,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"bard","maxLevel":0}}
+{"key":"bard-spellcasting/cantrips","at":2,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["bard"],"maxLevel":0}}
   chosen:
   options:
   held: vicious-mockery minor-illusion
   taken: vicious-mockery minor-illusion mage-hand healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
-{"key":"bard-spellcasting/spells","at":2,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"list":"bard","maxLevel":1}}
+{"key":"bard-spellcasting/spells","at":2,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["bard"],"maxLevel":1}}
   chosen: detect-magic
   options:
   held: healing-word charm-person thunderwave sleep
@@ -35,12 +35,12 @@
   chosen: persuasion deception
   options: arcana deception insight perception performance persuasion sleight-of-hand stealth
 ── 3
-{"key":"bard-spellcasting/cantrips","at":3,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"bard","maxLevel":0}}
+{"key":"bard-spellcasting/cantrips","at":3,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["bard"],"maxLevel":0}}
   chosen:
   options:
   held: vicious-mockery minor-illusion
   taken: vicious-mockery minor-illusion mage-hand healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
-{"key":"bard-spellcasting/spells","at":3,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"list":"bard","maxLevel":2}}
+{"key":"bard-spellcasting/spells","at":3,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["bard"],"maxLevel":2}}
   chosen: shatter
   options:
   held: healing-word charm-person thunderwave sleep detect-magic
@@ -52,12 +52,12 @@
   chosen: arcana insight perception
   options: acrobatics animal-handling arcana athletics history insight intimidation investigation medicine nature perception religion survival
 ── 4
-{"key":"bard-spellcasting/cantrips","at":4,"feature":"bard-spellcasting","choice":"cantrips","wanted":1,"swap":null,"spells":{"list":"bard","maxLevel":0}}
+{"key":"bard-spellcasting/cantrips","at":4,"feature":"bard-spellcasting","choice":"cantrips","wanted":1,"swap":null,"spells":{"lists":["bard"],"maxLevel":0}}
   chosen: mage-hand
   options:
   held: vicious-mockery minor-illusion
   taken: vicious-mockery minor-illusion healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
-{"key":"bard-spellcasting/spells","at":4,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"list":"bard","maxLevel":2}}
+{"key":"bard-spellcasting/spells","at":4,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["bard"],"maxLevel":2}}
   chosen: invisibility
   options:
   held: healing-word charm-person thunderwave sleep detect-magic shatter
@@ -69,23 +69,23 @@
   chosen: cha cha
   options: str dex con int wis cha
 ── 5
-{"key":"bard-spellcasting/cantrips","at":5,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"bard","maxLevel":0}}
+{"key":"bard-spellcasting/cantrips","at":5,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["bard"],"maxLevel":0}}
   chosen:
   options:
   held: vicious-mockery minor-illusion mage-hand
   taken: vicious-mockery minor-illusion mage-hand healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
-{"key":"bard-spellcasting/spells","at":5,"feature":"bard-spellcasting","choice":"spells","wanted":2,"swap":null,"spells":{"list":"bard","maxLevel":3}}
+{"key":"bard-spellcasting/spells","at":5,"feature":"bard-spellcasting","choice":"spells","wanted":2,"swap":null,"spells":{"lists":["bard"],"maxLevel":3}}
   chosen: hypnotic-pattern dispel-magic
   options:
   held: healing-word charm-person thunderwave sleep detect-magic shatter invisibility
   taken: vicious-mockery minor-illusion mage-hand healing-word charm-person thunderwave sleep detect-magic shatter invisibility sending
 ── 6
-{"key":"bard-spellcasting/cantrips","at":6,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"bard","maxLevel":0}}
+{"key":"bard-spellcasting/cantrips","at":6,"feature":"bard-spellcasting","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["bard"],"maxLevel":0}}
   chosen:
   options:
   held: vicious-mockery minor-illusion mage-hand
   taken: vicious-mockery minor-illusion mage-hand healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic sending
-{"key":"bard-spellcasting/spells","at":6,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"list":"bard","maxLevel":3}}
+{"key":"bard-spellcasting/spells","at":6,"feature":"bard-spellcasting","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["bard"],"maxLevel":3}}
   chosen: sending
   options:
   held: healing-word charm-person thunderwave sleep detect-magic shatter invisibility hypnotic-pattern dispel-magic

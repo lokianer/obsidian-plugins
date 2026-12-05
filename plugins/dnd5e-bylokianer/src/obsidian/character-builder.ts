@@ -1,8 +1,9 @@
 // The New character dialog, built like the spell builder: on the left the form — name and player,
-// species, background and class as tiles, the ability scores by one of four methods, one block per
-// open choice of creation and of level 1, the equipment — and on the right a live preview made of
-// the character sheet's own head, tiles and ability column, with what is still missing. It hands
-// the finished draft over to be written as a `type: character` note; it never rewrites a note.
+// species, background and class as tiles (species and background with their book), the ability
+// scores by one of four methods, one block per open choice of creation and of level 1, the
+// equipment — and on the right a live preview made of the character sheet's own head, tiles and
+// ability column, with what is still missing. It hands the finished draft over to be written as a
+// `type: character` note; it never rewrites a note.
 
 import {
   ABILITIES,
@@ -13,10 +14,12 @@ import {
   levelOptions,
   local,
   type Rules,
+  sourceOf,
   type StartingChoose,
 } from '@obsidian-plugins/rules';
 import { type App, Component, Modal, Notice, Setting } from 'obsidian';
 
+import { bookTitle } from '../catalogue/books';
 import {
   type AbilityMethod,
   type CharacterDraft,
@@ -142,7 +145,7 @@ export class CharacterBuilderModal extends Modal {
   // ── the form ───────────────────────────────────────────────────────────────────────────────
 
   private renderForm(): void {
-    const { t, rules } = this.deps;
+    const { t, rules, lang } = this.deps;
     const form = this.formEl;
     const scroll = form.scrollTop;
     form.empty();
@@ -170,8 +173,9 @@ export class CharacterBuilderModal extends Modal {
     const species = this.tileGrid(form, 'species');
     for (const s of rules.data.species) {
       const sizes = s.size.map((id) => this.sizeName(id)).join(' / ');
-      tile(species, 'user', local(s.name, this.deps.lang), `${sizes}, ${this.feet(s.speed)}`, {
+      tile(species, 'user', local(s.name, lang), `${sizes}, ${this.feet(s.speed)}`, {
         selected: this.draft.species === s.id,
+        book: bookTitle(sourceOf(s), lang),
         click: () => this.set(() => (this.draft.species = s.id)),
       });
     }
@@ -179,23 +183,18 @@ export class CharacterBuilderModal extends Modal {
     this.head(form, t('characterBuilder.background'));
     const backgrounds = this.tileGrid(form, 'background');
     for (const b of rules.data.backgrounds) {
-      tile(
-        backgrounds,
-        'scroll',
-        local(b.name, this.deps.lang),
-        this.abilityList(b.abilities, ', '),
-        {
-          selected: this.draft.background === b.id,
-          click: () => this.set(() => this.choose('background', b.id)),
-        },
-      );
+      tile(backgrounds, 'scroll', local(b.name, lang), this.abilityList(b.abilities, ', '), {
+        selected: this.draft.background === b.id,
+        book: bookTitle(sourceOf(b), lang),
+        click: () => this.set(() => this.choose('background', b.id)),
+      });
     }
 
     this.head(form, t('characterBuilder.class'));
     const classes = this.tileGrid(form, 'class');
     for (const c of rules.data.classes) {
       const line = `${t('characterBuilder.hitDie', { n: c.hitDie })} · ${this.abilityList(c.primary, ' / ')}`;
-      tile(classes, 'swords', local(c.name, this.deps.lang), line, {
+      tile(classes, 'swords', local(c.name, lang), line, {
         selected: this.draft.class === c.id,
         click: () => this.set(() => this.choose('class', c.id)),
       });

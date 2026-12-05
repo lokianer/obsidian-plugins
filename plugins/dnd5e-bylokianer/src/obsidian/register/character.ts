@@ -8,8 +8,10 @@ import {
   canRest,
   type Coin,
   derive,
+  frhof,
   loadRules,
   local,
+  phb24,
   type Rules,
   srd52,
 } from '@obsidian-plugins/rules';
@@ -36,8 +38,9 @@ import { cryptoRandom } from '../deck-view';
 import { LevelUpModal } from '../level-up';
 import { newNote } from '../new-note';
 import { RestModal } from '../rest';
+import { catalogueSpells } from '../../catalogue/data';
 import { srdSpells } from '../../spells/data';
-import type { SrdSpell } from '../../spells/model';
+import { spellResolver } from '../../spells/lookup';
 import { spellName } from '../../spells/meta';
 import type { Context } from './context';
 
@@ -73,10 +76,10 @@ function levelDialogs(ctx: Context, rules: () => Rules, render: Render) {
       at,
       rollHitDie: (sides) => roll(`1d${sides}`, cryptoRandom)?.total ?? 1,
       render,
-      save: async (entry) => {
+      save: async (entry, creation) => {
         let ok = false;
         await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-          ok = applyLevel(fm, entry, at, expected, rules());
+          ok = applyLevel(fm, entry, at, expected, rules(), creation);
         });
         if (!ok) new Notice(t('levelUp.changed'));
       },
@@ -259,7 +262,7 @@ export function registerCharacters(ctx: Context): void {
 function characterDeps(ctx: Context): CharacterDeps {
   const { app } = ctx.plugin;
   let loaded: Rules | null = null;
-  const rules = () => (loaded ??= loadRules([srd52()]));
+  const rules = () => (loaded ??= loadRules([srd52(), phb24(), frhof()]));
   const frontmatter = (file: TFile) => app.metadataCache.getFileCache(file)?.frontmatter;
   const render: Render = (markdown, target, component) =>
     void MarkdownRenderer.render(app, markdown, target, '', component);
@@ -309,7 +312,7 @@ function registerCharacterViews(ctx: Context, deps: CharacterDeps): void {
   const { app } = plugin;
   const { rules, render, frontmatter } = deps;
   const { levelUp, removeLevel } = deps.levels;
-  let spellsById: Map<string, SrdSpell> | null = null;
+  const findSpell = spellResolver(srdSpells, catalogueSpells);
   const rest = restDialog(ctx, rules);
   const write = inventoryWriter(ctx);
 
@@ -321,8 +324,7 @@ function registerCharacterViews(ctx: Context, deps: CharacterDeps): void {
         lang: ctx.lang,
         rules,
         spell: (id) => {
-          spellsById ??= new Map(srdSpells().map((s) => [s.index, s]));
-          const s = spellsById.get(id);
+          const s = findSpell(id);
           return s === undefined
             ? undefined
             : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };

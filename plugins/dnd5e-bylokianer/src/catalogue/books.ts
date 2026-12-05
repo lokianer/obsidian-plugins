@@ -116,3 +116,37 @@ export function booksOfEntry(
 ): string {
   return [source, ...(reprints ?? [])].map((b) => BOOKS[b][lang]).join(` ${or} `);
 }
+
+/** The title of a record's book: the SRD 5.2.1, a known book, or the key made readable. */
+export function bookTitle(source: string, lang: 'en' | 'de'): string {
+  if (source === 'srd-5.2.1') return 'SRD 5.2.1';
+  return isBookKey(source) ? BOOKS[source][lang] : readableId(source);
+}
+
+const SMALL_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'at',
+  'by',
+  'for',
+  'from',
+  'in',
+  'of',
+  'on',
+  'the',
+  'to',
+]);
+
+/**
+ * An id no data names, as words: `phb24/ray-of-sickness` → `Ray of Sickness` (a book prefix
+ * dropped, small words lower case after the first).
+ */
+export function readableId(id: string): string {
+  return id
+    .slice(id.lastIndexOf('/') + 1)
+    .split('-')
+    .filter((w) => w !== '')
+    .map((w, i) => (i > 0 && SMALL_WORDS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+}

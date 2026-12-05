@@ -110,11 +110,23 @@ export function itemName(entry: InventoryEntry, rules: Rules): Text {
   return name;
 }
 
-/** What Dexterity adds to an armour: all to light, at most its limit to medium, nothing to heavy (not even
- * a penalty). */
-export function dexPart(armor: ArmorDef, dex: number): number {
+/**
+ * What Dexterity adds to an armour: all to light, at most its limit to medium (or the highest
+ * `armor-dex-max` grant, when above it), nothing to heavy (not even a penalty).
+ */
+export function dexPart(
+  armor: ArmorDef,
+  dex: number,
+  grants: readonly { grant: Grant }[] = [],
+): number {
   if (armor.category === 'heavy') return 0;
-  return armor.dexMax === null ? dex : Math.min(dex, armor.dexMax);
+  if (armor.dexMax === null) return dex;
+  const max = grants.reduce(
+    (n, { grant }) =>
+      grant.kind === 'armor-dex-max' && armor.category === 'medium' ? Math.max(n, grant.value) : n,
+    armor.dexMax,
+  );
+  return Math.min(dex, max);
 }
 
 /** The most magic items the character can attune to: 3, or the highest `attunement` grant. */
@@ -277,7 +289,8 @@ export function inventoryEffects(
     rows.reduce<{ row: Row; total: number } | null>((top, row) => {
       if (!row.equipped || row.armor === undefined) return top;
       if ((row.armor.category === 'shield') !== shield) return top;
-      const total = (shield ? 2 : row.armor.ac + dexPart(row.armor, dex)) + row.plus + row.ownAc;
+      const total =
+        (shield ? 2 : row.armor.ac + dexPart(row.armor, dex, grants)) + row.plus + row.ownAc;
       return top === null || total > top.total ? { row, total } : top;
     }, null)?.row;
   const body = best(false);

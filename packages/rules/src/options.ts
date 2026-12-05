@@ -17,8 +17,16 @@ import {
 } from './collect';
 import type { Rules } from './data';
 import { derive, resolveAmount } from './derive';
-import { classLevelAt } from './lists';
-import type { Amount, Choice, OptionSource, Text } from './model';
+import { classLevelAt, spellLists } from './lists';
+import {
+  type Amount,
+  type Choice,
+  type FeatDef,
+  type OptionSource,
+  sourceOf,
+  SRD,
+  type Text,
+} from './model';
 import { maxSpellLevel } from './spellcasting';
 
 export interface ChoiceSlot {
@@ -37,19 +45,29 @@ export interface ChoiceSlot {
   wanted: number;
   /** What the entry holds for it now. */
   chosen: string[];
-  /** Every allowed value with its name; empty for spells (the plugin lists them). */
-  options: { id: string; name: Text }[];
+  /**
+   * Every allowed value with its name and book (`srd-5.2.1` for values that are no record); a
+   * subclass or feat with its record's summary. Empty for spells (the plugin lists them).
+   */
+  options: { id: string; name: Text; source: string; summary?: Text }[];
   /**
    * For choices with `replace: 'level'` at an entry that may replace: the values held before the
    * entry (earlier replacements applied) and the entry's current swap `[old, new]`, null if none.
    */
   replace?: { held: string[]; chosen: [string, string] | null };
   /**
-   * For spell choices: the class list, the highest level (0 for cantrips) and the ids of that list
-   * the character holds elsewhere, replacements applied, which the dialog hides; the slot's own
-   * `chosen` are not in `taken`.
+   * For spell choices: the class lists (every one for `any`), the highest level (0 for cantrips),
+   * the schools when the choice names them, and the ids of those lists the character holds
+   * elsewhere, replacements applied, which the dialog hides; the slot's own `chosen` are not in
+   * `taken`.
    */
-  spells?: { list: string; maxLevel: number; taken: string[]; from?: string[] };
+  spells?: {
+    lists: string[];
+    maxLevel: number;
+    taken: string[];
+    from?: string[];
+    school?: string[];
+  };
   /** For ability points: the most points one ability may take. */
   each?: number;
   /**
@@ -257,17 +275,18 @@ function withOptions(ctx: SlotCtx, slot: ChoiceSlot, p: Placed): ChoiceSlot | nu
   const from = choice.from;
   if ('abilities' in from && from.each !== undefined) slot.each = from.each;
   if ('spells' in from) {
-    const maxLevel = spellLevel(ctx, from.level, p);
+    const lists = spellLists(ctx.rules, from.spells);
     slot.spells = {
-      list: from.spells,
-      maxLevel,
-      taken: taken(ctx, from.spells, chosen, replace?.chosen ?? null),
+      lists,
+      maxLevel: spellLevel(ctx, from.level, p),
+      taken: taken(ctx, p.owner, lists, chosen, replace?.chosen ?? null),
+      ...(from.school === undefined ? {} : { school: from.school }),
     };
   } else if ('book' in from) {
     // Prepared from a spellbook: its spells as of the entry, within the class's slot levels.
     const { character, placed, at, level } = ctx;
     slot.spells = {
-      list: bookList(ctx, from.book, p.owner),
+      lists: bookLists(ctx, from.book, p.owner),
       maxLevel: spellLevel(ctx, 'leveled', p),
       taken: heldValues(character, p.owner, p.feature, choice, p.at).filter(
         (id) => !chosen.includes(id),
@@ -291,14 +310,31 @@ function withOptions(ctx: SlotCtx, slot: ChoiceSlot, p: Placed): ChoiceSlot | nu
   return slot;
 }
 
-/** The ids of a spell list held in any slot of the character, replacements applied, minus `own`. */
-function taken(ctx: SlotCtx, list: string, own: string[], swap: [string, string] | null): string[] {
+/**
+ * The ids held in any spell slot of the character sharing a list with `lists`, replacements
+ * applied, and the always-prepared spells (a class's or subclass's only for the slots of that
+ * class `owner`), minus `own`.
+ */
+function taken(
+  ctx: SlotCtx,
+  owner: string | null,
+  lists: readonly string[],
+  own: string[],
+  swap: [string, string] | null,
+): string[] {
   const all = new Set<string>();
   for (const p of ctx.placed) {
     for (const choice of p.feature.choices) {
-      if (!('spells' in choice.from) || choice.from.spells !== list) continue;
+      const from = choice.from;
+      if (!('spells' in from)) continue;
+      if (!spellLists(ctx.rules, from.spells).some((l) => lists.includes(l))) continue;
       for (const id of heldValues(ctx.character, p.owner, p.feature, choice, p.at)) all.add(id);
     }
+  }
+  // Always-prepared spells are not chosen again for the class that has them.
+  for (const { id, from } of ctx.sheet.granted) {
+    const cls = ctx.rules.class(from)?.id ?? ctx.rules.subclass(from)?.class ?? null;
+    if (cls === null || cls === owner) all.add(id);
   }
   // The entry's own swap: its new value is its own, the value it gives up is not offered again.
   if (swap !== null) {
@@ -308,17 +344,17 @@ function taken(ctx: SlotCtx, list: string, own: string[], swap: [string, string]
   return [...all].filter((id) => !own.includes(id));
 }
 
-/** The spell list of a class's spellbook choice. */
-function bookList(ctx: SlotCtx, book: string, owner: string | null): string {
+/** The spell lists of a class's spellbook choice. */
+function bookLists(ctx: SlotCtx, book: string, owner: string | null): string[] {
   for (const p of ctx.placed) {
     if (p.owner !== owner) continue;
     for (const choice of p.feature.choices) {
       if (`${p.feature.id}/${choice.id}` === book && 'spells' in choice.from) {
-        return choice.from.spells;
+        return spellLists(ctx.rules, choice.from.spells);
       }
     }
   }
-  return '';
+  return [];
 }
 
 /** The class's level when the entry `at` was taken; 0 for no class (creation). */
@@ -373,6 +409,10 @@ const HAS = new Map<Choice['gives'], (ctx: SlotCtx, id: string) => boolean>([
   ['skill', ({ sheet }, id) => (sheet.skills[id]?.rank ?? 0) >= 1],
   ['expertise', ({ sheet }, id) => sheet.skills[id]?.rank === 2],
   ['tool', ({ sheet }, id) => sheet.proficiencies.tool.includes(id)],
+  [
+    'skill-or-tool',
+    ({ sheet }, id) => (sheet.skills[id]?.rank ?? 0) >= 1 || sheet.proficiencies.tool.includes(id),
+  ],
   ['language', ({ sheet }, id) => sheet.proficiencies.language.includes(id)],
   ['mastery', ({ sheet }, id) => sheet.masteries.includes(id)],
   ['option', ({ options }, id) => options.has(id)],
@@ -382,7 +422,19 @@ const HAS = new Map<Choice['gives'], (ctx: SlotCtx, id: string) => boolean>([
 const has = (ctx: SlotCtx, choice: Choice, id: string): boolean =>
   HAS.get(choice.gives)?.(ctx, id) ?? false;
 
-const named = (id: string, name: Text | undefined): Option => ({ id, name: name ?? { en: id } });
+const named = (id: string, name: Text | undefined): Option => ({
+  id,
+  name: name ?? { en: id },
+  source: SRD,
+});
+
+/** A subclass or feat as an option: its name, book and summary. */
+const record = (r: { id: string; name: Text; source?: string; summary?: Text }): Option => ({
+  id: r.id,
+  name: r.name,
+  source: sourceOf(r),
+  ...(r.summary === undefined ? {} : { summary: r.summary }),
+});
 
 function offered(ctx: SlotCtx, choice: Choice): Option[] {
   const { rules, sheet } = ctx;
@@ -401,9 +453,13 @@ function offered(ctx: SlotCtx, choice: Choice): Option[] {
   }
   if ('feats' in from) return feat(ctx, from.feats);
   if ('subclasses' in from) {
-    return rules.data.subclasses
-      .filter((s) => s.class === from.subclasses)
-      .map((s) => named(s.id, s.name));
+    return rules.data.subclasses.filter((s) => s.class === from.subclasses).map(record);
+  }
+  if ('skillsOrTools' in from) {
+    return [
+      ...rules.data.skills.map((s) => named(s.id, s.name)),
+      ...rules.data.tools.map((t) => named(t.id, t.name)),
+    ];
   }
   if ('options' in from) return from.options.map((o) => named(o.id, o.name));
   if ('list' in from) return list(rules, choice, from.list);
@@ -411,19 +467,22 @@ function offered(ctx: SlotCtx, choice: Choice): Option[] {
 }
 
 function feat(ctx: SlotCtx, category: string): Option[] {
-  const score = (a: Ability) => ctx.sheet.abilities[a].score;
   return ctx.rules.data.feats
-    .filter((f) => f.category === category)
-    .filter((f) => {
-      const need = f.requires;
-      if (need?.level !== undefined && (ctx.at ?? ctx.level) < need.level) return false;
-      for (const a of ABILITIES) {
-        const min = need?.ability?.[a];
-        if (min !== undefined && score(a) < min) return false;
-      }
-      return true;
-    })
-    .map((f) => named(f.id, f.name));
+    .filter((f) => f.category === category && qualifies(ctx, f.requires))
+    .map(record);
+}
+
+/**
+ * Whether the character meets a feat's prerequisites: the level of the entry, its scores, training
+ * in the armour category, a spellcasting or Pact Magic feature.
+ */
+function qualifies(ctx: SlotCtx, need: FeatDef['requires']): boolean {
+  if (need === undefined) return true;
+  const { sheet } = ctx;
+  if (need.level !== undefined && (ctx.at ?? ctx.level) < need.level) return false;
+  if (ABILITIES.some((a) => sheet.abilities[a].score < (need.ability?.[a] ?? 0))) return false;
+  if (need.armor !== undefined && !sheet.proficiencies.armor.includes(need.armor)) return false;
+  return need.spellcasting !== true || sheet.spellcasting.length > 0;
 }
 
 function list(rules: Rules, choice: Choice, ids: string[]): Option[] {

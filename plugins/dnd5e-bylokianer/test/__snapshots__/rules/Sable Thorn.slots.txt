@@ -2,6 +2,9 @@
 {"key":"tiefling-fiendish-legacy/legacy","at":null,"feature":"tiefling-fiendish-legacy","choice":"legacy","wanted":1}
   chosen: tiefling-legacy-infernal
   options: tiefling-legacy-abyssal tiefling-legacy-chthonic tiefling-legacy-infernal
+{"key":"tiefling-fiendish-legacy/ability","at":null,"feature":"tiefling-fiendish-legacy","choice":"ability","wanted":1}
+  chosen:
+  options: tiefling-ability-int tiefling-ability-wis tiefling-ability-cha
 {"key":"origin-languages/languages","at":null,"feature":"origin-languages","choice":"languages","wanted":2}
   chosen: elvish goblin
   options: common-sign-language draconic dwarvish elvish giant gnomish goblin halfling orc
@@ -15,46 +18,46 @@
 {"key":"warlock-eldritch-invocations/invocations","at":1,"feature":"warlock-eldritch-invocations","choice":"invocations","wanted":1}
   chosen: warlock-invocation-pact-of-the-tome
   options: warlock-invocation-pact-of-the-blade warlock-invocation-pact-of-the-chain warlock-invocation-pact-of-the-tome
-{"key":"warlock-pact-magic/cantrips","at":1,"feature":"warlock-pact-magic","choice":"cantrips","wanted":2,"spells":{"list":"warlock","maxLevel":0}}
+{"key":"warlock-pact-magic/cantrips","at":1,"feature":"warlock-pact-magic","choice":"cantrips","wanted":2,"spells":{"lists":["warlock"],"maxLevel":0}}
   chosen: eldritch-blast chill-touch
   options:
-  taken: mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell
-{"key":"warlock-pact-magic/spells","at":1,"feature":"warlock-pact-magic","choice":"spells","wanted":2,"spells":{"list":"warlock","maxLevel":1}}
+  taken: mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
+{"key":"warlock-pact-magic/spells","at":1,"feature":"warlock-pact-magic","choice":"spells","wanted":2,"spells":{"lists":["warlock"],"maxLevel":1}}
   chosen: hellish-rebuke charm-person
   options:
-  taken: eldritch-blast chill-touch mage-hand expeditious-retreat misty-step hold-person counterspell
+  taken: eldritch-blast chill-touch mage-hand expeditious-retreat misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
 ── 2
 {"key":"warlock-eldritch-invocations/invocations","at":2,"feature":"warlock-eldritch-invocations","choice":"invocations","wanted":2,"swap":null}
   chosen: warlock-invocation-agonizing-blast warlock-invocation-devils-sight
   options: warlock-invocation-agonizing-blast warlock-invocation-devils-sight warlock-invocation-eldritch-spear warlock-invocation-lessons-of-the-first-ones warlock-invocation-mask-of-many-faces warlock-invocation-misty-visions warlock-invocation-otherworldly-leap
   options: warlock-invocation-pact-of-the-blade warlock-invocation-pact-of-the-chain warlock-invocation-repelling-blast
   held: warlock-invocation-pact-of-the-tome
-{"key":"warlock-pact-magic/cantrips","at":2,"feature":"warlock-pact-magic","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"warlock","maxLevel":0}}
+{"key":"warlock-pact-magic/cantrips","at":2,"feature":"warlock-pact-magic","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["warlock"],"maxLevel":0}}
   chosen:
   options:
   held: eldritch-blast chill-touch
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell
-{"key":"warlock-pact-magic/spells","at":2,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"list":"warlock","maxLevel":1}}
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
+{"key":"warlock-pact-magic/spells","at":2,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["warlock"],"maxLevel":1}}
   chosen: expeditious-retreat
   options:
   held: hellish-rebuke charm-person
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person misty-step hold-person counterspell
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
 ── 3
 {"key":"warlock-eldritch-invocations/invocations","at":3,"feature":"warlock-eldritch-invocations","choice":"invocations","wanted":0,"swap":null}
   chosen:
   options: warlock-invocation-eldritch-spear warlock-invocation-lessons-of-the-first-ones warlock-invocation-mask-of-many-faces warlock-invocation-misty-visions warlock-invocation-otherworldly-leap warlock-invocation-pact-of-the-blade warlock-invocation-pact-of-the-chain
   options: warlock-invocation-repelling-blast
   held: warlock-invocation-pact-of-the-tome warlock-invocation-agonizing-blast warlock-invocation-devils-sight
-{"key":"warlock-pact-magic/cantrips","at":3,"feature":"warlock-pact-magic","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"warlock","maxLevel":0}}
+{"key":"warlock-pact-magic/cantrips","at":3,"feature":"warlock-pact-magic","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["warlock"],"maxLevel":0}}
   chosen:
   options:
   held: eldritch-blast chill-touch
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell
-{"key":"warlock-pact-magic/spells","at":3,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"list":"warlock","maxLevel":2}}
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
+{"key":"warlock-pact-magic/spells","at":3,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["warlock"],"maxLevel":2}}
   chosen: misty-step
   options:
   held: hellish-rebuke charm-person expeditious-retreat
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat hold-person counterspell
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
 {"key":"warlock-subclass/subclass","at":3,"feature":"warlock-subclass","choice":"subclass","wanted":1}
   chosen: warlock/fiend-patron
   options: warlock/fiend-patron
@@ -64,16 +67,16 @@
   options: warlock-invocation-eldritch-spear warlock-invocation-lessons-of-the-first-ones warlock-invocation-mask-of-many-faces warlock-invocation-misty-visions warlock-invocation-otherworldly-leap warlock-invocation-pact-of-the-blade warlock-invocation-pact-of-the-chain
   options: warlock-invocation-repelling-blast
   held: warlock-invocation-pact-of-the-tome warlock-invocation-agonizing-blast warlock-invocation-devils-sight
-{"key":"warlock-pact-magic/cantrips","at":4,"feature":"warlock-pact-magic","choice":"cantrips","wanted":1,"swap":null,"spells":{"list":"warlock","maxLevel":0}}
+{"key":"warlock-pact-magic/cantrips","at":4,"feature":"warlock-pact-magic","choice":"cantrips","wanted":1,"swap":null,"spells":{"lists":["warlock"],"maxLevel":0}}
   chosen: mage-hand
   options:
   held: eldritch-blast chill-touch
-  taken: eldritch-blast chill-touch hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell
-{"key":"warlock-pact-magic/spells","at":4,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"list":"warlock","maxLevel":2}}
+  taken: eldritch-blast chill-touch hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
+{"key":"warlock-pact-magic/spells","at":4,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["warlock"],"maxLevel":2}}
   chosen: hold-person
   options:
   held: hellish-rebuke charm-person expeditious-retreat misty-step
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step counterspell
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
 {"key":"warlock-asi-4/feat","at":4,"feature":"warlock-asi-4","choice":"feat","wanted":1}
   chosen: ability-score-improvement
   options: ability-score-improvement grappler
@@ -87,14 +90,14 @@
   options: warlock-invocation-lessons-of-the-first-ones warlock-invocation-mask-of-many-faces warlock-invocation-master-of-myriad-forms warlock-invocation-misty-visions warlock-invocation-one-with-shadows warlock-invocation-otherworldly-leap warlock-invocation-pact-of-the-blade
   options: warlock-invocation-pact-of-the-chain warlock-invocation-repelling-blast
   held: warlock-invocation-pact-of-the-tome warlock-invocation-agonizing-blast warlock-invocation-devils-sight
-{"key":"warlock-pact-magic/cantrips","at":5,"feature":"warlock-pact-magic","choice":"cantrips","wanted":0,"swap":null,"spells":{"list":"warlock","maxLevel":0}}
+{"key":"warlock-pact-magic/cantrips","at":5,"feature":"warlock-pact-magic","choice":"cantrips","wanted":0,"swap":null,"spells":{"lists":["warlock"],"maxLevel":0}}
   chosen:
   options:
   held: eldritch-blast chill-touch mage-hand
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell
-{"key":"warlock-pact-magic/spells","at":5,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"list":"warlock","maxLevel":3}}
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person counterspell fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
+{"key":"warlock-pact-magic/spells","at":5,"feature":"warlock-pact-magic","choice":"spells","wanted":1,"swap":null,"spells":{"lists":["warlock"],"maxLevel":3}}
   chosen: counterspell
   options:
   held: hellish-rebuke charm-person expeditious-retreat misty-step hold-person
-  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person
+  taken: eldritch-blast chill-touch mage-hand hellish-rebuke charm-person expeditious-retreat misty-step hold-person fire-bolt darkness thaumaturgy burning-hands command scorching-ray suggestion fireball stinking-cloud
 ── rest

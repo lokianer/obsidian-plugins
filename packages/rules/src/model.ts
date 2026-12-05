@@ -15,6 +15,12 @@ export function local(text: Text, lang: 'en' | 'de'): string {
   return lang === 'de' && text.de !== undefined && text.de.trim() !== '' ? text.de : text.en;
 }
 
+/** The SRD the records without a `source` come from. */
+export const SRD = 'srd-5.2.1';
+
+/** The book a record comes from: its `source`, the SRD when it names none. */
+export const sourceOf = (record: { source?: string }): string => record.source ?? SRD;
+
 /**
  * A number that may depend on the character: fixed, an ability's modifier, the proficiency bonus,
  * or by class level (index 0 = level 1; 20 entries).
@@ -49,6 +55,21 @@ export type Grant =
   | { kind: 'attunement'; max: number }
   /** A bonus to attack rolls with ranged or melee weapons (Archery). */
   | { kind: 'attack-bonus'; value: number; ranged: boolean }
+  /**
+   * A bonus to the damage of attacks with weapons that have `property` and are ranged (or melee)
+   * as `ranged` says; a part left out matches every weapon.
+   */
+  | { kind: 'damage-bonus'; value: Amount; weapon: { property?: string; ranged?: boolean } }
+  /** Medium armour adds Dexterity up to `value` instead of its own cap. */
+  | { kind: 'armor-dex-max'; value: number }
+  /**
+   * Spells always prepared, outside the prepared number: from the owner's level `level` on (the
+   * class level for class and subclass features, the character level otherwise). Cast with
+   * `ability`, else the record's `spell-ability`, else the owning class's spellcasting ability.
+   */
+  | { kind: 'spells'; at: { level: number; ids: string[] }[]; ability?: Ability }
+  /** The ability the `spells` grants of the same record are cast with, when they name none. */
+  | { kind: 'spell-ability'; ability: Ability }
   | { kind: 'resistance'; ids: string[] }
   /** A number or die the class table scales by level: Sneak Attack, Martial Arts, Rage Damage. */
   | { kind: 'scale'; id: string; name: Text; values: (number | string)[] }
@@ -86,12 +107,17 @@ export type Grant =
 export type OptionSource =
   /** Skills: any, these, or (for expertise) the ones the character is proficient in. */
   | { skills: 'any' | 'proficient' | string[] }
+  /** Any skill or any tool (a `skill-or-tool` choice). */
+  | { skillsOrTools: 'any' }
   /** One ability per point; `count` is the number of points; `each` is the most points one ability may take. */
   | { abilities: Ability[]; max?: number; each?: number }
   | { feats: FeatCategory }
   | { subclasses: string }
-  /** Spells of a class list: its cantrips, its leveled spells, or spells of exactly one level. */
-  | { spells: string; level: 'cantrip' | 'leveled' | number }
+  /**
+   * Spells of a class list, of several, or of every one (the string `any`): their cantrips, their
+   * leveled spells, or spells of exactly one level; of the schools in `school` only, when given.
+   */
+  | { spells: string | string[]; level: 'cantrip' | 'leveled' | number; school?: string[] }
   /**
    * The spells in a spellbook: the key (`<feature id>/<choice id>`) of a `spellbook` choice of the
    * same class. Only what the book holds as of the entry may be chosen.
@@ -114,6 +140,8 @@ export interface Choice {
     | 'skill'
     | 'expertise'
     | 'tool'
+    /** A skill or a tool, told apart by its id. */
+    | 'skill-or-tool'
     | 'language'
     | 'ability'
     | 'feat'
@@ -148,6 +176,8 @@ export interface Feature {
   requires?: { level?: number; option?: string };
   grants: Grant[];
   choices: Choice[];
+  /** Its effect changes a number the grants do not cover: the sheet says it is not calculated. */
+  partial?: boolean;
 }
 
 export type FeatCategory = 'origin' | 'general' | 'fighting-style' | 'epic-boon';
@@ -193,6 +223,8 @@ export interface SubclassDef {
   name: Text;
   /** The book: `srd-5.2.1`, `phb24`, … */
   source: string;
+  /** A book record's own-words summary; absent for SRD records. */
+  summary?: Text;
   features: Feature[];
 }
 
@@ -202,6 +234,10 @@ export interface SpeciesDef {
   name: Text;
   size: string[];
   speed: number;
+  /** The book; absent for the SRD (`sourceOf`). */
+  source?: string;
+  /** A book record's own-words summary; absent for SRD records. */
+  summary?: Text;
   features: Feature[];
 }
 
@@ -213,6 +249,10 @@ export interface BackgroundDef {
   abilities: Ability[];
   /** Its origin feat (2024), or '' . */
   feat: string;
+  /** The book; absent for the SRD (`sourceOf`). */
+  source?: string;
+  /** A book record's own-words summary; absent for SRD records. */
+  summary?: Text;
   features: Feature[];
   /** Its starting equipment options (2024). */
   equipment?: StartingOption[];
@@ -224,7 +264,20 @@ export interface FeatDef {
   name: Text;
   category: FeatCategory;
   repeatable: boolean;
-  requires?: { level?: number; ability?: Partial<Record<Ability, number>> };
+  /**
+   * Its prerequisites: a character level, ability scores, training in an armour category, any
+   * spellcasting or Pact Magic feature.
+   */
+  requires?: {
+    level?: number;
+    ability?: Partial<Record<Ability, number>>;
+    armor?: ArmorDef['category'];
+    spellcasting?: true;
+  };
+  /** The book; absent for the SRD (`sourceOf`). */
+  source?: string;
+  /** A book record's own-words summary; absent for SRD records. */
+  summary?: Text;
   features: Feature[];
 }
 

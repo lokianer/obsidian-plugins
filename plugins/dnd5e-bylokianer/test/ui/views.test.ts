@@ -67,7 +67,10 @@ import type { RulesSetting } from '../../src/catalogue/books';
 import { ownMonster } from '../../src/monsters/own';
 import { srdMonsters } from '../../src/monsters/data';
 import { srdSpells } from '../../src/spells/data';
-import { derive, type LevelEntry, loadRules, srd52 } from '@obsidian-plugins/rules';
+import { derive, type LevelEntry, loadRules, type Rules, srd52 } from '@obsidian-plugins/rules';
+import { bookRules } from '../book-fixture';
+import { catalogueSpells } from '../../src/catalogue/data';
+import { spellResolver } from '../../src/spells/lookup';
 import { readCharacter, sheetData } from '../../src/character/note';
 import { LevelUpModal, type LevelUpDeps } from '../../src/obsidian/level-up';
 import { CharacterSheetView } from '../../src/obsidian/character-sheet-view';
@@ -3402,6 +3405,7 @@ describe('dice', () => {
 
 describe('character sheet', () => {
   const rules = loadRules([srd52()]);
+  const findSpell = spellResolver(srdSpells, catalogueSpells);
   const PARTY_DIR = 'Silverstadt/Party';
   const front = (name: string) => {
     const fm = notes.find((n) => n.path === `${PARTY_DIR}/${name}.md`)?.frontmatter;
@@ -3412,6 +3416,7 @@ describe('character sheet', () => {
     name: string,
     lang: 'en' | 'de' = 'en',
     fm: Record<string, unknown> = front(name),
+    ruleSet: Rules = rules,
   ) => {
     const roll = vi.fn();
     const openNote = vi.fn();
@@ -3427,14 +3432,14 @@ describe('character sheet', () => {
     const view = new CharacterSheetView({} as WorkspaceLeaf, {
       t: createT(lang),
       lang: () => lang,
-      rules: () => rules,
+      rules: () => ruleSet,
       spell: (id) => {
-        const s = srdSpells().find((x) => x.index === id);
+        const s = findSpell(id);
         return s === undefined
           ? undefined
           : { name: { en: s.name, de: spellName(s, 'de') }, level: s.level };
       },
-      load: (p) => Promise.resolve(sheetData(p, fm, rules)),
+      load: (p) => Promise.resolve(sheetData(p, fm, ruleSet)),
       roll,
       openNote,
       onChange: () => () => undefined,
@@ -4651,6 +4656,132 @@ describe('character sheet', () => {
       });
     });
   });
+
+  describe('book features and granted spells (C6)', () => {
+    /** A hand-made cleric 3 of the subclass, Wisdom 16: spell save DC 13, spell attack +5. */
+    const cleric = (subclass: string): Record<string, unknown> => ({
+      type: 'character',
+      rules: '2024',
+      species: 'human',
+      background: 'acolyte',
+      abilities: { str: 10, dex: 12, con: 14, int: 10, wis: 16, cha: 13 },
+      choices: {},
+      levels: [1, 2, 3].map((n) => ({
+        class: 'cleric',
+        hp: n === 1 ? 'max' : 'average',
+        choices: n === 3 ? { 'cleric-subclass/subclass': [subclass] } : {},
+      })),
+    });
+    const granted = (el: HTMLElement) =>
+      [...el.querySelectorAll('.dnd5e-cs-granted')].map((g) => [
+        g.querySelector('.dnd5e-cs-granted-from')?.textContent,
+        ...texts(g, '.dnd5e-cs-spell'),
+      ]);
+
+    it('lists the always-prepared spells with their DC and attack', async () => {
+      const { el } = await open('Mara', 'en', cleric('cleric/life-domain'));
+      tab(el, 'Spells');
+      expect(texts(el, '.dnd5e-cs-granted-head')).toEqual(['Always prepared']);
+      expect(granted(el)).toEqual([
+        [
+          'Life Domain · Spell save DC 13 · Spell attack +5',
+          // By spell level.
+          'Bless',
+          'Cure Wounds',
+          'Aid',
+          'Lesser Restoration',
+        ],
+      ]);
+    });
+
+    it("shows Sable's tiefling and Fiend spells, also in German", async () => {
+      const { el } = await open('Sable Thorn', 'de');
+      tab(el, 'Zauber');
+      // The brief said "Immer vorbereitet"; the official German SRD 5.2.1 term is "stets vorbereitet".
+      expect(texts(el, '.dnd5e-cs-granted-head')).toEqual(['Stets vorbereitet']);
+      const groups = granted(el);
+      expect(groups.map((g) => g[0])).toEqual([
+        'Tiefling · Zauber-SG 14 · Zauberangriff +7',
+        'Unhold-Schutzherr · Zauber-SG 14 · Zauberangriff +7',
+      ]);
+      expect(groups[0]).toContain('Feuerpfeil');
+    });
+
+    it('names a spell the SRD 5.1 index lacks from the catalogue, else from its id', async () => {
+      const fm = structuredClone(front('Sable Thorn'));
+      const first = (fm.levels as { choices: Record<string, string[]> }[])[0]!;
+      first.choices['warlock-pact-magic/cantrips'] = [
+        ...first.choices['warlock-pact-magic/cantrips']!,
+        'gloam-whisper',
+      ];
+      const { el } = await open('Sable Thorn', 'en', fm);
+      tab(el, 'Spells');
+      const spells = texts(el, '.dnd5e-cs-spell-group .dnd5e-cs-spell');
+      expect(spells).toContain('Hex');
+      expect(spells).toContain('Gloam Whisper');
+      expect(spells).not.toContain('hex');
+      const de = await open('Sable Thorn', 'de', fm);
+      tab(de.el, 'Zauber');
+      expect(texts(de.el, '.dnd5e-cs-spell-group .dnd5e-cs-spell')).toContain('Verhexen');
+    });
+
+    it('marks a feature that is not fully calculated, and names the book of its group', async () => {
+      const { el } = await open('Mara', 'en', cleric('cleric/gloom-lantern-domain'), bookRules());
+      tab(el, 'Features');
+      const group = [...el.querySelectorAll('.dnd5e-cs-feature-group')].find(
+        (g) => g.querySelector('.dnd5e-section-head')?.textContent === 'Gloom Lantern Domain',
+      );
+      expect(group?.querySelector('.dnd5e-cs-feature-book')?.textContent).toBe(
+        "Player's Handbook (2024)",
+      );
+      const glow = group?.querySelector('.dnd5e-cs-feature');
+      expect(glow?.querySelector('summary')?.textContent).toBe('Lantern Glownot calculated');
+      const mark = glow?.querySelector<HTMLElement>('.dnd5e-cs-partial');
+      expect(mark?.textContent).toBe('not calculated');
+      expect(mark?.getAttribute('aria-label')).toBe(
+        "Not calculated: part of this feature's effect",
+      );
+      expect(mark?.getAttribute('title')).toBe("Not calculated: part of this feature's effect");
+      expect(texts(glow!, '.dnd5e-cs-library-hint')).toEqual([
+        'Summary — a library note adds the full text.',
+      ]);
+      // SRD groups carry no book, and SRD features no mark.
+      expect(el.querySelectorAll('.dnd5e-cs-feature-book')).toHaveLength(1);
+      expect(el.querySelectorAll('.dnd5e-cs-partial')).toHaveLength(1);
+    });
+
+    it('speaks German on book features, with the English name where the German is missing', async () => {
+      const { el } = await open('Mara', 'de', cleric('cleric/gloom-lantern-domain'), bookRules());
+      tab(el, 'Merkmale');
+      expect(texts(el, '.dnd5e-cs-feature-book')).toEqual(['Spielerhandbuch (2024)']);
+      expect(texts(el, '.dnd5e-section-head')).toContain('Domäne der Dämmerlaterne');
+      expect(texts(el, '.dnd5e-cs-partial')).toEqual(['nicht berechnet']);
+      expect(texts(el, '.dnd5e-cs-feature summary')).toContain('Lantern Glownicht berechnet');
+    });
+
+    it('names a choice not made yet in words, and opens level 1 again to make it', async () => {
+      const fm = structuredClone(front('Sable Thorn'));
+      delete (fm.choices as Record<string, unknown>)['tiefling-fiendish-legacy/ability'];
+      const { el, levelUp } = await open('Sable Thorn', 'en', fm);
+      expect(texts(el, '.dnd5e-cs-warning')).toEqual([
+        'Not chosen yet: Tiefling · Spellcasting AbilityChoose now',
+      ]);
+      el.querySelector('.dnd5e-cs-choose-missing')?.dispatchEvent(new MouseEvent('click'));
+      expect(levelUp).toHaveBeenCalledWith('Silverstadt/Party/Sable Thorn.md', 1);
+      const de = await open('Sable Thorn', 'de', fm);
+      expect(texts(de.el, '.dnd5e-cs-warning')[0]).toBe(
+        'Noch nicht gewählt: Tiefling · Attribut zum ZauberwirkenJetzt wählen',
+      );
+    });
+
+    it('names a level choice with its level', async () => {
+      const fm = structuredClone(front('Wren Ashdown'));
+      const levels = fm.levels as { choices?: Record<string, unknown> }[];
+      delete levels[3]!.choices!['bard-asi-4/feat'];
+      const { el } = await open('Wren Ashdown', 'en', fm);
+      expect(texts(el, '.dnd5e-cs-warning')).toEqual(['Not chosen yet: Level 4: Bard · Feat']);
+    });
+  });
 });
 
 describe('level up', () => {
@@ -4667,10 +4798,13 @@ describe('level up', () => {
     options: {
       edit?: (fm: Record<string, unknown>) => void;
       lang?: 'en' | 'de';
-      save?: (entry: LevelEntry) => Promise<void>;
+      save?: (entry: LevelEntry, creation?: Record<string, string[]>) => Promise<void>;
+      /** A hand-made note instead of the example vault's. */
+      fm?: Record<string, unknown>;
+      rules?: Rules;
     } = {},
   ) {
-    const fm = front(name);
+    const fm = options.fm ?? front(name);
     options.edit?.(fm);
     const character = readCharacter(fm);
     if (character === null) throw new Error(`${name} is not built`);
@@ -4679,16 +4813,16 @@ describe('level up', () => {
     const deps: LevelUpDeps = {
       t: createT(lang),
       lang,
-      rules,
+      rules: options.rules ?? rules,
       spells: srdSpells(),
       name,
       character,
       at,
       rollHitDie: () => 3,
       render: (markdown, target) => void (target.textContent = markdown),
-      save: (entry) => {
+      save: (entry, creation) => {
         saved.push(structuredClone(entry));
-        return options.save?.(entry) ?? Promise.resolve();
+        return options.save?.(entry, creation) ?? Promise.resolve();
       },
     };
     const modal = new LevelUpModal(app, deps);
@@ -4839,6 +4973,128 @@ describe('level up', () => {
     expect(texts(el, '.dnd5e-lu-warnings li')).toEqual(['Stufe 5: neu wählen']);
     expect(save()?.disabled).toBe(false);
   });
+
+  describe('book options (C6)', () => {
+    const SUBCLASS = 'cleric-subclass/subclass';
+    /** A hand-made cleric of `n` levels; the choices do not matter for the subclass slot. */
+    const cleric = (n: number, subclass?: string): Record<string, unknown> => ({
+      type: 'character',
+      rules: '2024',
+      species: 'human',
+      background: 'acolyte',
+      abilities: { str: 10, dex: 12, con: 14, int: 10, wis: 16, cha: 13 },
+      choices: {},
+      levels: Array.from({ length: n }, (_, i) => ({
+        class: 'cleric',
+        hp: i === 0 ? 'max' : 'average',
+        choices: i === 2 && subclass !== undefined ? { [SUBCLASS]: [subclass] } : {},
+      })),
+    });
+    const open = (lang: 'en' | 'de' = 'en', fm = cleric(2), at = 3) => {
+      const d = dialog('Mara', at, { fm, rules: bookRules(), lang });
+      const tilesOf = () => [
+        ...(d.slot(SUBCLASS)?.querySelectorAll<HTMLElement>('.dnd5e-npc-tile') ?? []),
+      ];
+      const tileOf = (name: string) =>
+        tilesOf().find((t) => t.querySelector('.dnd5e-npc-tile-name')?.textContent === name);
+      const book = (title: string) =>
+        [...d.el.querySelectorAll('.dnd5e-lu-books .dnd5e-pill')].find(
+          (p) => p.textContent === title,
+        );
+      return { ...d, tilesOf, tileOf, book };
+    };
+    const PHB = "Player's Handbook (2024)";
+
+    it('shows the subclasses as tiles with summary and book, and a Books row', () => {
+      const { el, tilesOf, tileOf } = open();
+      expect(tilesOf().map((t) => t.querySelector('.dnd5e-npc-tile-name')?.textContent)).toEqual([
+        'Life Domain',
+        'Gloom Lantern Domain',
+      ]);
+      const gloom = tileOf('Gloom Lantern Domain');
+      expect(gloom?.querySelector('.dnd5e-npc-tile-line')?.textContent).toBe(
+        'A made-up domain of shaded light.',
+      );
+      expect(gloom?.querySelector('.dnd5e-npc-tile-book')?.textContent).toBe(PHB);
+      // The line is clamped to two lines: the whole summary as tooltip and in the label.
+      expect(gloom?.getAttribute('title')).toBe('A made-up domain of shaded light.');
+      expect(gloom?.getAttribute('aria-label')).toBe(
+        `Gloom Lantern Domain: A made-up domain of shaded light. (${PHB})`,
+      );
+      // An SRD subclass has no summary: its first feature's text, cut to one line.
+      const life = tileOf('Life Domain');
+      expect(life?.querySelector('.dnd5e-npc-tile-line')?.textContent).toMatch(/^When a spell/);
+      expect(life?.querySelector('.dnd5e-npc-tile-book')?.textContent).toBe('SRD 5.2.1');
+      expect(texts(el, '.dnd5e-lu-books-head')).toEqual(['Books']);
+      expect(texts(el, '.dnd5e-lu-books .dnd5e-pill')).toEqual(['SRD 5.2.1', PHB]);
+      expect(texts(el, '.dnd5e-lu-books .dnd5e-pill.is-active')).toEqual(['SRD 5.2.1', PHB]);
+    });
+
+    it('hides the tiles of an unticked book, and says so when a choice has none left', () => {
+      const { el, click, tileOf, tilesOf, book, slot } = open();
+      click(book(PHB));
+      expect(tileOf('Gloom Lantern Domain')).toBeUndefined();
+      expect(tileOf('Life Domain')).toBeDefined();
+      expect(texts(el, '.dnd5e-lu-books .dnd5e-pill.is-active')).toEqual(['SRD 5.2.1']);
+      click(book('SRD 5.2.1'));
+      expect(tilesOf()).toHaveLength(0);
+      expect(texts(slot(SUBCLASS)!, '.dnd5e-cb-hint')).toEqual(['No option in the books chosen.']);
+      click(book(PHB));
+      expect(tilesOf()).toHaveLength(1);
+    });
+
+    it('keeps a chosen tile of an unticked book, selected, and saves it', async () => {
+      const { click, tileOf, book, save, saved, slot } = open();
+      click(tileOf('Gloom Lantern Domain'));
+      click(book(PHB));
+      click(book('SRD 5.2.1'));
+      const gloom = tileOf('Gloom Lantern Domain');
+      expect(gloom?.classList.contains('is-selected')).toBe(true);
+      expect(tileOf('Life Domain')).toBeUndefined();
+      // Level 3 also adds a prepared spell.
+      click(slot('cleric-spellcasting/spells')?.querySelector('.dnd5e-pill:not(.is-active)'));
+      click(save());
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+      expect(saved[0]?.choices[SUBCLASS]).toEqual(['cleric/gloom-lantern-domain']);
+    });
+
+    it('speaks German, the book titles included', () => {
+      const { el, tileOf } = open('de');
+      expect(texts(el, '.dnd5e-lu-books-head')).toEqual(['Bücher']);
+      const gloom = tileOf('Domäne der Dämmerlaterne');
+      expect(gloom?.querySelector('.dnd5e-npc-tile-line')?.textContent).toBe(
+        'Eine erfundene Domäne gedämpften Lichts.',
+      );
+      expect(gloom?.querySelector('.dnd5e-npc-tile-book')?.textContent).toBe(
+        'Spielerhandbuch (2024)',
+      );
+    });
+
+    it('shows no Books row while every option comes from one book', () => {
+      const { el } = dialog('Mara', 3, { fm: cleric(2) });
+      expect(el.querySelector('.dnd5e-lu-books')).toBeNull();
+      expect(el.querySelectorAll('.dnd5e-cb-tiles .dnd5e-npc-tile')).toHaveLength(1);
+    });
+  });
+
+  it('chooses an open creation choice with level 1 again, named in words', async () => {
+    const ABILITY = 'tiefling-fiendish-legacy/ability';
+    let creation: Record<string, string[]> | undefined;
+    const { el, click, slot, save } = dialog('Sable Thorn', 1, {
+      edit: (fm) => delete (fm.choices as Record<string, unknown>)[ABILITY],
+      save: (_, c) => {
+        creation = c;
+        return Promise.resolve();
+      },
+    });
+    expect(texts(el, '.dnd5e-cb-problems li')).toEqual([
+      'Choose 1 more: Fiendish Legacy · Spellcasting Ability',
+    ]);
+    click(slot(ABILITY)?.querySelector('.dnd5e-pill[data-id="tiefling-ability-cha"]'));
+    click(save());
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    expect(creation).toEqual({ [ABILITY]: ['tiefling-ability-cha'] });
+  });
 });
 
 describe('character builder', () => {
@@ -4847,12 +5103,13 @@ describe('character builder', () => {
   function builder(
     createDep?: (draft: CharacterDraft) => Promise<string>,
     openDep: (path: string) => Promise<void> = () => Promise.resolve(),
+    ruleSet: Rules = rules,
   ) {
     const created: CharacterDraft[] = [];
     const modal = new CharacterBuilderModal(app, {
       t: createT('de'),
       lang: 'de',
-      rules,
+      rules: ruleSet,
       spells: srdSpells(),
       roll: () => 4,
       render: (markdown, target) => void (target.textContent = markdown),
@@ -4884,7 +5141,7 @@ describe('character builder', () => {
         const open = slots().find((s) => Number(s.dataset.chosen) < Number(s.dataset.wanted));
         if (open === undefined) return;
         const next = open.querySelector<HTMLButtonElement>(
-          '.dnd5e-cb-plus:not(:disabled), .dnd5e-cb-pills .dnd5e-pill:not(.is-active)',
+          '.dnd5e-cb-plus:not(:disabled), .dnd5e-cb-pills .dnd5e-pill:not(.is-active), .dnd5e-cb-tiles .dnd5e-npc-tile:not(.is-selected)',
         );
         if (next === null) throw new Error(`cannot fill ${open.dataset.key}`);
         click(next);
@@ -5128,6 +5385,25 @@ describe('character builder', () => {
     expect(texts(el, '.dnd5e-cb-points')[0]).toBe('Noch 27 Punkte');
     click(el.querySelector('.dnd5e-cb-ability-plus'));
     expect(texts(el, '.dnd5e-cb-points')[0]).toBe('Noch 26 Punkte');
+  });
+
+  it('names the book on the species, background and origin-feat tiles (C6)', () => {
+    const { el, click, tileOf } = builder(undefined, undefined, bookRules());
+    const book = (tile: Element | undefined) =>
+      tile?.querySelector('.dnd5e-npc-tile-book')?.textContent;
+    // No German name: the English one.
+    expect(book(tileOf('species', 'Ember Folk'))).toBe('Forgotten Realms: Helden von Faerûn');
+    expect(book(tileOf('species', 'Mensch'))).toBe('SRD 5.2.1');
+    expect(book(tileOf('background', 'Akolyth'))).toBe('SRD 5.2.1');
+    expect(el.querySelector('.dnd5e-cb-class .dnd5e-npc-tile-book')).toBeNull();
+    click(tileOf('species', 'Mensch'));
+    const feats = el.querySelector('.dnd5e-cb-slot[data-key="human-versatile/feat"]');
+    const tiles = [...(feats?.querySelectorAll('.dnd5e-cb-tiles .dnd5e-npc-tile') ?? [])];
+    expect(tiles.length).toBeGreaterThan(1);
+    expect(tiles.every((t) => book(t) === 'SRD 5.2.1')).toBe(true);
+    expect(feats?.querySelector('.dnd5e-pill')).toBeNull();
+    // Skills and other plain choices stay pills, with no book.
+    expect(el.querySelector('.dnd5e-cb-pills .dnd5e-npc-tile-book')).toBeNull();
   });
 });
 

@@ -53,6 +53,11 @@
   font-size: 16px;
 }
 
+.dnd5e-cs-choose-missing {
+  margin-left: var(--size-4-3);
+  font-size: 16px;
+}
+
 .dnd5e-cs-tiles {
   margin-bottom: var(--size-4-4);
 }
@@ -234,6 +239,37 @@
 
 .dnd5e-cs-feature-text {
   padding: var(--size-4-1) 0 var(--size-4-2);
+}
+
+/* Spells a subclass, species or feat keeps prepared: a head per record with its DC and attack. */
+.dnd5e-cs-granted {
+  margin-bottom: var(--size-4-3);
+}
+
+.dnd5e-cs-granted-from {
+  margin-bottom: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: var(--font-semibold);
+}
+
+/* A book's group names its book; a feature the engine does not fully calculate says so. */
+.dnd5e-cs-feature-group .dnd5e-cs-feature-book {
+  margin-top: 0;
+}
+
+.dnd5e-cs-partial {
+  margin-left: var(--size-4-2);
+  padding: 0 var(--size-4-2);
+  border: 1px solid var(--text-warning);
+  border-radius: var(--radius-s);
+  color: var(--text-warning);
+  font-size: 16px;
+  font-weight: var(--font-normal);
+}
+
+.dnd5e-cs-library-hint {
+  margin-top: 0;
 }
 
 .dnd5e-cs-attribution {

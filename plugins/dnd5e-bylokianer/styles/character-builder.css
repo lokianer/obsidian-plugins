@@ -192,3 +192,23 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* A record tile (species, background, subclass, feat) names its book under the line. */
+.dnd5e-npc-tile-book {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+/* Subclass and feat tiles: wider, the summary held to two lines, so the grid stays even. */
+.dnd5e-cb-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  margin-top: var(--size-4-2);
+}
+
+.dnd5e-character-builder .dnd5e-cb-tiles .dnd5e-npc-tile-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}

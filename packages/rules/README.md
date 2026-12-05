@@ -15,4 +15,11 @@ attribution statement:
 
 > Dieses Werk enthält Material aus dem Systemreferenzdokument 5.2.1 („SRD 5.2.1“) von Wizards of the Coast LLC, verfügbar unter https://www.dndbeyond.com/srd. Das SRD 5.2.1 ist lizenziert gemäß Creative Commons Namensnennung 4.0 International Public License (verfügbar unter https://creativecommons.org/licenses/by/4.0/legalcode.de).
 
+The book data in `data/phb24/` (Player's Handbook, 2024) and `data/frhof/` (Forgotten Realms:
+Heroes of Faerûn) is not from the SRD and not under CC-BY: it holds facts (names, levels, numbers,
+prerequisites, what a feature grants) and summaries in our own words, never the books' text. The
+full texts stay in the user's own library notes. `scripts/check-books.mjs` checks every summary
+against the private text before data is committed (no run of eight shared words);
+`scripts/c6-instructions.md` says how the records are made.
+
 Code licence MIT (see the repository root).

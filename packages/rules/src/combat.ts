@@ -3,6 +3,7 @@
 import type { Attack, Value } from './character';
 import type { Context } from './derive';
 import { dexPart, type InventoryEffects } from './items';
+import type { WeaponDef } from './model';
 
 const sum = (sources: Value['sources']): Value => ({
   total: sources.reduce((n, s) => n + s.value, 0),
@@ -18,7 +19,7 @@ export function armorClass(ctx: Context, armor: InventoryEffects): Value {
   const candidates: { sources: Value['sources']; shield: boolean }[] = [];
   if (armor.body !== null) {
     const body = armor.body.def;
-    const dex = dexPart(body, mod.dex);
+    const dex = dexPart(body, mod.dex, ctx.grants);
     const sources = [{ label: armor.body.label, value: body.ac + armor.body.plus }];
     if (dex !== 0) sources.push({ label: 'dex', value: dex });
     candidates.push({ sources, shield: true });
@@ -58,6 +59,19 @@ export function armorClass(ctx: Context, armor: InventoryEffects): Value {
   return sum(sources);
 }
 
+/** The `damage-bonus` grants that match a weapon: its property, ranged or melee. */
+function damageBonus(ctx: Context, weapon: WeaponDef): number {
+  let total = 0;
+  for (const { grant, p } of ctx.grants) {
+    if (grant.kind !== 'damage-bonus') continue;
+    const { property, ranged } = grant.weapon;
+    if (property !== undefined && !weapon.properties.includes(property)) continue;
+    if (ranged !== undefined && ranged !== weapon.ranged) continue;
+    total += ctx.amount(grant.value, p.owner);
+  }
+  return total;
+}
+
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? String(n) : '');
 
 /** One attack per equipped weapon, with its +N and the manual attack and damage bonuses. */
@@ -84,7 +98,10 @@ export function attacks(ctx: Context, weapons: InventoryEffects['weapons']): Att
       }
     }
     for (const b of manual('attack')) toHit.push({ label: 'bonus', value: b.value });
-    const damage = manual('damage').reduce((n, b) => n + b.value, mod[ability] + plus);
+    const damage = manual('damage').reduce(
+      (n, b) => n + b.value,
+      mod[ability] + plus + damageBonus(ctx, weapon),
+    );
     return {
       id: weapon.id,
       name,

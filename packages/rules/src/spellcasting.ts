@@ -1,6 +1,8 @@
 // Spellcasting, spell slots (single class, multiclass, pact) and resources. Pure.
 
-import type { Resource, Sheet, Spellcasting } from './character';
+import type { Ability } from './basics';
+import type { GrantedSpell, Resource, Sheet, Spellcasting } from './character';
+import type { Placed } from './collect';
 import type { Context } from './derive';
 import type { Grant } from './model';
 
@@ -62,18 +64,13 @@ export function maxSpellLevel(progression: Progression, classLevel: number): num
   return level > 0 ? (SLOTS[level - 1]?.length ?? 0) : 0;
 }
 
-export function spellcasting(
-  ctx: Context,
-  classes: Sheet['classes'],
-): { spellcasting: Spellcasting[]; slots: number[]; pact: Sheet['pact'] } {
-  const { mod, proficiency } = ctx;
-  const casting = ctx.grants.flatMap(({ grant, p }) =>
-    grant.kind === 'spellcasting' && p.owner !== null ? [{ grant, owner: p.owner }] : [],
-  );
-  const levelOf = (owner: string) => classes.find((c) => c.id === owner)?.level ?? 0;
-  // Items (Robe of the Archmagi) and manual bonuses add to every class's attack and DC.
-  let attack = 0;
-  let dc = 0;
+/**
+ * The save DC and attack bonus of spells cast with `ability`: with the items' (Robe of the
+ * Archmagi) and the manual bonuses, which add to every spell.
+ */
+export function spellNumbers(ctx: Context, ability: Ability): { dc: number; attack: number } {
+  let attack = ctx.proficiency + ctx.mod[ability];
+  let dc = 8 + attack;
   for (const { grant } of ctx.grants) {
     if (grant.kind !== 'spell-bonus') continue;
     attack += grant.attack;
@@ -83,11 +80,21 @@ export function spellcasting(
     if (b.to === 'spell-attack') attack += b.value;
     if (b.to === 'spell-dc') dc += b.value;
   }
+  return { dc, attack };
+}
+
+export function spellcasting(
+  ctx: Context,
+  classes: Sheet['classes'],
+): { spellcasting: Spellcasting[]; slots: number[]; pact: Sheet['pact'] } {
+  const casting = ctx.grants.flatMap(({ grant, p }) =>
+    grant.kind === 'spellcasting' && p.owner !== null ? [{ grant, owner: p.owner }] : [],
+  );
+  const levelOf = (owner: string) => classes.find((c) => c.id === owner)?.level ?? 0;
   const spellcasting = casting.map(({ grant, owner }): Spellcasting => ({
     class: owner,
     ability: grant.ability,
-    dc: 8 + proficiency + mod[grant.ability] + dc,
-    attack: proficiency + mod[grant.ability] + attack,
+    ...spellNumbers(ctx, grant.ability),
     prepared: ctx.amount(grant.prepared, owner),
     cantrips: ctx.amount(grant.cantrips, owner),
     list: grant.list,
@@ -108,6 +115,43 @@ export function spellcasting(
     slots: casterLevel > 0 ? [...(SLOTS[Math.min(20, casterLevel) - 1] ?? [])] : [],
     pact: pact === undefined ? null : pactSlots(levelOf(pact.owner)),
   };
+}
+
+/**
+ * The always-prepared spells, each once (the first grant met wins), by the owner's level: the class
+ * level for a class's or subclass's feature, the character level otherwise. Each is cast with its
+ * grant's ability, else the first `spell-ability` of the same record, else (for a class's or
+ * subclass's feature) the owning class's spellcasting ability; none known gives null numbers.
+ */
+export function grantedSpells(ctx: Context, casting: readonly Spellcasting[]): GrantedSpell[] {
+  // A repeatable feat taken twice is two records: each copy keeps the ability chosen in it.
+  const record = (p: Placed) =>
+    ctx.rules.feat(p.from) === undefined ? p.from : `${p.from}@${p.at}`;
+  const chosen = new Map<string, Ability>();
+  for (const { grant, p } of ctx.grants) {
+    if (grant.kind === 'spell-ability' && !chosen.has(record(p))) {
+      chosen.set(record(p), grant.ability);
+    }
+  }
+  const granted: GrantedSpell[] = [];
+  for (const { grant, p } of ctx.grants) {
+    if (grant.kind !== 'spells') continue;
+    const owned =
+      p.owner !== null &&
+      (ctx.rules.class(p.from) !== undefined || ctx.rules.subclass(p.from) !== undefined);
+    const level = ctx.classLevel(owned ? p.owner : null);
+    const ability =
+      grant.ability ??
+      chosen.get(record(p)) ??
+      (owned ? casting.find((c) => c.class === p.owner)?.ability : undefined) ??
+      null;
+    const numbers = ability === null ? { dc: null, attack: null } : spellNumbers(ctx, ability);
+    for (const id of grant.at.flatMap((a) => (a.level <= level ? a.ids : []))) {
+      if (!granted.some((g) => g.id === id))
+        granted.push({ id, from: p.from, ability, ...numbers });
+    }
+  }
+  return granted;
 }
 
 export function resources(ctx: Context): Resource[] {

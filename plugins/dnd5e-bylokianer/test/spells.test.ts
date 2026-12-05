@@ -1,16 +1,28 @@
+import { checkRules, frhof, loadRules, phb24, srd52 } from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+
+import { readableId } from '../src/catalogue/books';
+import { catalogueSpells } from '../src/catalogue/data';
 
 import { DE_NAMES } from '../src/spells/de';
 import { deSpellTexts, srdSpells } from '../src/spells/data';
 import { filterSpells, levelCounts, NO_FILTERS, readFilters } from '../src/spells/filter';
 import { castingTime, components, duration, levelLine, range } from '../src/spells/meta';
 import { listsSpells, spellFinder } from '../src/spells/links';
+import { spellResolver } from '../src/spells/lookup';
 import type { SrdSpell } from '../src/spells/model';
 import { draftFromSpell, emptyDraft, parseSpellJson, spellNoteText } from '../src/spells/draft';
 import { ownIndex, parseOwnSpell } from '../src/spells/own';
 
 const spell = (index: string) => srdSpells().find((s) => s.index === index);
+
+describe('spells the rules grant', () => {
+  it('names only spells the plugin resolves: SRD indexes and catalogue keys', () => {
+    const known = new Set([...srdSpells(), ...catalogueSpells()].map((s) => s.index));
+    expect(checkRules(loadRules([srd52(), phb24(), frhof()]), known)).toEqual([]);
+  });
+});
 
 describe('SRD spells', () => {
   it('holds the 319 spells of the SRD 5.1: 24 cantrips, 295 of levels 1–9', () => {
@@ -449,5 +461,23 @@ describe('parseSpellJson characterisation', () => {
     const r = read({ name: 'X', level: 12, components: 'G' });
     expect(r.ok && r.draft.level).toBe(emptyDraft().level);
     expect(r.ok && r.draft.components).toEqual(['S']);
+  });
+});
+
+describe('naming a spell id the sheet holds', () => {
+  const find = spellResolver(srdSpells, catalogueSpells);
+
+  it('takes the SRD spell first, then the catalogue key, then the same slug in the 2024 print', () => {
+    expect(find('fire-bolt')?.index).toBe('fire-bolt');
+    expect(find('phb14/hex')?.index).toBe('phb14/hex');
+    // Hex is no SRD 5.1 spell: the catalogue names it, the 2024 print first.
+    expect(find('hex')).toMatchObject({ index: 'phb24/hex', name: 'Hex', nameDe: 'Verhexen' });
+    expect(find('gloam-whisper')).toBeUndefined();
+  });
+
+  it('makes an unknown id readable', () => {
+    expect(readableId('gloam-whisper')).toBe('Gloam Whisper');
+    expect(readableId('fixture-book')).toBe('Fixture Book');
+    expect(readableId('phb24/ray-of-sickness')).toBe('Ray of Sickness');
   });
 });

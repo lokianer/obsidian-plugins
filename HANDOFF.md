@@ -39,8 +39,25 @@ capable model.
    until it was drawn again; it now follows its own writes, and an outside change is still
    refused. Still open (pre-existing, minor): pressing Enter and then leaving the field at once can
    start a second reason write before the first resolves; it is refused with a "changed" notice.
-2. **Next phase:** C6 (the books' subclasses, feats, backgrounds as data with summaries; spec §9).
-   No plan yet. Book-derived content: summaries in own words only, eight-word copy check.
+2. **C6 (the 2024 books' subclasses, species, backgrounds, feats), in progress.** Plan
+   `docs/superpowers/plans/2026-12-05-character-c6-books.md` (`f862b5b`, 9 tasks, 17 planner's
+   calls approved by the controller); ledger `.superpowers/sdd/2026-12-05-character-c6-books/`.
+   - Done and reviewed: Task 2 (`138c953`: records with `source`/`summary`, spell choices over
+     several lists or `any`, skill-or-tool choices, feat prerequisites) and Task 3 (`897c814`,
+     `1fe4748`: always-prepared spells, medium armour Dex cap, damage by weapon property,
+     `partial` marks; SRD Life Domain, Fiend, Devotion and Tiefling spell grants, checked against
+     the SRD; an open creation choice can be made from the sheet with "Choose now").
+   - **Blocked on the maintainer:** Tasks 1, 5, 6, 7 need the PHB 2024 and Heroes of Faerûn PDFs
+     back in Downloads (the K1/K3 dumps were in a scratchpad and are gone).
+   - Also done and reviewed, book-independent: Task 4 (`2ed7e72`: lazy `phb24()`/`frhof()` sets,
+     still empty; `check-books.mjs` copy check; unknown spell lists and granted spell ids fail
+     CI) and Task 8 (`ed05388`, `19d6158`: book options as tiles with summary and book, a Books
+     filter in Level up (shown from two books on), "Always prepared" / "stets vorbereitet" spells
+     with DC and attack on the Spells tab, "not calculated" marks, readable "Not chosen yet").
+   - Left in C6: Tasks 1, 5, 6, 7 (books) and 9 (library notes for options, Home.md, docs).
+   - Found: the plugin's spell index holds the SRD 5.1 spells only; SRD 5.2.1 spells such as Hex
+     get their names from the catalogue's 2024 print, else a readable id. Adding the SRD 5.2.1
+     spells to the index is a small task of its own.
 3. **The maintainer's check in Obsidian.**
    - **P1** (things only Obsidian can show; the final reviewer could not verify them):
      - delete a folder holding a faction and an own spell — both disappear without a restart;
@@ -109,6 +126,9 @@ capable model.
 
 ## Open questions for the maintainer
 
+- **For C6:** please put the PHB 2024 and Heroes of Faerûn PDFs back in Downloads.
+- **Example character Sable changed:** as a tiefling she now chooses Charisma for her legacy spells,
+  and at level 3 she swaps Hellish Rebuke (now granted by her Fiend patron) for Hex.
 - At the end of 2026-12-04 the maintainer wrote "Wenn du alles fertig hast, müssen wir leider was
   machen, aber melde dich dann". It is still unknown what that is.
 - Official German titles for EEPC, SCAG, GGR, AI and EGW (English for now).

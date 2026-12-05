@@ -1,8 +1,17 @@
-import { type Character, derive, levelOptions, loadRules, srd52 } from '@obsidian-plugins/rules';
+import {
+  type Character,
+  type ChoiceSlot,
+  derive,
+  levelOptions,
+  loadRules,
+  srd52,
+} from '@obsidian-plugins/rules';
 import { describe, expect, it } from 'vitest';
 
 import {
   applyLevel,
+  bookFilter,
+  booksOffered,
   levelChanges,
   levelDraft,
   type LevelDraft,
@@ -331,5 +340,113 @@ describe('levelChanges', () => {
     );
     expect(features.length).toBeGreaterThan(0);
     expect(features.every((f) => f.before === '' && f.after !== '')).toBe(true);
+  });
+});
+
+describe('a creation choice the data gained later, chosen with level 1 again', () => {
+  const ABILITY = 'tiefling-fiendish-legacy/ability';
+  /** A hand-made tiefling note at level 1, from before the legacy asked for its ability. */
+  const note = (): Record<string, unknown> => ({
+    type: 'character',
+    rules: '2024',
+    species: 'tiefling',
+    background: 'sage',
+    abilities: { str: 8, dex: 13, con: 14, int: 12, wis: 10, cha: 15 },
+    choices: {
+      'tiefling-fiendish-legacy/legacy': 'tiefling-legacy-chthonic',
+      'origin-languages/languages': ['elvish', 'goblin'],
+      'sage-ability-scores/abilities': ['int', 'int', 'con'],
+    },
+    levels: [
+      {
+        class: 'warlock',
+        hp: 'max',
+        choices: {
+          'warlock-core/skills': ['investigation', 'religion'],
+          'warlock-eldritch-invocations/invocations': ['warlock-invocation-pact-of-the-tome'],
+          'warlock-pact-magic/cantrips': ['eldritch-blast', 'mage-hand'],
+          'warlock-pact-magic/spells': ['charm-person', 'hex'],
+        },
+      },
+    ],
+  });
+
+  it('offers the missing choice at level 1 only, and writes it into the creation choices', () => {
+    const fm = note();
+    const c = readCharacter(fm)!;
+    expect(derive(c, rules).missing).toEqual([ABILITY]);
+    expect(levelDraft(c, 1).creation).toBeUndefined();
+    const draft = levelDraft(c, 1, rules);
+    expect(draft.creation).toEqual({ [ABILITY]: [] });
+    expect(levelProblems(c, draft, 1, rules)).toEqual([`choice:${ABILITY}`]);
+    draft.creation![ABILITY] = ['tiefling-ability-wis'];
+    expect(levelProblems(c, draft, 1, rules)).toEqual([]);
+    const after = withLevel(c, draft, 1, rules);
+    expect(derive(after, rules).missing).toEqual([]);
+    expect(applyLevel(fm, after.levels[0]!, 1, 1, rules, draft.creation)).toBe(true);
+    expect((fm.choices as Record<string, unknown>)[ABILITY]).toEqual(['tiefling-ability-wis']);
+    const written = readCharacter(fm)!;
+    expect(derive(written, rules).granted[0]).toMatchObject({ id: 'chill-touch', ability: 'wis' });
+    expect(levelDraft(written, 1, rules).creation).toBeUndefined();
+  });
+});
+
+describe('the book filter of the Level up dialog (C6)', () => {
+  type Option = ChoiceSlot['options'][number];
+  const option = (id: string, source: string): Option => ({ id, name: { en: id }, source });
+  const slot = (
+    key: string,
+    from: ChoiceSlot['choice']['from'],
+    options: Option[],
+    chosen: string[] = [],
+  ) =>
+    ({
+      key,
+      at: 3,
+      feature: { id: key, name: { en: key } },
+      choice: { id: 'x', name: { en: 'x' }, count: 1, gives: 'option', from },
+      wanted: 1,
+      chosen,
+      options,
+    }) as ChoiceSlot;
+  const subclass = (chosen: string[] = []) =>
+    slot(
+      'cleric-subclass/subclass',
+      { subclasses: 'cleric' },
+      [option('life', 'srd-5.2.1'), option('gloom', 'phb24'), option('ember', 'frhof')],
+      chosen,
+    );
+  const feat = slot('cleric-asi-4/feat', { feats: 'general' }, [
+    option('ember-feat', 'frhof'),
+    option('own-feat', 'fixture-book'),
+    option('grappler', 'srd-5.2.1'),
+  ]);
+  const skills = slot('cleric-core/skills', { skills: 'any' }, [option('history', 'srd-5.2.1')]);
+  const ids = (s: ChoiceSlot | undefined) => s?.options.map((o) => o.id);
+
+  it('lists each book once, the SRD first, then in the order of the books', () => {
+    expect(booksOffered([feat, subclass(), skills])).toEqual([
+      'srd-5.2.1',
+      'phb24',
+      'frhof',
+      'fixture-book',
+    ]);
+    expect(booksOffered([skills])).toEqual([]);
+  });
+
+  it('removes the options of an unticked book, but never a chosen one', () => {
+    const [kept, feats, plain] = bookFilter(
+      [subclass(['gloom']), feat, skills],
+      new Set(['srd-5.2.1']),
+    );
+    expect(ids(kept)).toEqual(['life', 'gloom']);
+    expect(ids(feats)).toEqual(['grappler']);
+    expect(ids(plain)).toEqual(['history']);
+  });
+
+  it('keeps only the chosen options when no book is ticked', () => {
+    const [kept, feats] = bookFilter([subclass(['ember']), feat], new Set());
+    expect(ids(kept)).toEqual(['ember']);
+    expect(ids(feats)).toEqual([]);
   });
 });

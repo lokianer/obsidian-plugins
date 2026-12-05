@@ -2,6 +2,9 @@ build tiefling acolyte str=15 dex=14 con=13 int=12 wis=10 cha=8 classes=rogue×2
 LC tiefling-fiendish-legacy/legacy [option] wanted=1 options=3
   chosen tiefling-legacy-abyssal
   options + tiefling-legacy-abyssal tiefling-legacy-chthonic tiefling-legacy-infernal
+LC tiefling-fiendish-legacy/ability [option] wanted=1 options=3
+  chosen tiefling-ability-int
+  options + tiefling-ability-int tiefling-ability-wis tiefling-ability-cha
 LC origin-languages/languages [language] wanted=2 options=8
   chosen common-sign-language draconic
   options + common-sign-language draconic elvish giant gnomish goblin halfling orc
@@ -68,6 +71,8 @@ L20 rogue-weapon-mastery/mastery wanted=2 options=38
 ── a level-1 copy
 LC tiefling-fiendish-legacy/legacy wanted=1 options=3
   chosen tiefling-legacy-abyssal
+LC tiefling-fiendish-legacy/ability wanted=1 options=3
+  chosen tiefling-ability-int
 LC origin-languages/languages wanted=2 options=8
   chosen common-sign-language draconic
 LC acolyte-ability-scores/abilities wanted=3 options=3

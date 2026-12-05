@@ -10,12 +10,16 @@
 import {
   ABILITIES,
   exhaustionPenalty,
+  type Feature,
   gainTemp,
+  type GrantedSpell,
   healVitals,
   local,
   type PlayState,
   type Rules,
   type Sheet,
+  type SheetFeature,
+  SRD,
   type Text,
   takeDamage,
   vitalsOf,
@@ -23,9 +27,11 @@ import {
 } from '@obsidian-plugins/rules';
 import { type Component, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 
+import { bookTitle, readableId } from '../catalogue/books';
 import type { Belongings } from '../character/inventory-note';
 import { numeric } from '../character/lenient';
 import type { SheetData } from '../character/note';
+import { openCreation } from '../character/level-up';
 import { readPlay } from '../character/play-note';
 import {
   abilityCheckName,
@@ -87,6 +93,31 @@ export interface CharacterSheetDeps {
   coins: (path: string) => void;
   /** Asks `text` under `title`; resolves true when confirmed with `ok`. */
   confirm: (title: string, text: string, ok: string) => Promise<boolean>;
+}
+
+type RuleFeature = { record?: Text; feature: Feature };
+
+/**
+ * Every feature of the rules data with the name of the record it belongs to (none for what every
+ * character gets at creation), options with their own features included.
+ */
+function* ruleFeatures(rules: Rules): Generator<RuleFeature> {
+  const { data } = rules;
+  const within = function* (
+    record: Text | undefined,
+    features: readonly Feature[],
+  ): Generator<RuleFeature> {
+    for (const feature of features) {
+      yield { record, feature };
+      for (const choice of feature.choices) {
+        if ('options' in choice.from) yield* within(record, choice.from.options);
+      }
+    }
+  };
+  for (const owner of [data.classes, data.subclasses, data.species, data.backgrounds, data.feats]) {
+    for (const entry of owner) yield* within(entry.name, entry.features);
+  }
+  yield* within(undefined, data.creation);
 }
 
 const TABS = ['actions', 'spells', 'features', 'inventory', 'skills', 'notes', 'levels'] as const;
@@ -266,21 +297,37 @@ export class CharacterSheetView extends ItemView {
 
   /** The name of an option id (a divine order, a fighting style, …) in any choice of the rules. */
   private optionName(id: string): Text | undefined {
-    const { data } = this.deps.rules();
-    const owners = [data.classes, data.subclasses, data.species, data.backgrounds, data.feats];
-    for (const owner of owners) {
-      for (const entry of owner) {
-        for (const feature of entry.features) {
-          for (const choice of feature.choices) {
-            if ('options' in choice.from) {
-              const found = choice.from.options.find((o) => o.id === id);
-              if (found !== undefined) return found.name;
-            }
-          }
+    for (const { feature } of ruleFeatures(this.deps.rules())) {
+      for (const choice of feature.choices) {
+        if ('options' in choice.from) {
+          const found = choice.from.options.find((o) => o.id === id);
+          if (found !== undefined) return found.name;
         }
       }
     }
     return undefined;
+  }
+
+  /**
+   * A code of `sheet.missing` in words: a choice as its record's name and its own, with its level
+   * when it belongs to one; any other code as it is.
+   */
+  private missingName(code: string): string {
+    const lang = this.lang();
+    const level = /^level (\d+): (.+)$/.exec(code);
+    const key = level === null ? code : level[2]!;
+    const cut = key.lastIndexOf('/');
+    const [featureId, choiceId] = [key.slice(0, cut), key.slice(cut + 1)];
+    let what = key;
+    for (const { record, feature } of ruleFeatures(this.deps.rules())) {
+      const choice = feature.id === featureId && feature.choices.find((c) => c.id === choiceId);
+      if (choice) {
+        const [owner, own] = [local(record ?? feature.name, lang), local(choice.name, lang)];
+        what = owner === own ? own : `${owner} · ${own}`;
+        break;
+      }
+    }
+    return level === null ? what : this.deps.t('sheet.missingAt', { n: level[1]!, what });
   }
 
   private check(who: string, name: string, english: string, formula: string, d20Roll: boolean) {
@@ -434,10 +481,18 @@ export class CharacterSheetView extends ItemView {
     // What the inventory gets wrong shows in words on the Inventory tab.
     const missing = sheet.missing.filter((code) => !isInventoryCode(code));
     if (missing.length > 0) {
-      el.createDiv({
+      const warning = el.createDiv({
         cls: 'dnd5e-cs-warning',
-        text: t('sheet.missing', { what: missing.join(', ') }),
+        text: t('sheet.missing', { what: missing.map((m) => this.missingName(m)).join(', ') }),
       });
+      // A creation choice the data gained after the note was built: made by choosing level 1 again.
+      if (character.rules === '2024' && openCreation(character, this.deps.rules()).length > 0) {
+        const choose = warning.createEl('button', {
+          cls: 'dnd5e-cs-choose-missing',
+          text: t('sheet.chooseMissing'),
+        });
+        choose.addEventListener('click', () => this.deps.levelUp(data.path, 1));
+      }
     }
     if (sheet.unknown.length > 0) {
       el.createDiv({
@@ -575,7 +630,7 @@ export class CharacterSheetView extends ItemView {
 
   private spells(el: HTMLElement, data: SheetData, sheet: Sheet, state: PlayState): void {
     const { t } = this.deps;
-    if (sheet.spellcasting.length === 0) {
+    if (sheet.spellcasting.length === 0 && sheet.granted.length === 0) {
       el.createDiv({ cls: 'dnd5e-cs-muted', text: t('sheet.noSpells') });
       return;
     }
@@ -614,27 +669,63 @@ export class CharacterSheetView extends ItemView {
         text: t('sheet.spellList', { class: this.nameOf(s.class), list: this.nameOf(s.list) }),
       });
     }
+    this.grantedSpells(el, sheet.granted);
   }
 
-  /** Spell names in the order given; an unknown id shows as it is. */
+  /**
+   * The spells a subclass, species or feat keeps prepared: one group per record and ability, its
+   * DC and attack in its head, the spells by level.
+   */
+  private grantedSpells(el: HTMLElement, granted: readonly GrantedSpell[]): void {
+    if (granted.length === 0) return;
+    const { t, spell } = this.deps;
+    sectionHead(el, t('sheet.alwaysPrepared')).addClass('dnd5e-cs-granted-head');
+    const groups = new Map<string, GrantedSpell[]>();
+    for (const g of granted) {
+      const key = `${g.from}|${g.dc}|${g.attack}`;
+      groups.set(key, [...(groups.get(key) ?? []), g]);
+    }
+    for (const spells of groups.values()) {
+      const { from, dc, attack } = spells[0]!;
+      const group = el.createDiv({ cls: 'dnd5e-cs-granted' });
+      const numbers =
+        dc === null || attack === null
+          ? []
+          : [
+              `${t('sheet.dc')} ${dc}`,
+              `${t('sheet.spellAttack')} ${signed(attack + this.penalty)}`,
+            ];
+      group.createDiv({
+        cls: 'dnd5e-cs-granted-from',
+        text: [this.nameOf(from), ...numbers].join(' · '),
+      });
+      const level = (id: string) => spell(id)?.level ?? 10;
+      const ids = spells.map((s) => s.id).sort((a, b) => level(a) - level(b));
+      for (const name of this.spellNames(ids)) {
+        group.createDiv({ cls: 'dnd5e-cs-spell', text: name });
+      }
+    }
+  }
+
+  /** A spell's name; an id no spell index knows, made readable. */
+  private spellName(id: string): string {
+    const found = this.deps.spell(id);
+    return found ? local(found.name, this.lang()) : readableId(id);
+  }
+
+  /** Spell names in the order given. */
   private spellNames(ids: readonly string[]): string[] {
-    return ids.map((id) => {
-      const found = this.deps.spell(id);
-      return found ? local(found.name, this.lang()) : id;
-    });
+    return ids.map((id) => this.spellName(id));
   }
 
-  /** The chosen cantrips and spells, grouped by spell level; an unknown id shows as it is. */
+  /** The chosen cantrips and spells, grouped by spell level; unknown ids last. */
   private knownSpells(el: HTMLElement, ids: readonly string[]): void {
     const { t, spell } = this.deps;
     const groups = new Map<number, string[]>();
     for (const id of ids) {
       const found = spell(id);
       const level = found?.level ?? -1;
-      groups.set(level, [
-        ...(groups.get(level) ?? []),
-        found ? local(found.name, this.lang()) : id,
-      ]);
+      groups.set(level, [...(groups.get(level) ?? []), this.spellName(id)]);
     }
     const heads = (level: number) =>
       level === 0
@@ -664,22 +755,48 @@ export class CharacterSheetView extends ItemView {
     dots(row, this.deps.t, name, count, Math.min(count, used), set, 'dnd5e-cs-slot');
   }
 
+  /** One group per record, a book's named under its head; each feature opens its text. */
   private features(el: HTMLElement, sheet: Sheet): void {
-    const groups = new Map<string, Sheet['features']>();
+    const groups = new Map<string, SheetFeature[]>();
     for (const f of sheet.features) groups.set(f.from, [...(groups.get(f.from) ?? []), f]);
     for (const [from, features] of groups) {
-      sectionHead(el, this.nameOf(from));
-      for (const f of features) {
-        const item = el.createEl('details', { cls: 'dnd5e-cs-feature' });
-        item.createEl('summary', { text: local(f.name, this.lang()) });
-        this.deps.render(
-          local(f.text, this.lang()),
-          item.createDiv({ cls: 'dnd5e-cs-feature-text' }),
-          this,
-        );
+      const group = el.createDiv({ cls: 'dnd5e-cs-feature-group' });
+      sectionHead(group, this.nameOf(from));
+      const source = features[0]!.source;
+      if (source !== SRD) {
+        group.createDiv({
+          cls: 'dnd5e-cs-muted dnd5e-cs-feature-book',
+          text: bookTitle(source, this.lang()),
+        });
       }
+      for (const f of features) this.feature(group, f);
     }
     el.createDiv({ cls: 'dnd5e-cs-muted dnd5e-cs-attribution', text: this.deps.t('sheet.srd') });
+  }
+
+  /**
+   * A feature: its name, marked when part of its effect is not calculated, then its text; a book's
+   * text is a summary.
+   */
+  private feature(el: HTMLElement, f: SheetFeature): void {
+    const { t } = this.deps;
+    const item = el.createEl('details', { cls: 'dnd5e-cs-feature' });
+    const summary = item.createEl('summary', { text: local(f.name, this.lang()) });
+    if (f.partial) {
+      summary.createSpan({
+        cls: 'dnd5e-cs-partial',
+        text: t('sheet.partial'),
+        attr: { 'aria-label': t('sheet.partialHint'), title: t('sheet.partialHint') },
+      });
+    }
+    this.deps.render(
+      local(f.text, this.lang()),
+      item.createDiv({ cls: 'dnd5e-cs-feature-text' }),
+      this,
+    );
+    if (f.source !== SRD) {
+      item.createDiv({ cls: 'dnd5e-cs-muted dnd5e-cs-library-hint', text: t('sheet.libraryHint') });
+    }
   }
 
   /** The Inventory tab; `sheet` null for a hand-written note. */

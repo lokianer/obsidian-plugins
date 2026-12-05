@@ -1,7 +1,8 @@
 // The Level up dialog, for a new level and for choosing an earlier one again. On the left the form:
 // the class as tiles (the character's classes first, a class it may not take with what it needs),
 // the hit points (average, rolled or typed), what the level grants, and one block per choice as in
-// the New character dialog, with a row to replace one held value where the level allows it. On the
+// the New character dialog, with a row to replace one held value where the level allows it; when
+// the subclass and feat tiles come from more than one book, a row of book pills filters them. On the
 // right the preview: the sheet's head and the numbers before → after, what is still wrong, Save.
 // It hands the finished entry over to be written; the note itself is never rewritten here.
 
@@ -20,7 +21,10 @@ import {
 } from '@obsidian-plugins/rules';
 import { type App, Component, Modal, Notice } from 'obsidian';
 
+import { bookTitle } from '../catalogue/books';
 import {
+  bookFilter,
+  booksOffered,
   levelChanges,
   levelDraft,
   type LevelDraft,
@@ -51,8 +55,11 @@ export interface LevelUpDeps {
   rollHitDie: (sides: number) => number;
   /** Renders a feature's Markdown text, owned by `component`. */
   render: (markdown: string, target: HTMLElement, component: Component) => void;
-  /** Writes the entry into the note; the dialog closes once that is done. */
-  save: (entry: LevelEntry) => Promise<void>;
+  /**
+   * Writes the entry, and the creation choices the first entry made (`LevelDraft.creation`), into
+   * the note; the dialog closes once that is done.
+   */
+  save: (entry: LevelEntry, creation?: Record<string, string[]>) => Promise<void>;
 }
 
 const ABILITY_NAMES: Record<Ability, [string, string]> = {
@@ -68,6 +75,8 @@ export class LevelUpModal extends Modal {
   private readonly draft: LevelDraft;
   /** The spell search text per choice. */
   private readonly queries = new Map<string, string>();
+  /** The books whose pills are unticked; every book is on until then. */
+  private readonly booksOff = new Set<string>();
   private formEl!: HTMLElement;
   private previewEl!: HTMLElement;
   private texts: Component | null = null;
@@ -79,7 +88,7 @@ export class LevelUpModal extends Modal {
     private readonly deps: LevelUpDeps,
   ) {
     super(app);
-    this.draft = levelDraft(deps.character, deps.at);
+    this.draft = levelDraft(deps.character, deps.at, deps.rules);
   }
 
   onOpen(): void {
@@ -123,8 +132,14 @@ export class LevelUpModal extends Modal {
     return { ...character, levels: character.levels.slice(0, at - 1) };
   }
 
+  /** The draft's open creation choices (first entry only), then the entry's own. */
   private slots(after: Character): ChoiceSlot[] {
-    return levelOptions(after, this.deps.rules, this.deps.at);
+    const { rules, at } = this.deps;
+    const creation = this.draft.creation ?? {};
+    return [
+      ...levelOptions(after, rules, null).filter((s) => s.key in creation),
+      ...levelOptions(after, rules, at),
+    ];
   }
 
   /**
@@ -172,7 +187,10 @@ export class LevelUpModal extends Modal {
     this.drawGrants(form, after);
     const slots = this.slots(after);
     if (slots.length > 0) this.head(form, t('levelUp.choices'));
-    for (const slot of slots) drawSlot(form, slot, this.slotDeps());
+    const books = booksOffered(slots);
+    if (books.length > 1) this.drawBooks(form, books);
+    const on = new Set(books.filter((b) => !this.booksOff.has(b)));
+    for (const slot of bookFilter(slots, on)) drawSlot(form, slot, this.slotDeps());
 
     form.scrollTop = scroll;
     this.drawPreview();
@@ -195,7 +213,12 @@ export class LevelUpModal extends Modal {
       rules,
       spells,
       queries: this.queries,
-      choose: (slot, values) => this.set(() => (this.draft.choices[slot.key] = values)),
+      choose: (slot, values) =>
+        this.set(() => {
+          if (slot.at === null && this.draft.creation !== undefined) {
+            this.draft.creation[slot.key] = values;
+          } else this.draft.choices[slot.key] = values;
+        }),
       swap: (slot, pair) =>
         this.set(() => {
           if (pair === null) delete this.draft.replace[slot.key];
@@ -242,6 +265,23 @@ export class LevelUpModal extends Modal {
         disabled: blockers.length > 0,
         click: () => this.set(() => (this.draft.class = c.id)),
       });
+    }
+  }
+
+  /** The book filter: one pill per book the subclass and feat tiles come from. */
+  private drawBooks(form: HTMLElement, books: string[]): void {
+    const { t, lang } = this.deps;
+    const row = form.createDiv({ cls: 'dnd5e-lu-books-row' });
+    row.createDiv({
+      cls: ['dnd5e-builder-label', 'dnd5e-lu-books-head'],
+      text: t('levelUp.books'),
+    });
+    const pills = row.createDiv({ cls: ['dnd5e-builder-flags', 'dnd5e-lu-books'] });
+    for (const book of books) {
+      const off = this.booksOff.has(book);
+      pill(pills, bookTitle(book, lang), !off, () =>
+        this.set(() => (off ? this.booksOff.delete(book) : this.booksOff.add(book))),
+      ).dataset.book = book;
     }
   }
 
@@ -302,7 +342,7 @@ export class LevelUpModal extends Modal {
 
   /** The sentence for a problem code of `levelProblems`. */
   private problem(code: string, after: Character, slots: ChoiceSlot[]): string {
-    const { t, rules, at } = this.deps;
+    const { t, rules } = this.deps;
     const [kind, ...rest] = code.split(':');
     const arg = rest.join(':');
     if (kind === 'later') return t('levelUp.problem.later', { n: arg });
@@ -317,7 +357,7 @@ export class LevelUpModal extends Modal {
     if (slot.chosen.length < slot.wanted) {
       return t('characterBuilder.problem.choice', { n: slot.wanted - slot.chosen.length, what });
     }
-    const bad = unqualified(after, rules, at, slot.key);
+    const bad = unqualified(after, rules, slot.at, slot.key);
     if (bad.length > 0) {
       const values = bad.map((id) => valueName(slot, id, this.slotDeps())).join(', ');
       return t('levelUp.problem.invalidValues', { what, values });
@@ -384,7 +424,7 @@ export class LevelUpModal extends Modal {
     this.drawPreview();
     const entry = this.after().levels[this.deps.at - 1]!;
     try {
-      await this.deps.save(entry);
+      await this.deps.save(entry, this.draft.creation);
     } catch (error) {
       this.busy = false;
       this.drawPreview();

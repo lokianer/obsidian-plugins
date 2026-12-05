@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../data/fixture/fixture.json';
-import { type Character, derive, loadRules, type RulesData, srd52 } from '../src/index';
+import {
+  type Ability,
+  type Character,
+  derive,
+  type Feature,
+  type Grant,
+  levelOptions,
+  loadRules,
+  type RulesData,
+  srd52,
+  type Text,
+} from '../src/index';
 import { collect, heldValues } from '../src/collect';
 
 const rules = loadRules([fixture as RulesData]);
@@ -686,5 +697,203 @@ describe('speed, manual bonuses and unknown ids (pinned in code quality Q2)', ()
       'nope-feat',
       'wizard/evoker',
     ]);
+  });
+});
+
+describe('book grants (C6)', () => {
+  const text = (en: string): Text => ({ en, de: en });
+  const feature = (id: string, level: number, grants: Grant[], extra: Partial<Feature> = {}) => ({
+    id,
+    name: text(id),
+    level,
+    text: text(`${id} text`),
+    grants,
+    choices: [],
+    ...extra,
+  });
+  const abilityOption = (ability: Ability): Feature =>
+    feature(`ember-folk-${ability}`, 1, [{ kind: 'spell-ability', ability }]);
+  // An invented book: a paladin subclass and a species with chosen spellcasting ability.
+  const book: RulesData = {
+    ...(Object.fromEntries(Object.keys(fixture).map((k) => [k, []])) as unknown as RulesData),
+    subclasses: [
+      {
+        id: 'paladin/order-of-the-gloom-lantern',
+        class: 'paladin',
+        rules: '2024',
+        name: { en: 'Order of the Gloom Lantern' },
+        source: 'fixture-book',
+        summary: text('A made-up order.'),
+        features: [
+          feature('gloom-lantern-spells', 3, [
+            {
+              kind: 'spells',
+              at: [
+                { level: 3, ids: ['bless'] },
+                { level: 5, ids: ['ember-thread'] },
+              ],
+            },
+          ]),
+          feature('gloom-lantern-glow', 3, [], { partial: true }),
+        ],
+      },
+    ],
+    species: [
+      {
+        id: 'ember-folk',
+        rules: '2024',
+        name: { en: 'Ember folk' },
+        size: ['medium'],
+        speed: 30,
+        source: 'fixture-book',
+        summary: text('Made-up folk.'),
+        features: [
+          feature('ember-folk-spark', 1, [{ kind: 'spells', at: [{ level: 1, ids: ['light'] }] }], {
+            choices: [
+              {
+                id: 'ability',
+                name: text('Spellcasting Ability'),
+                count: 1,
+                gives: 'option',
+                from: { options: (['int', 'wis', 'cha'] as const).map(abilityOption) },
+              },
+            ],
+          }),
+        ],
+      },
+    ],
+  };
+  const rules = loadRules([srd52(), book]);
+  const paladin = (n: number, spells: string[] = []): Character => ({
+    rules: '2024',
+    species: 'ember-folk',
+    background: 'acolyte',
+    abilities: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 16 },
+    choices: {},
+    levels: Array.from({ length: n }, (_, i): Character['levels'][number] => ({
+      class: 'paladin',
+      hp: i === 0 ? 'max' : 'average',
+      choices:
+        i === 0
+          ? { 'paladin-spellcasting/spells': spells }
+          : i === 2
+            ? { 'paladin-subclass/subclass': ['paladin/order-of-the-gloom-lantern'] }
+            : {},
+    })),
+    inventory: [],
+    bonuses: [],
+  });
+  const fromLantern = (c: Character) =>
+    derive(c, rules).granted.filter((g) => g.from === 'paladin/order-of-the-gloom-lantern');
+
+  it('prepares the subclass spells by the class level, cast with the class ability', () => {
+    expect(fromLantern(paladin(4))).toEqual([
+      {
+        id: 'bless',
+        from: 'paladin/order-of-the-gloom-lantern',
+        ability: 'cha',
+        dc: 8 + 2 + 3,
+        attack: 2 + 3,
+      },
+    ]);
+    expect(fromLantern(paladin(5)).map((g) => [g.id, g.dc])).toEqual([
+      ['bless', 8 + 3 + 3],
+      ['ember-thread', 8 + 3 + 3],
+    ]);
+  });
+
+  it('casts a species spell with the ability chosen, and reports it unchosen', () => {
+    const c = paladin(1);
+    c.choices['ember-folk-spark/ability'] = ['ember-folk-wis'];
+    expect(derive(c, rules).granted).toEqual([
+      { id: 'light', from: 'ember-folk', ability: 'wis', dc: 8 + 2 + 1, attack: 2 + 1 },
+    ]);
+    const unchosen = derive(paladin(1), rules);
+    expect(unchosen.missing).toContain('ember-folk-spark/ability');
+    expect(unchosen.granted).toEqual([
+      { id: 'light', from: 'ember-folk', ability: null, dc: null, attack: null },
+    ]);
+  });
+
+  it('lists a granted spell chosen as a class spell once, outside the prepared number', () => {
+    const chosen = paladin(5, ['bless', 'heroism']);
+    const sheet = derive(chosen, rules);
+    expect(sheet.granted.filter((g) => g.id === 'bless')).toHaveLength(1);
+    const spellSlot = (c: Character, at: number) =>
+      levelOptions(c, rules, at).find((s) => s.key === 'paladin-spellcasting/spells');
+    // Without the subclass nothing is granted: the slots ask for as many and hold the same.
+    const plain = paladin(5, ['bless', 'heroism']);
+    delete plain.levels[2]!.choices['paladin-subclass/subclass'];
+    for (const at of [1, 5]) {
+      const [own, bare] = [spellSlot(chosen, at), spellSlot(plain, at)];
+      expect([own?.wanted, own?.chosen]).toEqual([bare?.wanted, bare?.chosen]);
+    }
+    expect(spellSlot(chosen, 1)?.chosen).toEqual(['bless', 'heroism']);
+    expect(spellSlot(chosen, 5)?.spells?.taken).toEqual(
+      expect.arrayContaining(['bless', 'ember-thread', 'light']),
+    );
+  });
+
+  it('marks a partial feature and names the book of every feature', () => {
+    const features = derive(paladin(3), rules).features;
+    const glow = features.find((f) => f.id === 'gloom-lantern-glow');
+    expect(glow).toMatchObject({ partial: true, source: 'fixture-book' });
+    const core = features.find((f) => f.id === 'paladin-core');
+    expect(core).toMatchObject({ partial: false, source: 'srd-5.2.1' });
+    expect(features.find((f) => f.id === 'ember-folk-spark')?.source).toBe('fixture-book');
+  });
+
+  it('keeps the spellcasting ability of each copy of a repeatable feat', () => {
+    const pick = (id: string, choices: Feature[]) => ({
+      id,
+      name: text(id),
+      count: 1,
+      gives: 'option' as const,
+      from: { options: choices },
+    });
+    const spark = (spell: string) =>
+      feature(`spark-${spell}`, 1, [{ kind: 'spells', at: [{ level: 1, ids: [spell] }] }]);
+    const twice: RulesData = {
+      ...book,
+      subclasses: [],
+      species: [],
+      feats: [
+        {
+          id: 'lantern-spark',
+          rules: '2024',
+          name: { en: 'Lantern Spark' },
+          source: 'fixture-book',
+          summary: text('A made-up feat.'),
+          category: 'general',
+          repeatable: true,
+          features: [
+            feature('lantern-spark', 1, [], {
+              choices: [
+                pick('ability', (['int', 'wis'] as const).map(abilityOption)),
+                pick('spark', [spark('guidance'), spark('mage-hand')]),
+              ],
+            }),
+          ],
+        },
+      ],
+    };
+    const c = paladin(8);
+    c.levels[3]!.choices = {
+      'paladin-asi-4/feat': ['lantern-spark'],
+      'lantern-spark/ability': ['ember-folk-int'],
+      'lantern-spark/spark': ['spark-guidance'],
+    };
+    c.levels[7]!.choices = {
+      'paladin-asi-8/feat': ['lantern-spark'],
+      'lantern-spark/ability': ['ember-folk-wis'],
+      'lantern-spark/spark': ['spark-mage-hand'],
+    };
+    const granted = derive(c, loadRules([srd52(), book, twice])).granted;
+    expect(granted.filter((g) => g.from === 'lantern-spark').map((g) => [g.id, g.ability])).toEqual(
+      [
+        ['guidance', 'int'],
+        ['mage-hand', 'wis'],
+      ],
+    );
   });
 });

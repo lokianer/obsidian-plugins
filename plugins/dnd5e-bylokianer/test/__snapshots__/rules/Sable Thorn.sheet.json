@@ -447,6 +447,78 @@
     "level": 3,
     "count": 2
   },
+  "granted": [
+    {
+      "id": "fire-bolt",
+      "from": "tiefling",
+      "ability": null,
+      "dc": null,
+      "attack": null
+    },
+    {
+      "id": "hellish-rebuke",
+      "from": "tiefling",
+      "ability": null,
+      "dc": null,
+      "attack": null
+    },
+    {
+      "id": "darkness",
+      "from": "tiefling",
+      "ability": null,
+      "dc": null,
+      "attack": null
+    },
+    {
+      "id": "thaumaturgy",
+      "from": "tiefling",
+      "ability": null,
+      "dc": null,
+      "attack": null
+    },
+    {
+      "id": "burning-hands",
+      "from": "warlock/fiend-patron",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7
+    },
+    {
+      "id": "command",
+      "from": "warlock/fiend-patron",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7
+    },
+    {
+      "id": "scorching-ray",
+      "from": "warlock/fiend-patron",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7
+    },
+    {
+      "id": "suggestion",
+      "from": "warlock/fiend-patron",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7
+    },
+    {
+      "id": "fireball",
+      "from": "warlock/fiend-patron",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7
+    },
+    {
+      "id": "stinking-cloud",
+      "from": "warlock/fiend-patron",
+      "ability": "cha",
+      "dc": 14,
+      "attack": 7
+    }
+  ],
   "resources": [
     {
       "id": "magical-cunning",
@@ -467,132 +539,184 @@
     {
       "id": "tiefling-darkvision",
       "level": 1,
-      "from": "tiefling"
+      "from": "tiefling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "tiefling-fiendish-legacy",
       "level": 1,
-      "from": "tiefling"
+      "from": "tiefling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "tiefling-legacy-infernal",
       "level": 1,
-      "from": "tiefling"
+      "from": "tiefling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "tiefling-otherworldly-presence",
       "level": 1,
-      "from": "tiefling"
+      "from": "tiefling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "origin-languages",
       "level": 1,
-      "from": "creation"
+      "from": "creation",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "sage-ability-scores",
       "level": 1,
-      "from": "sage"
+      "from": "sage",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "sage-proficiencies",
       "level": 1,
-      "from": "sage"
+      "from": "sage",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "sage-equipment",
       "level": 1,
-      "from": "sage"
+      "from": "sage",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "magic-initiate-two-cantrips",
       "level": 1,
-      "from": "magic-initiate"
+      "from": "magic-initiate",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "magic-initiate-level-1-spell",
       "level": 1,
-      "from": "magic-initiate"
+      "from": "magic-initiate",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "magic-initiate-spell-change",
       "level": 1,
-      "from": "magic-initiate"
+      "from": "magic-initiate",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "magic-initiate-repeatable",
       "level": 1,
-      "from": "magic-initiate"
+      "from": "magic-initiate",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-core",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-eldritch-invocations",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-invocation-pact-of-the-tome",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-invocation-agonizing-blast",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-invocation-eldritch-mind",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-invocation-armor-of-shadows",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-invocation-fiendish-vigor",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-pact-magic",
       "level": 1,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-magical-cunning",
       "level": 2,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-subclass",
       "level": 3,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "warlock-asi-4",
       "level": 4,
-      "from": "warlock"
+      "from": "warlock",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "ability-score-improvement",
       "level": 1,
-      "from": "ability-score-improvement"
+      "from": "ability-score-improvement",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fiend-dark-ones-blessing",
       "level": 3,
-      "from": "warlock/fiend-patron"
+      "from": "warlock/fiend-patron",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fiend-spells",
       "level": 3,
-      "from": "warlock/fiend-patron"
+      "from": "warlock/fiend-patron",
+      "partial": false,
+      "source": "srd-5.2.1"
     }
   ],
   "proficiencies": {
@@ -658,6 +782,8 @@
     "used": 1,
     "max": 3
   },
-  "missing": [],
+  "missing": [
+    "tiefling-fiendish-legacy/ability"
+  ],
   "unknown": []
 }

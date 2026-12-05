@@ -6,6 +6,7 @@ import type { Bonus, Character, Sheet, Value } from './character';
 import {
   bookValues,
   collect,
+  givesOf,
   growingValues,
   type Held,
   type HeldStep,
@@ -22,9 +23,9 @@ import {
   recordOf,
 } from './items';
 import { classLevelAt, pushNew } from './lists';
-import type { Amount, Choice, Feature, Grant } from './model';
+import { type Amount, type Choice, type Feature, type Grant, sourceOf, SRD } from './model';
 import { multiclassBlockers } from './multiclass';
-import { resources, spellcasting } from './spellcasting';
+import { grantedSpells, resources, spellcasting } from './spellcasting';
 
 const sum = (sources: Value['sources']): Value => ({
   total: sources.reduce((n, s) => n + s.value, 0),
@@ -319,18 +320,20 @@ function takeChoice(t: Tally, p: Placed, choice: Choice, ctx: DeriveCtx): void {
   const last = steps[steps.length - 1]?.held ?? [];
   const source = choice.from;
   countProblem(t, p, choice, steps, ctx);
-  if (choice.gives === 'skill' || choice.gives === 'tool' || choice.gives === 'language') {
-    for (const h of last) from(t, choice.gives, h.value, codeAt(h.entry.at, k));
+  // Each value where it goes; a skill-or-tool choice splits into skills and tools by id.
+  const byGives = new Map<Choice['gives'], string[]>([[choice.gives, []]]);
+  for (const h of last) {
+    const gives = givesOf(ctx.rules, choice, h.value);
+    if (gives === 'skill' || gives === 'tool' || gives === 'language') {
+      from(t, gives, h.value, codeAt(h.entry.at, k));
+    }
+    byGives.set(gives, [...(byGives.get(gives) ?? []), h.value]);
   }
   if (choice.gives === 'option' && 'options' in source) {
     const lost = steps.find((s) => !optionsGrounded(s, source.options, p.owner, ctx));
     if (lost !== undefined) report(t, lost.at, k);
   }
-  CHOICE_TARGETS.get(choice.gives)?.(
-    t,
-    last.map((h) => h.value),
-    p.owner,
-  );
+  for (const [gives, values] of byGives) CHOICE_TARGETS.get(gives)?.(t, values, p.owner);
   if ('book' in source) bookProblem(t, p, choice, steps, source.book, ctx);
 }
 
@@ -485,6 +488,14 @@ function applyBonuses(
   return speed;
 }
 
+/** The book of the record a feature comes from; classes, creation and items are the SRD's. */
+function sourceFrom(rules: Rules, from: string): string {
+  if (rules.class(from) !== undefined) return SRD;
+  const record =
+    rules.subclass(from) ?? rules.species(from) ?? rules.background(from) ?? rules.feat(from);
+  return record === undefined ? SRD : sourceOf(record);
+}
+
 export function derive(character: Character, rules: Rules): Sheet {
   const { placed, classes, unknown } = collect(character, rules);
   const level = character.levels.length;
@@ -569,6 +580,7 @@ export function derive(character: Character, rules: Rules): Sheet {
     spellcasting: casting.spellcasting,
     slots: casting.slots,
     pact: casting.pact,
+    granted: grantedSpells(context, casting.spellcasting),
     resources: resources(context),
     hitDice,
     scales: grants.flatMap(({ grant, p }) =>
@@ -588,6 +600,8 @@ export function derive(character: Character, rules: Rules): Sheet {
       text: p.feature.text,
       level: p.feature.level,
       from: p.from,
+      partial: p.feature.partial === true,
+      source: sourceFrom(rules, p.from),
     })),
     proficiencies: lists,
     masteries: t.masteries,

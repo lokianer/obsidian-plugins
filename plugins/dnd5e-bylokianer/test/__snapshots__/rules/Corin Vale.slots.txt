@@ -31,15 +31,15 @@
   options: archery great-weapon-fighting two-weapon-fighting
   held: defense
 ── 3
-{"key":"wizard-spellcasting/cantrips","at":3,"feature":"wizard-spellcasting","choice":"cantrips","wanted":3,"spells":{"list":"wizard","maxLevel":0}}
+{"key":"wizard-spellcasting/cantrips","at":3,"feature":"wizard-spellcasting","choice":"cantrips","wanted":3,"spells":{"lists":["wizard"],"maxLevel":0}}
   chosen: fire-bolt mage-hand light
   options:
   taken: magic-missile shield sleep detect-magic mage-armor find-familiar
-{"key":"wizard-spellcasting/spellbook","at":3,"feature":"wizard-spellcasting","choice":"spellbook","wanted":6,"spells":{"list":"wizard","maxLevel":1}}
+{"key":"wizard-spellcasting/spellbook","at":3,"feature":"wizard-spellcasting","choice":"spellbook","wanted":6,"spells":{"lists":["wizard"],"maxLevel":1}}
   chosen: magic-missile shield sleep detect-magic mage-armor find-familiar
   options:
   taken: fire-bolt mage-hand light
-{"key":"wizard-spellcasting/spells","at":3,"feature":"wizard-spellcasting","choice":"spells","wanted":4,"spells":{"list":"wizard","maxLevel":1,"from":["magic-missile","shield","sleep","detect-magic","mage-armor","find-familiar"]}}
+{"key":"wizard-spellcasting/spells","at":3,"feature":"wizard-spellcasting","choice":"spells","wanted":4,"spells":{"lists":["wizard"],"maxLevel":1,"from":["magic-missile","shield","sleep","detect-magic","mage-armor","find-familiar"]}}
   chosen: magic-missile shield sleep mage-armor
   options:
   taken: detect-magic
@@ -49,12 +49,12 @@
   options: club dagger greatclub handaxe javelin light-hammer mace quarterstaff sickle spear dart light-crossbow shortbow sling battleaxe flail glaive greataxe greatsword halberd lance longsword maul morningstar pike rapier scimitar shortsword trident warhammer war-pick whip
   options: blowgun hand-crossbow heavy-crossbow longbow musket pistol
   held: longsword greatsword handaxe
-{"key":"wizard-spellcasting/cantrips","at":3,"feature":"wizard-spellcasting","choice":"cantrips","wanted":0,"rest":"one","swap":null,"spells":{"list":"wizard","maxLevel":0}}
+{"key":"wizard-spellcasting/cantrips","at":3,"feature":"wizard-spellcasting","choice":"cantrips","wanted":0,"rest":"one","swap":null,"spells":{"lists":["wizard"],"maxLevel":0}}
   chosen: fire-bolt mage-hand light
   options:
   held: fire-bolt mage-hand light
   taken: magic-missile shield sleep detect-magic mage-armor find-familiar
-{"key":"wizard-spellcasting/spells","at":3,"feature":"wizard-spellcasting","choice":"spells","wanted":4,"rest":"any","spells":{"list":"wizard","maxLevel":1,"from":["magic-missile","shield","sleep","detect-magic","mage-armor","find-familiar"]}}
+{"key":"wizard-spellcasting/spells","at":3,"feature":"wizard-spellcasting","choice":"spells","wanted":4,"rest":"any","spells":{"lists":["wizard"],"maxLevel":1,"from":["magic-missile","shield","sleep","detect-magic","mage-armor","find-familiar"]}}
   chosen: magic-missile shield detect-magic mage-armor
   options:
   taken:

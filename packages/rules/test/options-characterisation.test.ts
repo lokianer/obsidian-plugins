@@ -41,7 +41,7 @@ function pick(slot: ChoiceSlot, at: number | null): string[] {
   if (slot.spells !== undefined) {
     const made = Array.from(
       { length: need },
-      (_, k) => `${slot.spells!.list}-${slot.spells!.maxLevel}-${at ?? 0}-${k}`,
+      (_, k) => `${slot.spells!.lists.join('+')}-${slot.spells!.maxLevel}-${at ?? 0}-${k}`,
     );
     return [...slot.chosen, ...made];
   }
@@ -156,7 +156,7 @@ function lists(slot: ChoiceSlot): List[] {
     const pool = [...slot.spells.taken, ...slot.chosen].sort();
     out.push({
       name: 'pool',
-      under: `pool ${slot.spells.list}${slot.spells.from === undefined ? '' : ' book'}`,
+      under: `pool ${slot.spells.lists.join('+')}${slot.spells.from === undefined ? '' : ' book'}`,
       ids: pool,
     });
   }
@@ -188,7 +188,7 @@ function fixedFields(slot: ChoiceSlot): string {
     ...(slot.key.startsWith(`${slot.feature.id}/`) ? [] : [`feature=${slot.feature.id}`]),
     ...(slot.rest === undefined ? [] : [`rest=${slot.rest}`]),
     ...(slot.each === undefined ? [] : [`each=${slot.each}`]),
-    ...(slot.spells === undefined ? [] : [`list=${slot.spells.list}`]),
+    ...(slot.spells === undefined ? [] : [`list=${slot.spells.lists.join('+')}`]),
   ].join(' ');
 }
 

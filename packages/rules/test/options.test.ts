@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Character, levelOptions, loadRules, restOptions, srd52 } from '../src/index';
+import fixture from '../data/fixture/fixture.json';
+import {
+  type Character,
+  derive,
+  levelOptions,
+  loadRules,
+  restOptions,
+  type RulesData,
+  srd52,
+} from '../src/index';
 
 const rules = loadRules([srd52()]);
 
@@ -89,13 +98,13 @@ describe('levelOptions', () => {
     const spells = find(slots, 'wizard-spellcasting/spells');
     expect(cantrips).toMatchObject({
       wanted: 3,
-      spells: { list: 'wizard', maxLevel: 0 },
+      spells: { lists: ['wizard'], maxLevel: 0 },
       options: [],
     });
-    expect(spells).toMatchObject({ wanted: 4, spells: { list: 'wizard', maxLevel: 1 } });
+    expect(spells).toMatchObject({ wanted: 4, spells: { lists: ['wizard'], maxLevel: 1 } });
     expect(find(slots, 'wizard-spellcasting/spellbook')).toMatchObject({
       wanted: 6,
-      spells: { list: 'wizard', maxLevel: 1 },
+      spells: { lists: ['wizard'], maxLevel: 1 },
     });
   });
 
@@ -423,7 +432,7 @@ describe('levelOptions', () => {
     const slot = find(levelOptions(c, rules, 11), 'warlock-mystic-arcanum/arcanum-6');
     expect(slot).toMatchObject({
       wanted: 1,
-      spells: { list: 'warlock', maxLevel: 6 },
+      spells: { lists: ['warlock'], maxLevel: 6 },
       options: [],
     });
   });
@@ -469,7 +478,7 @@ describe('restOptions', () => {
       wanted: 4,
       chosen: ['magic-missile', 'shield', 'sleep', 'mage-armor'],
       spells: {
-        list: 'wizard',
+        lists: ['wizard'],
         maxLevel: 1,
         from: ['magic-missile', 'shield', 'sleep', 'detect-magic', 'mage-armor', 'find-familiar'],
       },
@@ -480,7 +489,7 @@ describe('restOptions', () => {
       wanted: 0,
       chosen: ['fire-bolt', 'mage-hand', 'light'],
       replace: { held: ['fire-bolt', 'mage-hand', 'light'], chosen: null },
-      spells: { list: 'wizard', maxLevel: 0 },
+      spells: { lists: ['wizard'], maxLevel: 0 },
     });
     const mastery = find(slots, 'fighter-weapon-mastery/mastery');
     expect(mastery).toMatchObject({
@@ -494,5 +503,100 @@ describe('restOptions', () => {
 
   it('offers a bard nothing', () => {
     expect(restOptions(hero('human', 'soldier', [{ class: 'bard' }]), rules)).toEqual([]);
+  });
+});
+
+describe('book choices (C6)', () => {
+  const BOOK = 'fixture-book';
+  const data = fixture as RulesData;
+  /** The fixture's book records beside the SRD: its feats (the fixture's subclasses are the tester's). */
+  const withBook = loadRules([
+    srd52(),
+    {
+      ...data,
+      classes: [],
+      subclasses: [],
+      species: [],
+      backgrounds: [],
+      armor: [],
+      weapons: [],
+      skills: [],
+      tools: [],
+      languages: [],
+      items: [],
+      creation: [],
+      feats: data.feats.filter((f) => f.source === BOOK),
+    },
+  ]);
+  const four = (cls: string, feat?: string) =>
+    hero(
+      'human',
+      'soldier',
+      Array.from({ length: 4 }, (_, i) => ({
+        class: cls,
+        choices: i === 3 && feat !== undefined ? { [`${cls}-asi-4/feat`]: [feat] } : {},
+      })),
+    );
+
+  it('offers a feat by armour training and by spellcasting', () => {
+    const fighter = ids(find(levelOptions(four('fighter'), withBook, 4), 'fighter-asi-4/feat'));
+    expect(fighter).toContain('gloom-adept');
+    expect(fighter).not.toContain('ember-scholar');
+    const wizard = ids(find(levelOptions(four('wizard'), withBook, 4), 'wizard-asi-4/feat'));
+    expect(wizard).toContain('ember-scholar');
+    expect(wizard).not.toContain('gloom-adept');
+  });
+
+  it('widens a spell choice to every class list, filtered by school', () => {
+    const slot = find(
+      levelOptions(four('wizard', 'ember-scholar'), withBook, 4),
+      'ember-scholar/spell',
+    );
+    const lists = withBook.data.classes.flatMap((c) =>
+      c.features.flatMap((f) =>
+        f.grants.flatMap((g) => (g.kind === 'spellcasting' ? [g.list] : [])),
+      ),
+    );
+    expect(lists).toHaveLength(8);
+    expect(slot?.spells?.lists).toEqual(lists);
+    expect(slot?.spells).toMatchObject({ maxLevel: 1, school: ['divination', 'enchantment'] });
+  });
+
+  it('offers every skill and tool not held, and derives the chosen ones by id', () => {
+    const c = four('fighter', 'gloom-adept');
+    const sheet = derive(c, withBook);
+    const slot = find(levelOptions(c, withBook, 4), 'gloom-adept/picks');
+    const free = [
+      ...withBook.data.skills.map((s) => s.id).filter((id) => sheet.skills[id]?.rank === 0),
+      ...withBook.data.tools
+        .map((t) => t.id)
+        .filter((id) => !sheet.proficiencies.tool.includes(id)),
+    ];
+    expect(slot?.wanted).toBe(3);
+    expect(ids(slot)).toEqual(free);
+    expect(ids(slot)).toContain('thieves-tools');
+    expect(ids(slot)).not.toContain('athletics');
+    c.levels[3]!.choices['gloom-adept/picks'] = ['stealth', 'thieves-tools'];
+    const after = derive(c, withBook);
+    expect(after.skills.stealth?.rank).toBe(1);
+    expect(after.proficiencies.tool).toContain('thieves-tools');
+    expect(after.proficiencies.tool).not.toContain('stealth');
+  });
+
+  it('names the book and summary of subclass and feat options', () => {
+    const three = (cls: string) => Array.from({ length: 3 }, () => ({ class: cls }));
+    const tester = hero('fixture-folk', 'fixture-bg', three('tester'));
+    const slot = find(levelOptions(tester, loadRules([data]), 3), 'tester-subclass/subclass');
+    const book = data.subclasses.find((s) => s.source === BOOK)!;
+    expect(slot?.options).toEqual([
+      { id: 'tester/tough', name: { en: 'Path of the Tough' }, source: 'srd-5.2.1' },
+      { id: book.id, name: book.name, source: BOOK, summary: book.summary },
+    ]);
+    const feats = find(levelOptions(four('fighter'), withBook, 4), 'fighter-asi-4/feat');
+    expect(feats?.options.find((o) => o.id === 'gloom-adept')).toMatchObject({ source: BOOK });
+    expect(feats?.options.find((o) => o.id === 'grappler')?.source).toBe('srd-5.2.1');
+    const fighter = hero('human', 'soldier', three('fighter'));
+    const srd = find(levelOptions(fighter, rules, 3), 'fighter-subclass/subclass');
+    expect(srd?.options.every((o) => o.source === 'srd-5.2.1')).toBe(true);
   });
 });

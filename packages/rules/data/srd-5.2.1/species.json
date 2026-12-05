@@ -1260,6 +1260,23 @@
 										{
 											"kind": "resistance",
 											"ids": ["poison"]
+										},
+										{
+											"kind": "spells",
+											"at": [
+												{
+													"level": 1,
+													"ids": ["poison-spray"]
+												},
+												{
+													"level": 3,
+													"ids": ["phb24/ray-of-sickness"]
+												},
+												{
+													"level": 5,
+													"ids": ["hold-person"]
+												}
+											]
 										}
 									],
 									"choices": []
@@ -1279,6 +1296,23 @@
 										{
 											"kind": "resistance",
 											"ids": ["necrotic"]
+										},
+										{
+											"kind": "spells",
+											"at": [
+												{
+													"level": 1,
+													"ids": ["chill-touch"]
+												},
+												{
+													"level": 3,
+													"ids": ["false-life"]
+												},
+												{
+													"level": 5,
+													"ids": ["ray-of-enfeeblement"]
+												}
+											]
 										}
 									],
 									"choices": []
@@ -1298,6 +1332,93 @@
 										{
 											"kind": "resistance",
 											"ids": ["fire"]
+										},
+										{
+											"kind": "spells",
+											"at": [
+												{
+													"level": 1,
+													"ids": ["fire-bolt"]
+												},
+												{
+													"level": 3,
+													"ids": ["hellish-rebuke"]
+												},
+												{
+													"level": 5,
+													"ids": ["darkness"]
+												}
+											]
+										}
+									],
+									"choices": []
+								}
+							]
+						}
+					},
+					{
+						"id": "ability",
+						"name": {
+							"en": "Spellcasting Ability",
+							"de": "Attribut zum Zauberwirken"
+						},
+						"count": 1,
+						"gives": "option",
+						"from": {
+							"options": [
+								{
+									"id": "tiefling-ability-int",
+									"name": {
+										"en": "Intelligence",
+										"de": "Intelligenz"
+									},
+									"level": 1,
+									"text": {
+										"en": "Intelligence is your spellcasting ability for the spells you cast with this trait.",
+										"de": "Intelligenz ist dein Attribut zum Zauberwirken für die Zauber dieses Merkmals."
+									},
+									"grants": [
+										{
+											"kind": "spell-ability",
+											"ability": "int"
+										}
+									],
+									"choices": []
+								},
+								{
+									"id": "tiefling-ability-wis",
+									"name": {
+										"en": "Wisdom",
+										"de": "Weisheit"
+									},
+									"level": 1,
+									"text": {
+										"en": "Wisdom is your spellcasting ability for the spells you cast with this trait.",
+										"de": "Weisheit ist dein Attribut zum Zauberwirken für die Zauber dieses Merkmals."
+									},
+									"grants": [
+										{
+											"kind": "spell-ability",
+											"ability": "wis"
+										}
+									],
+									"choices": []
+								},
+								{
+									"id": "tiefling-ability-cha",
+									"name": {
+										"en": "Charisma",
+										"de": "Charisma"
+									},
+									"level": 1,
+									"text": {
+										"en": "Charisma is your spellcasting ability for the spells you cast with this trait.",
+										"de": "Charisma ist dein Attribut zum Zauberwirken für die Zauber dieses Merkmals."
+									},
+									"grants": [
+										{
+											"kind": "spell-ability",
+											"ability": "cha"
 										}
 									],
 									"choices": []
@@ -1318,7 +1439,17 @@
 					"en": "You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait.",
 					"de": "Du kennst den Zaubertrick Thaumaturgie. Wenn du ihn mit diesem Merkmal wirkst, verwendest du das gleiche Attribut zum Zauberwirken wie bei deinem Merkmal Unholdisches Erbe."
 				},
-				"grants": [],
+				"grants": [
+					{
+						"kind": "spells",
+						"at": [
+							{
+								"level": 1,
+								"ids": ["thaumaturgy"]
+							}
+						]
+					}
+				],
 				"choices": []
 			}
 		]

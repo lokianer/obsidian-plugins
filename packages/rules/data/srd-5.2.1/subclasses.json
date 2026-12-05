@@ -183,7 +183,29 @@
 					"en": "Your connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Life Domain Spells table, you thereafter always have the listed spells prepared.\n\n| Cleric Level | Prepared Spells |\n| --- | --- |\n| 3 | Aid, Bless, Cure Wounds, Lesser Restoration |\n| 5 | Mass Healing Word, Revivify |\n| 7 | Aura of Life, Death Ward |\n| 9 | Greater Restoration, Mass Cure Wounds |",
 					"de": "Deine Verbindung mit dieser göttlichen Domäne sorgt dafür, dass du bestimmte Zauber stets bereithalten kannst. Wenn du eine Klerikerstufe erreichst, die in der Tabelle „Domänenzauber des Lebens“ aufgeführt ist, hast du die aufgeführten Zauber fortan stets vorbereitet.\n\n| Klerikerstufe | Vorbereitete Zauber |\n| --- | --- |\n| 3 | Beistand, Schwache Genesung, Segnen, Wunden heilen |\n| 5 | Massen-Heilendes Wort, Wiederbeleben |\n| 7 | Aura des Lebens, Todesschutz |\n| 9 | Massen-Wunden heilen, Vollständige Genesung |"
 				},
-				"grants": [],
+				"grants": [
+					{
+						"kind": "spells",
+						"at": [
+							{
+								"level": 3,
+								"ids": ["aid", "bless", "cure-wounds", "lesser-restoration"]
+							},
+							{
+								"level": 5,
+								"ids": ["mass-healing-word", "revivify"]
+							},
+							{
+								"level": 7,
+								"ids": ["phb24/aura-of-life", "death-ward"]
+							},
+							{
+								"level": 9,
+								"ids": ["greater-restoration", "mass-cure-wounds"]
+							}
+						]
+					}
+				],
 				"choices": []
 			},
 			{
@@ -545,7 +567,33 @@
 					"en": "The magic of your oath ensures you always have certain spells ready; when you reach a Paladin level specified in the Oath of Devotion Spells table, you thereafter always have the listed spells prepared.\n\n| Paladin Level | Spells |\n| --- | --- |\n| 3 | Protection from Evil and Good, Shield of Faith |\n| 5 | Aid, Zone of Truth |\n| 9 | Beacon of Hope, Dispel Magic |\n| 13 | Freedom of Movement, Guardian of Faith |\n| 17 | Commune, Flame Strike |",
 					"de": "Dank der Magie deines Schwurs hast du stets bestimmte Zauber vorbereitet. Wenn du die in der Tabelle „Schwurzauber der Hingabe“ angegebenen Paladinstufen erreichst, hast du fortan stets die aufgeführten Zauber vorbereitet.\n\n| Paladinstufe | Zauber |\n| --- | --- |\n| 3 | Schild des Glaubens, Schutz vor Gut und Böse |\n| 5 | Beistand, Zone der Wahrheit |\n| 9 | Leuchtfeuer der Hoffnung, Magie bannen |\n| 13 | Bewegungsfreiheit, Hüter des Glaubens |\n| 17 | Flammenschlag, Heiliges Gespräch |"
 				},
-				"grants": [],
+				"grants": [
+					{
+						"kind": "spells",
+						"at": [
+							{
+								"level": 3,
+								"ids": ["protection-from-evil-and-good", "shield-of-faith"]
+							},
+							{
+								"level": 5,
+								"ids": ["aid", "zone-of-truth"]
+							},
+							{
+								"level": 9,
+								"ids": ["beacon-of-hope", "dispel-magic"]
+							},
+							{
+								"level": 13,
+								"ids": ["freedom-of-movement", "guardian-of-faith"]
+							},
+							{
+								"level": 17,
+								"ids": ["commune", "flame-strike"]
+							}
+						]
+					}
+				],
 				"choices": []
 			},
 			{
@@ -1130,7 +1178,29 @@
 					"en": "The magic of your patron ensures you always have certain spells ready; when you reach a Warlock level specified in the Fiend Spells table, you thereafter always have the listed spells prepared.\n\n**Fiend Spells**\n\n| Warlock Level | Spells |\n| --- | --- |\n| 3 | Burning Hands, Command, Scorching Ray, Suggestion |\n| 5 | Fireball, Stinking Cloud |\n| 7 | Fire Shield, Wall of Fire |\n| 9 | Geas, Insect Plague |",
 					"de": "Die Magie deines Schutzherrn sorgt dafür, dass du bestimmte Zauber stets verfügbar hast. Wenn du eine Hexenmeisterstufe erreichst, die in der Tabelle „Unhold-Zauber“ angegeben ist, hast du die aufgeführten Zauber stets vorbereitet.\n\n**Unhold-Zauber**\n\n| Hexenmeisterstufe | Zauber |\n| --- | --- |\n| 3 | Befehl, Brennende Hände, Einflüsterung, Sengender Strahl |\n| 5 | Feuerball, Stinkende Wolke |\n| 7 | Feuerschild, Feuerwand |\n| 9 | Geas, Insektenplage |"
 				},
-				"grants": [],
+				"grants": [
+					{
+						"kind": "spells",
+						"at": [
+							{
+								"level": 3,
+								"ids": ["burning-hands", "command", "scorching-ray", "suggestion"]
+							},
+							{
+								"level": 5,
+								"ids": ["fireball", "stinking-cloud"]
+							},
+							{
+								"level": 7,
+								"ids": ["fire-shield", "wall-of-fire"]
+							},
+							{
+								"level": 9,
+								"ids": ["geas", "insect-plague"]
+							}
+						]
+					}
+				],
 				"choices": []
 			},
 			{

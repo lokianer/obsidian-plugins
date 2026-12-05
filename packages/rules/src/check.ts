@@ -2,7 +2,18 @@
 // every level table complete. Returns readable problems; none means the data is sound. Pure.
 
 import type { Rules } from './data';
-import type { Choice, Feature, Grant, MagicDef, StartingOption, Text } from './model';
+import { everyList, spellLists } from './lists';
+import {
+  type ArmorDef,
+  type Choice,
+  type Feature,
+  type Grant,
+  type MagicDef,
+  sourceOf,
+  SRD,
+  type StartingOption,
+  type Text,
+} from './model';
 
 const byLevelProblem = (where: string, value: unknown): string | null =>
   typeof value === 'object' &&
@@ -39,6 +50,10 @@ const GRANT_KINDS = new Set<string>(
     'spell-bonus': 1,
     attunement: 1,
     'attack-bonus': 1,
+    'damage-bonus': 1,
+    'armor-dex-max': 1,
+    spells: 1,
+    'spell-ability': 1,
     resistance: 1,
     scale: 1,
     sense: 1,
@@ -105,7 +120,16 @@ function choiceProblems(owner: string, where: string, choice: Choice, rules: Rul
       if (rules.skill(id) === undefined) found.push(`${at}: unknown skill '${id}'`);
     }
   }
+  if ('spells' in from) {
+    const known = everyList(rules);
+    for (const list of spellLists(rules, from.spells)) {
+      if (!known.includes(list)) found.push(`${at}: unknown spell list '${list}'`);
+    }
+  }
   if ('options' in from) found.push(...optionProblems(at, from.options, rules));
+  if (choice.gives === 'skill-or-tool' && !('skillsOrTools' in from)) {
+    found.push(`${at}: skill-or-tool choice not from skillsOrTools`);
+  }
   return found;
 }
 
@@ -172,25 +196,26 @@ export function germanProblems(text: Text): string[] {
   return found;
 }
 
-/** Every id must be unique within its kind. */
+/** Every id must be unique within its list, across every merged data set: a book's record that
+ * takes an SRD id is never used (the SRD's comes first). */
 function uniqueIds({ data }: Rules, found: string[]): void {
-  const lists: [string, readonly { id: string }[]][] = [
-    ['class', data.classes],
-    ['subclass', data.subclasses],
-    ['species', data.species],
-    ['background', data.backgrounds],
-    ['feat', data.feats],
-    ['armor', data.armor],
-    ['weapon', data.weapons],
-    ['skill', data.skills],
-    ['tool', data.tools],
-    ['language', data.languages],
-    ['item', data.items],
-  ];
-  for (const [kind, list] of lists) {
+  const lists = {
+    classes: data.classes,
+    subclasses: data.subclasses,
+    species: data.species,
+    backgrounds: data.backgrounds,
+    feats: data.feats,
+    armor: data.armor,
+    weapons: data.weapons,
+    skills: data.skills,
+    tools: data.tools,
+    languages: data.languages,
+    items: data.items,
+  };
+  for (const [kind, list] of Object.entries(lists)) {
     const seen = new Set<string>();
     for (const { id } of list) {
-      if (seen.has(id)) found.push(`duplicate ${kind} id '${id}'`);
+      if (seen.has(id)) found.push(`duplicate id ${id} (${kind})`);
       seen.add(id);
     }
   }
@@ -278,6 +303,28 @@ const equipmentProblems = (
     return gp >= 0 ? out : [...out, `${at}: gp ${gp}`];
   });
 
+/** A book record (not the SRD's): its own summary in English, each feature's German text. */
+function bookProblems(
+  owner: string,
+  record: { source?: string; summary?: Text; features: readonly Feature[] },
+): string[] {
+  if (sourceOf(record) === SRD) return [];
+  const blank = (text: string | undefined) => (text ?? '').trim() === '';
+  return [
+    ...(blank(record.summary?.en) ? [`${owner}: no summary`] : []),
+    ...record.features
+      .filter((f) => blank(f.text.de))
+      .map((f) => `${owner} ${f.id}: no German text`),
+  ];
+}
+
+const ARMOR_CATEGORIES = new Set<string>(
+  Object.keys({ light: 1, medium: 1, heavy: 1, shield: 1 } satisfies Record<
+    ArmorDef['category'],
+    1
+  >),
+);
+
 /** Each feature of a list with its owner's name. */
 const featuresProblems = (owner: string, features: readonly Feature[], rules: Rules): string[] =>
   features.flatMap((f) => featureProblems(owner, f, rules));
@@ -303,12 +350,14 @@ function subclassChecks(rules: Rules, found: string[]): void {
     if (rules.class(s.class) === undefined) {
       found.push(`subclass ${s.id}: unknown class '${s.class}'`);
     }
+    found.push(...bookProblems(`subclass ${s.id}`, s));
     found.push(...featuresProblems(`subclass ${s.id}`, s.features, rules));
   }
 }
 
 function speciesChecks(rules: Rules, found: string[]): void {
   for (const s of rules.data.species) {
+    found.push(...bookProblems(`species ${s.id}`, s));
     found.push(...featuresProblems(`species ${s.id}`, s.features, rules));
   }
 }
@@ -318,6 +367,7 @@ function backgroundChecks(rules: Rules, found: string[], carried: ReadonlySet<st
     if (b.feat !== '' && rules.feat(b.feat) === undefined) {
       found.push(`background ${b.id}: unknown feat '${b.feat}'`);
     }
+    found.push(...bookProblems(`background ${b.id}`, b));
     found.push(...equipmentProblems(`background ${b.id}`, carried, b.equipment));
     found.push(...featuresProblems(`background ${b.id}`, b.features, rules));
   }
@@ -329,6 +379,11 @@ function creationChecks(rules: Rules, found: string[]): void {
 
 function featChecks(rules: Rules, found: string[]): void {
   for (const feat of rules.data.feats) {
+    const armor = feat.requires?.armor;
+    if (armor !== undefined && !ARMOR_CATEGORIES.has(armor)) {
+      found.push(`feat ${feat.id}: unknown armor requirement '${armor}'`);
+    }
+    found.push(...bookProblems(`feat ${feat.id}`, feat));
     found.push(...featuresProblems(`feat ${feat.id}`, feat.features, rules));
   }
 }
@@ -350,9 +405,45 @@ const DATA_CHECKS: readonly DataCheck[] = [
   (rules, found) => emptyGerman(rules.data, '', found),
 ];
 
-export function checkRules(rules: Rules): string[] {
+/** The spell ids of every `spells` grant in a value, however deep. */
+function grantedSpellIds(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(grantedSpellIds);
+  if (typeof value !== 'object' || value === null) return [];
+  const own =
+    'kind' in value && value.kind === 'spells' && 'at' in value
+      ? (value.at as { ids: string[] }[]).flatMap((a) => a.ids)
+      : [];
+  return [...own, ...Object.values(value).flatMap(grantedSpellIds)];
+}
+
+/** Each spell a record's `spells` grants name that is not among the spells known. */
+function spellIdChecks({ data }: Rules, found: string[], spells: ReadonlySet<string>): void {
+  const records: [string, readonly { id: string }[]][] = [
+    ['class', data.classes],
+    ['subclass', data.subclasses],
+    ['species', data.species],
+    ['background', data.backgrounds],
+    ['feat', data.feats],
+    ['item', data.items],
+    ['creation', data.creation],
+  ];
+  for (const [kind, list] of records) {
+    for (const record of list) {
+      for (const id of new Set(grantedSpellIds(record))) {
+        if (!spells.has(id)) found.push(`${kind} ${record.id}: unknown spell '${id}'`);
+      }
+    }
+  }
+}
+
+/**
+ * Every problem of the data. The spells live outside the rules data (the plugin resolves them):
+ * given the ids it resolves, every spell a `spells` grant names must be one of them.
+ */
+export function checkRules(rules: Rules, spells?: ReadonlySet<string>): string[] {
   const found: string[] = [];
   const carried = carriedIds(rules);
   for (const check of DATA_CHECKS) check(rules, found, carried);
+  if (spells !== undefined) spellIdChecks(rules, found, spells);
   return found;
 }

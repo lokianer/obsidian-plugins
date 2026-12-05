@@ -91,3 +91,33 @@ describe('attacks', () => {
     expect(bow?.damage).toBe('1d6+3');
   });
 });
+
+describe('book grants in combat (C6)', () => {
+  it('raises the Dexterity cap of medium armour', () => {
+    const cap = rulesWith({ kind: 'armor-dex-max', value: 3 });
+    expect(derive(tester({ dex: 18 }, ['half-plate']), plain).ac.total).toBe(15 + 2);
+    expect(derive(tester({ dex: 18 }, ['half-plate']), cap).ac.total).toBe(15 + 3);
+    expect(derive(tester({ dex: 18 }, ['leather']), cap).ac.total).toBe(11 + 4);
+  });
+
+  it('adds a damage bonus to the weapons with its property only', () => {
+    const thrown = rulesWith({ kind: 'damage-bonus', value: 2, weapon: { property: 'thrown' } });
+    const [dagger, sword] = derive(tester({ str: 14 }, ['dagger', 'longsword']), thrown).attacks;
+    expect(dagger?.damage).toBe('1d4+5');
+    expect(sword?.damage).toBe('1d8+2');
+  });
+
+  it('adds the proficiency bonus to heavy weapons, by ranged or melee too', () => {
+    const heavy = rulesWith({
+      kind: 'damage-bonus',
+      value: { proficiency: true },
+      weapon: { property: 'heavy' },
+    });
+    expect(derive(tester({ str: 14 }, ['greatsword']), heavy).attacks[0]?.damage).toBe('2d6+4');
+    expect(derive(tester({ str: 14 }, ['greatsword']), plain).attacks[0]?.damage).toBe('2d6+2');
+    const ranged = rulesWith({ kind: 'damage-bonus', value: 1, weapon: { ranged: true } });
+    const [bow, dagger] = derive(tester({}, ['shortbow', 'dagger']), ranged).attacks;
+    expect(bow?.damage).toBe('1d6+4');
+    expect(dagger?.damage).toBe('1d4+3');
+  });
+});

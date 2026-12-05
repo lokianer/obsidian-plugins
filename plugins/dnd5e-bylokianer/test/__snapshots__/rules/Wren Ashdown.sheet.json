@@ -486,6 +486,7 @@
     3
   ],
   "pact": null,
+  "granted": [],
   "resources": [
     {
       "id": "bardic-inspiration",
@@ -506,112 +507,156 @@
     {
       "id": "halfling-brave",
       "level": 1,
-      "from": "halfling"
+      "from": "halfling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "halfling-halfling-nimbleness",
       "level": 1,
-      "from": "halfling"
+      "from": "halfling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "halfling-luck",
       "level": 1,
-      "from": "halfling"
+      "from": "halfling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "halfling-naturally-stealthy",
       "level": 1,
-      "from": "halfling"
+      "from": "halfling",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "origin-languages",
       "level": 1,
-      "from": "creation"
+      "from": "creation",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "criminal-ability-scores",
       "level": 1,
-      "from": "criminal"
+      "from": "criminal",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "criminal-proficiencies",
       "level": 1,
-      "from": "criminal"
+      "from": "criminal",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "criminal-equipment",
       "level": 1,
-      "from": "criminal"
+      "from": "criminal",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "alert-initiative-proficiency",
       "level": 1,
-      "from": "alert"
+      "from": "alert",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "alert-initiative-swap",
       "level": 1,
-      "from": "alert"
+      "from": "alert",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-core",
       "level": 1,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-bardic-inspiration",
       "level": 1,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-spellcasting",
       "level": 1,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-expertise",
       "level": 2,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-jack-of-all-trades",
       "level": 2,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-subclass",
       "level": 3,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-asi-4",
       "level": 4,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "ability-score-improvement",
       "level": 1,
-      "from": "ability-score-improvement"
+      "from": "ability-score-improvement",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "bard-font-of-inspiration",
       "level": 5,
-      "from": "bard"
+      "from": "bard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "lore-bonus-proficiencies",
       "level": 3,
-      "from": "bard/college-of-lore"
+      "from": "bard/college-of-lore",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "lore-cutting-words",
       "level": 3,
-      "from": "bard/college-of-lore"
+      "from": "bard/college-of-lore",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "lore-magical-discoveries",
       "level": 6,
-      "from": "bard/college-of-lore"
+      "from": "bard/college-of-lore",
+      "partial": false,
+      "source": "srd-5.2.1"
     }
   ],
   "proficiencies": {

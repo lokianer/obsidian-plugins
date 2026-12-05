@@ -42,6 +42,15 @@ export interface Increment {
   replaced?: [string, string];
 }
 
+/**
+ * What one value of a choice gives: a `skill-or-tool` value is a skill when its id names one, else a
+ * tool; any other choice gives what it says.
+ */
+export function givesOf(rules: Rules, choice: Choice, value: string): Choice['gives'] {
+  if (choice.gives !== 'skill-or-tool') return choice.gives;
+  return rules.skill(value) === undefined ? 'tool' : 'skill';
+}
+
 /** A replacement as the note may write it: two ids; an empty one is not a replacement. */
 export const isPair = (v: unknown): v is [string, string] =>
   Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'string' && x !== '');

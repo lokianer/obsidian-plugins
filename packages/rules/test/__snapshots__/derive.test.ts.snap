@@ -61,6 +61,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Darkvision",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Sees in the dark.",
       },
@@ -72,6 +74,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Ability scores",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "+2 and +1, or +1 three times.",
       },
@@ -83,6 +87,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Skills",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Insight and Arcana.",
       },
@@ -94,6 +100,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Quick",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Add your proficiency bonus to initiative.",
       },
@@ -105,6 +113,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Tester proficiencies",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "What every tester knows.",
       },
@@ -116,6 +126,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Expertise",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Double proficiency in one skill.",
       },
@@ -127,6 +139,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Jack of tests",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Half proficiency on other checks.",
       },
@@ -138,6 +152,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Tester subclass",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Choose a path.",
       },
@@ -149,6 +165,8 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Ability Score Improvement",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "Take a general feat.",
       },
@@ -160,11 +178,14 @@ exports[`derive > derives the fixture tester unchanged 1`] = `
       "name": {
         "en": "Ability Score Improvement",
       },
+      "partial": false,
+      "source": "srd-5.2.1",
       "text": {
         "en": "+2 to one score or +1 to two.",
       },
     },
   ],
+  "granted": [],
   "hitDice": [
     {
       "count": 4,

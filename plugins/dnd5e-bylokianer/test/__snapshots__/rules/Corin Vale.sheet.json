@@ -452,6 +452,7 @@
     2
   ],
   "pact": null,
+  "granted": [],
   "resources": [
     {
       "id": "second-wind",
@@ -495,107 +496,149 @@
     {
       "id": "human-resourceful",
       "level": 1,
-      "from": "human"
+      "from": "human",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "human-skillful",
       "level": 1,
-      "from": "human"
+      "from": "human",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "human-versatile",
       "level": 1,
-      "from": "human"
+      "from": "human",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "alert-initiative-proficiency",
       "level": 1,
-      "from": "alert"
+      "from": "alert",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "alert-initiative-swap",
       "level": 1,
-      "from": "alert"
+      "from": "alert",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "origin-languages",
       "level": 1,
-      "from": "creation"
+      "from": "creation",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "soldier-ability-scores",
       "level": 1,
-      "from": "soldier"
+      "from": "soldier",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "soldier-proficiencies",
       "level": 1,
-      "from": "soldier"
+      "from": "soldier",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "soldier-equipment",
       "level": 1,
-      "from": "soldier"
+      "from": "soldier",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "savage-attacker",
       "level": 1,
-      "from": "savage-attacker"
+      "from": "savage-attacker",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fighter-core",
       "level": 1,
-      "from": "fighter"
+      "from": "fighter",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fighter-fighting-style",
       "level": 1,
-      "from": "fighter"
+      "from": "fighter",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "great-weapon-fighting",
       "level": 1,
-      "from": "great-weapon-fighting"
+      "from": "great-weapon-fighting",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fighter-second-wind",
       "level": 1,
-      "from": "fighter"
+      "from": "fighter",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fighter-weapon-mastery",
       "level": 1,
-      "from": "fighter"
+      "from": "fighter",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fighter-action-surge",
       "level": 2,
-      "from": "fighter"
+      "from": "fighter",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "fighter-tactical-mind",
       "level": 2,
-      "from": "fighter"
+      "from": "fighter",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "wizard-multiclass",
       "level": 1,
-      "from": "wizard"
+      "from": "wizard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "wizard-spellcasting",
       "level": 1,
-      "from": "wizard"
+      "from": "wizard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "wizard-ritual-adept",
       "level": 1,
-      "from": "wizard"
+      "from": "wizard",
+      "partial": false,
+      "source": "srd-5.2.1"
     },
     {
       "id": "wizard-arcane-recovery",
       "level": 1,
-      "from": "wizard"
+      "from": "wizard",
+      "partial": false,
+      "source": "srd-5.2.1"
     }
   ],
   "proficiencies": {

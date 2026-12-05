@@ -24,10 +24,11 @@ L1 wizard-spellcasting/spells [spell list=wizard] wanted=4 max=1 pool=15 from=6
 L2 warlock-eldritch-invocations/invocations [option replace:level] wanted=1 options=4
   chosen warlock-invocation-armor-of-shadows
   options + warlock-invocation-armor-of-shadows warlock-invocation-pact-of-the-blade warlock-invocation-pact-of-the-chain warlock-invocation-pact-of-the-tome
-L2 warlock-pact-magic/cantrips [spell replace:level list=warlock] wanted=2 max=0 pool=14
+L2 warlock-pact-magic/cantrips [spell replace:level list=warlock] wanted=2 max=0 pool=24
   chosen warlock-0-2-0 warlock-0-2-1
-  pool + warlock-0-2-0 warlock-0-2-1 warlock-0-20-0 warlock-0-8-0 warlock-1-2-0 warlock-1-2-1 warlock-1-4-0 warlock-2-6-0 warlock-2-8-0 warlock-3-10-0 warlock-3-12-0 warlock-4-14-0 warlock-4-16-0 warlock-5-18-0
-L2 warlock-pact-magic/spells [spell replace:level list=warlock] wanted=2 max=1 pool=14
+  pool + burning-hands command fire-shield fireball geas insect-plague scorching-ray stinking-cloud suggestion wall-of-fire warlock-0-2-0 warlock-0-2-1 warlock-0-20-0 warlock-0-8-0 warlock-1-2-0 warlock-1-2-1 warlock-1-4-0 warlock-2-6-0 warlock-2-8-0 warlock-3-10-0 warlock-3-12-0
+  pool + warlock-4-14-0 warlock-4-16-0 warlock-5-18-0
+L2 warlock-pact-magic/spells [spell replace:level list=warlock] wanted=2 max=1 pool=24
   chosen warlock-1-2-0 warlock-1-2-1
 L3 wizard-spellcasting/spellbook wanted=2 max=1 pool=29
   chosen wizard-1-3-0 wizard-1-3-1
@@ -42,9 +43,9 @@ L4 warlock-eldritch-invocations/invocations wanted=2 swap=none options=10 held=1
   options + warlock-invocation-agonizing-blast warlock-invocation-devils-sight warlock-invocation-lessons-of-the-first-ones warlock-invocation-mask-of-many-faces warlock-invocation-misty-visions warlock-invocation-otherworldly-leap warlock-invocation-repelling-blast
   options - warlock-invocation-armor-of-shadows
   held + warlock-invocation-armor-of-shadows
-L4 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=2 pool=14
+L4 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=2 pool=24
   held + warlock-0-2-0 warlock-0-2-1
-L4 warlock-pact-magic/spells wanted=1 swap=none max=1 held=2 pool=14
+L4 warlock-pact-magic/spells wanted=1 swap=none max=1 held=2 pool=24
   chosen warlock-1-4-0
   held + warlock-1-2-0 warlock-1-2-1
 L5 wizard-spellcasting/spellbook wanted=2 max=2 pool=29
@@ -60,7 +61,7 @@ L6 warlock-eldritch-invocations/invocations wanted=0 swap=warlock-invocation-arm
   options - warlock-invocation-agonizing-blast warlock-invocation-devils-sight
   held + warlock-invocation-agonizing-blast warlock-invocation-devils-sight
 L6 = warlock-pact-magic/cantrips
-L6 warlock-pact-magic/spells wanted=1 swap=none max=2 held=3 pool=14
+L6 warlock-pact-magic/spells wanted=1 swap=none max=2 held=3 pool=24
   chosen warlock-2-6-0
   held + warlock-1-4-0
 L6 warlock-subclass/subclass [subclass] wanted=1 options=1
@@ -83,9 +84,9 @@ L8 warlock-eldritch-invocations/invocations wanted=0 swap=none options=8 held=3
   options - warlock-invocation-eldritch-mind
   held + warlock-invocation-eldritch-mind
   held - warlock-invocation-armor-of-shadows
-L8 warlock-pact-magic/cantrips wanted=1 swap=none max=0 held=2 pool=14
+L8 warlock-pact-magic/cantrips wanted=1 swap=none max=0 held=2 pool=24
   chosen warlock-0-8-0
-L8 warlock-pact-magic/spells wanted=1 swap=none max=2 held=4 pool=14
+L8 warlock-pact-magic/spells wanted=1 swap=none max=2 held=4 pool=24
   chosen warlock-2-8-0
   held + warlock-2-6-0
 L8 warlock-asi-4/feat [feat] wanted=1 options=2
@@ -101,9 +102,9 @@ L9 wizard-spellcasting/spells wanted=2 max=3 pool=15 from=14
 L10 warlock-eldritch-invocations/invocations wanted=2 swap=none options=14 held=3
   chosen warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step
   options + warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step warlock-invocation-gaze-of-two-minds warlock-invocation-gift-of-the-depths warlock-invocation-master-of-myriad-forms warlock-invocation-one-with-shadows
-L10 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=3 pool=14
+L10 warlock-pact-magic/cantrips wanted=0 swap=none max=0 held=3 pool=24
   held + warlock-0-8-0
-L10 warlock-pact-magic/spells wanted=1 swap=none max=3 held=5 pool=14
+L10 warlock-pact-magic/spells wanted=1 swap=none max=3 held=5 pool=24
   chosen warlock-3-10-0
   held + warlock-2-8-0
 L11 wizard-spellcasting/spellbook wanted=2 max=3 pool=29
@@ -116,7 +117,7 @@ L12 warlock-eldritch-invocations/invocations wanted=0 swap=warlock-invocation-el
   options - warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step
   held + warlock-invocation-armor-of-shadows warlock-invocation-ascendant-step
 L12 = warlock-pact-magic/cantrips
-L12 warlock-pact-magic/spells wanted=1 swap=none max=3 held=6 pool=14
+L12 warlock-pact-magic/spells wanted=1 swap=none max=3 held=6 pool=24
   chosen warlock-3-12-0
   held + warlock-3-10-0
 L13 wizard-spellcasting/spellbook wanted=2 max=4 pool=29
@@ -131,7 +132,7 @@ L14 warlock-eldritch-invocations/invocations wanted=1 swap=none options=14 held=
   held + warlock-invocation-eldritch-spear
   held - warlock-invocation-eldritch-mind
 L14 = warlock-pact-magic/cantrips
-L14 warlock-pact-magic/spells wanted=1 swap=none max=4 held=7 pool=14
+L14 warlock-pact-magic/spells wanted=1 swap=none max=4 held=7 pool=24
   chosen warlock-4-14-0
   held + warlock-3-12-0
 L15 wizard-spellcasting/spellbook wanted=2 max=4 pool=29
@@ -148,7 +149,7 @@ L16 warlock-eldritch-invocations/invocations wanted=0 swap=none options=13 held=
   options - warlock-invocation-eldritch-mind
   held + warlock-invocation-eldritch-mind
 L16 = warlock-pact-magic/cantrips
-L16 warlock-pact-magic/spells wanted=1 swap=none max=4 held=8 pool=14
+L16 warlock-pact-magic/spells wanted=1 swap=none max=4 held=8 pool=24
   chosen warlock-4-16-0
   held + warlock-4-14-0
 L16 warlock-asi-8/feat [feat] wanted=1 options=2
@@ -165,7 +166,7 @@ L18 warlock-eldritch-invocations/invocations wanted=1 swap=warlock-invocation-el
   chosen warlock-invocation-fiendish-vigor
   options + warlock-invocation-fiendish-vigor warlock-invocation-visions-of-distant-realms
 L18 = warlock-pact-magic/cantrips
-L18 warlock-pact-magic/spells wanted=1 swap=none max=5 held=9 pool=14
+L18 warlock-pact-magic/spells wanted=1 swap=none max=5 held=9 pool=24
   chosen warlock-5-18-0
   held + warlock-4-16-0
 L19 wizard-spellcasting/cantrips wanted=1 max=0 pool=29
@@ -178,9 +179,9 @@ L19 wizard-spellcasting/spells wanted=1 max=5 pool=15 from=24
 L20 warlock-eldritch-invocations/invocations wanted=0 swap=none options=14 held=7
   options - warlock-invocation-fiendish-vigor
   held + warlock-invocation-fiendish-vigor
-L20 warlock-pact-magic/cantrips wanted=1 swap=none max=0 held=3 pool=14
+L20 warlock-pact-magic/cantrips wanted=1 swap=none max=0 held=3 pool=24
   chosen warlock-0-20-0
-L20 warlock-pact-magic/spells wanted=0 swap=none max=5 held=10 pool=14
+L20 warlock-pact-magic/spells wanted=0 swap=none max=5 held=10 pool=24
   held + warlock-5-18-0
 ── rest
 L20 wizard-spellcasting/cantrips [spell rest=one list=wizard] wanted=0 swap=none max=0 held=5 pool=29

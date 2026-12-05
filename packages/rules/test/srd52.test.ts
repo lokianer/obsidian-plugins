@@ -845,3 +845,107 @@ describe('starting equipment (C5)', () => {
     });
   });
 });
+
+describe('always-prepared spells of the SRD records (C6)', () => {
+  const spellsOf = (feature: Feature | undefined) =>
+    feature?.grants.flatMap((g) => (g.kind === 'spells' ? g.at : []));
+  const subclassFeature = (subclass: string, id: string) =>
+    rules.subclass(subclass)?.features.find((f) => f.id === id);
+  const tiefling = rules.species('tiefling');
+  const legacy = tiefling?.features.find((f) => f.id === 'tiefling-fiendish-legacy');
+  const optionsOf = (id: string) => {
+    const from = legacy?.choices.find((c) => c.id === id)?.from;
+    return from !== undefined && 'options' in from ? from.options : [];
+  };
+
+  it('prepares the Life Domain spells by cleric level', () => {
+    expect(spellsOf(subclassFeature('cleric/life-domain', 'life-domain-spells'))).toEqual([
+      { level: 3, ids: ['aid', 'bless', 'cure-wounds', 'lesser-restoration'] },
+      { level: 5, ids: ['mass-healing-word', 'revivify'] },
+      { level: 7, ids: ['phb24/aura-of-life', 'death-ward'] },
+      { level: 9, ids: ['greater-restoration', 'mass-cure-wounds'] },
+    ]);
+  });
+
+  it('prepares the Fiend spells by warlock level', () => {
+    expect(spellsOf(subclassFeature('warlock/fiend-patron', 'fiend-spells'))).toEqual([
+      { level: 3, ids: ['burning-hands', 'command', 'scorching-ray', 'suggestion'] },
+      { level: 5, ids: ['fireball', 'stinking-cloud'] },
+      { level: 7, ids: ['fire-shield', 'wall-of-fire'] },
+      { level: 9, ids: ['geas', 'insect-plague'] },
+    ]);
+  });
+
+  it('prepares the Oath of Devotion spells by paladin level', () => {
+    expect(spellsOf(subclassFeature('paladin/oath-of-devotion', 'devotion-oath-spells'))).toEqual([
+      { level: 3, ids: ['protection-from-evil-and-good', 'shield-of-faith'] },
+      { level: 5, ids: ['aid', 'zone-of-truth'] },
+      { level: 9, ids: ['beacon-of-hope', 'dispel-magic'] },
+      { level: 13, ids: ['freedom-of-movement', 'guardian-of-faith'] },
+      { level: 17, ids: ['commune', 'flame-strike'] },
+    ]);
+  });
+
+  it('gives each Tiefling legacy its spells and lets the legacy choose their ability', () => {
+    expect(optionsOf('legacy').map((o) => [o.id, spellsOf(o)])).toEqual([
+      [
+        'tiefling-legacy-abyssal',
+        [
+          { level: 1, ids: ['poison-spray'] },
+          { level: 3, ids: ['phb24/ray-of-sickness'] },
+          { level: 5, ids: ['hold-person'] },
+        ],
+      ],
+      [
+        'tiefling-legacy-chthonic',
+        [
+          { level: 1, ids: ['chill-touch'] },
+          { level: 3, ids: ['false-life'] },
+          { level: 5, ids: ['ray-of-enfeeblement'] },
+        ],
+      ],
+      [
+        'tiefling-legacy-infernal',
+        [
+          { level: 1, ids: ['fire-bolt'] },
+          { level: 3, ids: ['hellish-rebuke'] },
+          { level: 5, ids: ['darkness'] },
+        ],
+      ],
+    ]);
+    expect(
+      optionsOf('ability').map((o) => o.grants.find((g) => g.kind === 'spell-ability')),
+    ).toEqual(['int', 'wis', 'cha'].map((ability) => ({ kind: 'spell-ability', ability })));
+    const presence = tiefling?.features.find((f) => f.id === 'tiefling-otherworldly-presence');
+    expect(spellsOf(presence)).toEqual([{ level: 1, ids: ['thaumaturgy'] }]);
+  });
+
+  it('casts an infernal tiefling wizard 5 spells with the chosen ability', () => {
+    const c: Character = {
+      rules: '2024',
+      species: 'tiefling',
+      background: 'sage',
+      abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 10, cha: 12 },
+      choices: {
+        'tiefling-fiendish-legacy/legacy': ['tiefling-legacy-infernal'],
+        'tiefling-fiendish-legacy/ability': ['tiefling-ability-cha'],
+      },
+      levels: Array.from({ length: 5 }, (_, i) => ({
+        class: 'wizard',
+        hp: i === 0 ? ('max' as const) : ('average' as const),
+        choices: {},
+      })),
+      inventory: [],
+      bonuses: [],
+    };
+    expect(derive(c, rules).granted).toEqual(
+      ['fire-bolt', 'hellish-rebuke', 'darkness', 'thaumaturgy'].map((id) => ({
+        id,
+        from: 'tiefling',
+        ability: 'cha',
+        dc: 8 + 3 + 1,
+        attack: 3 + 1,
+      })),
+    );
+  });
+});

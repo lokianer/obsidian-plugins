@@ -112,6 +112,22 @@ export interface SheetFeature {
   level: number;
   /** The class, subclass, species, background or feat id it comes from. */
   from: string;
+  /** Its effect changes a number the grants do not cover: the sheet says it is not calculated. */
+  partial: boolean;
+  /** The book of the record it comes from (`srd-5.2.1`, `phb24`, …). */
+  source: string;
+}
+
+/** A spell always prepared, outside the prepared number. */
+export interface GrantedSpell {
+  id: string;
+  /** The class, subclass, species, background or feat id that grants it (the first one). */
+  from: string;
+  /** The ability it is cast with; null when none is known yet (a choice not made). */
+  ability: Ability | null;
+  /** Its save DC and attack bonus; null without an ability. */
+  dc: number | null;
+  attack: number | null;
 }
 
 /** One inventory entry on the sheet. */
@@ -153,6 +169,8 @@ export interface Sheet {
   /** Spell slots by spell level (index 0 = level 1). */
   slots: number[];
   pact: { level: number; count: number } | null;
+  /** Every always-prepared spell once, in the order its grants are met (first source wins). */
+  granted: GrantedSpell[];
   resources: Resource[];
   /** Hit point dice: one pool per die size, largest first. */
   hitDice: { die: number; count: number }[];

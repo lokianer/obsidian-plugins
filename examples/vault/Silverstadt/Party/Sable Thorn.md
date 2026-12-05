@@ -7,6 +7,7 @@ background: sage
 abilities: { str: 8, dex: 13, con: 14, int: 12, wis: 10, cha: 15 }
 choices:
   tiefling-fiendish-legacy/legacy: tiefling-legacy-infernal
+  tiefling-fiendish-legacy/ability: tiefling-ability-cha
   origin-languages/languages: [elvish, goblin]
   sage-ability-scores/abilities: [int, int, con]
 levels:
@@ -28,6 +29,8 @@ levels:
     choices:
       warlock-subclass/subclass: warlock/fiend-patron
       warlock-pact-magic/spells: [misty-step]
+    replace:
+      warlock-pact-magic/spells: [hellish-rebuke, hex]
   - class: warlock
     hp: average
     choices:
