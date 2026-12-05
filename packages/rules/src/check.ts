@@ -155,6 +155,27 @@ export function checkRules(rules: Rules): string[] {
   unique('skill', data.skills);
   unique('tool', data.tools);
   unique('language', data.languages);
+  unique('item', data.items);
+
+  // Armour, weapons, tools and items share one id space: an inventory entry names any of them.
+  const carried = new Map<string, string>();
+  for (const [kind, list] of [
+    ['armor', data.armor],
+    ['weapon', data.weapons],
+    ['tool', data.tools],
+  ] as const) {
+    for (const { id } of list) carried.set(id, kind);
+  }
+  for (const { id } of data.items) {
+    const kind = carried.get(id);
+    if (kind !== undefined && kind !== 'item') found.push(`item id '${id}' is also a ${kind} id`);
+    carried.set(id, 'item');
+  }
+  for (const item of data.items) {
+    for (const { item: content } of item.contents ?? []) {
+      if (!carried.has(content)) found.push(`item ${item.id}: unknown content '${content}'`);
+    }
+  }
 
   for (const c of data.classes) {
     for (const f of c.features) found.push(...featureProblems(`class ${c.id}`, f, rules));

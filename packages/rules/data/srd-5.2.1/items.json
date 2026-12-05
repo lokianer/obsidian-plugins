@@ -1,0 +1,1803 @@
+[
+	{
+		"id": "acid",
+		"name": {
+			"en": "Acid",
+			"de": "Säure"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage.",
+			"de": "Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Phiole mit Säure wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus, das du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 2W6 Säureschaden."
+		}
+	},
+	{
+		"id": "alchemists-fire",
+		"name": {
+			"en": "Alchemist’s Fire",
+			"de": "Alchemistenfeuer"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist’s Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see “Rules Glossary”).",
+			"de": "Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche mit Alchemistenfeuer wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus, das du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 1W4 Feuerschaden und beginnt zu brennen (siehe „Regelglossar“)."
+		}
+	},
+	{
+		"id": "antitoxin",
+		"name": {
+			"en": "Antitoxin",
+			"de": "Gegengift"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour.",
+			"de": "Als Bonusaktion kannst du eine Phiole mit Gegengift zu dir nehmen, damit deine Rettungswürfe zum Vermeiden oder Beenden des Zustands Vergiftet eine Stunde lang im Vorteil sind."
+		}
+	},
+	{
+		"id": "backpack",
+		"name": {
+			"en": "Backpack",
+			"de": "Rucksack"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag.",
+			"de": "Ein Rucksack fasst bis zu 15 Kilogramm in einem Volumen von 28 Litern. Kann auch als Satteltasche dienen."
+		}
+	},
+	{
+		"id": "ball-bearings",
+		"name": {
+			"en": "Ball Bearings",
+			"de": "Metallkügelchen"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings.",
+			"de": "Als Verwenden-Aktion kannst du Metallkügelchen aus ihrem Beutel schütten. Sie verteilen sich und bedecken einen 1 Quadratmeter großen ebenen Bereich im Abstand von bis zu drei Metern von dir. Eine Kreatur, die diesen Bereich erstmals in einem Zug betritt, muss einen SG-10-Geschicklichkeitsrettungswurf bestehen, oder sie stürzt und hat den Zustand Liegend. Es dauert zehn Minuten, die Metallkügelchen wieder einzusammeln."
+		}
+	},
+	{
+		"id": "barrel",
+		"name": {
+			"en": "Barrel",
+			"de": "Fass"
+		},
+		"category": "gear",
+		"weight": 70,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods.",
+			"de": "Ein Fass bietet ein Volumen von 112 Litern und kann Flüssigkeiten oder trockene Güter fassen."
+		}
+	},
+	{
+		"id": "basket",
+		"name": {
+			"en": "Basket",
+			"de": "Korb"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 4,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "A Basket holds up to 40 pounds within 2 cubic feet.",
+			"de": "Ein Korb fasst bis zu 20 Kilogramm in einem Volumen von 56 Litern."
+		}
+	},
+	{
+		"id": "bedroll",
+		"name": {
+			"en": "Bedroll",
+			"de": "Schlafsack"
+		},
+		"category": "gear",
+		"weight": 7,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see “Gameplay Toolbox”).",
+			"de": "In einem Schlafsack kann eine kleine oder mittelgroße Kreatur schlafen. Im Schlafsack bestehst du Rettungswürfe gegen extreme Kälte (siehe „Werkzeugkasten fürs Spiel“) automatisch."
+		}
+	},
+	{
+		"id": "bell",
+		"name": {
+			"en": "Bell",
+			"de": "Glocke"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away.",
+			"de": "Wenn eine Glocke mit der Verwenden-Aktion geläutet wird, ist ihr Läuten bis zu 18 Meter weit zu hören."
+		}
+	},
+	{
+		"id": "blanket",
+		"name": {
+			"en": "Blanket",
+			"de": "Decke"
+		},
+		"category": "gear",
+		"weight": 3,
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see “Gameplay Toolbox”).",
+			"de": "In eine Decke gewickelt bist du bei Rettungswürfen gegen extreme Kälte (siehe „Werkzeugkasten fürs Spiel“) im Vorteil."
+		}
+	},
+	{
+		"id": "block-and-tackle",
+		"name": {
+			"en": "Block and Tackle",
+			"de": "Flaschenzug"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Block and Tackle allows you to hoist up to four times the weight you can normally lift.",
+			"de": "Mit einem Flaschenzug kannst du das Vierfache des Gewichts anheben, das du auf normale Weise heben könntest."
+		}
+	},
+	{
+		"id": "book",
+		"name": {
+			"en": "Book",
+			"de": "Buch"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic.",
+			"de": "Ein Buch enthält Belletristik oder Sachtexte. Wenn du ein korrektes Sachbuch zu einem Thema liest, erhältst du einen Bonus von +5 auf Intelligenzwürfe (Arkane Kunde, Geschichte, Naturkunde oder Religion) zu diesem Thema."
+		}
+	},
+	{
+		"id": "bottle-glass",
+		"name": {
+			"en": "Bottle, Glass",
+			"de": "Flasche (Glas)"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Glass Bottle holds up to 1½ pints.",
+			"de": "Eine Glasflasche fasst bis zu 0,75 Liter."
+		}
+	},
+	{
+		"id": "bucket",
+		"name": {
+			"en": "Bucket",
+			"de": "Eimer"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "A Bucket holds up to half a cubic foot of contents.",
+			"de": "Ein Eimer fasst bis zu 14 Liter."
+		}
+	},
+	{
+		"id": "burglars-pack",
+		"name": {
+			"en": "Burglar’s Pack",
+			"de": "Einbrecherausrüstung"
+		},
+		"category": "pack",
+		"weight": 42,
+		"cost": {
+			"amount": 16,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Burglar’s Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin.",
+			"de": "Eine Einbrecherausrüstung enthält folgende Gegenstände: Abdeckbare Laterne, Brechstange, Glocke, zehn Kerzen, Metallkügelchen, sieben Flaschen Öl, Rucksack, Seil, fünf Tagesrationen, Trinkschlauch und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "backpack",
+				"quantity": 1
+			},
+			{
+				"item": "ball-bearings",
+				"quantity": 1
+			},
+			{
+				"item": "bell",
+				"quantity": 1
+			},
+			{
+				"item": "candle",
+				"quantity": 10
+			},
+			{
+				"item": "crowbar",
+				"quantity": 1
+			},
+			{
+				"item": "lantern-hooded",
+				"quantity": 1
+			},
+			{
+				"item": "oil",
+				"quantity": 7
+			},
+			{
+				"item": "rations",
+				"quantity": 5
+			},
+			{
+				"item": "rope",
+				"quantity": 1
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			},
+			{
+				"item": "waterskin",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "caltrops",
+		"name": {
+			"en": "Caltrops",
+			"de": "Krähenfüße"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops.",
+			"de": "Als Verwenden-Aktion kannst du Krähenfüße aus ihrem Beutel nehmen und in einem Bereich von 2,3 Quadratmetern im Abstand von bis zu 1,5 Metern von dir auslegen. Eine Kreatur, die diesen Bereich erstmals in einem Zug betritt, muss einen SG-15-Geschicklichkeitsrettungswurf bestehen, oder sie erleidet 1 Stichschaden, und ihre Bewegungsrate ist bis zum Beginn ihres nächsten Zugs auf 0 verringert. Es dauert zehn Minuten, die Krähenfüße wieder einzusammeln."
+		}
+	},
+	{
+		"id": "candle",
+		"name": {
+			"en": "Candle",
+			"de": "Kerze"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 1,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.",
+			"de": "Eine brennende Kerze spendet eine Stunde lang in einem Radius von 1,5 Metern helles Licht und in einem Radius von weiteren 1,5 Metern dämmriges Licht."
+		}
+	},
+	{
+		"id": "case-crossbow-bolt",
+		"name": {
+			"en": "Case, Crossbow Bolt",
+			"de": "Behälter (Armbrustbolzen)"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Crossbow Bolt Case holds up to 20 Bolts.",
+			"de": "Ein Behälter für Armbrustbolzen fasst bis zu 20 Bolzen."
+		}
+	},
+	{
+		"id": "case-map-or-scroll",
+		"name": {
+			"en": "Case, Map or Scroll",
+			"de": "Behälter (Karte oder Schriftrolle)"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment.",
+			"de": "Ein Karten- oder Schriftrollenbehälter fasst bis zu zehn Papierbögen oder fünf Pergamentbögen."
+		}
+	},
+	{
+		"id": "chain",
+		"name": {
+			"en": "Chain",
+			"de": "Kette"
+		},
+		"category": "gear",
+		"weight": 10,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature’s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action.",
+			"de": "Als Verwenden-Aktion kannst du eine Kette um eine nicht bereitwillige Kreatur im Abstand von bis zu 1,5 Metern von dir schlingen, die gepackt, kampfunfähig oder festgesetzt ist, sofern du einen SG-13-Stärkewurf (Athletik) bestehst. Werden die Beine der Kreatur gefesselt, so ist die Kreatur festgesetzt, bis sie entkommt. Um die Kette abzustreifen, muss die Kreatur als Aktion einen SG-18-Geschicklichkeitswurf (Akrobatik) bestehen. Die Kette zu sprengen erfordert einen erfolgreichen SG-20-Stärkewurf (Athletik) als Aktion."
+		}
+	},
+	{
+		"id": "chest",
+		"name": {
+			"en": "Chest",
+			"de": "Truhe"
+		},
+		"category": "gear",
+		"weight": 25,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Chest holds up to 12 cubic feet of contents.",
+			"de": "Eine Truhe bietet ein Volumen von 324 Litern."
+		}
+	},
+	{
+		"id": "climbers-kit",
+		"name": {
+			"en": "Climber’s Kit",
+			"de": "Kletterausrüstung"
+		},
+		"category": "gear",
+		"weight": 12,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Climber’s Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber’s Kit to anchor yourself; when you do, you can’t fall more than 25 feet from the anchor point, and you can’t move more than 25 feet from there without undoing the anchor as a Bonus Action.",
+			"de": "Zur Kletterausrüstung gehören Gurtzeug, Handschuhe, Kletterhaken und Steigeisen. Als Verwenden-Aktion kannst du dich mit der Kletterausrüstung durch Verankern sichern, um vom Ankerpunkt nicht tiefer als 7,5 Meter stürzen zu können. In diesem Fall kannst du dich höchstens 7,5 Meter weit bewegen, ohne den Anker als Bonusaktion zu lösen."
+		}
+	},
+	{
+		"id": "clothes-fine",
+		"name": {
+			"en": "Clothes, Fine",
+			"de": "Kleidung, fein"
+		},
+		"category": "gear",
+		"weight": 6,
+		"cost": {
+			"amount": 15,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes.",
+			"de": "Feine Kleidung besteht aus teuren Stoffen und ist mit kunstvollen Details verziert. Manche Veranstaltungen und Orte können nur in feiner Kleidung besucht werden."
+		}
+	},
+	{
+		"id": "clothes-travelers",
+		"name": {
+			"en": "Clothes, Traveler’s",
+			"de": "Kleidung, Reise"
+		},
+		"category": "gear",
+		"weight": 4,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Traveler’s Clothes are resilient garments designed for travel in various environments.",
+			"de": "Reisekleidung besteht aus belastbarem Material und eignet sich zum Reisen durch verschiedene Umgebungen."
+		}
+	},
+	{
+		"id": "component-pouch",
+		"name": {
+			"en": "Component Pouch",
+			"de": "Materialkomponentenbeutel"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells.",
+			"de": "Ein Materialkomponentenbeutel ist wasserdicht und so unterteilt, dass er alle kostenlosen Materialkomponenten deiner Zauber aufnehmen kann."
+		}
+	},
+	{
+		"id": "costume",
+		"name": {
+			"en": "Costume",
+			"de": "Kostüm"
+		},
+		"category": "gear",
+		"weight": 4,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents.",
+			"de": "Wenn du ein Kostüm trägst, bist du bei allen Attributswürfen im Vorteil, die du ausführst, um dich als die entsprechende Person oder Art von Person zu tarnen."
+		}
+	},
+	{
+		"id": "crowbar",
+		"name": {
+			"en": "Crowbar",
+			"de": "Brechstange"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Using a Crowbar gives you Advantage on Strength checks where the Crowbar’s leverage can be applied.",
+			"de": "Wenn du eine Brechstange verwendest, bist du bei Stärkewürfen im Vorteil, bei denen sich die Hebelwirkung der Brechstange anwenden lässt."
+		}
+	},
+	{
+		"id": "diplomats-pack",
+		"name": {
+			"en": "Diplomat’s Pack",
+			"de": "Diplomatenausrüstung"
+		},
+		"category": "pack",
+		"weight": 39,
+		"cost": {
+			"amount": 39,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Diplomat’s Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox.",
+			"de": "Eine Diplomatenausrüstung enthält folgende Gegenstände: zwei Karten- oder Schriftrollenbehälter, feine Kleidung, Lampe, vier Flaschen Öl, fünf Bögen Papier, Parfüm, fünf Bögen Pergament, Tinte, fünf Tintenfüller, Truhe und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "chest",
+				"quantity": 1
+			},
+			{
+				"item": "clothes-fine",
+				"quantity": 1
+			},
+			{
+				"item": "ink",
+				"quantity": 1
+			},
+			{
+				"item": "ink-pen",
+				"quantity": 5
+			},
+			{
+				"item": "lamp",
+				"quantity": 1
+			},
+			{
+				"item": "case-map-or-scroll",
+				"quantity": 2
+			},
+			{
+				"item": "oil",
+				"quantity": 4
+			},
+			{
+				"item": "paper",
+				"quantity": 5
+			},
+			{
+				"item": "parchment",
+				"quantity": 5
+			},
+			{
+				"item": "perfume",
+				"quantity": 1
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "dungeoneers-pack",
+		"name": {
+			"en": "Dungeoneer’s Pack",
+			"de": "Gewölbeforscherausrüstung"
+		},
+		"category": "pack",
+		"weight": 55,
+		"cost": {
+			"amount": 12,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Dungeoneer’s Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.",
+			"de": "Eine Gewölbeforscherausrüstung enthält folgende Gegenstände: Brechstange, zehn Fackeln, Krähenfüße, zwei Flaschen Öl, Rucksack, Seil, zehn Tagesrationen, Trinkschlauch und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "backpack",
+				"quantity": 1
+			},
+			{
+				"item": "caltrops",
+				"quantity": 1
+			},
+			{
+				"item": "crowbar",
+				"quantity": 1
+			},
+			{
+				"item": "oil",
+				"quantity": 2
+			},
+			{
+				"item": "rations",
+				"quantity": 10
+			},
+			{
+				"item": "rope",
+				"quantity": 1
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			},
+			{
+				"item": "torch",
+				"quantity": 10
+			},
+			{
+				"item": "waterskin",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "entertainers-pack",
+		"name": {
+			"en": "Entertainer’s Pack",
+			"de": "Unterhaltungskünstler-Ausrüstung"
+		},
+		"category": "pack",
+		"weight": 58.5,
+		"cost": {
+			"amount": 40,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Entertainer’s Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin.",
+			"de": "Eine Unterhaltungskünstler-Ausrüstung enthält folgende Gegenstände: Blendlaterne, Glocke, drei Kostüme, acht Flaschen Öl, Rucksack, Schlafsack, Spiegel, neun Tagesrationen, Trinkschlauch und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "backpack",
+				"quantity": 1
+			},
+			{
+				"item": "bedroll",
+				"quantity": 1
+			},
+			{
+				"item": "bell",
+				"quantity": 1
+			},
+			{
+				"item": "lantern-bullseye",
+				"quantity": 1
+			},
+			{
+				"item": "costume",
+				"quantity": 3
+			},
+			{
+				"item": "mirror",
+				"quantity": 1
+			},
+			{
+				"item": "oil",
+				"quantity": 8
+			},
+			{
+				"item": "rations",
+				"quantity": 9
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			},
+			{
+				"item": "waterskin",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "explorers-pack",
+		"name": {
+			"en": "Explorer’s Pack",
+			"de": "Entdeckerausrüstung"
+		},
+		"category": "pack",
+		"weight": 55,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Explorer’s Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.",
+			"de": "Eine Entdeckerausrüstung enthält folgende Gegenstände: zehn Fackeln, zwei Flaschen Öl, Rucksack, Schlafsack, Seil, zehn Tagesrationen, Trinkschlauch und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "backpack",
+				"quantity": 1
+			},
+			{
+				"item": "bedroll",
+				"quantity": 1
+			},
+			{
+				"item": "oil",
+				"quantity": 2
+			},
+			{
+				"item": "rations",
+				"quantity": 10
+			},
+			{
+				"item": "rope",
+				"quantity": 1
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			},
+			{
+				"item": "torch",
+				"quantity": 10
+			},
+			{
+				"item": "waterskin",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "flask",
+		"name": {
+			"en": "Flask",
+			"de": "Flasche"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 2,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "A Flask holds up to 1 pint.",
+			"de": "Eine Flasche fasst bis zu 0,5 Liter."
+		}
+	},
+	{
+		"id": "grappling-hook",
+		"name": {
+			"en": "Grappling Hook",
+			"de": "Enterhaken"
+		},
+		"category": "gear",
+		"weight": 4,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it.",
+			"de": "Als Verwenden-Aktion kannst du den Enterhaken nach einer Reling, einem Sims oder einem anderen geeigneten Gegenstand im Abstand von bis zu 15 Metern von dir werfen. Er greift, wenn du einen SG-13-Geschicklichkeitswurf (Akrobatik) bestehst. Wenn du ein Seil am Haken befestigt hast, kannst du daran hochklettern."
+		}
+	},
+	{
+		"id": "healers-kit",
+		"name": {
+			"en": "Healer’s Kit",
+			"de": "Heilerausrüstung"
+		},
+		"category": "gear",
+		"weight": 3,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Healer’s Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check.",
+			"de": "Eine Heilerausrüstung reicht für zehn Anwendungen. Als Verwenden-Aktion kannst du eine der Anwendungen verbrauchen, um eine bewusstlose Kreatur mit 0 Trefferpunkten zu stabilisieren, ohne dass du dazu einen Weisheitswurf (Heilkunde) ausführen musst."
+		}
+	},
+	{
+		"id": "holy-water",
+		"name": {
+			"en": "Holy Water",
+			"de": "Weihwasser"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead.",
+			"de": "Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche mit Weihwasser wirfst. Ziele auf eine Kreatur im Abstand von bis zu sechs Metern von dir, die du sehen kannst. Wenn das Ziel ein Unhold oder ein Untoter ist, muss es einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es erleidet 2W8 gleißenden Schaden."
+		}
+	},
+	{
+		"id": "hunting-trap",
+		"name": {
+			"en": "Hunting Trap",
+			"de": "Jagdfalle"
+		},
+		"category": "gear",
+		"weight": 25,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature.",
+			"de": "Als Verwenden-Aktion kannst du eine Jagdfalle stellen – einen gezahnten Stahlring, der zuschnappt, wenn eine Kreatur auf die Druckplatte in der Mitte tritt. Die Falle ist mit einer schweren Kette an einem Fixpunkt wie einem Baum oder einem in den Boden gerammten Pfahl befestigt. Eine Kreatur, die auf die Platte tritt, muss einen SG-13-Geschicklichkeitsrettungswurf bestehen, oder sie erleidet 1W4 Stichschaden, und ihre Bewegungsrate ist bis zum Beginn ihres nächsten Zugs auf 0 verringert. Anschließend ist die Bewegung der Kreatur durch die Länge der Kette (üblicherweise ein Meter) begrenzt, bis die Kreatur sich aus der Falle befreien kann. Eine Kreatur kann ihre Aktion verwenden, um einen SG-13-Stärkewurf (Athletik) auszuführen. Bei einem Erfolg befreit es sich selbst oder eine andere Kreatur in Reichweite aus der Falle. Jeder misslungene Wurf fügt der Kreatur in der Falle 1 Stichschaden zu."
+		}
+	},
+	{
+		"id": "ink",
+		"name": {
+			"en": "Ink",
+			"de": "Tinte"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages.",
+			"de": "Tinte gibt es in Flaschen zu je 30 ml (ausreichend für etwa 500 Seiten)."
+		}
+	},
+	{
+		"id": "ink-pen",
+		"name": {
+			"en": "Ink Pen",
+			"de": "Tintenfüller"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 2,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "Using Ink, an Ink Pen is used to write or draw.",
+			"de": "Um mit Tinte zu schreiben oder zu zeichnen, ist ein Tintenfüller erforderlich."
+		}
+	},
+	{
+		"id": "jug",
+		"name": {
+			"en": "Jug",
+			"de": "Krug"
+		},
+		"category": "gear",
+		"weight": 4,
+		"cost": {
+			"amount": 2,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "A Jug holds up to 1 gallon.",
+			"de": "Ein Krug fasst bis zu 4 Liter."
+		}
+	},
+	{
+		"id": "ladder",
+		"name": {
+			"en": "Ladder",
+			"de": "Leiter"
+		},
+		"category": "gear",
+		"weight": 25,
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "A Ladder is 10 feet tall. You must climb to move up or down it.",
+			"de": "Eine Leiter ist drei Meter lang. Du musst klettern, um dich an ihr hinauf- oder hinabzubewegen."
+		}
+	},
+	{
+		"id": "lamp",
+		"name": {
+			"en": "Lamp",
+			"de": "Lampe"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet.",
+			"de": "Eine Lampe brennt mit Öl und spendet in einem Radius von 4,5 Metern helles Licht und in einem Radius von weiteren neun Metern dämmriges Licht."
+		}
+	},
+	{
+		"id": "lantern-bullseye",
+		"name": {
+			"en": "Lantern, Bullseye",
+			"de": "Blendlaterne"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.",
+			"de": "Eine Blendlaterne spendet in einem Kegel von 18 Metern helles Licht und in weiteren 18 Metern dämmriges Licht."
+		}
+	},
+	{
+		"id": "lantern-hooded",
+		"name": {
+			"en": "Lantern, Hooded",
+			"de": "Abdeckbare Laterne"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again.",
+			"de": "Eine abdeckbare Laterne spendet in einem Radius von neun Metern helles Licht und in einem Radius von weiteren neun Metern dämmriges Licht. Als Bonusaktion kannst du die Haube entweder absenken und so das Licht auf dämmriges Licht in einem Radius von 1,5 Metern verringern, oder du kannst die Haube wieder anheben."
+		}
+	},
+	{
+		"id": "lock",
+		"name": {
+			"en": "Lock",
+			"de": "Schloss"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Lock comes with a key. Without the key, a creature can use Thieves’ Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check.",
+			"de": "Zu einem Schloss gehört ein Schlüssel. Ohne den Schlüssel kann eine Kreatur versuchen, das Schloss mit Diebeswerkzeug und einem erfolgreichen SG-15-Geschicklichkeitswurf (Fingerfertigkeit) zu knacken."
+		}
+	},
+	{
+		"id": "magnifying-glass",
+		"name": {
+			"en": "Magnifying Glass",
+			"de": "Lupe"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 100,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite.",
+			"de": "Mit einer Lupe bist du bei allen Attributswürfen zum Einschätzen oder Untersuchen kleiner oder detailreicher Gegenstände im Vorteil. Wenn du mit einer Lupe ein Feuer entfachen willst, benötigst du Sonnenlicht oder vergleichbar helles Licht zum Bündeln, Zunder zum Anzünden und etwa fünf Minuten Zeit."
+		}
+	},
+	{
+		"id": "manacles",
+		"name": {
+			"en": "Manacles",
+			"de": "Handschellen"
+		},
+		"category": "gear",
+		"weight": 6,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.\n\nEach set of Manacles comes with a key. Without the key, a creature can use Thieves’ Tools to pick the Manacles’ lock with a successful DC 15 Dexterity (Sleight of Hand) check.",
+			"de": "Als Verwenden-Aktion kannst du mit Handschellen eine nicht bereitwillige, kleine oder mittelgroße Kreatur im Abstand von bis zu 1,5 Metern von dir fesseln, die gepackt, kampfunfähig oder festgesetzt ist, sofern du einen SG-13-Geschicklichkeitswurf (Fingerfertigkeit) bestehst. Eine auf diese Art gefesselte Kreatur ist bei Angriffswürfen im Nachteil. Außerdem ist sie festgesetzt, sofern die Handschellen an einem fixierten Gegenstand wie einer Kette oder einem Haken befestigt sind. Aus den Handschellen zu entkommen erfordert einen erfolgreichen SG-20-Geschicklichkeitswurf (Fingerfertigkeit) als Aktion. Die Handschellen zu sprengen erfordert einen erfolgreichen SG-25-Stärkewurf (Athletik) als Aktion.\n\nZu jedem Paar Handschellen gehört ein Schlüssel. Ohne den Schlüssel kann eine Kreatur versuchen, das Schloss der Handschellen mit Diebeswerkzeug und einem erfolgreichen SG-15-Geschicklichkeitswurf (Fingerfertigkeit) zu knacken."
+		}
+	},
+	{
+		"id": "map",
+		"name": {
+			"en": "Map",
+			"de": "Karte"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "If you consult an accurate Map, you gain a +5 bonus to Wisdom (Survival) checks you make to find your way in the place represented on it.",
+			"de": "Wenn du eine korrekte Karte konsultierst, hast du einen Bonus von +5 auf Weisheitswürfe (Überlebenskunst), die du ausführst, um dich im auf der Karte dargestellten Gebiet zurechtzufinden."
+		}
+	},
+	{
+		"id": "mirror",
+		"name": {
+			"en": "Mirror",
+			"de": "Spiegel"
+		},
+		"category": "gear",
+		"weight": 0.5,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal.",
+			"de": "Ein stählerner Handspiegel ist nicht nur zu kosmetischen Zwecken nützlich, sondern auch zum Spähen um Ecken und zum Übermitteln von Lichtsignalen."
+		}
+	},
+	{
+		"id": "net",
+		"name": {
+			"en": "Net",
+			"de": "Netz"
+		},
+		"category": "gear",
+		"weight": 3,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.\n\nTo escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect.",
+			"de": "Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du ein Netz wirfst. Ziele auf eine Kreatur im Abstand von bis zu 4,5 Metern von dir, die du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es ist festgesetzt, bis es entkommt. Es besteht den Rettungswurf automatisch, wenn es von mindestens riesiger Größe ist.\n\nZum Entkommen muss das Ziel eine Aktion ausführen und einen SG-10-Stärkewurf (Athletik) bestehen. Alternativ kann eine andere Kreatur im Abstand von bis zu 1,5 Metern vom Ziel auf die gleiche Weise versuchen, das festgesetzte Ziel zu befreien. Durch Zerstören des Netzes (RK 10, 5 TP, Immunität gegen Gift-, psychischen und Wuchtschaden) wird das Ziel ebenfalls befreit, und der Effekt endet."
+		}
+	},
+	{
+		"id": "oil",
+		"name": {
+			"en": "Oil",
+			"de": "Öl"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\n\nDousing a Creature or an Object. When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\n\nDousing a Space. You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\n\nFuel. Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn’t need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours.",
+			"de": "Du kannst eine Kreatur, einen Gegenstand oder einen Bereich mit Öl bedecken oder das Öl als Brennstoff verwenden wie unten beschrieben.\n\nEine Kreatur oder einen Gegenstand bedecken: Wenn du die Angriffsaktion ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche Öl wirfst. Wähle ein Ziel (Kreatur oder Gegenstand) im Abstand von bis zu sechs Metern von dir aus. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 plus dein Geschicklichkeitsmodifikator plus dein Übungsbonus) bestehen, oder es wird mit Öl bedeckt. Wenn das Ziel Feuerschaden erleidet, bevor das Öl (nach einer Minute) getrocknet ist, bewirkt das brennende Öl zusätzlich 5 Feuerschaden.\n\nEinen Bereich bedecken: Als Verwenden-Aktion kannst du eine Ölflasche auf ebenem Boden ausgießen. Das Öl bedeckt einen Bereich von 2,3 Quadratmetern im Abstand von bis zu 1,5 Metern von dir. Wenn das Öl angezündet wird, brennt es bis zum Ende des Zugs zwei Runden nach dem Entzünden (oder zwölf Sekunden lang) und fügt jeder Kreatur, die den Bereich betritt oder ihren Zug darin beendet, 5 Feuerschaden zu. Eine Kreatur kann diesen Schaden nur einmal pro Zug erleiden.\n\nBrennstoff: Öl dient als Brennstoff für Lampen und Laternen. Eine Flasche Öl brennt sechs Stunden lang in einer Lampe oder Laterne. Diese Brenndauer muss nicht am Stück erfolgen. Das brennende Öl kann (als Verwenden-Aktion) gelöscht und später erneut entzündet werden, bis es insgesamt sechs Stunden lang gebrannt hat."
+		}
+	},
+	{
+		"id": "paper",
+		"name": {
+			"en": "Paper",
+			"de": "Papier"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 2,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "One sheet of Paper can hold about 250 handwritten words.",
+			"de": "Ein Bogen Papier bietet Platz für etwa 250 handgeschriebene Wörter."
+		}
+	},
+	{
+		"id": "parchment",
+		"name": {
+			"en": "Parchment",
+			"de": "Pergament"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "One sheet of Parchment can hold about 250 handwritten words.",
+			"de": "Ein Bogen Pergament bietet Platz für etwa 250 handgeschriebene Wörter."
+		}
+	},
+	{
+		"id": "perfume",
+		"name": {
+			"en": "Perfume",
+			"de": "Parfüm"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself.",
+			"de": "Parfüm gibt es in Phiolen zu je 120 ml. Wenn du dich parfümierst, bist du eine Stunde lang bei Charismawürfen (Überzeugen) zum Beeinflussen von Humanoiden im Vorteil, die sich im Abstand von bis zu 1,5 Metern von dir befinden und dir gegenüber gleichgültig sind."
+		}
+	},
+	{
+		"id": "poison-basic",
+		"name": {
+			"en": "Poison, Basic",
+			"de": "Gift (einfach)"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 100,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first.",
+			"de": "Als Bonusaktion kannst du mit einer Phiole einfachen Gifts eine Waffe oder bis zu drei Geschosse behandeln. Eine Kreatur, die durch die vergiftete Waffe oder ein vergiftetes Geschoss Hieb- oder Stichschaden erleidet, erleidet zusätzlich 1W4 Giftschaden. Wenn das Gift aufgetragen wurde, bleibt es wirksam, bis eine Minute vergangen ist oder sein Schaden bewirkt wurde, je nachdem, was zuerst eintritt."
+		}
+	},
+	{
+		"id": "pole",
+		"name": {
+			"en": "Pole",
+			"de": "Stange"
+		},
+		"category": "gear",
+		"weight": 7,
+		"cost": {
+			"amount": 5,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check.",
+			"de": "Eine Stange ist drei Meter lang. Du kannst sie verwenden, um etwas zu berühren, das bis zu drei Meter weit entfernt ist. Wenn du im Rahmen eines Hoch- oder Weitsprungs einen Stärkewurf (Athletik) ausführen musst und beim Springen die Stange verwenden kannst, bist du beim Wurf im Vorteil."
+		}
+	},
+	{
+		"id": "pot-iron",
+		"name": {
+			"en": "Pot, Iron",
+			"de": "Topf, Eisen"
+		},
+		"category": "gear",
+		"weight": 10,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Iron Pot holds up to 1 gallon.",
+			"de": "Ein Eisentopf fasst bis zu 4 Liter."
+		}
+	},
+	{
+		"id": "pouch",
+		"name": {
+			"en": "Pouch",
+			"de": "Beutel"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "A Pouch holds up to 6 pounds within one-fifth of a cubic foot.",
+			"de": "Ein Beutel fasst bis zu drei Kilogramm in einem Volumen von 5,6 Litern."
+		}
+	},
+	{
+		"id": "priests-pack",
+		"name": {
+			"en": "Priest’s Pack",
+			"de": "Priesterausrüstung"
+		},
+		"category": "pack",
+		"weight": 29,
+		"cost": {
+			"amount": 33,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Priest’s Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox.",
+			"de": "Eine Priesterausrüstung enthält folgende Gegenstände: Decke, Lampe, Rucksack, Robe, sieben Tagesrationen, Weihwasser und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "backpack",
+				"quantity": 1
+			},
+			{
+				"item": "blanket",
+				"quantity": 1
+			},
+			{
+				"item": "holy-water",
+				"quantity": 1
+			},
+			{
+				"item": "lamp",
+				"quantity": 1
+			},
+			{
+				"item": "rations",
+				"quantity": 7
+			},
+			{
+				"item": "robe",
+				"quantity": 1
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "quiver",
+		"name": {
+			"en": "Quiver",
+			"de": "Köcher"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Quiver holds up to 20 Arrows.",
+			"de": "Ein Köcher fasst bis zu 20 Pfeile."
+		}
+	},
+	{
+		"id": "ram-portable",
+		"name": {
+			"en": "Ram, Portable",
+			"de": "Rammbock (tragbar)"
+		},
+		"category": "gear",
+		"weight": 35,
+		"cost": {
+			"amount": 4,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check.",
+			"de": "Mit einem tragbaren Rammbock kannst du Türen aufbrechen. Dabei erhältst du einen Bonus von +4 auf den Stärkewurf. Wenn ein anderer Charakter dir hilft, den Rammbock zu verwenden, bist du bei diesem Wurf im Vorteil."
+		}
+	},
+	{
+		"id": "rations",
+		"name": {
+			"en": "Rations",
+			"de": "Rationen"
+		},
+		"category": "gear",
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See “Malnutrition” in “Rules Glossary” for the risks of not eating.",
+			"de": "Rationen enthalten reisetaugliche Nahrung wie Trockenfleisch, Trockenfrüchte, Zwieback und Nüsse. Nahrungsmangel führt zu Risiken, die unter „Unterernährung“ unter „Regelglossar“ aufgeführt sind."
+		}
+	},
+	{
+		"id": "robe",
+		"name": {
+			"en": "Robe",
+			"de": "Robe"
+		},
+		"category": "gear",
+		"weight": 4,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols.",
+			"de": "Eine Robe hat eine berufliche oder zeremonielle Bedeutung. Manche Veranstaltungen und Orte können nur in Roben von bestimmter Farbe oder mit bestimmten Symbolen besucht werden."
+		}
+	},
+	{
+		"id": "rope",
+		"name": {
+			"en": "Rope",
+			"de": "Seil"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.\n\nYou can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature’s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action.",
+			"de": "Als Verwenden-Aktion kannst du mit einem erfolgreichen SG-10-Geschicklichkeitswurf (Fingerfertigkeit) einen Knoten in ein Seil knüpfen. Das Seil kann mit einem erfolgreichen SG-20-Stärkewurf (Athletik) zerrissen werden.\n\nDu kannst eine Kreatur, die nicht bereitwillig ist, nur dann mit dem Seil fesseln, wenn die Kreatur gepackt, kampfunfähig oder festgesetzt ist. Werden die Beine der Kreatur gefesselt, so ist die Kreatur festgesetzt, bis sie entkommt. Um das Seil abzustreifen, muss die Kreatur als Aktion einen SG-15-Geschicklichkeitswurf (Akrobatik) bestehen."
+		}
+	},
+	{
+		"id": "sack",
+		"name": {
+			"en": "Sack",
+			"de": "Sack"
+		},
+		"category": "gear",
+		"weight": 0.5,
+		"cost": {
+			"amount": 1,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "A Sack holds up to 30 pounds within 1 cubic foot.",
+			"de": "Ein Sack fasst bis zu 15 Kilogramm in einem Volumen von 28 Litern."
+		}
+	},
+	{
+		"id": "scholars-pack",
+		"name": {
+			"en": "Scholar’s Pack",
+			"de": "Gelehrtenausrüstung"
+		},
+		"category": "pack",
+		"weight": 22,
+		"cost": {
+			"amount": 40,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Scholar’s Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox.",
+			"de": "Eine Gelehrtenausrüstung enthält folgende Gegenstände: Buch, Lampe, zehn Flaschen Öl, zehn Bögen Pergament, Rucksack, Tinte, Tintenfüller und Zunderkästchen."
+		},
+		"contents": [
+			{
+				"item": "backpack",
+				"quantity": 1
+			},
+			{
+				"item": "book",
+				"quantity": 1
+			},
+			{
+				"item": "ink",
+				"quantity": 1
+			},
+			{
+				"item": "ink-pen",
+				"quantity": 1
+			},
+			{
+				"item": "lamp",
+				"quantity": 1
+			},
+			{
+				"item": "oil",
+				"quantity": 10
+			},
+			{
+				"item": "parchment",
+				"quantity": 10
+			},
+			{
+				"item": "tinderbox",
+				"quantity": 1
+			}
+		]
+	},
+	{
+		"id": "shovel",
+		"name": {
+			"en": "Shovel",
+			"de": "Schaufel"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material.",
+			"de": "Mit der Schaufel kannst du in einer Stunde Arbeit ein Loch von 1,5 Metern Kantenlänge in die Erde (oder vergleichbares Material) graben."
+		}
+	},
+	{
+		"id": "signal-whistle",
+		"name": {
+			"en": "Signal Whistle",
+			"de": "Signalpfeife"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 5,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away.",
+			"de": "Wenn eine Signalpfeife mit der Verwenden-Aktion geblasen wird, erzeugt sie einen Ton, der 180 Meter weit zu hören ist."
+		}
+	},
+	{
+		"id": "spikes-iron",
+		"name": {
+			"en": "Spikes, Iron",
+			"de": "Stachel, Eisen"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike.",
+			"de": "Eisenstachel gibt es in Bündeln zu je zehn Stück. Als Verwenden-Aktion kannst du einen Eisenstachel mit einem stumpfen Gegenstand wie einem leichten Hammer in Holz, Erde oder ähnliches Material treiben. So kannst du eine Tür verrammeln, oder du kannst ein Seil oder eine Kette am Stachel befestigen."
+		}
+	},
+	{
+		"id": "spyglass",
+		"name": {
+			"en": "Spyglass",
+			"de": "Fernrohr"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 1000,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "Objects viewed through a Spyglass are magnified to twice their size.",
+			"de": "Durch ein Fernrohr erscheint alles doppelt so groß."
+		}
+	},
+	{
+		"id": "string",
+		"name": {
+			"en": "String",
+			"de": "Schnur"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "String is 10 feet long. You can tie a knot in it as a Utilize action.",
+			"de": "Ein Stück Schnur misst drei Meter. Du kannst als Verwenden-Aktion einen Knoten in die Schnur knüpfen."
+		}
+	},
+	{
+		"id": "tent",
+		"name": {
+			"en": "Tent",
+			"de": "Zelt"
+		},
+		"category": "gear",
+		"weight": 20,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Tent sleeps up to two Small or Medium creatures.",
+			"de": "In einem Zelt können bis zu zwei kleine oder mittelgroße Kreaturen schlafen."
+		}
+	},
+	{
+		"id": "tinderbox",
+		"name": {
+			"en": "Tinderbox",
+			"de": "Zunderkästchen"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute.",
+			"de": "Ein Zunderkästchen ist ein kleiner Behälter mit Feuerstahl, Feuerstein und Zunder (meist ein ölgetränktes Stoffstück), um ein Feuer zu entfachen. Soll damit eine Fackel, eine Kerze, eine Lampe, eine Laterne oder ein anderer Gegenstand mit freiliegendem Brennstoff entzündet werden, so ist dafür eine Bonusaktion erforderlich. Das Entfachen jedes anderen Feuers dauert eine Minute."
+		}
+	},
+	{
+		"id": "torch",
+		"name": {
+			"en": "Torch",
+			"de": "Fackel"
+		},
+		"category": "gear",
+		"weight": 1,
+		"cost": {
+			"amount": 1,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.",
+			"de": "Eine Fackel brennt eine Stunde lang. Sie spendet in einem Radius von sechs Metern helles Licht und in einem Radius von weiteren sechs Metern dämmriges Licht. Mithilfe der Angriffsaktion kannst du mit der Fackel angreifen, wobei du sie als einfache Nahkampfwaffe verwendest. Bei einem Treffer erleidet das Ziel 1 Feuerschaden."
+		}
+	},
+	{
+		"id": "vial",
+		"name": {
+			"en": "Vial",
+			"de": "Phiole"
+		},
+		"category": "gear",
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Vial holds up to 4 ounces.",
+			"de": "Eine Phiole fasst bis zu 120 Milliliter."
+		}
+	},
+	{
+		"id": "waterskin",
+		"name": {
+			"en": "Waterskin",
+			"de": "Trinkschlauch"
+		},
+		"category": "gear",
+		"weight": 5,
+		"cost": {
+			"amount": 2,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "A Waterskin holds up to 4 pints. If you don’t drink sufficient water, you risk dehydration (see “Rules Glossary”).",
+			"de": "Ein Trinkschlauch fasst bis zu zwei Liter. Wenn du nicht genügend Wasser trinkst, riskierst du Dehydrierung (siehe „Regelglossar“)."
+		}
+	},
+	{
+		"id": "arrows",
+		"name": {
+			"en": "Arrows",
+			"de": "Pfeile"
+		},
+		"category": "ammunition",
+		"weight": 0.05,
+		"cost": {
+			"amount": 5,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "Ammunition is required by a weapon that has the Ammunition property. A weapon’s description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\n\n**Ammunition**\n\n| Type | Amount | Storage | Weight | Cost |\n| --- | --- | --- | --- | --- |\n| Arrows | 20 | Quiver | 1 lb. | 1 GP |\n| Bolts | 20 | Case | 1½ lb. | 1 GP |\n| Bullets, Firearm | 10 | Pouch | 2 lb. | 3 GP |\n| Bullets, Sling | 20 | Pouch | 1½ lb. | 4 CP |\n| Needles | 50 | Pouch | 1 lb. | 1 GP |",
+			"de": "Geschosse werden für Waffen mit der Eigenschaft Geschosse benötigt. Die jeweils erforderliche Art der Geschosse ist in der Waffenbeschreibung angegeben. In der Tabelle „Geschosse“ sind die verschiedenen Arten sowie die Mengen aufgeführt, die du beim Kauf erhältst. Außerdem ist der Gegenstand genannt, der üblicherweise zur Aufbewahrung der Geschosse verwendet wird (er muss separat erworben werden).\n\n**Geschosse**\n\n| Typ | Anzahl | Aufbewahrung | Gewicht | Kosten |\n| --- | --- | --- | --- | --- |\n| Bolzen | 20 | Behälter | 0,75 kg | 1 GM |\n| Munition (Feuerwaffe) | 10 | Beutel | 1 kg | 3 GM |\n| Munition (Schleuder) | 20 | Beutel | 0,75 kg | 4 KM |\n| Pfeile (Blasrohr) | 50 | Beutel | 0,5 kg | 1 GM |\n| Pfeile | 20 | Köcher | 0,5 kg | 1 GM |"
+		}
+	},
+	{
+		"id": "bolts",
+		"name": {
+			"en": "Bolts",
+			"de": "Bolzen"
+		},
+		"category": "ammunition",
+		"weight": 0.075,
+		"cost": {
+			"amount": 5,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "Ammunition is required by a weapon that has the Ammunition property. A weapon’s description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\n\n**Ammunition**\n\n| Type | Amount | Storage | Weight | Cost |\n| --- | --- | --- | --- | --- |\n| Arrows | 20 | Quiver | 1 lb. | 1 GP |\n| Bolts | 20 | Case | 1½ lb. | 1 GP |\n| Bullets, Firearm | 10 | Pouch | 2 lb. | 3 GP |\n| Bullets, Sling | 20 | Pouch | 1½ lb. | 4 CP |\n| Needles | 50 | Pouch | 1 lb. | 1 GP |",
+			"de": "Geschosse werden für Waffen mit der Eigenschaft Geschosse benötigt. Die jeweils erforderliche Art der Geschosse ist in der Waffenbeschreibung angegeben. In der Tabelle „Geschosse“ sind die verschiedenen Arten sowie die Mengen aufgeführt, die du beim Kauf erhältst. Außerdem ist der Gegenstand genannt, der üblicherweise zur Aufbewahrung der Geschosse verwendet wird (er muss separat erworben werden).\n\n**Geschosse**\n\n| Typ | Anzahl | Aufbewahrung | Gewicht | Kosten |\n| --- | --- | --- | --- | --- |\n| Bolzen | 20 | Behälter | 0,75 kg | 1 GM |\n| Munition (Feuerwaffe) | 10 | Beutel | 1 kg | 3 GM |\n| Munition (Schleuder) | 20 | Beutel | 0,75 kg | 4 KM |\n| Pfeile (Blasrohr) | 50 | Beutel | 0,5 kg | 1 GM |\n| Pfeile | 20 | Köcher | 0,5 kg | 1 GM |"
+		}
+	},
+	{
+		"id": "bullets-firearm",
+		"name": {
+			"en": "Bullets, Firearm",
+			"de": "Munition (Feuerwaffe)"
+		},
+		"category": "ammunition",
+		"weight": 0.2,
+		"cost": {
+			"amount": 3,
+			"coin": "sp"
+		},
+		"text": {
+			"en": "Ammunition is required by a weapon that has the Ammunition property. A weapon’s description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\n\n**Ammunition**\n\n| Type | Amount | Storage | Weight | Cost |\n| --- | --- | --- | --- | --- |\n| Arrows | 20 | Quiver | 1 lb. | 1 GP |\n| Bolts | 20 | Case | 1½ lb. | 1 GP |\n| Bullets, Firearm | 10 | Pouch | 2 lb. | 3 GP |\n| Bullets, Sling | 20 | Pouch | 1½ lb. | 4 CP |\n| Needles | 50 | Pouch | 1 lb. | 1 GP |",
+			"de": "Geschosse werden für Waffen mit der Eigenschaft Geschosse benötigt. Die jeweils erforderliche Art der Geschosse ist in der Waffenbeschreibung angegeben. In der Tabelle „Geschosse“ sind die verschiedenen Arten sowie die Mengen aufgeführt, die du beim Kauf erhältst. Außerdem ist der Gegenstand genannt, der üblicherweise zur Aufbewahrung der Geschosse verwendet wird (er muss separat erworben werden).\n\n**Geschosse**\n\n| Typ | Anzahl | Aufbewahrung | Gewicht | Kosten |\n| --- | --- | --- | --- | --- |\n| Bolzen | 20 | Behälter | 0,75 kg | 1 GM |\n| Munition (Feuerwaffe) | 10 | Beutel | 1 kg | 3 GM |\n| Munition (Schleuder) | 20 | Beutel | 0,75 kg | 4 KM |\n| Pfeile (Blasrohr) | 50 | Beutel | 0,5 kg | 1 GM |\n| Pfeile | 20 | Köcher | 0,5 kg | 1 GM |"
+		}
+	},
+	{
+		"id": "bullets-sling",
+		"name": {
+			"en": "Bullets, Sling",
+			"de": "Munition (Schleuder)"
+		},
+		"category": "ammunition",
+		"weight": 0.075,
+		"cost": {
+			"amount": 0.2,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "Ammunition is required by a weapon that has the Ammunition property. A weapon’s description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\n\n**Ammunition**\n\n| Type | Amount | Storage | Weight | Cost |\n| --- | --- | --- | --- | --- |\n| Arrows | 20 | Quiver | 1 lb. | 1 GP |\n| Bolts | 20 | Case | 1½ lb. | 1 GP |\n| Bullets, Firearm | 10 | Pouch | 2 lb. | 3 GP |\n| Bullets, Sling | 20 | Pouch | 1½ lb. | 4 CP |\n| Needles | 50 | Pouch | 1 lb. | 1 GP |",
+			"de": "Geschosse werden für Waffen mit der Eigenschaft Geschosse benötigt. Die jeweils erforderliche Art der Geschosse ist in der Waffenbeschreibung angegeben. In der Tabelle „Geschosse“ sind die verschiedenen Arten sowie die Mengen aufgeführt, die du beim Kauf erhältst. Außerdem ist der Gegenstand genannt, der üblicherweise zur Aufbewahrung der Geschosse verwendet wird (er muss separat erworben werden).\n\n**Geschosse**\n\n| Typ | Anzahl | Aufbewahrung | Gewicht | Kosten |\n| --- | --- | --- | --- | --- |\n| Bolzen | 20 | Behälter | 0,75 kg | 1 GM |\n| Munition (Feuerwaffe) | 10 | Beutel | 1 kg | 3 GM |\n| Munition (Schleuder) | 20 | Beutel | 0,75 kg | 4 KM |\n| Pfeile (Blasrohr) | 50 | Beutel | 0,5 kg | 1 GM |\n| Pfeile | 20 | Köcher | 0,5 kg | 1 GM |"
+		}
+	},
+	{
+		"id": "needles",
+		"name": {
+			"en": "Needles",
+			"de": "Pfeile (Blasrohr)"
+		},
+		"category": "ammunition",
+		"weight": 0.02,
+		"cost": {
+			"amount": 2,
+			"coin": "cp"
+		},
+		"text": {
+			"en": "Ammunition is required by a weapon that has the Ammunition property. A weapon’s description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\n\n**Ammunition**\n\n| Type | Amount | Storage | Weight | Cost |\n| --- | --- | --- | --- | --- |\n| Arrows | 20 | Quiver | 1 lb. | 1 GP |\n| Bolts | 20 | Case | 1½ lb. | 1 GP |\n| Bullets, Firearm | 10 | Pouch | 2 lb. | 3 GP |\n| Bullets, Sling | 20 | Pouch | 1½ lb. | 4 CP |\n| Needles | 50 | Pouch | 1 lb. | 1 GP |",
+			"de": "Geschosse werden für Waffen mit der Eigenschaft Geschosse benötigt. Die jeweils erforderliche Art der Geschosse ist in der Waffenbeschreibung angegeben. In der Tabelle „Geschosse“ sind die verschiedenen Arten sowie die Mengen aufgeführt, die du beim Kauf erhältst. Außerdem ist der Gegenstand genannt, der üblicherweise zur Aufbewahrung der Geschosse verwendet wird (er muss separat erworben werden).\n\n**Geschosse**\n\n| Typ | Anzahl | Aufbewahrung | Gewicht | Kosten |\n| --- | --- | --- | --- | --- |\n| Bolzen | 20 | Behälter | 0,75 kg | 1 GM |\n| Munition (Feuerwaffe) | 10 | Beutel | 1 kg | 3 GM |\n| Munition (Schleuder) | 20 | Beutel | 0,75 kg | 4 KM |\n| Pfeile (Blasrohr) | 50 | Beutel | 0,5 kg | 1 GM |\n| Pfeile | 20 | Köcher | 0,5 kg | 1 GM |"
+		}
+	},
+	{
+		"id": "arcane-focus-crystal",
+		"name": {
+			"en": "Arcane Focus (Crystal)",
+			"de": "Arkaner Fokus (Kristall)"
+		},
+		"category": "focus",
+		"weight": 1,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\n\n**Arcane Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Crystal | 1 lb. | 10 GP |\n| Orb | 3 lb. | 20 GP |\n| Rod | 2 lb. | 10 GP |\n| Staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Wand | 1 lb. | 10 GP |",
+			"de": "Ein Arkaner Fokus hat eine der Formen, die in der Tabelle „Arkane Fokusse“ aufgeführt sind. Er ist mit Juwelen besetzt oder mit Schnitzereien versehen, um arkane Magie zu kanalisieren. Hexenmeister, Magier und Zauberer können diese Gegenstände als Zauberfokus verwenden.\n\n**Arkane Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Kristall | 0,5 kg | 10 GM |\n| Kugel | 1,5 kg | 20 GM |\n| Rute | 1 kg | 10 GM |\n| Stab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "arcane-focus-orb",
+		"name": {
+			"en": "Arcane Focus (Orb)",
+			"de": "Arkaner Fokus (Kugel)"
+		},
+		"category": "focus",
+		"weight": 3,
+		"cost": {
+			"amount": 20,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\n\n**Arcane Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Crystal | 1 lb. | 10 GP |\n| Orb | 3 lb. | 20 GP |\n| Rod | 2 lb. | 10 GP |\n| Staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Wand | 1 lb. | 10 GP |",
+			"de": "Ein Arkaner Fokus hat eine der Formen, die in der Tabelle „Arkane Fokusse“ aufgeführt sind. Er ist mit Juwelen besetzt oder mit Schnitzereien versehen, um arkane Magie zu kanalisieren. Hexenmeister, Magier und Zauberer können diese Gegenstände als Zauberfokus verwenden.\n\n**Arkane Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Kristall | 0,5 kg | 10 GM |\n| Kugel | 1,5 kg | 20 GM |\n| Rute | 1 kg | 10 GM |\n| Stab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "arcane-focus-rod",
+		"name": {
+			"en": "Arcane Focus (Rod)",
+			"de": "Arkaner Fokus (Rute)"
+		},
+		"category": "focus",
+		"weight": 2,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\n\n**Arcane Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Crystal | 1 lb. | 10 GP |\n| Orb | 3 lb. | 20 GP |\n| Rod | 2 lb. | 10 GP |\n| Staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Wand | 1 lb. | 10 GP |",
+			"de": "Ein Arkaner Fokus hat eine der Formen, die in der Tabelle „Arkane Fokusse“ aufgeführt sind. Er ist mit Juwelen besetzt oder mit Schnitzereien versehen, um arkane Magie zu kanalisieren. Hexenmeister, Magier und Zauberer können diese Gegenstände als Zauberfokus verwenden.\n\n**Arkane Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Kristall | 0,5 kg | 10 GM |\n| Kugel | 1,5 kg | 20 GM |\n| Rute | 1 kg | 10 GM |\n| Stab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "arcane-focus-staff",
+		"name": {
+			"en": "Arcane Focus (Staff)",
+			"de": "Arkaner Fokus (Stab)"
+		},
+		"category": "focus",
+		"weight": 4,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\n\n**Arcane Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Crystal | 1 lb. | 10 GP |\n| Orb | 3 lb. | 20 GP |\n| Rod | 2 lb. | 10 GP |\n| Staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Wand | 1 lb. | 10 GP |",
+			"de": "Ein Arkaner Fokus hat eine der Formen, die in der Tabelle „Arkane Fokusse“ aufgeführt sind. Er ist mit Juwelen besetzt oder mit Schnitzereien versehen, um arkane Magie zu kanalisieren. Hexenmeister, Magier und Zauberer können diese Gegenstände als Zauberfokus verwenden.\n\n**Arkane Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Kristall | 0,5 kg | 10 GM |\n| Kugel | 1,5 kg | 20 GM |\n| Rute | 1 kg | 10 GM |\n| Stab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "arcane-focus-wand",
+		"name": {
+			"en": "Arcane Focus (Wand)",
+			"de": "Arkaner Fokus (Zauberstab)"
+		},
+		"category": "focus",
+		"weight": 1,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\n\n**Arcane Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Crystal | 1 lb. | 10 GP |\n| Orb | 3 lb. | 20 GP |\n| Rod | 2 lb. | 10 GP |\n| Staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Wand | 1 lb. | 10 GP |",
+			"de": "Ein Arkaner Fokus hat eine der Formen, die in der Tabelle „Arkane Fokusse“ aufgeführt sind. Er ist mit Juwelen besetzt oder mit Schnitzereien versehen, um arkane Magie zu kanalisieren. Hexenmeister, Magier und Zauberer können diese Gegenstände als Zauberfokus verwenden.\n\n**Arkane Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Kristall | 0,5 kg | 10 GM |\n| Kugel | 1,5 kg | 20 GM |\n| Rute | 1 kg | 10 GM |\n| Stab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "druidic-focus-sprig-of-mistletoe",
+		"name": {
+			"en": "Druidic Focus (Sprig of Mistletoe)",
+			"de": "Druidischer Fokus (Mistelzweig)"
+		},
+		"category": "focus",
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\n\n**Druidic Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Sprig of mistletoe | — | 1 GP |\n| Wooden staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Yew wand | 1 lb. | 10 GP |",
+			"de": "Ein Druidischer Fokus hat eine der Formen, die in der Tabelle „Druidische Fokusse“ aufgeführt sind. Er ist mit Schnitzereien, Bändern oder Malereien versehen, um Urmagie zu kanalisieren. Ein Druide oder Waldläufer kann einen solchen Gegenstand als Zauberfokus verwenden.\n\n**Druidische Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Mistelzweig | − | 1 GM |\n| Holzstab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab aus Eibe | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "druidic-focus-wooden-staff",
+		"name": {
+			"en": "Druidic Focus (Wooden Staff)",
+			"de": "Druidischer Fokus (Holzstab)"
+		},
+		"category": "focus",
+		"weight": 4,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\n\n**Druidic Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Sprig of mistletoe | — | 1 GP |\n| Wooden staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Yew wand | 1 lb. | 10 GP |",
+			"de": "Ein Druidischer Fokus hat eine der Formen, die in der Tabelle „Druidische Fokusse“ aufgeführt sind. Er ist mit Schnitzereien, Bändern oder Malereien versehen, um Urmagie zu kanalisieren. Ein Druide oder Waldläufer kann einen solchen Gegenstand als Zauberfokus verwenden.\n\n**Druidische Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Mistelzweig | − | 1 GM |\n| Holzstab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab aus Eibe | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "druidic-focus-yew-wand",
+		"name": {
+			"en": "Druidic Focus (Yew Wand)",
+			"de": "Druidischer Fokus (Zauberstab aus Eibe)"
+		},
+		"category": "focus",
+		"weight": 1,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\n\n**Druidic Focuses**\n\n| Focus | Weight | Cost |\n| --- | --- | --- |\n| Sprig of mistletoe | — | 1 GP |\n| Wooden staff (also a Quarterstaff) | 4 lb. | 5 GP |\n| Yew wand | 1 lb. | 10 GP |",
+			"de": "Ein Druidischer Fokus hat eine der Formen, die in der Tabelle „Druidische Fokusse“ aufgeführt sind. Er ist mit Schnitzereien, Bändern oder Malereien versehen, um Urmagie zu kanalisieren. Ein Druide oder Waldläufer kann einen solchen Gegenstand als Zauberfokus verwenden.\n\n**Druidische Fokusse**\n\n| Fokus | Gewicht | Kosten |\n| --- | --- | --- |\n| Mistelzweig | − | 1 GM |\n| Holzstab (auch Kampfstab) | 2 kg | 5 GM |\n| Zauberstab aus Eibe | 0,5 kg | 10 GM |"
+		}
+	},
+	{
+		"id": "holy-symbol-amulet",
+		"name": {
+			"en": "Holy Symbol (Amulet)",
+			"de": "Heiliges Symbol (Amulett)"
+		},
+		"category": "focus",
+		"weight": 1,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\n\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\n\n**Holy Symbols**\n\n| Symbol | Weight | Cost |\n| --- | --- | --- |\n| Amulet (worn or held) | 1 lb. | 5 GP |\n| Emblem (borne on fabric or a Shield) | — | 5 GP |\n| Reliquary (held) | 2 lb. | 5 GP |",
+			"de": "Ein heiliges Symbol hat eine der Formen, die in der Tabelle „Heilige Symbole“ aufgeführt sind. Es ist mit Juwelen besetzt oder mit Malereien versehen, um göttliche Magie zu kanalisieren. Kleriker und Paladine können ein heiliges Symbol als Zauberfokus verwenden.\n\nIn der Tabelle ist angegeben, ob ein heiliges Symbol gehalten oder getragen werden oder sich auf Stoff (wie ein Wappenrock oder Banner) oder einem Schild befinden muss.\n\n**Heilige Symbole**\n\n| Symbol | Gewicht | Kosten |\n| --- | --- | --- |\n| Amulett (getragen oder gehalten) | 0,5 kg | 5 GM |\n| Emblem (auf Stoff oder Schild) | − | 5 GM |\n| Reliquie (gehalten) | 1 kg | 5 GM |"
+		}
+	},
+	{
+		"id": "holy-symbol-emblem",
+		"name": {
+			"en": "Holy Symbol (Emblem)",
+			"de": "Heiliges Symbol (Emblem)"
+		},
+		"category": "focus",
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\n\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\n\n**Holy Symbols**\n\n| Symbol | Weight | Cost |\n| --- | --- | --- |\n| Amulet (worn or held) | 1 lb. | 5 GP |\n| Emblem (borne on fabric or a Shield) | — | 5 GP |\n| Reliquary (held) | 2 lb. | 5 GP |",
+			"de": "Ein heiliges Symbol hat eine der Formen, die in der Tabelle „Heilige Symbole“ aufgeführt sind. Es ist mit Juwelen besetzt oder mit Malereien versehen, um göttliche Magie zu kanalisieren. Kleriker und Paladine können ein heiliges Symbol als Zauberfokus verwenden.\n\nIn der Tabelle ist angegeben, ob ein heiliges Symbol gehalten oder getragen werden oder sich auf Stoff (wie ein Wappenrock oder Banner) oder einem Schild befinden muss.\n\n**Heilige Symbole**\n\n| Symbol | Gewicht | Kosten |\n| --- | --- | --- |\n| Amulett (getragen oder gehalten) | 0,5 kg | 5 GM |\n| Emblem (auf Stoff oder Schild) | − | 5 GM |\n| Reliquie (gehalten) | 1 kg | 5 GM |"
+		}
+	},
+	{
+		"id": "holy-symbol-reliquary",
+		"name": {
+			"en": "Holy Symbol (Reliquary)",
+			"de": "Heiliges Symbol (Reliquie)"
+		},
+		"category": "focus",
+		"weight": 2,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		},
+		"text": {
+			"en": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\n\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\n\n**Holy Symbols**\n\n| Symbol | Weight | Cost |\n| --- | --- | --- |\n| Amulet (worn or held) | 1 lb. | 5 GP |\n| Emblem (borne on fabric or a Shield) | — | 5 GP |\n| Reliquary (held) | 2 lb. | 5 GP |",
+			"de": "Ein heiliges Symbol hat eine der Formen, die in der Tabelle „Heilige Symbole“ aufgeführt sind. Es ist mit Juwelen besetzt oder mit Malereien versehen, um göttliche Magie zu kanalisieren. Kleriker und Paladine können ein heiliges Symbol als Zauberfokus verwenden.\n\nIn der Tabelle ist angegeben, ob ein heiliges Symbol gehalten oder getragen werden oder sich auf Stoff (wie ein Wappenrock oder Banner) oder einem Schild befinden muss.\n\n**Heilige Symbole**\n\n| Symbol | Gewicht | Kosten |\n| --- | --- | --- |\n| Amulett (getragen oder gehalten) | 0,5 kg | 5 GM |\n| Emblem (auf Stoff oder Schild) | − | 5 GM |\n| Reliquie (gehalten) | 1 kg | 5 GM |"
+		}
+	}
+]

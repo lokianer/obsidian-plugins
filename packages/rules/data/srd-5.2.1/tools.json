@@ -5,7 +5,12 @@
 			"en": "Alchemist's Supplies",
 			"de": "Alchemistenausrüstung"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 8,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "brewers-supplies",
@@ -13,7 +18,12 @@
 			"en": "Brewer's Supplies",
 			"de": "Brauereizubehör"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 9,
+		"cost": {
+			"amount": 20,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "calligraphers-supplies",
@@ -21,7 +31,12 @@
 			"en": "Calligrapher's Supplies",
 			"de": "Kalligrafiewerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "carpenters-tools",
@@ -29,7 +44,12 @@
 			"en": "Carpenter's Tools",
 			"de": "Schreinerwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 6,
+		"cost": {
+			"amount": 8,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "cartographers-tools",
@@ -37,7 +57,12 @@
 			"en": "Cartographer's Tools",
 			"de": "Kartografenwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 6,
+		"cost": {
+			"amount": 15,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "cobblers-tools",
@@ -45,7 +70,12 @@
 			"en": "Cobbler's Tools",
 			"de": "Schusterwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "cooks-utensils",
@@ -53,7 +83,12 @@
 			"en": "Cook's Utensils",
 			"de": "Kochutensilien"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 8,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "glassblowers-tools",
@@ -61,7 +96,12 @@
 			"en": "Glassblower's Tools",
 			"de": "Glasbläserwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 30,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "jewelers-tools",
@@ -69,7 +109,12 @@
 			"en": "Jeweler's Tools",
 			"de": "Juwelierwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 2,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "leatherworkers-tools",
@@ -77,7 +122,12 @@
 			"en": "Leatherworker's Tools",
 			"de": "Ledererwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "masons-tools",
@@ -85,7 +135,12 @@
 			"en": "Mason's Tools",
 			"de": "Maurerwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 8,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "painters-supplies",
@@ -93,7 +148,12 @@
 			"en": "Painter's Supplies",
 			"de": "Malutensilien"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "potters-tools",
@@ -101,7 +161,12 @@
 			"en": "Potter's Tools",
 			"de": "Töpferwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 3,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "smiths-tools",
@@ -109,7 +174,12 @@
 			"en": "Smith's Tools",
 			"de": "Schmiedewerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 8,
+		"cost": {
+			"amount": 20,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "tinkers-tools",
@@ -117,7 +187,12 @@
 			"en": "Tinker's Tools",
 			"de": "Tüftlerwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 10,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "weavers-tools",
@@ -125,7 +200,12 @@
 			"en": "Weaver's Tools",
 			"de": "Weberwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "woodcarvers-tools",
@@ -133,7 +213,12 @@
 			"en": "Woodcarver's Tools",
 			"de": "Holzschnitzwerkzeug"
 		},
-		"category": "artisans-tools"
+		"category": "artisans-tools",
+		"weight": 5,
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "bagpipes",
@@ -141,7 +226,12 @@
 			"en": "Bagpipes",
 			"de": "Dudelsack"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 6,
+		"cost": {
+			"amount": 30,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "drum",
@@ -149,7 +239,12 @@
 			"en": "Drum",
 			"de": "Trommel"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 3,
+		"cost": {
+			"amount": 6,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "dulcimer",
@@ -157,7 +252,12 @@
 			"en": "Dulcimer",
 			"de": "Hackbrett"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 10,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "flute",
@@ -165,7 +265,12 @@
 			"en": "Flute",
 			"de": "Flöte"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 1,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "horn",
@@ -173,7 +278,12 @@
 			"en": "Horn",
 			"de": "Horn"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 2,
+		"cost": {
+			"amount": 3,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "lute",
@@ -181,7 +291,12 @@
 			"en": "Lute",
 			"de": "Laute"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 2,
+		"cost": {
+			"amount": 35,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "lyre",
@@ -189,7 +304,12 @@
 			"en": "Lyre",
 			"de": "Leier"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 2,
+		"cost": {
+			"amount": 30,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "pan-flute",
@@ -197,7 +317,12 @@
 			"en": "Pan Flute",
 			"de": "Panflöte"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 2,
+		"cost": {
+			"amount": 12,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "shawm",
@@ -205,7 +330,12 @@
 			"en": "Shawm",
 			"de": "Schalmei"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 1,
+		"cost": {
+			"amount": 2,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "viol",
@@ -213,7 +343,12 @@
 			"en": "Viol",
 			"de": "Gambe"
 		},
-		"category": "musical-instrument"
+		"category": "musical-instrument",
+		"weight": 1,
+		"cost": {
+			"amount": 30,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "dice-set",
@@ -221,7 +356,11 @@
 			"en": "Dice",
 			"de": "Würfel"
 		},
-		"category": "gaming-set"
+		"category": "gaming-set",
+		"cost": {
+			"amount": 1,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "dragonchess-set",
@@ -229,7 +368,11 @@
 			"en": "Dragonchess",
 			"de": "Drachenschach"
 		},
-		"category": "gaming-set"
+		"category": "gaming-set",
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "playing-cards-set",
@@ -237,7 +380,11 @@
 			"en": "Playing Cards",
 			"de": "Spielkarten"
 		},
-		"category": "gaming-set"
+		"category": "gaming-set",
+		"cost": {
+			"amount": 5,
+			"coin": "sp"
+		}
 	},
 	{
 		"id": "three-dragon-ante-set",
@@ -245,7 +392,11 @@
 			"en": "Three-Dragon Ante",
 			"de": "Drei-Drachen-Ante"
 		},
-		"category": "gaming-set"
+		"category": "gaming-set",
+		"cost": {
+			"amount": 1,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "disguise-kit",
@@ -253,7 +404,12 @@
 			"en": "Disguise Kit",
 			"de": "Verkleidungsausrüstung"
 		},
-		"category": "other"
+		"category": "other",
+		"weight": 3,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "forgery-kit",
@@ -261,7 +417,12 @@
 			"en": "Forgery Kit",
 			"de": "Fälscherausrüstung"
 		},
-		"category": "other"
+		"category": "other",
+		"weight": 5,
+		"cost": {
+			"amount": 15,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "herbalism-kit",
@@ -269,7 +430,12 @@
 			"en": "Herbalism Kit",
 			"de": "Kräuterkundeausrüstung"
 		},
-		"category": "other"
+		"category": "other",
+		"weight": 3,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "navigators-tools",
@@ -277,7 +443,12 @@
 			"en": "Navigator's Tools",
 			"de": "Navigationswerkzeug"
 		},
-		"category": "other"
+		"category": "other",
+		"weight": 2,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "poisoners-kit",
@@ -285,7 +456,12 @@
 			"en": "Poisoner's Kit",
 			"de": "Giftmischerausrüstung"
 		},
-		"category": "other"
+		"category": "other",
+		"weight": 2,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "thieves-tools",
@@ -293,6 +469,11 @@
 			"en": "Thieves' Tools",
 			"de": "Diebeswerkzeug"
 		},
-		"category": "other"
+		"category": "other",
+		"weight": 1,
+		"cost": {
+			"amount": 25,
+			"coin": "gp"
+		}
 	}
 ]

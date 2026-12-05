@@ -486,3 +486,98 @@ describe('rest data', () => {
     for (const id of ['slots', 'pact', 'hit_dice']) expect(ids).not.toContain(id);
   });
 });
+
+describe('equipment (C5)', () => {
+  /** Armour, weapons, tools and items: everything a character may carry, by id. */
+  const carried = () => [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools, ...SRD_52.items];
+  const weightOf = (id: string) => carried().find((e) => e.id === id)?.weight ?? 0;
+
+  it('lists what a pack holds and what it costs', () => {
+    const pack = rules.item('explorers-pack');
+    expect(pack?.category).toBe('pack');
+    expect(pack?.cost).toEqual({ amount: 10, coin: 'gp' });
+    expect(pack?.weight).toBe(55);
+    expect(pack?.contents).toContainEqual({ item: 'rope', quantity: 1 });
+    expect(pack?.contents).toContainEqual({ item: 'rations', quantity: 10 });
+  });
+
+  it('knows every item of every pack, and a pack weighs what its contents weigh', () => {
+    const packs = SRD_52.items.filter((i) => i.category === 'pack');
+    expect(packs.map((p) => p.id).sort()).toEqual([
+      'burglars-pack',
+      'diplomats-pack',
+      'dungeoneers-pack',
+      'entertainers-pack',
+      'explorers-pack',
+      'priests-pack',
+      'scholars-pack',
+    ]);
+    const ids = new Set(carried().map((e) => e.id));
+    for (const pack of packs) {
+      for (const { item } of pack.contents ?? []) expect(ids.has(item), item).toBe(true);
+      const sum = (pack.contents ?? []).reduce((s, c) => s + weightOf(c.item) * c.quantity, 0);
+      expect(sum, pack.id).toBe(pack.weight);
+    }
+  });
+
+  it('gives every armour, weapon and tool its cost and weight, but where the SRD prints —', () => {
+    const noWeight = [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools]
+      .filter((e) => e.weight === undefined)
+      .map((e) => e.id);
+    expect(noWeight).toEqual([
+      'sling',
+      'dice-set',
+      'dragonchess-set',
+      'playing-cards-set',
+      'three-dragon-ante-set',
+    ]);
+    for (const e of [...SRD_52.armor, ...SRD_52.weapons, ...SRD_52.tools]) {
+      expect(e.cost?.amount, e.id).toBeGreaterThan(0);
+    }
+    const of = (id: string) => carried().find((e) => e.id === id);
+    expect(of('chain-mail')).toMatchObject({ weight: 55, cost: { amount: 75, coin: 'gp' } });
+    expect(of('longsword')).toMatchObject({ weight: 3, cost: { amount: 15, coin: 'gp' } });
+    expect(of('plate')).toMatchObject({ weight: 65, cost: { amount: 1500, coin: 'gp' } });
+    expect(of('dart')).toMatchObject({ weight: 0.25, cost: { amount: 5, coin: 'cp' } });
+    expect(of('lute')).toMatchObject({ weight: 2, cost: { amount: 35, coin: 'gp' } });
+    expect(of('thieves-tools')).toMatchObject({ weight: 1, cost: { amount: 25, coin: 'gp' } });
+  });
+
+  it('reads gear, ammunition and focuses from the SRD tables', () => {
+    expect(rules.item('spyglass')).toMatchObject({
+      category: 'gear',
+      weight: 1,
+      cost: { amount: 1000, coin: 'gp' },
+      name: { en: 'Spyglass', de: 'Fernrohr' },
+    });
+    expect(rules.item('antitoxin')?.weight).toBeUndefined();
+    expect(rules.item('rations')).toMatchObject({ weight: 2, cost: { amount: 5, coin: 'sp' } });
+    // Ammunition is one piece: the table's 20 Arrows for 1 GP weighing 1 lb.
+    expect(rules.item('arrows')).toMatchObject({
+      category: 'ammunition',
+      weight: 0.05,
+      cost: { amount: 5, coin: 'cp' },
+    });
+    expect(rules.item('arcane-focus-crystal')).toMatchObject({
+      category: 'focus',
+      weight: 1,
+      cost: { amount: 10, coin: 'gp' },
+      name: { de: 'Arkaner Fokus (Kristall)' },
+    });
+    expect(rules.item('druidic-focus-wooden-staff')?.weight).toBe(4);
+    expect(rules.item('holy-symbol-emblem')?.weight).toBeUndefined();
+  });
+
+  it('reads every number, and has every name and text in German', () => {
+    expect(JSON.stringify(SRD_52.items)).not.toContain('TODO');
+    for (const item of SRD_52.items) {
+      expect(item.name.de, item.id).toBeTruthy();
+      expect(item.text?.de, item.id).toBeTruthy();
+    }
+  });
+
+  it('gives every carried thing its own id', () => {
+    const ids = carried().map((e) => e.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+});

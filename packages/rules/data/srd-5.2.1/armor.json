@@ -8,7 +8,12 @@
 		"category": "light",
 		"ac": 11,
 		"dexMax": null,
-		"stealth": true
+		"stealth": true,
+		"weight": 8,
+		"cost": {
+			"amount": 5,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "leather",
@@ -19,7 +24,12 @@
 		"category": "light",
 		"ac": 11,
 		"dexMax": null,
-		"stealth": false
+		"stealth": false,
+		"weight": 10,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "studded-leather",
@@ -30,7 +40,12 @@
 		"category": "light",
 		"ac": 12,
 		"dexMax": null,
-		"stealth": false
+		"stealth": false,
+		"weight": 13,
+		"cost": {
+			"amount": 45,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "hide",
@@ -41,7 +56,12 @@
 		"category": "medium",
 		"ac": 12,
 		"dexMax": 2,
-		"stealth": false
+		"stealth": false,
+		"weight": 12,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "chain-shirt",
@@ -52,7 +72,12 @@
 		"category": "medium",
 		"ac": 13,
 		"dexMax": 2,
-		"stealth": false
+		"stealth": false,
+		"weight": 20,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "scale-mail",
@@ -63,7 +88,12 @@
 		"category": "medium",
 		"ac": 14,
 		"dexMax": 2,
-		"stealth": true
+		"stealth": true,
+		"weight": 45,
+		"cost": {
+			"amount": 50,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "breastplate",
@@ -74,7 +104,12 @@
 		"category": "medium",
 		"ac": 14,
 		"dexMax": 2,
-		"stealth": false
+		"stealth": false,
+		"weight": 20,
+		"cost": {
+			"amount": 400,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "half-plate",
@@ -85,7 +120,12 @@
 		"category": "medium",
 		"ac": 15,
 		"dexMax": 2,
-		"stealth": true
+		"stealth": true,
+		"weight": 40,
+		"cost": {
+			"amount": 750,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "ring-mail",
@@ -96,7 +136,12 @@
 		"category": "heavy",
 		"ac": 14,
 		"dexMax": 0,
-		"stealth": true
+		"stealth": true,
+		"weight": 40,
+		"cost": {
+			"amount": 30,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "chain-mail",
@@ -108,7 +153,12 @@
 		"ac": 16,
 		"dexMax": 0,
 		"strength": 13,
-		"stealth": true
+		"stealth": true,
+		"weight": 55,
+		"cost": {
+			"amount": 75,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "splint",
@@ -120,7 +170,12 @@
 		"ac": 17,
 		"dexMax": 0,
 		"strength": 15,
-		"stealth": true
+		"stealth": true,
+		"weight": 60,
+		"cost": {
+			"amount": 200,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "plate",
@@ -132,7 +187,12 @@
 		"ac": 18,
 		"dexMax": 0,
 		"strength": 15,
-		"stealth": true
+		"stealth": true,
+		"weight": 65,
+		"cost": {
+			"amount": 1500,
+			"coin": "gp"
+		}
 	},
 	{
 		"id": "shield",
@@ -143,6 +203,11 @@
 		"category": "shield",
 		"ac": 2,
 		"dexMax": 0,
-		"stealth": false
+		"stealth": false,
+		"weight": 6,
+		"cost": {
+			"amount": 10,
+			"coin": "gp"
+		}
 	}
 ]

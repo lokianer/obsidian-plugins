@@ -42,6 +42,29 @@ describe('the data check', () => {
     ]);
   });
 
+  it('looks items up by id', () => {
+    const rules = loadRules([base]);
+    expect(rules.item('fixture-pack')?.category).toBe('pack');
+    expect(rules.item('dagger')).toBeUndefined();
+  });
+
+  it('reports an item id that armour, a weapon or a tool already has', () => {
+    const data = copy();
+    data.items.push({ id: 'dagger', name: { en: 'Dagger' }, category: 'gear' });
+    data.items.push({ id: 'rope', name: { en: 'Rope' }, category: 'gear' });
+    data.items.push({ id: 'rope', name: { en: 'Rope' }, category: 'gear' });
+    expect(checkRules(loadRules([data]))).toEqual([
+      "duplicate item id 'rope'",
+      "item id 'dagger' is also a weapon id",
+    ]);
+  });
+
+  it('reports a pack holding an unknown item', () => {
+    const data = copy();
+    data.items[0]!.contents!.push({ item: 'nope', quantity: 2 });
+    expect(checkRules(loadRules([data]))).toEqual(["item fixture-pack: unknown content 'nope'"]);
+  });
+
   it('reports a level table that is not 20 long', () => {
     const data = copy();
     data.classes[0]!.features[0]!.grants.push({
