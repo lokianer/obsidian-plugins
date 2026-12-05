@@ -1,7 +1,7 @@
 {
 	"name": "dnd5e-bylokianer",
 	"version": "0.1.0",
-	"description": "Game-master tools for D&D 5e in Obsidian: factions and their relations.",
+	"description": "Run D&D 5e campaigns in your notes with factions, NPC stat blocks, characters, spellbook, Monster Manual, battle tracker, dice and the Deck of Many Things.",
 	"private": true,
 	"main": "main.js",
 	"type": "module",

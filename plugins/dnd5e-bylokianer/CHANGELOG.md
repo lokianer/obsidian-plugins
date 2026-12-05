@@ -122,6 +122,11 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Changed
 
+- **Directory readiness** (phase D1): the manifest and package description now state what the plugin
+  does in one sentence (it still said "factions and their relations" in `package.json`); the lint
+  rules are `eslint-plugin-obsidianmd` 0.6.0; a test pins the manifest rules. The README gains a
+  fan content notice (unofficial, not approved or endorsed by Wizards of the Coast) and says the
+  ZIP stays the way to install until the directory listing.
 - **Faster start-up** (performance, phase P1). The SRD and catalogue monsters and spells, their German
   texts and the SRD 5.2.1 rules data ship in `main.js` as JSON text and are parsed the first time a
   tab, dialog or sheet reads them, each set on its own. Loading `main.js` (compile and evaluate on
@@ -219,6 +224,9 @@ All notable changes to this plugin are documented here. The format follows
 
 ### Fixed
 
+- **Listeners that always clean up:** the index wait and the popover remove their listeners on
+  unload and in the document they were added to; an unreadable note logs one console error per
+  scan instead of one warning per note.
 - **Short Rest:** a rolled Hit Point Die can be taken back with the x on its line; the pool count
   rises again and only the dice left heal and are spent.
 

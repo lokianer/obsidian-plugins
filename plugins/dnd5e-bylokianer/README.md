@@ -762,7 +762,8 @@ Download `dnd5e-bylokianer-<version>.zip` from the
 [releases](https://github.com/lokianer/obsidian-plugins/releases) (tags `dnd5e-bylokianer-…`),
 unpack it into your vault's `.obsidian/plugins/` folder — it holds `dnd5e-bylokianer/` with
 `main.js`, `manifest.json` and `styles.css` — and enable **dnd5e-byLokianer** under Settings →
-Community plugins. The plugin is not in Obsidian's community directory yet.
+Community plugins. The plugin is not in Obsidian's community directory yet: a listing is planned, and
+the ZIP stays the way to install it until then.
 
 ## Development
 
@@ -851,3 +852,9 @@ official German SRD 5.2.1, not this plugin's own translation (unlike the German 
 spells and monsters). Its attribution statement:
 
 > Dieses Werk enthält Material aus dem Systemreferenzdokument 5.2.1 („SRD 5.2.1“) von Wizards of the Coast LLC, verfügbar unter https://www.dndbeyond.com/srd. Das SRD 5.2.1 ist lizenziert gemäß Creative Commons Namensnennung 4.0 International Public License (verfügbar unter https://creativecommons.org/licenses/by/4.0/legalcode.de).
+
+### Fan content
+
+dnd5e-byLokianer is unofficial Fan Content permitted under the Fan Content Policy. Not
+approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.
+©Wizards of the Coast LLC. This plugin is not affiliated with Wizards of the Coast.
