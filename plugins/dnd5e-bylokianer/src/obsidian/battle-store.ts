@@ -287,7 +287,7 @@ export function fromMonster(m: SrdMonster, name: string | null, side: Side): Fig
     pc: false,
     ac: m.ac,
     maxHp: Math.max(1, m.hp),
-    initBonus: modifier(dex),
+    initBonus: m.initiative ?? modifier(dex),
     dex,
     path: m.path ?? null,
     monster: m.index,

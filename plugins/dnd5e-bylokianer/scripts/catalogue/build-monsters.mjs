@@ -31,6 +31,7 @@ const FACTS = [
 	'legendary',
 	'spellcaster',
 	'summary',
+	'initiative',
 ];
 const MOVES = ['fly', 'swim', 'burrow', 'climb'];
 
@@ -163,6 +164,7 @@ function toSource() {
 			rules: m.rules,
 			source: m.source,
 			summary: m.summary,
+			...(Number.isInteger(m.initiative) ? { initiative: m.initiative } : {}),
 			...(m.reprints.length > 0 ? { reprints: m.reprints } : {}),
 			yaml: minimalYaml(m),
 		}))

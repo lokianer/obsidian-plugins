@@ -9,7 +9,8 @@ import { filterMonsters, NO_FILTERS, readFilters } from '../src/monsters/filter'
 import { encounterName, monsterName } from '../src/monsters/meta';
 import type { SrdMonster } from '../src/monsters/model';
 import { SRD_MONSTERS } from '../src/monsters/srd-monsters';
-import { parseStatblock } from '../src/npc/statblock';
+import { fromMonster } from '../src/obsidian/battle-store';
+import { modifier, parseStatblock, proficiencyBonus } from '../src/npc/statblock';
 
 /** A stat block is YAML that reads as a mapping with a name. */
 const parses = (yaml: string): boolean => {
@@ -205,5 +206,20 @@ describe('the monster catalogue', () => {
       }
     }
     expect(clash).toEqual([]);
+  });
+
+  it('joins a fight with its printed initiative, else its Dexterity modifier', () => {
+    expect(fromMonster({ ...ember, initiative: 7 }, null, 'enemy').initBonus).toBe(7);
+    expect(fromMonster(gloom, null, 'enemy').initBonus).toBe(2);
+  });
+
+  it('prints an initiative for every 2025 monster that is its Dexterity modifier plus 0, PB or 2 x PB', () => {
+    const wrong = CATALOGUE_MONSTERS.filter((m) => m.source === 'mm25').filter((m) => {
+      const block = parseStatblock(parseYaml(m.yaml));
+      const pb = proficiencyBonus(m.cr) ?? 0;
+      const diff = (m.initiative ?? NaN) - modifier(block.stats?.[1] ?? 10);
+      return !Number.isInteger(m.initiative) || ![0, pb, 2 * pb].includes(diff);
+    });
+    expect(wrong.map((m) => m.index)).toEqual([]);
   });
 });
